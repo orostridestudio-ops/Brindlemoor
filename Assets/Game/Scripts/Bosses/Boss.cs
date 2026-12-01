@@ -51,6 +51,14 @@ namespace Gloomdelve
         // ---- which move comes next: drawn at random, so a fight cannot be learned by counting
         readonly List<int> moveBag = new List<int>();
         int lastKind = -1;
+        int[] bagFor;           // the list of moves the bag was filled from
+
+        bool SameMoves(int[] kinds)
+        {
+            if (bagFor == null || bagFor.Length != kinds.Length) return false;
+            for (int i = 0; i < kinds.Length; i++) if (bagFor[i] != kinds[i]) return false;
+            return true;
+        }
 
         /// <summary>
         /// Picks the boss's next move at random. 'kinds' lists its moves, one entry each (a move that should come
@@ -60,6 +68,9 @@ namespace Gloomdelve
         /// </summary>
         protected int NextMove(params int[] kinds)
         {
+            // a boss that changes its set of moves (a second form) starts a fresh bag: what was left in the old one
+            // were places in the old list, not the new
+            if (!SameMoves(kinds)) { moveBag.Clear(); bagFor = (int[])kinds.Clone(); }
             if (moveBag.Count == 0) for (int i = 0; i < kinds.Length; i++) moveBag.Add(i);
             var fresh = new List<int>();
             foreach (int i in moveBag) if (kinds[i] != lastKind) fresh.Add(i);

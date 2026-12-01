@@ -9,7 +9,8 @@ namespace Gloomdelve
     /// Looks at every text on screen right now and reports layout faults (used by the scenario tests):
     ///   - two texts whose drawn letters run into each other,
     ///   - a text that sticks out of the panel or button it sits in,
-    ///   - a text that runs off the screen.
+    ///   - a text that runs off the screen,
+    ///   - a text cut short with "..." (or cut off) because it does not fit its box.
     /// Only what is really visible counts (active, not faded out, not empty). Button pictures inside a text
     /// (GlyphText) are part of that text and are not compared with it.
     /// </summary>
@@ -39,6 +40,9 @@ namespace Gloomdelve
                     lo = Vector2.Min(lo, ch.bottomLeft); hi = Vector2.Max(hi, ch.topRight);
                 }
                 if (!(hi.x - lo.x > 0.5f) || !(hi.y - lo.y > 0.5f)) continue;
+                // a text cut short to fit its box ("..." or simply cut off): part of it is never seen
+                if (t.isTextOverflowing && (t.overflowMode == TextOverflowModes.Ellipsis || t.overflowMode == TextOverflowModes.Truncate))
+                    faults.Add($"cut short: {Path(t.transform)} \"{Short(t.text)}\"");
                 Vector3 p0 = t.transform.TransformPoint(lo), p1 = t.transform.TransformPoint(hi);
                 var r = Rect.MinMaxRect(Mathf.Min(p0.x, p1.x), Mathf.Min(p0.y, p1.y), Mathf.Max(p0.x, p1.x), Mathf.Max(p0.y, p1.y));
                 // inside a scrolling list only what shows through its window counts: a row scrolled out of view is

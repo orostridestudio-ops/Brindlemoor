@@ -39,6 +39,7 @@ namespace Gloomdelve
         TileGrid tutorialGround;
         /// <summary>The village's run, put aside while the first trip through its gate is the tutorial; taken up again after it.</summary>
         static RunState villageBeforeTutorial;
+        static int villageBeforeTutorialSlot = -1;      // (the save it belongs to: back from a tutorial begun in another slot, it is not that slot's)
         /// <summary>The player has just come home from the tutorial: they stand by the gate, and Glim says goodbye.</summary>
         public static bool backFromTutorial;
         /// <summary>The quest that sends the player out of the gate for the first time (started as Glim says goodbye).</summary>
@@ -436,7 +437,8 @@ namespace Gloomdelve
             {
                 if (hud.TalkUp) hud.AdvanceTalk(); else if (hud.NoteUp) hud.DismissHeld(); else hud.HideSign();
             }
-            else if (!Ended && !AutoTest.Active && input != null && input.PausePressed && (gearWheel == null || !gearWheel.IsOpen))
+            // (not while the player lies dead: the run ends in a moment, and a pause then could step around the death)
+            else if (!Ended && !AutoTest.Active && input != null && input.PausePressed && (gearWheel == null || !gearWheel.IsOpen) && (Paused || Player == null || !Player.IsDead))
             {
                 if (Paused) { if (!pauseMenu.HandleBack()) SetPaused(false); }
                 else SetPaused(true);
@@ -1039,6 +1041,7 @@ namespace Gloomdelve
         void GoToTutorial(RunState village)
         {
             villageBeforeTutorial = village;
+            villageBeforeTutorialSlot = SaveSystem.Slot;
             TutorialRespawns = 0;
             RunSession.NewRun(1, true, config.player);
             Time.timeScale = 1f;
@@ -1052,8 +1055,8 @@ namespace Gloomdelve
             SaveSystem.MarkTutorialDone();
             Codex.Give();                        // (walked past the chest: the book comes along all the same)
             Time.timeScale = 1f;
-            var home = villageBeforeTutorial;
-            villageBeforeTutorial = null;
+            var home = villageBeforeTutorialSlot == SaveSystem.Slot ? villageBeforeTutorial : null;
+            villageBeforeTutorial = null; villageBeforeTutorialSlot = -1;
             if (home != null) RunSession.Resume(home);
             else RunSession.NewRun(RunSession.RandomSeed(), false, config.player);
             var run = RunSession.Current;
@@ -1094,7 +1097,7 @@ namespace Gloomdelve
         }
 
         /// <summary>A run on the mountain can be given up from the pause screen: not the village, the tutorial or a Challenge fight.</summary>
-        public bool CanGiveUp => Run != null && !Ended && !Run.inVillage && !Run.isTutorial && !Run.bossPractice;
+        public bool CanGiveUp => Run != null && !Ended && !Run.inVillage && !Run.isTutorial && !Run.bossPractice && (Player == null || !Player.IsDead);
 
         /// <summary>
         /// The player gives the run up (pause screen, after being asked): it ends here as a run that was not won - no

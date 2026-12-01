@@ -120,5 +120,6 @@ namespace Gloomdelve
             sr.color = r ? new Color(1f, 0.55f, 0.55f) : Color.white;
         }
         bool shownRevealed;
+        protected override Color RestColor => Revealed ? new Color(1f, 0.55f, 0.55f) : Color.white;
     }
 }

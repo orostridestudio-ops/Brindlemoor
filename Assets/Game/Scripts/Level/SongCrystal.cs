@@ -10,8 +10,9 @@ namespace Gloomdelve
     /// row hums the whole tune, one crystal after the next - that is how the tune is learnt.
     /// Played back on an instrument the player carries (the Blue Ocarina: the crystals offer it), the eighth note
     /// ends the playing and the crystals answer one by one: green where the note was right, red where it was wrong.
-    /// All right: they burst, and give - the first time ever, a heart that stays for good (Villagers.KeyCrystalHeart);
-    /// after that, two gems. Not all right: they blink and go back to blue, to be tried again.
+    /// All right: they burst one by one, and where they stood a chest appears; opened, it gives - the first time ever,
+    /// a heart that stays for good (Villagers.KeyCrystalHeart); after that, two gems. Not all right: they blink and go
+    /// back to blue, to be tried again.
     /// The leftmost crystal of the row leads it: it finds the others, keeps the tune and listens to the ocarina.
     /// </summary>
     public class SongCrystal : Entity, IInteractable
@@ -28,6 +29,8 @@ namespace Gloomdelve
 
         static readonly int[] Holes = { 0, 2, 4, 5, 7, 9, 11, 12 };      // the ocarina's eight notes (OcarinaScreen.Scale)
         const float HumEvery = 9f, HumStep = 0.45f, AnswerStep = 0.32f;
+        /// <summary>All right: the wait before the first bursts, the time between bursts, and from the last to the chest.</summary>
+        public const float BurstLead = 0.3f, BurstStep = 0.3f, ChestAfter = 0.6f;
 
         // the leader's
         readonly List<SongCrystal> row = new List<SongCrystal>();
@@ -64,6 +67,13 @@ namespace Gloomdelve
             OcarinaScreen.NotePlayed -= OnNote;
             OcarinaScreen.Closed -= OnOcarinaClosed;
             base.OnDespawn();
+        }
+
+        // a level unloaded with the row still standing destroys it without a despawn: the ocarina must forget it too
+        void OnDestroy()
+        {
+            OcarinaScreen.NotePlayed -= OnNote;
+            OcarinaScreen.Closed -= OnOcarinaClosed;
         }
 
         /// <summary>The row is found once all its crystals are in the world: the leftmost leads, notes by the level's seed.</summary>
@@ -206,22 +216,24 @@ namespace Gloomdelve
                     if (stateT >= 1.5f) { foreach (var c in row) c.shown = rest; humT = 3f; Go(State.Listening); }
                     break;
                 case State.Bursting:
-                    // all right: they burst, one after the next, and leave their gift
+                    // all right: they burst one after the next, left to right, each on its own note; when the last is
+                    // gone a chest stands where the row was, with the gift inside
                     for (int i = 0; i < row.Count; i++)
                     {
-                        float at = i * 0.08f;
+                        float at = BurstLead + i * BurstStep;
                         if (stateT >= at && stateT - dt < at)
                         {
                             var c = row[i];
-                            Sfx.Play(i == 0 ? "crystal_split" : "shatter", c.Center, 0.8f, 1f + i * 0.04f);
+                            c.Ring(0.7f);
+                            Sfx.Play(i == row.Count - 1 ? "crystal_split" : "shatter", c.Center, 0.8f, 1f + i * 0.04f);
                             Fx.Debris(c.Center, right, 10);
                             Fx.Sparks(c.Center, right, 10, 5f);
                             if (c.sr != null) c.sr.enabled = false;
                         }
                     }
-                    if (stateT >= row.Count * 0.08f + 0.3f)
+                    if (stateT >= BurstLead + (row.Count - 1) * BurstStep + ChestAfter)
                     {
-                        Give();
+                        PlaceChest();
                         foreach (var c in row) c.state = State.Done;
                         foreach (var c in row) if (c != this) c.Despawn();
                         state = State.Done;
@@ -231,23 +243,44 @@ namespace Gloomdelve
             }
         }
 
-        /// <summary>The gift, where the row stood: a heart for good the first time; two gems after that.</summary>
-        void Give()
+        /// <summary>The chest the row leaves (a fine chest: Chest.gearId == ChestKey); opened, it gives the gift.</summary>
+        public const string ChestKey = "crystalsong";
+
+        /// <summary>Where the row stood, its middle: a chest appears there, with the gift inside.</summary>
+        void PlaceChest()
         {
             var w = World;
+            if (w == null || w.config == null || w.config.prefabs == null) return;
+            float midX = (row[0].pos.x + row[row.Count - 1].pos.x) * 0.5f;
+            var cell = new Vector2Int(Mathf.FloorToInt(midX), Mathf.RoundToInt(pos.y));
+            var at = new Vector2(cell.x + 0.5f, cell.y);
+            LevelLighting.Flash(at + Vector2.up * 0.5f, right, 5f, 1f, 0.6f);
+            Sfx.Play("idol", at, 0.8f);
+            Fx.Sparks(at + Vector2.up * 0.4f, right, 24, 4f);
+            Fx.Dust(at, 4);
+            var prefab = w.config.prefabs.Get("gearchest");
+            if (prefab != null) w.Spawn(prefab, at, new SpawnPoint("gearchest", cell, 0, 0, ChestKey));
+            else GiveFrom(w, at);       // (no chest to put it in: the gift as it is)
+        }
+
+        /// <summary>
+        /// The gift, out of the opened chest (or where the row stood): a heart for good the first time it is ever
+        /// played right; two gems after that.
+        /// </summary>
+        public static void GiveFrom(World w, Vector2 at)
+        {
             if (w == null) return;
-            Vector2 mid = new Vector2((row[0].pos.x + row[row.Count - 1].pos.x) * 0.5f, pos.y + 0.3f);
-            LevelLighting.Flash(mid, right, 5f, 1f, 0.6f);
-            Sfx.Play("idol", mid, 0.8f);
+            Vector2 from = at + new Vector2(0f, 0.4f);
             if (!HeartGiven)
             {
-                var h = w.SpawnById("heartvessel", mid);
-                if (h is Pickup pk) { pk.MakeLasting(Villagers.KeyCrystalHeart, lastingHeart); h.vel = new Vector2(0f, 6f); }
+                var h = w.SpawnById("heartvessel", from);
+                var proto = w.config != null && w.config.prefabs != null ? w.config.prefabs.Get("songcrystal") as SongCrystal : null;
+                if (h is Pickup pk) { pk.MakeLasting(Villagers.KeyCrystalHeart, proto != null ? proto.lastingHeart : null); h.vel = new Vector2(0f, 6f); }
             }
             else
                 for (int k = 0; k < 2; k++)
                 {
-                    var g = w.SpawnById("gem", mid + new Vector2(k == 0 ? -0.4f : 0.4f, 0f));
+                    var g = w.SpawnById("gem", from + new Vector2(k == 0 ? -0.2f : 0.2f, 0f));
                     if (g != null) g.vel = new Vector2(k == 0 ? -2f : 2f, 6f);
                 }
         }

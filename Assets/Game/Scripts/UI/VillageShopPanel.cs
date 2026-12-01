@@ -207,6 +207,9 @@ namespace Gloomdelve
             return b == "Known" || b == "Owned" || b == "Max";
         }
 
+        /// <summary>A row's description: its box under the name (room for two small lines: ProjectBuilder sets the same).</summary>
+        public const float DescHeight = 36f, DescY = -20f;
+
         void Refresh()
         {
             var run = RunSession.Current;
@@ -214,6 +217,12 @@ namespace Gloomdelve
             if (embers != null) embers.gameObject.SetActive(false);
             // what is bought already - a blueprint known, a thing owned, a bag as large as it gets - goes to the
             // bottom of the list; what can still be had stays on top (in the order the stall sets it out)
+            // (the row in focus keeps its ware: one bought and sent to the bottom is followed there, so a second press
+            // never buys the ware that slid up into its place)
+            var es = UnityEngine.EventSystems.EventSystem.current;
+            Entry focused = null;
+            if (es != null && rows != null)
+                for (int i = 0; i < rows.Length && i < entries.Count; i++) if (es.currentSelectedGameObject == rows[i].gameObject) focused = entries[i];
             var order = new List<Entry>(entries);
             var top = order.FindAll(x => !Done(x, run));
             top.AddRange(order.FindAll(x => Done(x, run)));
@@ -250,12 +259,15 @@ namespace Gloomdelve
                 if (descs != null && i < descs.Length && descs[i] != null)
                 {
                     var d = descs[i];
-                    // (the row has room for one line under the name: a longer description is set smaller, and cut short
-                    // with "..." only if even that is not enough - it never runs out of its row)
+                    // (under the name there is room for one line at full size, or two smaller: a longer description is
+                    // set smaller and goes on to a second line, and is cut short with "..." only if even that is not
+                    // enough - it never runs out of its row)
                     if (!d.enableAutoSizing)
                     {
-                        d.fontSizeMax = d.fontSize; d.fontSizeMin = 14f; d.enableAutoSizing = true;
-                        d.textWrappingMode = TMPro.TextWrappingModes.NoWrap; d.overflowMode = TMPro.TextOverflowModes.Ellipsis;
+                        d.fontSizeMax = d.fontSize; d.fontSizeMin = 13f; d.enableAutoSizing = true;
+                        d.textWrappingMode = TMPro.TextWrappingModes.Normal; d.overflowMode = TMPro.TextOverflowModes.Ellipsis;
+                        d.rectTransform.sizeDelta = new Vector2(d.rectTransform.sizeDelta.x, DescHeight);
+                        d.rectTransform.anchoredPosition = new Vector2(d.rectTransform.anchoredPosition.x, DescY);
                     }
                     d.text = UIUtil.Cap(e.offer.description);
                 }
@@ -274,6 +286,11 @@ namespace Gloomdelve
                 }
             }
             if (panel != null) panel.sizeDelta = new Vector2(panel.sizeDelta.x, baseHeight + rowStep * n);
+            if (focused != null && es != null)
+            {
+                int at = entries.IndexOf(focused);
+                if (at >= 0 && at < rows.Length && es.currentSelectedGameObject != rows[at].gameObject) es.SetSelectedGameObject(rows[at].gameObject);
+            }
         }
 
         void Say(string words, bool good)

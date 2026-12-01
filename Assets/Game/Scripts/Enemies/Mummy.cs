@@ -114,7 +114,8 @@ namespace Gloomdelve
         public void Grab(PlayerController p)
         {
             grabbed = true;
-            if (p.godMode) return;
+            if (p.godMode || p.IsDead) return;
+            if (p.DashSafe || p.InvulnTime > 0f) return;        // (a dash goes through it, and just after a blow nothing lands: the grip closes on air)
             var run = RunSession.Current;
             var away = new Vector2((p.pos.x >= pos.x ? 1 : -1) * 6f, 6f);
             bool warded = run != null && run.stats.goldWard > 0f;

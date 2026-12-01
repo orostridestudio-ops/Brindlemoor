@@ -241,12 +241,12 @@ namespace Gloomdelve
                 string title = lessonStep != null ? TutorialSpirit.SpiritName + "'s lesson" : q.title;
                 string step = lessonStep ?? QuestLog.StepText(q);
                 if (questTitle.text != title) questTitle.text = title;
-                if (questStep.text != step)
+                if (GlyphText.Raw(questStep) != step)
                 {
-                    questStep.text = step;
+                    GlyphText.Write(questStep, step);
                     // a step that takes two lines (or three) to say: the frame grows down to hold them
                     var stepAt = questStep.rectTransform;
-                    float lines = questStep.GetPreferredValues(step, stepAt.sizeDelta.x, 0f).y;
+                    float lines = questStep.GetPreferredValues(questStep.text, stepAt.sizeDelta.x, 0f).y;      // (as drawn: the buttons in it, not their tokens)
                     stepAt.sizeDelta = new Vector2(stepAt.sizeDelta.x, Mathf.Max(48f, lines + 4f));
                     questRoot.sizeDelta = new Vector2(questRoot.sizeDelta.x, Mathf.Max(104f, -stepAt.anchoredPosition.y + lines + 22f));
                 }
@@ -602,6 +602,13 @@ namespace Gloomdelve
                 equipAmmo.color = ammo > 0 ? Color.white : new Color(1f, 0.4f, 0.4f);
             }
             shownGold = Mathf.MoveTowards(shownGold, run.gold, Mathf.Max(60f, Mathf.Abs(run.gold - shownGold) * 4f) * dt);
+            // (a long sum - seven figures, or embers out of a large pouch - is set smaller on its one line: never broken
+            // onto a second line over the energy bar)
+            if (!goldText.enableAutoSizing)
+            {
+                goldText.fontSizeMax = goldText.fontSize; goldText.fontSizeMin = Mathf.Min(goldText.fontSize, 24f); goldText.enableAutoSizing = true;
+                goldText.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
+            }
             if (run.inVillage)
             {
                 bool pouch = Villagers.HasKey(Villagers.KeyPouch);
@@ -715,9 +722,9 @@ namespace Gloomdelve
                 if (on)
                 {
                     bool two = !string.IsNullOrEmpty(sub);
-                    if (tagText.text != act) tagText.text = act;
+                    if (GlyphText.Raw(tagText) != act) GlyphText.Write(tagText, act);
                     if (tagSub.gameObject.activeSelf != two) tagSub.gameObject.SetActive(two);
-                    if (two && tagSub.text != sub) tagSub.text = sub;
+                    if (two && GlyphText.Raw(tagSub) != sub) GlyphText.Write(tagSub, sub);
                     float w = Mathf.Max(tagText.preferredWidth, two ? tagSub.preferredWidth : 0f);
                     // One row as a rule. Somebody who offers several things has a row for each (the button sits on the
                     // chosen one): the tag grows downward by the rows, and the small line goes under the last of them.
@@ -745,10 +752,11 @@ namespace Gloomdelve
                         if (talkName.text != who) talkName.text = who;
                         talkPlate.sizeDelta = new Vector2(talkName.preferredWidth + 44f, talkPlate.sizeDelta.y);
                     }
-                    if (talkText.text != said) talkText.text = said;
+                    if (GlyphText.Raw(talkText) != said) GlyphText.Write(talkText, said);
                     talkText.maxVisibleCharacters = written ? Mathf.FloorToInt(talkShown) : 99999;
                     if (talkMore != null) { bool more = written && !TalkTyping && !talkLocked; if (talkMore.activeSelf != more) talkMore.SetActive(more); }
-                    talkRoot.sizeDelta = new Vector2(talkRoot.sizeDelta.x, Mathf.Clamp(talkText.preferredHeight + (named ? 78f : 56f), 110f, 360f));
+                    // (beside the bag the box is narrow, standing in the middle of the screen's height: it may grow taller there)
+                    talkRoot.sizeDelta = new Vector2(talkRoot.sizeDelta.x, Mathf.Clamp(talkText.preferredHeight + (named ? 78f : 56f), 110f, talkIsAside ? 900f : 360f));
                     talkText.rectTransform.anchoredPosition = new Vector2(44f, named ? -46f : -28f);
                 }
             }
@@ -758,7 +766,7 @@ namespace Gloomdelve
                 Fade(noteRoot, on, ref noteA, Mathf.Max(dt, Time.deltaTime));
                 if (on)
                 {
-                    if (noteText.text != note) noteText.text = note;
+                    if (GlyphText.Raw(noteText) != note) GlyphText.Write(noteText, note);
                     noteRoot.sizeDelta = new Vector2(noteRoot.sizeDelta.x, Mathf.Clamp(noteText.preferredHeight + 56f, 96f, 360f));
                 }
             }

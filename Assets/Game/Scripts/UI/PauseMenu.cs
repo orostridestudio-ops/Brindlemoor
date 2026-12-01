@@ -65,9 +65,13 @@ namespace Gloomdelve
         {
             root.SetActive(true);
             var dir = GameDirector.Instance;
-            if (infoText != null && run != null)
-                infoText.text = $"Run seed {run.seed}   ·   {dir.Stage.displayName}   ·   level seed {dir.Level.seed}\n" +
+            if (infoText != null && run != null && dir != null)
+            {
+                // (long seeds and a long level name: set smaller, never on to a third line past the panel)
+                if (!infoText.enableAutoSizing) { infoText.fontSizeMax = infoText.fontSize; infoText.fontSizeMin = Mathf.Min(infoText.fontSize, 16f); infoText.enableAutoSizing = true; }
+                infoText.text = $"Run seed {run.seed}   ·   {(dir.Stage != null ? dir.Stage.displayName : "")}   ·   level seed {(dir.Level != null ? dir.Level.seed : 0)}\n" +
                                 $"Time {UIUtil.FormatTime(run.levelTime)}  (total {UIUtil.FormatTime(run.totalTime)})   ·   Gold ${run.gold}   ·   Kills {run.kills}";
+            }
             inTutorial = run != null && run.isTutorial && !ScenarioRunner.Active;
             Layout(run != null && run.bossPractice, dir != null && dir.CanGiveUp);
             ShowMain();

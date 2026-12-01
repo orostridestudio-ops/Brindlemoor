@@ -120,6 +120,12 @@ namespace Gloomdelve
                 }
                 return;
             }
+            if (gearId == SongCrystal.ChestKey)
+            {
+                // the chest the singing crystals leave: their gift
+                SongCrystal.GiveFrom(World, pos);
+                return;
+            }
             if (gearId == Story.HeadChest)
             {
                 // the chest the old signs speak of: the head of the hammer

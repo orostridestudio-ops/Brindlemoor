@@ -114,7 +114,8 @@ namespace Gloomdelve
         protected override void Die(in DamageInfo d)
         {
             var run = RunSession.Current;
-            if (!brother && run != null)
+            // (only his killing is held against the player: a shopkeeper a trap or a beast killed shuts no shop on the mountain)
+            if (!brother && run != null && (angry || CausedByPlayer(d)))
             {
                 run.shopkeeperDead = true;
                 run.shopkeeperWanted = false;

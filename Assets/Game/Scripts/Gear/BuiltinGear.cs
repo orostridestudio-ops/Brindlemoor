@@ -15,9 +15,9 @@ namespace Gloomdelve
             if (run.bombs <= 0) { Sfx.Play("error", p.pos); return; }
             var prefab = p.World.config.prefabs.Get("bomb") as Bomb;
             if (prefab == null) return;
-            run.bombs--;
             var b = p.World.Spawn(prefab, p.HoldPos);
-            if (b == null) return;
+            if (b == null) return;          // (the level is full of things: no bomb came out, none is spent)
+            run.bombs--;
             b.Light(p, run.stats.blastRadiusBonus);
             if (fi.down && p.grounded)
             {
@@ -56,18 +56,20 @@ namespace Gloomdelve
                 int r = Mathf.FloorToInt(p.pos.y + 0.1f);
                 if (!g.IsSolid(c, r) && !g.IsSolid(c, r - 1) && !g.IsPlatformTop(c, r - 1))
                 {
-                    run.ropes--;
                     var rp = p.World.Spawn(prefab, new Vector2(c + 0.5f, r));
-                    rp?.DeployDown(c, r);
+                    if (rp == null) return;
+                    run.ropes--;
+                    rp.DeployDown(c, r);
                     return;
                 }
             }
             int cx = Mathf.FloorToInt(p.pos.x);
             int cy = Mathf.FloorToInt(p.pos.y + 0.5f);
             if (g.IsSolid(cx, cy)) { Sfx.Play("error", p.pos); return; }
-            run.ropes--;
             var up = p.World.Spawn(prefab, new Vector2(cx + 0.5f, p.pos.y + 0.4f));
-            up?.LaunchUp();
+            if (up == null) return;
+            run.ropes--;
+            up.LaunchUp();
             Sfx.Play("rope_throw", p.pos);
         }
     }

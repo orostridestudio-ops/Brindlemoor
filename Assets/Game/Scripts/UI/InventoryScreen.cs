@@ -42,6 +42,10 @@ namespace Gloomdelve
         public float slotSpacing = 150f;
         [Tooltip("Height of the grid's first row below the top of the panel: with the slots above it (WEAR), and without.")]
         public float gridYWear = -412f, gridYPlain = -236f;
+        [Tooltip("The lowest a row's middle may stand below the top of the panel: under it are the name and the description.")]
+        public float gridLowest = -628f;
+        // the columns the grid is laid out in now: more than 'columns', smaller cells, when the things would not fit in rows above the name
+        int shownCols = 7;
 
         public const int TabWear = 0, TabItems = 1, TabKeys = 2;
         /// <summary>The slots of the body, in the order they are shown; a charm fits twice.</summary>
@@ -179,7 +183,7 @@ namespace Gloomdelve
         /// <summary>One row down (+1) or up (-1), staying among the things (the tabs change with L1 / R1 only).</summary>
         public void MoveRow(int d)
         {
-            Move(d * Mathf.Max(1, columns));
+            Move(d * Mathf.Max(1, shownCols));
         }
 
         /// <summary>Confirm on the chosen thing: wear / take off, or take the item in hand.</summary>
@@ -255,7 +259,7 @@ namespace Gloomdelve
                     {
                         icon = sheet != null ? sheet.icon : null, under = "Hold", marked = false,
                         name = sheet != null ? sheet.displayName : "Map",
-                        desc = "Hold the map button (M, or L1 on a pad) to unfold it; let go to fold it away. It draws each level as you walk it. It is never lost.",
+                        desc = "Hold [map] to unfold it; let go to fold it away. It draws each level as you walk it. It is never lost.",
                     });
                 }
                 // the Mapmaker's lost letter: bought once, kept for good
@@ -404,7 +408,12 @@ namespace Gloomdelve
 
             // the things of this tab
             while (cells.Count < n) cells.Add(NewCell(grid));
+            // as many rows as fit above the name at full size; more things than that: more columns of smaller cells,
+            // the grid as wide as ever (it never runs down over the name and the description)
             int cols = Mathf.Max(1, columns);
+            float k = 1f, firstY = wear ? gridYWear : gridYPlain;
+            while (cols < columns * 2 && (Mathf.CeilToInt(n / (float)cols) - 1) * (spacing + 22f) * k > firstY - gridLowest) { cols++; k = columns / (float)cols; }
+            shownCols = cols;
             int rowLen = Mathf.Min(cols, Mathf.Max(1, n));
             for (int i = 0; i < cells.Count; i++)
             {
@@ -413,8 +422,8 @@ namespace Gloomdelve
                 if (i >= n) continue;
                 var e = entries[i];
                 bool on = !onTabs && i == sel;
-                c.rt.anchoredPosition = new Vector2((i % cols - (rowLen - 1) * 0.5f) * spacing, -(i / cols) * (spacing + 22f));
-                c.rt.localScale = Vector3.one * (on ? 1.12f : 1f);
+                c.rt.anchoredPosition = new Vector2((i % cols - (rowLen - 1) * 0.5f) * spacing * k, -(i / cols) * (spacing + 22f) * k);
+                c.rt.localScale = Vector3.one * (on ? 1.12f : 1f) * k;
                 c.frame.color = on ? (e.marked ? new Color(1f, 0.86f, 0.4f) : Color.white)
                                    : (e.marked ? new Color(0.8f, 0.62f, 0.26f) : new Color(0.45f, 0.42f, 0.5f, 0.9f));
                 c.icon.sprite = e.icon;

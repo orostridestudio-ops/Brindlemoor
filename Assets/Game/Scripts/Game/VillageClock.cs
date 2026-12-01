@@ -22,7 +22,15 @@ namespace Gloomdelve
         public static int testMinute;
 
         /// <summary>Minutes since midnight, by the player's clock (or the test's hour and minute).</summary>
-        public static int MinuteOfDay => testHour >= 0 ? (testHour % 24) * 60 + Mathf.Clamp(testMinute, 0, 59) : System.DateTime.Now.Hour * 60 + System.DateTime.Now.Minute;
+        public static int MinuteOfDay
+        {
+            get
+            {
+                if (testHour >= 0) return (testHour % 24) * 60 + Mathf.Clamp(testMinute, 0, 59);
+                var now = System.DateTime.Now;      // (read once: hour and minute from the same moment)
+                return now.Hour * 60 + now.Minute;
+            }
+        }
 
         /// <summary>From half past eleven at night to half past twelve: the hour the Midnight Guest (Demon) stands in the street.</summary>
         public static bool Midnight => IsMidnight(MinuteOfDay);

@@ -123,6 +123,9 @@ namespace Gloomdelve
         public bool JumpHeld { get; private set; }
         float slowTimer, slowAmount;
         int tintState;      // 0 normal, 1 frozen (blue), 2 dizzy (green)
+        static Color TintOf(int tint) => tint == 1 ? new Color(0.55f, 0.82f, 1f) : tint == 2 ? new Color(0.72f, 1f, 0.6f) : Color.white;
+        // (a hurt flash ends in the colour of the state the player is in: frozen stays blue)
+        protected override Color RestColor => TintOf(Frozen ? 1 : Confused ? 2 : 0);
 
         float whipTimer = -1f, whipCooldown, invuln, stunTimer, lookTimer, throwAnimTimer;
 
@@ -266,7 +269,7 @@ namespace Gloomdelve
             if (!stunned && !Dashing) HandleActions(fi);
             TickWhip(dt);
             UpdateHeld();
-            if (!godMode && !DashSafe) Contacts(fi, prevVy);
+            if (!godMode) Contacts(fi, prevVy, DashSafe);      // (in a dash only the Reaper still touches: TakeDamage)
             Pickups();
             Interactions(fi);
             Look(fi, dt);
@@ -595,7 +598,7 @@ namespace Gloomdelve
             return false;
         }
 
-        void Contacts(FrameInput fi, float prevVy)
+        void Contacts(FrameInput fi, float prevVy, bool dashSafe)
         {
             var me = Bounds;
             me.xMin += 0.06f; me.xMax -= 0.06f;
@@ -604,6 +607,7 @@ namespace Gloomdelve
             {
                 if (e.Dead || IsDead) continue;
                 var en = (Enemy)e;
+                if (dashSafe && en.ContactType != DamageType.Wraith) continue;      // a dash goes through all but the Reaper
                 bool falling = vel.y < 0f || prevVy < 0f;
                 bool above = prevPos.y >= e.pos.y + e.size.y * 0.45f;
                 if (en.IsStompable && falling && above && motor.mode == MotorMode.Normal)
@@ -825,13 +829,17 @@ namespace Gloomdelve
                 amount--;
                 Sfx.Play("metal_clank", pos, 0.5f, 1.2f);
             }
+            // (what is really lost: a blow of 3 on the last heart takes 1)
+            int lost = Mathf.Min(amount, Mathf.Max(0, Run.health));
             Run.health -= amount;
-            Run.damageTaken += amount;
+            Run.damageTaken += lost;
             Flash(0.25f);
             Fx.Blood(Center, BloodRed, 8);
             Fx.Shake(0.35f);
             Sfx.Play("hurt", pos);
-            if (GameDirector.Instance != null) GameDirector.Instance.OnPlayerHurt(d, amount, Describe(d, Run.health <= 0));
+            // a blow that kills, unless a Hearth Wisp worn turns the death away: then it is told as a hurt, not a death
+            bool fatal = Run.health <= 0 && (d.type == DamageType.Wraith || Run.stats.revive <= 0);
+            if (GameDirector.Instance != null) GameDirector.Instance.OnPlayerHurt(d, lost, Describe(d, fatal));
             // a Hearth Wisp worn: it gives its light, and the death is turned away once (the Reaper takes whom it takes)
             if (Run.health <= 0 && d.type != DamageType.Wraith && Run.stats.revive > 0 && Revive()) return true;
             if (Run.health <= 0)
@@ -1099,7 +1107,7 @@ namespace Gloomdelve
             if (sr != null && tintState != tint)
             {
                 tintState = tint;
-                sr.color = tint == 1 ? new Color(0.55f, 0.82f, 1f) : tint == 2 ? new Color(0.72f, 1f, 0.6f) : Color.white;
+                sr.color = TintOf(tint);
             }
             if (sr != null)
             {

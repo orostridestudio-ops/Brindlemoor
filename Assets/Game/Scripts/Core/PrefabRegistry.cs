@@ -18,15 +18,31 @@ namespace Gloomdelve
         public List<Entry> entries = new List<Entry>();
 
         Dictionary<string, Entity> map;
+        int mapOf = -1;         // how many entries the map was made from (an entry added in the Editor makes it again)
+        readonly object mapLock = new object();
 
+        /// <summary>
+        /// The prefab of an id. Also asked from the level generator's worker threads: the map is made whole under a lock
+        /// and only then put in place, so no thread ever reads one half made.
+        /// </summary>
         public Entity Get(string id)
         {
-            if (map == null || map.Count != entries.Count)
+            var m = map;
+            if (m == null || mapOf != entries.Count)
             {
-                map = new Dictionary<string, Entity>();
-                foreach (var e in entries) if (e != null && e.prefab != null && !string.IsNullOrEmpty(e.id)) map[e.id] = e.prefab;
+                lock (mapLock)
+                {
+                    m = map;
+                    if (m == null || mapOf != entries.Count)
+                    {
+                        var made = new Dictionary<string, Entity>();
+                        foreach (var e in entries) if (e != null && e.prefab != null && !string.IsNullOrEmpty(e.id)) made[e.id] = e.prefab;
+                        map = m = made;
+                        mapOf = entries.Count;
+                    }
+                }
             }
-            return id != null && map.TryGetValue(id, out var p) ? p : null;
+            return id != null && m.TryGetValue(id, out var p) ? p : null;
         }
     }
 }

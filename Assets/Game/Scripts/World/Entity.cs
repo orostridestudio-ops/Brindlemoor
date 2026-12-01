@@ -108,6 +108,9 @@ namespace Gloomdelve
 
         public void Flash(float t = 0.12f) { flashTimer = t; }
 
+        /// <summary>The colour it goes back to when a hurt flash ends (a thing tinted by its state - frozen, revealed - says so here).</summary>
+        protected virtual Color RestColor => baseColor;
+
         protected virtual void LateUpdate()
         {
             float alpha = Time.fixedDeltaTime > 0f ? Mathf.Clamp01((Time.time - Time.fixedTime) / Time.fixedDeltaTime) : 1f;
@@ -118,7 +121,7 @@ namespace Gloomdelve
                 if (flashTimer > 0f)
                 {
                     flashTimer -= Time.deltaTime;
-                    sr.color = flashTimer > 0f ? new Color(1f, 0.35f, 0.35f, baseColor.a) : baseColor;
+                    sr.color = flashTimer > 0f ? new Color(1f, 0.35f, 0.35f, baseColor.a) : RestColor;
                 }
             }
         }

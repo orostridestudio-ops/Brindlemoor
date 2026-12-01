@@ -81,7 +81,11 @@ namespace Gloomdelve
             Vector2 local = (Vector2)parent.InverseTransformPoint(t.position) - parent.rect.center;     // (from the middle of the panel: the box is anchored there, its pivot at its top left)
             bool left = local.x + t.rect.width * 0.5f + w > parent.rect.width * 0.5f - 20f;
             const float gap = 18f;
-            tip.anchoredPosition = new Vector2(left ? local.x - t.rect.width * 0.5f - gap - w : local.x + t.rect.width * 0.5f + gap, local.y + t.rect.height * 0.5f);
+            float top = local.y + t.rect.height * 0.5f;
+            // (a tall box by a tile low in the panel is lifted, so its foot stays inside the panel: it never covers BACK or runs off it)
+            float floor = -parent.rect.height * 0.5f + 20f;
+            if (top - h < floor) top = floor + h;
+            tip.anchoredPosition = new Vector2(left ? local.x - t.rect.width * 0.5f - gap - w : local.x + t.rect.width * 0.5f + gap, top);
             tip.gameObject.SetActive(true);
             tip.SetAsLastSibling();
         }

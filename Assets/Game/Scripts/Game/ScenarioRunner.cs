@@ -291,9 +291,12 @@ namespace Gloomdelve
             new Scenario { name = "doll shrine: carried, the two little dolls bring its room into the second level of an area; set in its niches they stay there for good and a heart is given for every run; the room is never there again and the kennel's chest stays empty",
                 map = m => { Set(m, 3, 1, 'S'); },
                 run = c => DollShrineCase(c) },
-            new Scenario { width = RoomsWidth, name = "song crystals: eight crystals hum a tune; played back on the ocarina, each lights green if its note was right, red if not; a wrong tune blinks and they turn blue again; the right one bursts them - a heart for good the first time, two gems after",
+            new Scenario { width = RoomsWidth, name = "song crystals: eight crystals hum a tune; played back on the ocarina, each lights green if its note was right, red if not; a wrong tune blinks and they turn blue again; the right one bursts them one by one and leaves a chest - a heart for good in it the first time, two gems after",
                 map = m => { Set(m, 3, 1, 'S'); },
                 run = c => SongCrystalCase(c) },
+            new Scenario { name = "ui stress: big numbers, every piece of equipment in the bag, every stall's longest wares, long seeds - no text runs out of its frame, over another or is cut short",
+                map = m => { Set(m, 3, 1, 'S'); },
+                run = c => UiStressCase(c) },
             new Scenario { name = "midnight: from half past eleven to half past twelve a demon stands in the village; he trades his mail for two hearts for good; worn, a blow does one less damage but always at least one; his hour over, he goes",
                 map = m => { Set(m, 3, 1, 'S'); },
                 run = c => DemonCase(c) },
@@ -5362,13 +5365,25 @@ namespace Gloomdelve
                 b.ArmNow();
                 var arm = b.Arm;
                 bool moved = false;
+                // as it comes down the arm swings on its root at the kraken: never apart from it, raised high at first
+                float rootX = b.pos.x + b.facing * (b.size.x * 0.5f - 0.2f), worstGap = 0f, highest = 0f; bool shotFall = false;
+                var armSr = arm != null ? arm.GetComponentInChildren<SpriteRenderer>() : null;
                 for (int i = 0; i < 120 && !(arm != null && arm.Lying); i++)
                 {
-                    yield return new WaitForFixedUpdate();
+                    yield return new WaitForFixedUpdate();      // (the arm's picture is as the last frame drew it)
+                    if (arm != null && arm.Falling && armSr != null)
+                    {
+                        // the root end of the picture (its bottom corner on the kraken's side), wherever the swing has turned it
+                        Vector2 rootEnd = armSr.transform.TransformPoint(new Vector3(-b.facing * arm.spriteLength * 0.5f, 0f, 0f));
+                        worstGap = Mathf.Max(worstGap, Vector2.Distance(rootEnd, new Vector2(rootX, arm.pos.y)));
+                        highest = Mathf.Max(highest, armSr.bounds.max.y - arm.pos.y);
+                        if (pass == 1 && !shotFall) { shotFall = true; ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "boss_kraken_swing.png")); }
+                    }
                     if (pass == 0 && !moved && arm != null && arm.Warning) { moved = true; c.Bot(Seq((32, F(x: 1)), (300, F()))); }
                     if (pass == 1 && i == 20) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "boss_kraken_shadow.png"));
                 }
                 yield return c.Frames(2);
+                c.Expect(highest > 2f && worstGap < 0.8f, $"the arm swings down from high on its root at the kraken, not dropped from the air apart from it (raised {highest:0.0}, root at most {worstGap:0.00} from the body)");
                 if (pass == 0)
                 {
                     c.Expect(arm != null && !arm.Struck, $"slipping behind it as its shadow falls clears the arm (player {c.p.pos.x - b.pos.x:0.0} from it)");
@@ -6436,6 +6451,80 @@ namespace Gloomdelve
             yield return c.Frames(10);
         }
 
+        /// <summary>The screens at their fullest: what UIOverlap finds on each is a fault (with a picture of it).</summary>
+        static IEnumerator UiStressCase(Ctx c)
+        {
+            c.p.godMode = true;
+            var run = c.run;
+            var cfg = c.dir.config;
+            Villagers.testRescued = new HashSet<string>();
+            Villagers.ResetTestState();
+            Villagers.GiveKey(Villagers.KeyPouch);
+            var faults = new List<string>();
+            IEnumerator Check(string screen)
+            {
+                yield return new WaitForSecondsRealtime(0.25f);          // (GlyphText and the layouts settle at the end of a frame)
+                var f = UIOverlap.Find();
+                foreach (var x in f) faults.Add(screen + ": " + x);
+                ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "ui_stress_" + screen + ".png"));
+                yield return new WaitForSecondsRealtime(0.15f);
+            }
+            // the HUD with seven figures of gold
+            run.gold = 9999999;
+            yield return new WaitForSecondsRealtime(1.5f);      // (the shown sum counts up to it)
+            yield return Check("hud_gold");
+            // the bag: every piece of equipment the shop has, worn where it can be, and every item
+            if (cfg.shop != null)
+                foreach (var o in cfg.shop.offers)
+                    if (o != null && o.isUpgrade && !run.HasUpgrade(o.id)) { run.AddUpgrade(o); run.Wear(o.id); }
+            if (cfg.equipment != null) foreach (var g in cfg.equipment) if (g != null && !run.gear.Contains(g.id)) run.gear.Add(g.id);
+            var inv = c.dir.inventory;
+            if (inv != null)
+            {
+                inv.Open();
+                yield return Check("bag_wear");
+                inv.SetTab(InventoryScreen.TabItems);
+                yield return Check("bag_items");
+                inv.SetTab(InventoryScreen.TabKeys);
+                yield return Check("bag_keys");
+                inv.Close();
+            }
+            // every stall, its blueprints too, with nothing known yet
+            var shop = c.dir.villageShop;
+            if (shop != null)
+            {
+                Villagers.AddEmbers(50);
+                foreach (var who in Villagers.All)
+                {
+                    shop.Open(who.name, who.homeLine, VillageShopPanel.WaresOf(who, cfg, run));
+                    yield return Check("stall_" + who.id);
+                    shop.Close();
+                }
+            }
+            // the pause screen with the longest seeds there are
+            int seed0 = run.seed;
+            run.seed = int.MinValue;
+            c.dir.SetPaused(true);
+            yield return Check("pause");
+            c.dir.SetPaused(false);
+            run.seed = seed0;
+            // the end of a run, lost and won, with seven figures of gold
+            var results = c.dir.results;
+            if (results != null)
+            {
+                run.kills = 9999;
+                results.ShowRunEnd(run, false, "A new record!", run.stageIndex);
+                yield return Check("results_died");
+                results.ShowRunEnd(run, true, "A new record!", run.stageIndex);
+                yield return Check("results_won");
+                results.root.SetActive(false);
+            }
+            Time.timeScale = 1f;
+            System.IO.File.WriteAllText(System.IO.Path.Combine(OutDir, "ui_stress.txt"), faults.Count == 0 ? "clean" : string.Join("\n", faults));
+            c.Expect(faults.Count == 0, faults.Count == 0 ? "every screen at its fullest is laid out cleanly"
+                : $"{faults.Count} layout fault(s), the first: {faults[0]} (all in ui_stress.txt)");
+        }
+
         static IEnumerator SongCrystalCase(Ctx c)
         {
             Villagers.testRescued = new HashSet<string>();
@@ -6500,11 +6589,35 @@ namespace Gloomdelve
             // the right tune: they burst, and the first time give a heart for good
             int max0 = c.run.maxHealth;
             yield return Play(lead, tune);
-            for (int i = 0; i < 100 && !lead.Dead; i++) yield return new WaitForSecondsRealtime(0.05f);
+            // they burst one by one: there is a moment with some gone and some still standing
+            int mostPartly = 0;
+            for (int i = 0; i < 200 && !lead.Dead; i++)
+            {
+                int hidden = 0; foreach (var s in row) { var r = s.GetComponentInChildren<SpriteRenderer>(); if (r != null && !r.enabled) hidden++; }
+                if (hidden > 0 && hidden < row.Count) mostPartly = Mathf.Max(mostPartly, hidden);
+                if (hidden == 4) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "song_bursting.png"));
+                yield return new WaitForSecondsRealtime(0.05f);
+            }
+            c.Expect(mostPartly >= 3, $"all right: they burst one after the next, not all at once (seen {mostPartly} of 8 gone while others still stood)");
+            yield return c.Frames(2);
+            Chest SongChest()
+            {
+                foreach (var e in c.world.EntitiesAndNew) if (e is Chest ch && !ch.Dead && !ch.Opened && ch.gearId == SongCrystal.ChestKey) return ch;      // (a shut one: the one opened before stays there, open)
+                return null;
+            }
+            int Hearts() { int n = 0; foreach (var e in c.world.EntitiesAndNew) if (e is Pickup pk && !pk.Dead && pk.resource == Res.MaxHealth) n++; return n; }
+            var songChest = SongChest();
+            c.Expect(lead.Dead && songChest != null && !songChest.Opened && Hearts() == 0 && Mathf.Abs(songChest.pos.x - (row[0].pos.x + row[7].pos.x) * 0.5f) < 1f,
+                "when the last has burst a chest stands where the row was, shut, and nothing has come out yet");
+            ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "song_chest.png"));
+            c.Teleport(songChest != null ? songChest.pos.x + 3f : c.p.pos.x, 1f);       // (away from it, so what comes out is seen before it is picked up)
+            yield return c.Frames(4);
+            if (songChest != null) songChest.Interact(c.p);
+            yield return c.Frames(2);
             Pickup heart = null;
             foreach (var e in c.world.EntitiesAndNew) if (e is Pickup pk && !pk.Dead && pk.resource == Res.MaxHealth) heart = pk;
-            c.Expect(lead.Dead && ((heart != null && heart.lastingKey == Villagers.KeyCrystalHeart) || Villagers.HasKey(Villagers.KeyCrystalHeart)),
-                "all right: they burst, and a heart falls out (where the player stands, it is picked up at once)");
+            c.Expect(songChest != null && songChest.Opened && heart != null && heart.lastingKey == Villagers.KeyCrystalHeart,
+                "opened, the chest gives the heart that stays for good");
             if (heart != null)
             {
                 yield return new WaitForSecondsRealtime(0.6f);
@@ -6521,7 +6634,13 @@ namespace Gloomdelve
             {
                 int gems0 = 0; foreach (var e in c.world.Entities) if (e is Pickup pk && !pk.Dead && pk.ItemId == "gem") gems0++;
                 yield return Play(lead2, lead2.Tune);
-                for (int i = 0; i < 100 && !lead2.Dead; i++) yield return new WaitForSecondsRealtime(0.05f);
+                for (int i = 0; i < 200 && !lead2.Dead; i++) yield return new WaitForSecondsRealtime(0.05f);
+                yield return c.Frames(2);
+                var chest2 = SongChest();
+                c.Expect(chest2 != null && chest2 != songChest, "played right again: again a chest where the row was");
+                c.Teleport(chest2 != null ? chest2.pos.x + 3f : c.p.pos.x, 1f);
+                yield return c.Frames(4);
+                if (chest2 != null) chest2.Interact(c.p);
                 yield return c.Frames(4);
                 int gems = 0, heartsNow = 0;
                 foreach (var e in c.world.EntitiesAndNew) { if (e is Pickup pk && !pk.Dead && pk.ItemId == "gem") gems++; if (e is Pickup ph && !ph.Dead && ph.resource == Res.MaxHealth) heartsNow++; }

@@ -4,7 +4,7 @@ namespace Gloomdelve
 {
     /// <summary>
     /// The Kraken's arm brought down on the floor. First only its shadow lies on the floor where it will fall (the
-    /// warning), then it slams down - crushing whatever stands under it, however high it jumps - and lies there a
+    /// warning), then it swings down on its root at the Kraken and slams - crushing whatever stands under it, however high it jumps - and lies there a
     /// moment: a blow on it is a blow on the Kraken. Then it is drawn back. Spawn it with its middle on the floor and
     /// call Arm(owner, dir, warn).
     /// Or the arm lashes out low along the floor from the Kraken (Lash): it shoots out its whole length in a blink,
@@ -17,6 +17,7 @@ namespace Gloomdelve
         [Tooltip("Lying on the floor: the opening.")] public float lieTime = 1.4f;
         public float pullTime = 0.3f;
         [Tooltip("How high above the floor its fall reaches (a jump does not clear it).")] public float crushHeight = 2.6f;
+        [Tooltip("How high the arm is raised (degrees from the floor) as its fall begins: it swings down from there on its root at the Kraken.")] public float raisedAngle = 75f;
         [Tooltip("Length of the arm in its picture (tiles): a shorter arm (a wall in the way) is drawn shorter.")] public float spriteLength = 5.5f;
         [Header("Lash")]
         [Tooltip("A lash shoots out its whole length in this long.")] public float lashTime = 0.16f;
@@ -33,6 +34,8 @@ namespace Gloomdelve
 
         public bool Warning => phase == Phase.Warn;
         public bool Lying => phase == Phase.Lie;
+        /// <summary>Swinging down on its root (tests).</summary>
+        public bool Falling => phase == Phase.Fall;
         public bool Lashing => phase == Phase.Lash || phase == Phase.LashHold;
         /// <summary>It came down on the player (tests).</summary>
         public bool Struck => struck;
@@ -129,12 +132,21 @@ namespace Gloomdelve
         {
             base.LateUpdate();
             if (sr == null) return;
+            sr.transform.localRotation = Quaternion.identity;
             switch (phase)
             {
                 case Phase.Fall:
-                    sr.transform.localPosition = new Vector3(0f, 3f * Mathf.Clamp01(timer / fallTime), 0f);
+                {
+                    // swung down on its root, which stays where the arm meets the Kraken (it does not drop from the air
+                    // apart from it): raised high at first, faster and faster down to the floor
+                    float fall = Mathf.Clamp01(timer / fallTime);
+                    float a = raisedAngle * fall * fall * Mathf.Deg2Rad;
+                    float half = size.x * 0.5f;
                     sr.transform.localScale = new Vector3(Stretch, 1f, 1f);
+                    sr.transform.localRotation = Quaternion.Euler(0f, 0f, dir * a * Mathf.Rad2Deg);
+                    sr.transform.localPosition = new Vector3(dir * (half * Mathf.Cos(a) - half), half * Mathf.Sin(a), 0f);
                     break;
+                }
                 case Phase.Lash:
                 {
                     // shooting out from its root: only the part that is out is drawn
@@ -149,7 +161,8 @@ namespace Gloomdelve
                 case Phase.Pull:
                     // drawn back towards the Kraken, thinning
                     float k = 1f - Mathf.Clamp01(timer / pullTime);
-                    sr.transform.localPosition = new Vector3(-dir * size.x * 0.5f * k, 0f, 0f);
+                    // (its root end stays at the Kraken while it shortens)
+                    sr.transform.localPosition = new Vector3(-dir * size.x * 0.4f * k, 0f, 0f);
                     sr.transform.localScale = new Vector3(Stretch * (1f - k * 0.8f), 1f - k * 0.3f, 1f);
                     break;
                 default:

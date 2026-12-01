@@ -227,7 +227,7 @@ namespace Gloomdelve
         {
             EnsureLoaded();
             if (i < 0 || i >= SlotCount) return;
-            try { if (File.Exists(SlotPath(i))) File.Delete(SlotPath(i)); }
+            try { if (File.Exists(SlotPath(i))) File.Delete(SlotPath(i)); if (File.Exists(SlotPath(i) + ".bak")) File.Delete(SlotPath(i) + ".bak"); }
             catch (Exception e) { Debug.LogWarning($"[Save] Could not erase slot {i + 1}: {e.Message}"); }
             if (i == Slot) slotRecords = NewSave();
         }
@@ -400,22 +400,46 @@ namespace Gloomdelve
             return true;
         }
 
+        /// <summary>
+        /// A file read back (null: there is none). A file that is there but cannot be read - cut off by a crash or a
+        /// power cut while it was written - is not taken for an empty one: the copy kept from the write before
+        /// (.bak) is read instead, and the broken file is kept aside (.corrupt) rather than written over.
+        /// </summary>
         static T Load<T>(string path) where T : class
+        {
+            if (!File.Exists(path)) return null;
+            var r = Parse<T>(path);
+            if (r != null) return r;
+            var bak = Parse<T>(path + ".bak");
+            try { File.Copy(path, path + ".corrupt", true); } catch (Exception e) { Debug.LogWarning($"[Save] Could not keep {path} aside: {e.Message}"); }
+            if (bak != null) Debug.LogWarning($"[Save] {path} could not be read: the copy from the save before is used");
+            return bak;
+        }
+
+        static T Parse<T>(string path) where T : class
         {
             try
             {
-                if (File.Exists(path)) return JsonUtility.FromJson<T>(File.ReadAllText(path));
+                if (!File.Exists(path)) return null;
+                string text = File.ReadAllText(path);
+                if (string.IsNullOrWhiteSpace(text)) return null;
+                return JsonUtility.FromJson<T>(text);
             }
             catch (Exception e) { Debug.LogWarning($"[Save] Could not read {path}: {e.Message}"); }
             return null;
         }
 
+        /// <summary>Written whole or not at all: into a file beside it first, which then takes its place (the old one kept as .bak).</summary>
         static void Write(string path, object o)
         {
             try
             {
                 Directory.CreateDirectory(Dir);
-                File.WriteAllText(path, JsonUtility.ToJson(o, true));
+                string tmp = path + ".tmp";
+                File.WriteAllText(tmp, JsonUtility.ToJson(o, true));
+                if (!File.Exists(path)) { File.Move(tmp, path); return; }
+                try { File.Replace(tmp, path, path + ".bak", true); }
+                catch (IOException) { File.Copy(path, path + ".bak", true); File.Copy(tmp, path, true); File.Delete(tmp); }      // (a drive that cannot swap files)
             }
             catch (Exception e) { Debug.LogWarning($"[Save] Could not write {path}: {e.Message}"); }
         }

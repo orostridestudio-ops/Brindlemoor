@@ -30,10 +30,14 @@ namespace Gloomdelve
         }
 
         /// <summary>The hammer lands: everything in front of the player takes the blow, and the Sunstone, if it is there, breaks.</summary>
-        public static void Strike(PlayerController p)
+        public static void Strike(PlayerController p) => Strike(p, p != null ? p.facing : 1);
+
+        /// <summary>The blow lands on the side the hammer was swung to (turned round during the wind-up, it still lands where it is seen).</summary>
+        public static void Strike(PlayerController p, int facing)
         {
             if (p == null || p.World == null || p.IsDead) return;
-            var hit = p.facing > 0 ? new Rect(p.pos.x, p.pos.y - 0.1f, Reach, 1.7f) : new Rect(p.pos.x - Reach, p.pos.y - 0.1f, Reach, 1.7f);
+            facing = facing >= 0 ? 1 : -1;
+            var hit = facing > 0 ? new Rect(p.pos.x, p.pos.y - 0.1f, Reach, 1.7f) : new Rect(p.pos.x - Reach, p.pos.y - 0.1f, Reach, 1.7f);
             p.World.Query(hit, tmp);
             Treasure stone = p.held is Treasure carried && carried.isHeartstone ? carried : null;
             foreach (var e in tmp)
@@ -41,10 +45,10 @@ namespace Gloomdelve
                 if (e == null || e == p || e.Dead) continue;
                 if (e is Treasure t && t.isHeartstone) { stone = t; continue; }
                 if (e == p.held || e is Pickup || e is Door || e is ShopItem || e is Sign) continue;
-                e.OnWhipped(p, Damage, p.facing);
+                e.OnWhipped(p, Damage, facing);
                 Fx.Sparks(e.Center, new Color(1f, 0.85f, 0.5f), 6, 4f);
             }
-            var front = new Vector2(p.pos.x + p.facing * 1.05f, p.pos.y + 0.05f);
+            var front = new Vector2(p.pos.x + facing * 1.05f, p.pos.y + 0.05f);
             Fx.Dust(front, 8);
             Fx.Sparks(front, new Color(0.7f, 0.95f, 1f), 8, 5f);
             LevelLighting.Flash(front, new Color(0.7f, 0.95f, 1f), 3.2f, 1.4f, 0.22f);
@@ -98,7 +102,7 @@ namespace Gloomdelve
             t += Time.deltaTime;
             float k = Mathf.Clamp01(t / HammerGear.WindUp);
             Place(k * k);
-            if (!struck && t >= HammerGear.WindUp) { struck = true; HammerGear.Strike(p); }
+            if (!struck && t >= HammerGear.WindUp) { struck = true; HammerGear.Strike(p, facing); }
             if (t >= HammerGear.WindUp + Stay) Destroy(gameObject);
         }
     }

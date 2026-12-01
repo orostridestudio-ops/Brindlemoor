@@ -3576,7 +3576,7 @@ namespace Gloomdelve.EditorTools
                     vs.icons[i].rectTransform.pivot = new Vector2(0.5f, 0.5f);
                     vs.icons[i].preserveAspect = true;
                     vs.names[i] = UIBuilder.Label(wareRow.transform, "Name", "", 28, Color.white, TextAnchor.MiddleLeft, new Vector2(0f, 0.5f), new Vector2(102, 17), new Vector2(480, 38));
-                    vs.descs[i] = UIBuilder.Label(wareRow.transform, "Desc", "", 20, new Color(1f, 1f, 1f, 0.75f), TextAnchor.MiddleLeft, new Vector2(0f, 0.5f), new Vector2(102, -19), new Vector2(560, 30), false);       // (it stops well short of the price, which stands in the middle of the row: "Bag full" and the like need room)
+                    vs.descs[i] = UIBuilder.Label(wareRow.transform, "Desc", "", 20, new Color(1f, 1f, 1f, 0.75f), TextAnchor.MiddleLeft, new Vector2(0f, 0.5f), new Vector2(102, VillageShopPanel.DescY), new Vector2(560, VillageShopPanel.DescHeight), false);       // (it stops well short of the price, which stands in the middle of the row: "Bag full" and the like need room)
                     vs.prices[i] = UIBuilder.Label(wareRow.transform, "Price", "", 28, ember, TextAnchor.MiddleRight, new Vector2(1f, 0.5f), new Vector2(-24, 0), new Vector2(200, 40), false);
                 }
                 vs.note = UIBuilder.Label(vp, "Note", "", 22, Color.white, TextAnchor.MiddleCenter, new Vector2(0.5f, 0f), new Vector2(0, 110), new Vector2(880, 34), false);

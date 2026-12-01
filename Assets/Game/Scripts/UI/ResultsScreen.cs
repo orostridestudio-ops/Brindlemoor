@@ -211,7 +211,8 @@ namespace Gloomdelve
         {
             if (!root.activeSelf) return;
             var kb = Keyboard.current;
-            if (kb != null && Time.unscaledTime - shownAt > 0.5f && kb.rKey.wasPressedThisFrame) NewRun();
+            // (R is the quick way to the button that is there: after a won run there is none - the way on is the ending)
+            if (kb != null && Time.unscaledTime - shownAt > 0.5f && kb.rKey.wasPressedThisFrame && newRunButton != null && newRunButton.gameObject.activeInHierarchy) NewRun();
         }
     }
 }

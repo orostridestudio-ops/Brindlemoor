@@ -383,7 +383,7 @@ namespace Gloomdelve
                 for (int y = 0; y < ry; y++)
                     for (int x = 0; x < rx; x++)
                     {
-                        if (kinds[x, y] != RoomKind.Side) continue;
+                        if (kinds[x, y] != RoomKind.Side || types[x, y] != 0) continue;      // (not a room of a false drop's shaft: the shop's ceiling would close it)
                         if (x + 1 < rx && onPath[x + 1, y]) cand.Add((new Vector2Int(x, y), 1));
                         if (x - 1 >= 0 && onPath[x - 1, y]) cand.Add((new Vector2Int(x, y), -1));
                     }
@@ -405,7 +405,9 @@ namespace Gloomdelve
             var sides = new List<Vector2Int>();
             for (int y = 0; y < ry; y++)
                 for (int x = 0; x < rx; x++)
-                    if (kinds[x, y] == RoomKind.Side) sides.Add(new Vector2Int(x, y));
+                    // (a closed side room only: the rooms of a false drop's shaft are open above or below, and a special
+                    // room's template is closed all round - put there it would be sealed in the rock, and the shaft cut)
+                    if (kinds[x, y] == RoomKind.Side && types[x, y] == 0) sides.Add(new Vector2Int(x, y));
             // the run's caged villager: in a side room, found only by those who leave the path (it gets first pick
             // of the side rooms so the one level that should have it always does)
             if (req.captive && sides.Count > 0)

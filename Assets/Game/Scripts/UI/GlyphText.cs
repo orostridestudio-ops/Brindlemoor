@@ -41,6 +41,32 @@ namespace Gloomdelve
 
         void Awake() { text = GetComponent<TMP_Text>(); }
 
+        /// <summary>What a script last wrote on this text, its tokens as written (the text itself holds the buttons' blanks).</summary>
+        public static string Raw(TMP_Text t)
+        {
+            var g = t != null ? t.GetComponent<GlyphText>() : null;
+            return g != null && g.set != null && g.raw != null && t.text == g.shown ? g.raw : t != null ? t.text : null;
+        }
+
+        /// <summary>
+        /// Writes on a text and turns its tokens into buttons at once (not at the end of the frame), so what is measured
+        /// right after - preferredWidth, GetPreferredValues - is the text as drawn, buttons and all, and not "[use]".
+        /// </summary>
+        public static void Write(TMP_Text t, string value)
+        {
+            if (t == null) return;
+            var g = t.GetComponent<GlyphText>();
+            if (g == null || g.set == null || !g.isActiveAndEnabled) { if (t.text != value) t.text = value; return; }
+            if (g.text == null) g.text = t;
+            if (value == g.raw && t.text == g.shown) return;
+            g.raw = value;
+            t.text = value;
+            g.device = g.keyboardOnly ? 0 : g.gamepadOnly ? Mathf.Max(1, InputDeviceTracker.Kind) : InputDeviceTracker.Kind;
+            g.keysVersion = KeyBindings.Version;
+            g.Rebuild();
+            t.ForceMeshUpdate();
+        }
+
         void LateUpdate()
         {
             if (set == null || text == null) return;
