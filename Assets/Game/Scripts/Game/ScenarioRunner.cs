@@ -6539,8 +6539,16 @@ namespace Gloomdelve
             {
                 run.kills = 9999;
                 results.ShowRunEnd(run, false, "A new record!", run.stageIndex);
+                // it comes up smoothly: faint and small at first, whole once it has come up
+                var fadeIn = results.root.GetComponent<CanvasGroup>();
+                var panelUp = results.root.transform.Find("Panel");
+                float a0 = fadeIn != null ? fadeIn.alpha : 1f, s0 = panelUp != null ? panelUp.localScale.x : 1f;
+                for (int i = 0; i < 60 && results.Appearing; i++) yield return new WaitForSecondsRealtime(0.05f);
                 yield return Check("results_died");
+                c.Expect(a0 < 0.5f && s0 < 0.97f && fadeIn != null && fadeIn.alpha > 0.99f && panelUp != null && Mathf.Abs(panelUp.localScale.x - 1f) < 0.01f,
+                    $"the end of a run comes up smoothly - fading in as it grows into place - and then stands whole (alpha {a0:0.00} -> {(fadeIn != null ? fadeIn.alpha : -1):0.00}, size {s0:0.00} -> {(panelUp != null ? panelUp.localScale.x : -1):0.00})");
                 results.ShowRunEnd(run, true, "A new record!", run.stageIndex);
+                for (int i = 0; i < 60 && results.Appearing; i++) yield return new WaitForSecondsRealtime(0.05f);
                 yield return Check("results_won");
                 results.root.SetActive(false);
             }
@@ -8298,8 +8306,8 @@ namespace Gloomdelve
             c.Expect(b.Stucks == 1 && b.Exposed && b.Doing == EclipseKing.Act.Stuck, $"its charge ends with the horns in the wall and its chest open ({b.Doing})");
             ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "boss_eclipseking_stuck.png"));
             int bh = b.health;
-            b.TakeDamage(new DamageInfo(1, DamageType.Whip, c.p, Vector2.zero, "test"));
-            c.Expect(bh - b.health == 2, $"a blow on the open chest counts double ({bh - b.health})");
+            b.TakeDamage(new DamageInfo(2, DamageType.Whip, c.p, Vector2.zero, "test"));      // (the blade of the Tempered Blade: 2)
+            c.Expect(bh - b.health == 4, $"a blow on the open chest counts double - a blow of 2 takes 4, past the cap of {b.maxHitDamage} on one blow ({bh - b.health})");
             yield return Settle();
             yield return c.Frames(20);
             bh = b.health;

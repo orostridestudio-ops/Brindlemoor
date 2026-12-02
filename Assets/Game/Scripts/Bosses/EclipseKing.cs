@@ -873,7 +873,7 @@ namespace Gloomdelve
             if (own && Exposed && !Dead)
             {
                 Fx.Sparks(Chest, Gold, 10, 5f);
-                return base.TakeDamage(new DamageInfo(d.amount * 2, d.type, d.source, d.knockback, d.cause));
+                return TakeHit(d, 2);       // (doubled past the cap: Boss.TakeHit)
             }
             return base.TakeDamage(d);
         }

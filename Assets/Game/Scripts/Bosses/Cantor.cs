@@ -121,7 +121,7 @@ namespace Gloomdelve
         {
             bool player = d.type == DamageType.Whip || d.type == DamageType.Stomp || d.type == DamageType.Thrown;
             if (state == State.Sing && player)
-                return base.TakeDamage(new DamageInfo(d.amount * 2, d.type, d.source, d.knockback, d.cause));
+                return TakeHit(d, 2);       // (doubled past the cap: Boss.TakeHit)
             return base.TakeDamage(d);
         }
 

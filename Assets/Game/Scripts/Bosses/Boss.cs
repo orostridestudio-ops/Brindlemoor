@@ -226,11 +226,18 @@ namespace Gloomdelve
         /// (An ordinary enemy takes traps the way the player does; a boss
         /// is not killed by the room it stands in.)
         /// </summary>
-        public override bool TakeDamage(in DamageInfo d)
+        public override bool TakeDamage(in DamageInfo d) => TakeHit(d, 1);
+
+        /// <summary>
+        /// A blow, counted 'times' over: a weak spot laid open (Eclipse King's chest, the Cantor singing) doubles the
+        /// player's blow after it is held to maxHitDamage - so the opening is worth twice the blow even with the
+        /// stronger blade, not cut back to the cap.
+        /// </summary>
+        protected bool TakeHit(in DamageInfo d, int times)
         {
             if (Dead) return false;
             if (FromPlayer(d.type))
-                return base.TakeDamage(new DamageInfo(Mathf.Min(d.amount, maxHitDamage), d.type, d.source, Vector2.zero, d.cause));
+                return base.TakeDamage(new DamageInfo(Mathf.Min(d.amount, maxHitDamage) * Mathf.Max(1, times), d.type, d.source, Vector2.zero, d.cause));
             if (d.type != DamageType.Explosion)
             {
                 if (TrapProof || trapGuard > 0f) return false;

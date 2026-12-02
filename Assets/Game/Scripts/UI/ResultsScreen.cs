@@ -27,6 +27,67 @@ namespace Gloomdelve
         float shownAt;
         public bool Showing => root != null && root.activeSelf;
 
+        // ---- coming up: the dark behind fades in, the panel rises into place as it grows to its size, and the four
+        // tiles come up one after the next (on the real clock: the game may be standing still)
+        const float FadeTime = 0.3f, PanelTime = 0.42f, TileStart = 0.22f, TileStep = 0.08f, TileTime = 0.26f;
+        CanvasGroup fade;
+        RectTransform panel;
+        Vector2 panelAt;
+        bool laidOut;
+        /// <summary>Still coming up (tests): the buttons answer once it has.</summary>
+        public bool Appearing => Showing && Time.unscaledTime - shownAt < AppearTime;
+        public static float AppearTime => Mathf.Max(PanelTime, TileStart + 3 * TileStep + TileTime);
+
+        void Appear()
+        {
+            shownAt = Time.unscaledTime;
+            if (!laidOut)
+            {
+                laidOut = true;
+                fade = root.GetComponent<CanvasGroup>(); if (fade == null) fade = root.AddComponent<CanvasGroup>();
+                var p = root.transform.Find("Panel");
+                panel = p != null ? (RectTransform)p : null;
+                if (panel != null) panelAt = panel.anchoredPosition;
+            }
+            Animate(0f);
+        }
+
+        static float EaseOut(float t) { t = Mathf.Clamp01(t); return 1f - (1f - t) * (1f - t) * (1f - t); }
+        /// <summary>Overshoots a little before it settles (the panel's growth).</summary>
+        static float EaseBack(float t) { t = Mathf.Clamp01(t); const float c = 1.4f; float u = t - 1f; return 1f + (c + 1f) * u * u * u + c * u * u; }
+
+        void Animate(float t)
+        {
+            if (fade != null)
+            {
+                fade.alpha = EaseOut(t / FadeTime);
+                bool ready = t >= PanelTime * 0.8f;          // (no stray press lands on a button while it is still coming up)
+                fade.interactable = ready; fade.blocksRaycasts = true;
+            }
+            if (panel != null)
+            {
+                float k = EaseBack(t / PanelTime);
+                panel.localScale = Vector3.one * Mathf.LerpUnclamped(0.9f, 1f, k);
+                panel.anchoredPosition = panelAt + new Vector2(0f, Mathf.LerpUnclamped(-40f, 0f, EaseOut(t / PanelTime)));
+            }
+            if (statsRoot != null && statsRoot.activeSelf)
+                for (int i = 0; i < statsRoot.transform.childCount; i++)
+                {
+                    var tile = statsRoot.transform.GetChild(i);
+                    float u = (t - TileStart - i * TileStep) / TileTime;
+                    var g = tile.GetComponent<CanvasGroup>(); if (g == null) g = tile.gameObject.AddComponent<CanvasGroup>();
+                    g.alpha = EaseOut(u);
+                    tile.localScale = Vector3.one * Mathf.LerpUnclamped(0.85f, 1f, EaseBack(u));
+                }
+        }
+
+        void LateUpdate()
+        {
+            if (!Showing || fade == null) return;
+            float t = Time.unscaledTime - shownAt;
+            if (t <= AppearTime + 0.05f) Animate(t);
+        }
+
         void Awake()
         {
             root.SetActive(false);
@@ -51,7 +112,7 @@ namespace Gloomdelve
         {
             tutorialMode = false;
             root.SetActive(true);
-            shownAt = Time.unscaledTime;
+            Appear();
             ShowRule(true);
             title.text = victory ? "VICTORY!" : "YOU DIED";
             title.color = victory ? new Color(1f, 0.85f, 0.3f) : new Color(1f, 0.35f, 0.35f);
@@ -121,7 +182,7 @@ namespace Gloomdelve
         {
             tutorialMode = false;
             root.SetActive(true);
-            shownAt = Time.unscaledTime;
+            Appear();
             bool flawless = run.damageTaken == 0;
             ShowRule(true);
             title.text = "BOSS DEFEATED";
@@ -186,7 +247,7 @@ namespace Gloomdelve
         {
             tutorialMode = true;
             root.SetActive(true);
-            shownAt = Time.unscaledTime;
+            Appear();
             ShowRule(false);        // the text block of this screen sits where the rule is drawn
             title.text = "TUTORIAL COMPLETE";
             title.color = new Color(0.6f, 1f, 0.6f);
