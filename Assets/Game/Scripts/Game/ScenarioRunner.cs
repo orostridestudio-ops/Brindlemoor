@@ -6533,6 +6533,20 @@ namespace Gloomdelve
             yield return Check("pause");
             c.dir.SetPaused(false);
             run.seed = seed0;
+            // the card between levels: it comes up smoothly too - faint at first, its lines rising into place - then stands whole
+            var tr = c.dir.transition;
+            if (tr != null && c.dir.Stage != null)
+            {
+                tr.Show(c.dir.Stage, run, 123456, 99f, null);
+                var trFade = tr.root.GetComponent<CanvasGroup>();
+                float ta0 = trFade != null ? trFade.alpha : 1f;
+                for (int i = 0; i < 60 && tr.Appearing; i++) yield return new WaitForSecondsRealtime(0.05f);
+                yield return Check("level_complete");
+                var titleFade = tr.title.GetComponent<CanvasGroup>();
+                c.Expect(ta0 < 0.5f && trFade != null && trFade.alpha > 0.99f && titleFade != null && titleFade.alpha > 0.99f,
+                    $"the level-complete card fades in and then stands whole (alpha {ta0:0.00} -> {(trFade != null ? trFade.alpha : -1):0.00})");
+                tr.root.SetActive(false);
+            }
             // the end of a run, lost and won, with seven figures of gold
             var results = c.dir.results;
             if (results != null)
@@ -6553,6 +6567,10 @@ namespace Gloomdelve
                 results.root.SetActive(false);
             }
             Time.timeScale = 1f;
+            // (the villagers' test state is put back, as every scenario that sets it does: the next one starts clean)
+            run.gold = 0; run.kills = 0;
+            Villagers.ResetTestState();
+            Villagers.testRescued = null;
             System.IO.File.WriteAllText(System.IO.Path.Combine(OutDir, "ui_stress.txt"), faults.Count == 0 ? "clean" : string.Join("\n", faults));
             c.Expect(faults.Count == 0, faults.Count == 0 ? "every screen at its fullest is laid out cleanly"
                 : $"{faults.Count} layout fault(s), the first: {faults[0]} (all in ui_stress.txt)");
