@@ -6469,6 +6469,18 @@ namespace Gloomdelve
                 ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "ui_stress_" + screen + ".png"));
                 yield return new WaitForSecondsRealtime(0.15f);
             }
+            // a card that waits for its button (as in play: "[jump] continue" at its foot), its words on two lines and more
+            {
+                var hud = c.dir.hud;
+                HUD.cardWaitsForTests = true;
+                hud.Gain("stress_card", "Lasting Heart", null, 1, "The two little dolls stay in the shrine, hand in hand. One more heart - in this climb and in every one after it. It is yours for good.", true);
+                for (int i = 0; i < 60 && !hud.CardModal; i++) yield return new WaitForSecondsRealtime(0.05f);
+                yield return new WaitForSecondsRealtime(0.4f);
+                yield return Check("card_waiting");
+                HUD.cardWaitsForTests = false;
+                for (int i = 0; i < 60 && hud.CardUp; i++) { hud.DismissCard(); yield return new WaitForSecondsRealtime(0.05f); }
+                Time.timeScale = 1f;
+            }
             // the HUD with seven figures of gold
             run.gold = 9999999;
             yield return new WaitForSecondsRealtime(1.5f);      // (the shown sum counts up to it)

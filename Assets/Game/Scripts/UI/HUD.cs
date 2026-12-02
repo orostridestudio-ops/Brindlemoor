@@ -55,6 +55,10 @@ namespace Gloomdelve
         public RectTransform cardRoot;
         public Image cardIcon;
         public TMPro.TMP_Text cardName, cardCount, cardText;
+        /// <summary>The row at the foot of a card kept for its "[jump] continue" (none when it goes by itself).</summary>
+        public static float CardFoot(bool waits) => waits ? 40f : 0f;
+        /// <summary>Tests: a card waits for its button as in play (its "continue" shown), so its layout can be looked at.</summary>
+        public static bool cardWaitsForTests;
         [Tooltip("\"press to go on\" at the foot of the card (shown while the game waits for it).")] public GameObject cardHint;
         bool cardWaits;
         float cardShownAt, cardSavedScale = 1f;
@@ -158,7 +162,7 @@ namespace Gloomdelve
                 card.t = ReadTime(card.text) + 0.5f;
                 // A new thing is worth reading, and there is no reading in the middle of a fight: the game stands
                 // still until the card is put away with a button. (The test bots press nothing: for them it passes.)
-                cardWaits = !ScenarioRunner.Active && !AutoTest.Active;
+                cardWaits = (!ScenarioRunner.Active && !AutoTest.Active) || cardWaitsForTests;
                 if (cardWaits)
                 {
                     cardShownAt = Time.unscaledTime;
@@ -174,10 +178,12 @@ namespace Gloomdelve
                     cardIcon.enabled = card.icon != null;
                     FitIcon(cardIcon, card.icon, 120f, 7f);
                     // name, count and words as one block, in the middle of the card's height (level with the picture)
-                    float words = Mathf.Min(cardText.GetPreferredValues(card.text, cardText.rectTransform.rect.width, 0f).y, 260f), top = (52f + 44f + words) * 0.5f;      // (asked for at its own width: before it is laid out it would answer for one line)
+                    // (the button to go on has a row of its own at the foot of the card, under the words: they never run into it)
+                    float foot = CardFoot(cardWaits);
+                    float words = Mathf.Min(cardText.GetPreferredValues(card.text, cardText.rectTransform.rect.width, 0f).y, 260f), top = (52f + 44f + words) * 0.5f + foot * 0.5f;      // (asked for at its own width: before it is laid out it would answer for one line)
                     // the card is as tall as what is written on it needs (three lines used to run over its lower rule)
                     cardText.rectTransform.sizeDelta = new Vector2(cardText.rectTransform.sizeDelta.x, words + 8f);
-                    cardRoot.sizeDelta = new Vector2(cardRoot.sizeDelta.x, Mathf.Max(210f, 52f + 44f + words + 88f));
+                    cardRoot.sizeDelta = new Vector2(cardRoot.sizeDelta.x, Mathf.Max(186f + foot, 52f + 44f + words + 64f + foot));
                     cardName.rectTransform.anchoredPosition = new Vector2(cardName.rectTransform.anchoredPosition.x, top);
                     cardCount.transform.parent.GetComponent<RectTransform>().anchoredPosition = new Vector2(cardName.rectTransform.anchoredPosition.x + 2f, top - 54f);
                     cardText.rectTransform.anchoredPosition = new Vector2(cardName.rectTransform.anchoredPosition.x, top - 96f);
