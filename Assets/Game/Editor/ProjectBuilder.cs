@@ -586,7 +586,7 @@ namespace Gloomdelve.EditorTools
             // Wearable equipment: every upgrade has a slot, and the frozen caves get their own two pieces.
             // village-only wares: the Healer's draught and the Lamplighter's oil (never on the mountain shelves: not equipment)
             if (shop.Find("vigor") == null)
-                shop.offers.Add(new ShopOffer { id = "vigor", displayName = "Heart Draught", price = 400, resource = "vigor", amount = 1, description = "+1 heart until you sleep" });
+                shop.offers.Add(new ShopOffer { id = "vigor", displayName = "Heart Draught", price = 400, resource = "vigor", amount = 1, description = "+1 heart for this climb" });
             // Healing: a sip is cheap, and there is more than one size of bottle. (The tonic used to cost 500 for a
             // single point of health - a third of what a whole level pays.) A shelf carries one of the three.
             { var tonic = shop.Find("heart"); if (tonic != null && tonic.price == 500) tonic.price = 150; }       // (150 is the price now: +3 health, 50 a heart)

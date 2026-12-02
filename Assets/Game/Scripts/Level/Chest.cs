@@ -69,14 +69,24 @@ namespace Gloomdelve
             int n = 0;
             for (int i = 0; i < cfg.lootChestsPerLevel; i++) if (rng.Chance(cfg.lootChestChance)) n++;
             if (n == 0) return made;
-            // away from whatever the story has put in the level already (a pillar, a stranger, a chest, a spirit, a cage)
-            var avoid = new List<Vector2Int>();
-            foreach (var e in w.Entities)
-                if (e is RunePillar || e is Stranger || e is Ghost || e is Chest || e is Captive)
-                    avoid.Add(new Vector2Int(Mathf.FloorToInt(e.pos.x), Mathf.RoundToInt(e.pos.y)));
-            foreach (var cell in Story.Spots(level, cfg.player, n, true, avoid))
+            foreach (var cell in Story.Spots(level, cfg.player, n, true, LootAvoid(w)))
                 if (w.Spawn(prefab, new Vector2(cell.x + 0.5f, cell.y), new SpawnPoint("lootchest", cell)) is Chest c) made.Add(c);
             return made;
+        }
+
+        /// <summary>
+        /// Where a loot chest must keep away from: whatever the story has put in the level already (a pillar, a
+        /// stranger, a chest, a spirit, a cage) - with what was put in this very frame, too: the story's things are
+        /// spawned just before the chests, and are not yet among World.Entities (a chest stood inside a pillar).
+        /// </summary>
+        public static List<Vector2Int> LootAvoid(World w)
+        {
+            var avoid = new List<Vector2Int>();
+            if (w == null) return avoid;
+            foreach (var e in w.EntitiesAndNew)
+                if (!e.Dead && (e is RunePillar || e is Stranger || e is Ghost || e is Chest || e is Captive))
+                    avoid.Add(new Vector2Int(Mathf.FloorToInt(e.pos.x), Mathf.RoundToInt(e.pos.y)));
+            return avoid;
         }
 
         /// <summary>Puts a chest holding this piece of gear on the floor beside 'near' (the level's entrance): the nearest free cell.</summary>

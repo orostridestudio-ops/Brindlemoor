@@ -543,7 +543,7 @@ MonoBehaviour:
       swimBonus: 0
       breathBonus: 0
     icon: {fileID: 21300000, guid: 224db3d531f0f1349a712722ab21b76e, type: 3}
-    description: +1 heart until you sleep
+    description: +1 heart for this climb
     blueprintPrice: 2
   - id: lampoil
     displayName: Lamp Oil

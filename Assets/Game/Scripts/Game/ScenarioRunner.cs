@@ -294,6 +294,9 @@ namespace Gloomdelve
             new Scenario { width = RoomsWidth, name = "song crystals: eight crystals hum a tune; played back on the ocarina, each lights green if its note was right, red if not; a wrong tune blinks and they turn blue again; the right one bursts them one by one and leaves a chest - a heart for good in it the first time, two gems after",
                 map = m => { Set(m, 3, 1, 'S'); },
                 run = c => SongCrystalCase(c) },
+            new Scenario { name = "loot chest placing: a pillar of the old signs put in the level that same moment is kept clear of (a chest never stands inside it)",
+                map = m => { Set(m, 3, 1, 'S'); },
+                run = c => LootAvoidCase(c) },
             new Scenario { name = "ui stress: big numbers, every piece of equipment in the bag, every stall's longest wares, long seeds - no text runs out of its frame, over another or is cut short",
                 map = m => { Set(m, 3, 1, 'S'); },
                 run = c => UiStressCase(c) },
@@ -6449,6 +6452,16 @@ namespace Gloomdelve
             Villagers.ResetTestState();
             Villagers.testRescued = null;
             yield return c.Frames(10);
+        }
+
+        static IEnumerator LootAvoidCase(Ctx c)
+        {
+            // as the level is made: the story's pillar is spawned, and in the same frame the loot chests look for room
+            var pillar = c.world.SpawnById(Story.PillarId, new Vector2(12.5f, 1f));
+            var avoid = Chest.LootAvoid(c.world);
+            c.Expect(pillar != null && avoid.Contains(new Vector2Int(12, 1)), $"the pillar just put there is among the places a loot chest keeps away from ({avoid.Count} place(s))");
+            yield return c.Frames(2);
+            if (pillar != null) pillar.Despawn();
         }
 
         /// <summary>The screens at their fullest: what UIOverlap finds on each is a fault (with a picture of it).</summary>
