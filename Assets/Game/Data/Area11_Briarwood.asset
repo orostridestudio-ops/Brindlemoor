@@ -96,9 +96,12 @@ MonoBehaviour:
   piranhaChance: 0
   jellyChance: 0
   whirlpoolChance: 0
-  vineChance: 0.05
+  vineChance: 0.3
   brambleChance: 0.03
   snapjawChance: 0.025
+  honeyWallChance: 0
+  honeyPuddleChance: 0
+  dripcombChance: 0
   perLevelDensityBonus: 0.15
   requiredGear: vine
   gatesByLevel: 010000000100000002000000

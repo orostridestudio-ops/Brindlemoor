@@ -484,8 +484,8 @@ namespace Gloomdelve
             new Scenario { name = "bosses: the kraken's bubbles drift after the player (two strokes burst one, outrunning one works; caught, jumping struggles free, else it squeezes), its arm comes down where its shadow lies (slipping behind it clears it, then the arm lying there is struck), its ink slows", map = ThunderhornMap, width = 32,
                 run = c => KrakenCase(c) },
 
-            new Scenario { name = "briarwood: a vine is caught by jumping at it holding up, swung on, and jumped off across a thorn pit no jump clears; without it the pit is not crossed", map = VineMap, width = 32,
-                run = c => VineSwingCase(c) },
+            new Scenario { name = "briarwood: a vine stretched over a thorn pit no jump clears is caught by jumping up into it (straight up or running), crossed hand over hand, and left by a drop or a jump onto the far ledge; without it the pit is not crossed; blow a stake's ledge away and it falls", map = VineMap, width = 32,
+                run = c => VineCase(c) },
 
             new Scenario { name = "briarwood: a bramble pricks for 1, a stroke cuts it and it grows back; briar gloves walk through it; a snapjaw trembles then bites for 2 (1 in gloves), jumping off while it trembles is safe, a stroke makes it bite at nothing", map = m => { Set(m, 3, 1, 'S'); }, width = 32,
                 run = c => BriarTrapCase(c) },
@@ -493,11 +493,26 @@ namespace Gloomdelve
             new Scenario { name = "briarwood: a monkey throws nuts from afar and runs from a close player, a briar shrike notices and darts, a leaflurk hides until it sees the player and its tongue is cleared by a jump", map = m => { Set(m, 3, 1, 'S'); }, width = 32,
                 run = c => CanopyEnemyCase(c) },
 
-            new Scenario { name = "bosses: the silverback can be beaten on an open floor - running off the mark clears its leap slam (twice when wounded) and it sits panting to be struck, a step into a gap clears its fruit, a jump clears its low charge and it stands dizzy to be struck, its troop is two monkeys, never more than three", map = ThunderhornMap, width = 32,
-                run = c => SilverbackCase(c) },
+            new Scenario { name = "bosses: the monkey king can be beaten on an open floor - running off the mark clears his dive from the canopy (twice when wounded) and he sits dazed to be struck, keeping on the move clears his fruit, moving once he is in the air clears his bounds, his hoot is two monkeys, never more than three, and he always comes back down to the floor", map = ThunderhornMap, width = 32,
+                run = c => MonkeyKingCase(c) },
 
-            new Scenario { name = "bosses: the thornwarden can be beaten on an open floor - stepping off the cracks clears its roots and its arms stay in the ground to be struck, a jump clears its stamp, its seeds open into snapjaws that wither, its pods fall where the dust shows", map = ThunderhornMap, width = 32,
-                run = c => ThornwardenCase(c) },
+            new Scenario { name = "bosses: the elderbark can be beaten on an open floor - its bark turns blows, stepping off the cracks clears its spears, behind the base or past the tip and over the wave clears its lash, a jump clears its sweep, its pods fall where the dust shows, walking into its gale holds you clear of the spears, and its open heartwood is struck while stepping off the spears", map = ThunderhornMap, width = 32,
+                run = c => ElderbarkCase(c) },
+
+            new Scenario { name = "waxhive: jumping at a honey wall holding towards it sticks; up climbs it and pulls over the top of a wall no jump clears (without honey it is not crossed), jump leaps off away from it, down slides to the floor", map = HoneyMap, width = 26,
+                run = c => HoneyWallCase(c) },
+
+            new Scenario { name = "waxhive: a honey puddle slows, a full comb swells and drops a glob on whoever passes under it, a beekeeper's veil keeps both off, a blast breaks the comb", map = m => { Set(m, 3, 1, 'S'); }, width = 26,
+                run = c => HoneyTrapCase(c) },
+
+            new Scenario { name = "waxhive: a honey grub curls up and rolls (a jump clears it) and bursts into a puddle, a soldier bee plunges on whoever passes under it (a step out clears it) and is struck while its sting is stuck, the worker bee flies like a shrike", map = m => { Set(m, 3, 1, 'S'); }, width = 32,
+                run = c => HiveEnemyCase(c) },
+
+            new Scenario { name = "bosses: the hive queen can be beaten on an open floor - running off as she stoops clears her dive (twice when wounded) and her sting stuck in the floor is struck, a step into a gap clears her honey, running in under her clears her stingers, her brood is two workers, never more than three", map = ThunderhornMap, width = 32,
+                run = c => HiveQueenCase(c) },
+
+            new Scenario { name = "bosses: the waxmoth can be beaten on an open floor - getting off the crack clears its burst (twice when wounded) and it lies dazed to be struck, a step into a gap clears its silk; at half health a cocoon and a moth whose swoop is run off and who sits spent to be struck, its wing dust sinks and swaps left and right", map = ThunderhornMap, width = 32,
+                run = c => WaxmothCase(c) },
 
             new Scenario { name = "bosses: thunderhorn left to fight on its own (the gear chest by the entrance) never stands still for long", map = ThunderhornMap, width = 32,
                 run = c => ThunderhornFreeCase(c) },
@@ -5312,9 +5327,496 @@ namespace Gloomdelve
             c.Bot(Seq((10, F())));
         }
 
+        // ================================================================== Waxhive
+
+        /// <summary>A wall of comb five high in the middle of the floor (x 14), too tall to jump; honey on both faces
+        /// is put on by the case itself.</summary>
+        static void HoneyMap(char[,] m)
+        {
+            for (int y = 1; y <= 5; y++) Set(m, 14, y, '#');
+            Set(m, 4, 1, 'S');
+        }
+
+        static void CoatHoney(Ctx c, bool on)
+        {
+            var g = c.world.Grid;
+            for (int y = 1; y <= 5; y++) g.SetHoney(14, y, on);
+            foreach (var e in c.world.Entities) if (e is HoneyCoat && !e.Dead) e.Despawn();
+            if (on) for (int y = 1; y <= 5; y++) c.Spawn<HoneyCoat>("honeycoat", 14, y, 3);
+        }
+
+        /// <summary>Runs at the wall from the left and jumps at it holding right; true once the player clings.</summary>
+        static IEnumerator JumpAtWall(Ctx c, System.Action<bool> clung)
+        {
+            c.Bot(Seq((10, F())));
+            c.Teleport(10.5f, 1f);
+            yield return c.Frames(15);
+            bool jumped = false, got = false;
+            for (int i = 0; i < 120 && !got; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                if (c.p.motor.mode == MotorMode.Cling) { got = true; break; }
+                if (!jumped && c.p.pos.x > 12f) { jumped = true; c.Bot(Seq((1, F(x: 1, jp: true, jh: true)), (40, F(x: 1, jh: true)), (60, F(x: 1)))); }
+                else if (!jumped) c.Bot(Seq((1, F(x: 1))));
+            }
+            clung(got);
+        }
+
+        static IEnumerator HoneyWallCase(Ctx c)
+        {
+            c.p.godMode = true;
+            // ---- without honey: no jump gets over the wall
+            CoatHoney(c, false);
+            bool clung = false;
+            yield return JumpAtWall(c, r => clung = r);
+            yield return c.Frames(60);
+            c.Expect(!clung && c.p.pos.x < 14f, $"with no honey on it, a jump at the wall neither sticks nor gets over (cling {clung}, at {c.p.pos.x:0.0},{c.p.pos.y:0.0})");
+
+            // ---- with honey: jump at it holding towards it and stick; climb up, pull over the top, drop down the far side
+            CoatHoney(c, true);
+            yield return JumpAtWall(c, r => clung = r);
+            c.Expect(clung, "jumping at the honey wall holding towards it sticks to it");
+            if (clung)
+            {
+                float y0 = c.p.pos.y;
+                ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "waxhive_honey_cling.png"));
+                c.Bot(Seq((20, F(x: 1))));
+                yield return c.Frames(20);
+                c.Expect(c.p.motor.mode == MotorMode.Cling && Mathf.Abs(c.p.pos.y - y0) < 0.6f, $"holding towards it, it hangs on and hardly slides (mode {c.p.motor.mode}, {y0:0.00} -> {c.p.pos.y:0.00})");
+                bool top = false;
+                for (int i = 0; i < 400; i++)
+                {
+                    c.Bot(Seq((1, F(x: c.p.motor.mode == MotorMode.Cling ? 1 : 0, up: true))));
+                    yield return new WaitForFixedUpdate();
+                    if (c.p.grounded && c.p.pos.y >= 5.9f) { top = true; break; }
+                }
+                c.Expect(top, $"[up] climbs the honey and pulls over the top of the wall (at {c.p.pos.x:0.0},{c.p.pos.y:0.0}, mode {c.p.motor.mode})");
+                c.Bot(Seq((60, F(x: 1)), (60, F())));
+                yield return c.Frames(120);
+                c.Expect(c.p.grounded && c.p.pos.x > 15f && c.p.pos.y < 1.5f, $"over the top and down the far side (at {c.p.pos.x:0.0},{c.p.pos.y:0.0})");
+            }
+
+            // ---- jump leaps off, away from the wall; [down] slides to the floor
+            yield return JumpAtWall(c, r => clung = r);
+            if (clung)
+            {
+                float x0 = c.p.pos.x;
+                c.Bot(Seq((1, F(jp: true, jh: true)), (20, F(jh: true)), (40, F())));
+                bool away = false;
+                for (int i = 0; i < 60; i++) { yield return new WaitForFixedUpdate(); if (c.p.motor.mode != MotorMode.Cling && c.p.pos.x < x0 - 0.8f) away = true; }
+                c.Expect(away, $"a jump leaps off the honey, away from the wall (from {x0:0.0} to {c.p.pos.x:0.0})");
+            }
+            yield return JumpAtWall(c, r => clung = r);
+            if (clung)
+            {
+                c.Bot(Seq((200, F(x: 1, down: true))));
+                bool slid = false;
+                for (int i = 0; i < 200; i++) { yield return new WaitForFixedUpdate(); if (c.p.grounded && c.p.pos.y < 1.2f) { slid = true; break; } }
+                c.Expect(slid, $"[down] slides down the honey to the floor (at {c.p.pos.x:0.0},{c.p.pos.y:0.0})");
+            }
+            c.p.godMode = false;
+        }
+
+        static IEnumerator HoneyTrapCase(Ctx c)
+        {
+            c.run.health = c.run.maxHealth = 10;
+            var stats = c.run.stats;
+            // ---- a puddle slows whoever walks through it; the veil keeps it off
+            var pud = c.Spawn<HoneyPuddle>("honeypuddle", 8, 1);
+            for (int pass = 0; pass < 2; pass++)
+            {
+                stats.honeyGuard = pass == 1 ? 1f : 0f;
+                c.Bot(Seq((10, F())));
+                c.Teleport(4.5f, 1f);
+                yield return c.Frames(20);
+                bool slowed = false, inIt = false;
+                c.Bot(Seq((80, F(x: 1))));
+                for (int i = 0; i < 80; i++) { yield return new WaitForFixedUpdate(); if (pud.Holds(c.p)) inIt = true; if (c.p.Slowed) slowed = true; }
+                if (pass == 0) c.Expect(inIt && slowed, $"walking through a honey puddle slows (in it {inIt}, slowed {slowed})");
+                else c.Expect(inIt && !slowed, $"in a Beekeeper's Veil, the puddle does not slow (in it {inIt}, slowed {slowed})");
+                yield return c.Frames(40);
+            }
+            pud.Despawn();
+
+            // ---- a full comb swells when someone passes under it, drops a glob (1) that leaves a puddle; the veil takes it
+            for (int pass = 0; pass < 2; pass++)
+            {
+                stats.honeyGuard = pass == 1 ? 1f : 0f;
+                foreach (var e in c.world.Entities) if (!e.Dead && (e is HoneyPuddle || e is Dripcomb)) e.Despawn();
+                var comb = c.Spawn<Dripcomb>("dripcomb", 10, 8);
+                c.Bot(Seq((10, F())));
+                c.Teleport(10.5f, 1f);
+                int h0 = c.run.health;
+                bool swelled = false;
+                for (int i = 0; i < 110; i++) { yield return new WaitForFixedUpdate(); if (comb.Swelling) swelled = true; if (pass == 0 && i == 40) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "waxhive_dripcomb.png")); }
+                if (pass == 0) c.Expect(swelled && comb.Empty && c.run.health == h0 - 1, $"standing under a full comb: it swells and drops a glob (health {h0} -> {c.run.health})");
+                else c.Expect(swelled && comb.Empty && c.run.health == h0 && !c.p.Slowed, $"in a Beekeeper's Veil the glob does no harm and does not slow (health {h0} -> {c.run.health}, slowed {c.p.Slowed})");
+                c.run.health = 10;
+                yield return c.Frames(60);
+            }
+            stats.honeyGuard = 0f;
+            // a bomb breaks the comb
+            {
+                foreach (var e in c.world.Entities) if (!e.Dead && (e is HoneyPuddle || e is Dripcomb)) e.Despawn();
+                var comb = c.Spawn<Dripcomb>("dripcomb", 10, 8);
+                c.Bot(Seq((10, F())));
+                c.Teleport(4.5f, 1f);
+                yield return c.Frames(5);
+                comb.OnExplosion(comb.pos, 1f, null, 0, 1);
+                yield return c.Frames(5);
+                c.Expect(comb.Dead, "a blast breaks the full comb");
+            }
+        }
+
+        static IEnumerator HiveEnemyCase(Ctx c)
+        {
+            c.run.health = c.run.maxHealth = 10;
+            int cd = 0;
+            void StrikeAt(Entity t)
+            {
+                if (--cd > 0) return;
+                float d = t.pos.x - c.p.pos.x;
+                if (Mathf.Abs(d) < 1.3f) { cd = 20; c.Bot(Seq((1, F(x: d > 0 ? 1 : -1, atk: true)), (18, F()))); }
+                else c.Bot(Seq((1, F(x: d > 0 ? 1 : -1))));
+            }
+
+            // ---- honey grub: curls up when it sees the player, rolls; a jump clears it; dizzy after the wall, struck twice it bursts into a puddle
+            {
+                c.Bot(Seq((10, F())));
+                c.Teleport(16.5f, 1f);
+                var gb = c.Spawn<HoneyGrub>("honeygrub", 23, 1);
+                gb.facing = -1;
+                yield return c.Frames(5);
+                int h0 = c.run.health;
+                bool curled = false, rolled = false, jumped = false;
+                for (int i = 0; i < 200; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    if (gb.Curling) curled = true;
+                    if (gb.Rolling)
+                    {
+                        rolled = true;
+                        if (!jumped && Mathf.Abs(gb.pos.x - c.p.pos.x) < 1.6f) { jumped = true; c.Bot(Seq((1, F(jp: true, jh: true)), (30, F(jh: true)), (10, F()))); ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "waxhive_grub_roll.png")); }
+                    }
+                    if (jumped && !gb.Rolling && c.p.grounded) break;
+                }
+                c.Expect(curled && rolled && jumped && c.run.health == h0, $"a honey grub curls up, rolls at the player and a jump clears it (curled {curled}, rolled {rolled}, health {h0} -> {c.run.health})");
+                int puddles = c.Count<HoneyPuddle>();
+                for (int i = 0; i < 400 && !gb.Dead; i++) { yield return new WaitForFixedUpdate(); StrikeAt(gb); }
+                yield return c.Frames(10);
+                c.Expect(gb.Dead && c.Count<HoneyPuddle>() == puddles + 1, $"struck, it bursts into a puddle of honey (dead {gb.Dead}, puddles {puddles} -> {c.Count<HoneyPuddle>()})");
+                foreach (var e in c.world.Entities) if (!e.Dead && e is HoneyPuddle) e.Despawn();
+                c.run.health = 10;
+            }
+
+            // ---- soldier bee: passing under it, it shivers then plunges; a step out from under clears it; stuck, it is struck
+            {
+                c.Bot(Seq((10, F())));
+                c.Teleport(6.5f, 1f);
+                var sb = c.Spawn<SoldierBee>("soldierbee", 12, 5);
+                yield return c.Frames(30);
+                int h0 = c.run.health, bh = sb.health;
+                bool told = false, plunged = false, stuck = false, stepped = false;
+                c.Bot(Seq((300, F(x: 1))));
+                for (int i = 0; i < 400; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    if (sb.Telling && !stepped) { told = true; stepped = true; c.Bot(Seq((18, F(x: -1)), (10, F()))); }
+                    if (sb.Plunging) plunged = true;
+                    if (sb.Stuck) { if (!stuck) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "waxhive_soldier_stuck.png")); stuck = true; StrikeAt(sb); }
+                    if (stuck && (!sb.Stuck || sb.Dead)) break;
+                }
+                c.Expect(told && plunged && c.run.health == h0, $"a soldier bee shivers then plunges at whoever passes under it, and a step out from under clears it (told {told}, plunged {plunged}, health {h0} -> {c.run.health})");
+                c.Expect(stuck && (sb.Dead || sb.health < bh), $"its sting stuck in the floor, it is struck (health {bh} -> {sb.health})");
+                if (!sb.Dead) sb.Despawn();
+            }
+
+            // ---- worker bee: the shrike's flight in a bee's colours
+            {
+                var wb = c.Spawn<Shrike>("bee", 10, 5);
+                c.Expect(wb != null && wb.callSfx == "bee_buzz" && wb.dartSfx == "bee_dart", "the worker bee flies like a shrike, with a bee's own buzz and dart");
+                if (wb != null) wb.Despawn();
+            }
+        }
+
+        static IEnumerator HiveQueenCase(Ctx c)
+        {
+            c.run.health = c.run.maxHealth = 10;
+            c.Bot(Seq((10, F())));
+            c.Teleport(9.5f, 1f);
+            var b = c.Spawn<HiveQueen>("hivequeen", 18, 1);
+            c.Expect(b != null, "the hive queen spawned");
+            if (b == null) yield break;
+            b.holdMoves = true;
+            yield return c.Frames(60);
+            ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_hivequeen_idle.png"));
+            IEnumerator Settle(float px)
+            {
+                for (int i = 0; i < 500 && b.Busy; i++) yield return new WaitForFixedUpdate();
+                foreach (var e in c.world.Entities) if (!e.Dead && e != b && (e is Enemy || e is BossShot || e is HoneyPuddle)) e.Despawn();
+                c.Bot(Seq((10, F())));
+                c.run.health = Mathf.Max(c.run.health, 8);
+                c.Teleport(px, 1f);
+                yield return c.Frames(90);
+            }
+            int cd = 0, swings = 0;
+            void Strike()
+            {
+                if (--cd > 0) return;
+                float d = b.pos.x - c.p.pos.x;
+                if (Mathf.Abs(d) < b.size.x * 0.5f + 1.2f) { swings++; cd = 20; c.Bot(Seq((1, F(x: d > 0 ? 1 : -1, atk: true)), (18, F()))); }
+                else c.Bot(Seq((1, F(x: d > 0 ? 1 : -1))));
+            }
+
+            // ---- the dive: running off as she stoops clears it; her sting stuck in the floor, she is struck (wounded: twice)
+            for (int pass = 0; pass < 2; pass++)
+            {
+                yield return Settle(pass == 0 ? 12.5f : 19.5f);
+                if (pass == 1) b.health = b.maxHealth / 2 - 1;
+                int h0 = c.run.health, bh = b.health, dives = 0;
+                b.DiveNow();
+                bool diving = false, stuck = false, struck = false; string log = "";
+                swings = 0; cd = 0;
+                for (int i = 0; i < 600; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    if (b.Diving && !diving)
+                    {
+                        dives++;
+                        float away = c.p.pos.x >= b.pos.x ? 1f : -1f;
+                        if ((c.p.pos.x < 5f && away < 0f) || (c.p.pos.x > 27f && away > 0f)) away = -away;
+                        c.Bot(Seq((24, F(x: (int)away)), (1, F())));
+                        log += $" from {b.pos.x:0.0}, player {c.p.pos.x:0.0};";
+                        if (pass == 0) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_hivequeen_dive.png"));
+                    }
+                    diving = b.Diving;
+                    if (b.Stuck)
+                    {
+                        if (!stuck && pass == 0) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_hivequeen_stuck.png"));
+                        stuck = true; Strike();
+                    }
+                    if (b.health < bh) struck = true;
+                    if (b.Hovering && stuck) break;
+                }
+                int want = pass == 0 ? 1 : 2;
+                c.Expect(dives == want && c.run.health == h0, $"running off as she stoops clears her dive, {want} time(s) (dives {dives}, health {h0} -> {c.run.health}):{log}");
+                c.Expect(stuck && struck, $"her sting stuck in the floor, she is struck (health {bh} -> {b.health}, swings {swings})");
+                b.health = b.maxHealth;
+            }
+
+            // ---- honey: a step into a gap between the globs; each leaves a puddle
+            yield return Settle(12.5f);
+            {
+                int h0 = c.run.health, most = 0, puddles = 0;
+                float target = c.p.pos.x + 1.5f;
+                b.HoneyNow();
+                bool moving = false;
+                for (int i = 0; i < 200; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    int n = 0; foreach (var e in c.world.Entities) if (e is BossShot bs && !bs.Dead && bs.honey) n++;
+                    most = Mathf.Max(most, n);
+                    puddles = Mathf.Max(puddles, c.Count<HoneyPuddle>());
+                    if (n > 0) moving = true;
+                    if (moving) { float d = target - c.p.pos.x; c.Bot(Seq((1, F(x: Mathf.Abs(d) < 0.12f ? 0 : (d > 0 ? 1 : -1))))); }
+                    if (i == 45) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_hivequeen_honey.png"));
+                }
+                c.Expect(most >= 2 && puddles >= 2 && c.run.health == h0, $"she drops honey on the player and to either side, a step into a gap clears it, and puddles are left (globs at once {most}, puddles {puddles}, health {h0} -> {c.run.health})");
+            }
+
+            // ---- stingers: three in a fan; running in under her clears them
+            yield return Settle(10.5f);
+            {
+                int h0 = c.run.health, most = 0;
+                b.VolleyNow();
+                bool ran = false;
+                for (int i = 0; i < 120; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    int n = 0; foreach (var e in c.world.Entities) if (e is BossShot bs && !bs.Dead && bs.displayName == "a stinger") n++;
+                    most = Mathf.Max(most, n);
+                    if (n > 0 && !ran) { ran = true; c.Bot(Seq((30, F(x: b.pos.x > c.p.pos.x ? 1 : -1)), (10, F()))); }
+                }
+                c.Expect(most == b.stingers && c.run.health == h0, $"she looses {b.stingers} stingers in a fan, and running in under her clears them (most {most}, health {h0} -> {c.run.health})");
+            }
+
+            // ---- brood: two workers, never more than three
+            yield return Settle(10.5f);
+            {
+                c.p.godMode = true;
+                b.BroodNow();
+                yield return c.Frames(80);
+                int n1 = c.Count<Shrike>();
+                b.BroodNow();
+                yield return c.Frames(80);
+                int n2 = c.Count<Shrike>();
+                c.Expect(n1 == b.broodCount && n2 == b.broodMax, $"she calls {b.broodCount} worker bees, never more than {b.broodMax} ({n1}, then {n2})");
+                foreach (var e in c.world.Entities) if (!e.Dead && e is Shrike) e.Despawn();
+                c.p.godMode = false;
+            }
+            b.Despawn();
+            ClearFight(c);
+        }
+
+        static IEnumerator WaxmothCase(Ctx c)
+        {
+            c.run.health = c.run.maxHealth = 10;
+            c.Bot(Seq((10, F())));
+            c.Teleport(9.5f, 1f);
+            var b = c.Spawn<Waxmoth>("waxmoth", 18, 1);
+            c.Expect(b != null, "the waxmoth spawned");
+            if (b == null) yield break;
+            b.holdMoves = true;
+            yield return c.Frames(60);
+            ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_waxmoth_idle.png"));
+            IEnumerator Settle(float px, float bx)
+            {
+                for (int i = 0; i < 500 && !b.Idle; i++) yield return new WaitForFixedUpdate();
+                foreach (var e in c.world.Entities) if (!e.Dead && e != b && (e is Enemy || e is BossShot || e is SporeCloud)) e.Despawn();
+                c.Bot(Seq((10, F())));
+                c.run.health = Mathf.Max(c.run.health, 8);
+                if (!b.Moth) { b.pos = new Vector2(bx, 1f); b.prevPos = b.pos; }
+                c.Teleport(px, 1f);
+                yield return c.Frames(60);
+            }
+            int cd = 0, swings = 0;
+            void Strike()
+            {
+                if (--cd > 0) return;
+                float d = b.pos.x - c.p.pos.x;
+                if (Mathf.Abs(d) < b.size.x * 0.5f + 1.2f) { swings++; cd = 20; c.Bot(Seq((1, F(x: d > 0 ? 1 : -1, atk: true)), (18, F()))); }
+                else c.Bot(Seq((1, F(x: d > 0 ? 1 : -1))));
+            }
+
+            // ---- the burrow: off the crack before it bursts up; dazed after, it is struck (below 3/4: twice)
+            for (int pass = 0; pass < 2; pass++)
+            {
+                yield return Settle(pass == 0 ? 11.5f : 20.5f, pass == 0 ? 18f : 10f);
+                if (pass == 1) b.health = Mathf.CeilToInt(b.maxHealth * 0.7f);
+                int h0 = c.run.health, bh = b.health, cracks = 0;
+                b.BurrowNow();
+                bool cracking = false, dazed = false, struck = false, hiddenHit = false; string log = "";
+                swings = 0; cd = 0;
+                int burstAt = -100;
+                for (int i = 0; i < 700; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    if (b.Cracking && !cracking)
+                    {
+                        cracks++;
+                        float away = c.p.pos.x >= b.CrackX ? 1f : -1f;
+                        if (Mathf.Abs(c.p.pos.x - b.CrackX) < 0.3f) away = c.p.pos.x < 16f ? 1f : -1f;
+                        if ((c.p.pos.x < 5f && away < 0f) || (c.p.pos.x > 27f && away > 0f)) away = -away;
+                        c.Bot(Seq((26, F(x: (int)away)), (1, F())));
+                        log += $" crack {b.CrackX:0.0}, player {c.p.pos.x:0.0};";
+                        if (pass == 0) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_waxmoth_crack.png"));
+                    }
+                    if (pass == 0 && i == 48) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_waxmoth_dig.png"));          // (half into the floor)
+                    if (pass == 0 && cracking && !b.Cracking) burstAt = i;
+                    if (pass == 0 && i == burstAt + 6) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_waxmoth_burst.png"));
+                    if (b.Hidden && b.TakeDamage(new DamageInfo(1, DamageType.Whip, c.p, Vector2.zero, "test"))) hiddenHit = true;
+                    cracking = b.Cracking;
+                    if (b.Dazed)
+                    {
+                        if (!dazed && pass == 0) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_waxmoth_dazed.png"));
+                        dazed = true; Strike();
+                    }
+                    if (b.health < bh) struck = true;
+                    if (dazed && b.Idle) break;
+                }
+                int want = pass == 0 ? 1 : 2;
+                c.Expect(cracks == want && c.run.health == h0, $"getting off the crack clears its burst, {want} time(s) (cracks {cracks}, health {h0} -> {c.run.health}):{log}");
+                c.Expect(dazed && struck && !hiddenHit, $"down in the comb nothing reaches it; dazed after, it is struck (health {bh} -> {b.health}, swings {swings})");
+                b.health = b.maxHealth;
+            }
+
+            // ---- silk (the grub): lobbed onto the player and to either side; a step into a gap clears it
+            yield return Settle(11.5f, 19f);
+            {
+                int h0 = c.run.health, most = 0;
+                float target = c.p.pos.x + 1.3f;
+                b.SilkNow();
+                bool moving = false;
+                for (int i = 0; i < 140; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    int n = 0; foreach (var e in c.world.Entities) if (e is BossShot bs && !bs.Dead && bs.displayName == "silk") n++;
+                    most = Mathf.Max(most, n);
+                    if (n > 0) moving = true;
+                    if (moving) { float d = target - c.p.pos.x; c.Bot(Seq((1, F(x: Mathf.Abs(d) < 0.12f ? 0 : (d > 0 ? 1 : -1))))); }
+                }
+                c.Expect(most == b.silkShots && c.run.health == h0 && !c.p.Slowed, $"it lobs {b.silkShots} threads of silk, and a step into a gap clears them (most {most}, health {h0} -> {c.run.health})");
+            }
+
+            // ---- at half health it spins a cocoon (struck meanwhile) and comes out a moth
+            yield return Settle(11.5f, 19f);
+            {
+                b.health = b.maxHealth / 2;
+                bool molted = false;
+                for (int i = 0; i < 300 && !b.Moth; i++)
+                {
+                    c.run.health = Mathf.Max(c.run.health, 8);
+                    yield return new WaitForFixedUpdate();
+                    if (b.Molting) { if (!molted) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_waxmoth_cocoon.png")); molted = true; }
+                }
+                c.Expect(molted && b.Moth, $"at half health it spins a cocoon and comes out a moth (cocoon {molted}, moth {b.Moth})");
+            }
+
+            // ---- the swoop: running off as it swoops clears it; spent on the floor after, it is struck
+            for (int pass = 0; pass < 2; pass++)
+            {
+                yield return Settle(pass == 0 ? 12.5f : 19.5f, 0f);
+                int h0 = c.run.health, bh = b.health;
+                b.SwoopNow();
+                bool swooping = false, rested = false, struck = false;
+                swings = 0; cd = 0;
+                for (int i = 0; i < 500; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    if (b.Swooping && !swooping)
+                    {
+                        float away = c.p.pos.x >= b.pos.x ? 1f : -1f;
+                        if ((c.p.pos.x < 5f && away < 0f) || (c.p.pos.x > 27f && away > 0f)) away = -away;
+                        c.Bot(Seq((24, F(x: (int)away)), (1, F())));
+                        if (pass == 0) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_waxmoth_swoop.png"));
+                    }
+                    swooping = b.Swooping;
+                    if (b.Resting)
+                    {
+                        if (!rested && pass == 0) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_waxmoth_spent.png"));
+                        rested = true; Strike();
+                    }
+                    if (b.health < bh) struck = true;
+                    if (rested && b.Idle) break;
+                }
+                c.Expect(rested && c.run.health == h0, $"running off as the moth swoops clears it (health {h0} -> {c.run.health})");
+                c.Expect(struck, $"spent on the floor after, it is struck (health {bh} -> {b.health}, swings {swings})");
+            }
+
+            // ---- wing dust: clouds that sink; inside one left and right swap
+            yield return Settle(12.5f, 0f);
+            {
+                b.DustNow();
+                int most = 0; bool sank = false, dizzy = false; SporeCloud first = null; float y0 = 0f;
+                for (int i = 0; i < 260; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    int n = 0;
+                    foreach (var e in c.world.Entities) if (e is SporeCloud sc && !sc.Dead) { n++; if (first == null) { first = sc; y0 = sc.pos.y; } }
+                    most = Mathf.Max(most, n);
+                    if (first != null && !first.Dead && first.pos.y < y0 - 0.5f) sank = true;
+                    if (first != null && !first.Dead && i > 60) { c.Teleport(first.pos.x, first.pos.y + 0.4f); c.run.health = 10; if (c.p.Confused) dizzy = true; }
+                    if (i == 80) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_waxmoth_dust.png"));
+                }
+                c.Expect(most == b.dustClouds && sank && dizzy, $"it sheds {b.dustClouds} clouds of wing dust that sink, and inside one left and right swap (most {most}, sank {sank}, dizzy {dizzy})");
+            }
+            b.Despawn();
+            ClearFight(c);
+        }
+
         // ================================================================== Briarwood Canopy
 
-        /// <summary>Two ledges three high with a six-wide pit of thorns between them, a bedrock ceiling over the pit.</summary>
+        /// <summary>Two ledges three high with a six-wide pit of thorns between them, a bedrock ceiling high over the pit.</summary>
         static void VineMap(char[,] m)
         {
             for (int x = 1; x < W - 1; x++)
@@ -5324,62 +5826,79 @@ namespace Gloomdelve
             Set(m, 4, 3, 'S');
         }
 
-        static IEnumerator VineSwingCase(Ctx c)
+        static IEnumerator VineCase(Ctx c)
         {
             c.p.godMode = true;
             var g = c.world.Grid;
-            int vi = g.AddVine(12, 8, 4);
-            var vine = c.Spawn<Vine>("vine", 12, 8, 4);
-            c.Expect(vine != null && vi >= 0 && g.VineAt(12, 5) == vi && g.VineAt(12, 4) < 0, $"the vine hangs four cells from the ceiling (index {vi})");
 
-            // ---- without the vine: a running jump off the ledge falls into the pit
+            // ---- no vine yet: a running jump off the ledge falls into the pit
             c.Bot(Seq((10, F())));
             c.Teleport(6.5f, 3f);
             yield return c.Frames(20);
             {
-                bool jumped = false, swung = false, aloft = false;
+                bool jumped = false, held = false, aloft = false;
                 for (int i = 0; i < 200; i++)
                 {
                     yield return new WaitForFixedUpdate();
-                    if (c.p.motor.mode == MotorMode.Swing) swung = true;
+                    if (c.p.motor.mode == MotorMode.Vine) held = true;
                     if (jumped && !c.p.grounded) aloft = true;
                     if (!jumped && c.p.pos.x > 9.55f) { jumped = true; c.Bot(Seq((1, F(x: 1, jp: true, jh: true)), (40, F(x: 1, jh: true)), (300, F(x: 1)))); }
                     else if (!jumped) c.Bot(Seq((1, F(x: 1))));
                     if (aloft && c.p.grounded) break;
                 }
-                c.Expect(!swung && c.p.pos.y < 2.5f, $"a running jump with nothing held falls into the pit (landed at {c.p.pos.x:0.0},{c.p.pos.y:0.0}, swung {swung})");
+                c.Expect(!held && c.p.pos.y < 2.5f, $"without a vine a running jump falls into the pit (landed at {c.p.pos.x:0.0},{c.p.pos.y:0.0})");
             }
 
-            // ---- with it: jump at the vine holding up, swing on, jump off at the far end of the swing
-            c.Bot(Seq((10, F())));
-            c.Teleport(6.5f, 3f);
-            yield return c.Frames(20);
+            // stretched along row 5 (three over the ledges) from a stake on the edge of one to a stake on the other
+            int vi = g.AddVine(5, 9, 16, new Vector2Int(9, 2), new Vector2Int(16, 2));
+            var vine = c.Spawn<Vine>("vine", 9, 5);
+            c.Expect(vine != null && vi >= 0 && g.VineAt(12, 5) == vi && g.VineAt(12, 4) < 0 && g.VineAt(17, 5) < 0, $"the vine runs level over the pit, ledge to ledge (index {vi})");
+
+            // ---- a plain jump up into it catches it (nothing else held): straight up by the stake, or running off the
+            // ledge; hand over hand towards the far stake, then down off its end / a jump off near it: on the far ledge
+            for (int way = 0; way < 2; way++)
             {
-                bool jumped = false, caught = false, letGo = false; float maxAng = 0f; string log = "";
+                c.Bot(Seq((10, F())));
+                c.Teleport(way == 0 ? 9.4f : 6.5f, 3f);
+                yield return c.Frames(20);
+                if (way == 0) c.Bot(Seq((1, F(jp: true, jh: true)), (40, F(jh: true))));
+                bool caught = false, letGo = false, jumped = way == 0; float handGap = 0f, maxX = 0f, minY = 99f;
+                string how = way == 0 ? "a jump straight up by the stake catches it; dropped off its end" : "a running jump off the ledge catches it; jumped off near its end";
                 for (int i = 0; i < 400; i++)
                 {
                     yield return new WaitForFixedUpdate();
                     var mo = c.p.motor;
                     if (!jumped)
                     {
-                        if (c.p.pos.x > 9.55f) { jumped = true; c.Bot(Seq((1, F(x: 1, up: true, jp: true, jh: true)), (60, F(x: 1, up: true, jh: true)))); }
+                        if (c.p.pos.x > 9.55f) { jumped = true; c.Bot(Seq((1, F(x: 1, jp: true, jh: true)), (40, F(x: 1, jh: true)))); }
                         else c.Bot(Seq((1, F(x: 1))));
                         continue;
                     }
-                    if (mo.mode == MotorMode.Swing)
+                    if (mo.mode == MotorMode.Vine)
                     {
-                        if (!caught) { caught = true; log += $" caught at {mo.swingAng * Mathf.Rad2Deg:0} deg, length {mo.swingLen:0.0};"; }
-                        maxAng = Mathf.Max(maxAng, mo.swingAng * Mathf.Rad2Deg);
-                        if (i == 60) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "briarwood_vine_swing.png"));
-                        // out at the right of the swing and still going: let go with a jump
-                        if (mo.swingAng > 0.45f && mo.swingVel > 0f) { letGo = true; c.Bot(Seq((1, F(x: 1, jp: true, jh: true)), (30, F(x: 1, jh: true)), (300, F(x: 1)))); }
-                        else c.Bot(Seq((1, F(x: 1))));
+                        if (!caught) { caught = true; handGap = 5.5f - (c.p.pos.y + c.world.config.player.motor.height); }
+                        maxX = Mathf.Max(maxX, c.p.pos.x); minY = Mathf.Min(minY, c.p.pos.y);
+                        if (way == 0 && i == 70) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "briarwood_vine_hang.png"));
+                        bool there = way == 0 ? c.p.pos.x >= 16.3f : c.p.pos.x >= 14f;
+                        if (there && !letGo) { letGo = true; c.Bot(way == 0 ? Seq((2, F(down: true)), (200, F())) : Seq((1, F(x: 1, jp: true, jh: true)), (30, F(x: 1, jh: true)), (40, F(x: 1)), (200, F()))); }
+                        else if (!letGo) c.Bot(Seq((1, F(x: 1))));
                         continue;
                     }
                     if (letGo && c.p.grounded) break;
                 }
-                c.Expect(caught && letGo && c.p.grounded && c.p.pos.x >= 16f && c.p.pos.y >= 2.9f,
-                    $"jumping at the vine holding up catches it, and a jump off the swing lands on the far ledge (caught {caught}, let go {letGo}, ended at {c.p.pos.x:0.0},{c.p.pos.y:0.0}, swung out to {maxAng:0} deg):{log}");
+                c.Expect(caught && handGap > 0f && handGap < 0.3f && minY > 3.9f,
+                    $"{(way == 0 ? "jumping straight up" : "a running jump")} into the vine catches it, nothing held: hanging by the hands, clear of the thorns (caught {caught}, hands {handGap:0.00} over the head, feet no lower than {minY:0.0})");
+                c.Expect(letGo && c.p.grounded && c.p.pos.x >= 16f && c.p.pos.y >= 2.9f && c.p.motor.mode == MotorMode.Normal,
+                    $"hand over hand along it (to x {maxX:0.0}) and {how}: on the far ledge (ended at {c.p.pos.x:0.0},{c.p.pos.y:0.0})");
+            }
+
+            // ---- the ledge a stake stands on is blown away: the vine falls, and is caught no more
+            {
+                var w = c.world;
+                w.DestroyTile(16, 2);
+                yield return c.Frames(5);
+                c.Expect(vine == null || vine.Dead, "the vine falls when what it is tied to is blown away");
+                c.Expect(g.VineAt(12, 5) < 0, "and nothing catches it any more");
             }
             c.p.godMode = false;
         }
@@ -5562,17 +6081,17 @@ namespace Gloomdelve
             }
         }
 
-        static IEnumerator SilverbackCase(Ctx c)
+        static IEnumerator MonkeyKingCase(Ctx c)
         {
             c.run.health = c.run.maxHealth = 10;
             c.Bot(Seq((10, F())));
             c.Teleport(9.5f, 1f);
-            var b = c.Spawn<Silverback>("silverback", 18, 1);
-            c.Expect(b != null, "the silverback spawned");
+            var b = c.Spawn<MonkeyKing>("monkeyking", 18, 1);
+            c.Expect(b != null, "the monkey king spawned");
             if (b == null) yield break;
             b.holdMoves = true;
             yield return c.Frames(60);
-            ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_silverback_idle.png"));
+            ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_monkeyking_idle.png"));
             void Heal() { c.run.health = Mathf.Max(c.run.health, 8); }
             IEnumerator Settle(float px, float bx)
             {
@@ -5584,7 +6103,6 @@ namespace Gloomdelve
                 c.Teleport(px, 1f);
                 yield return c.Frames(80);
             }
-            // walk in and strike while 'open' holds
             int cd = 0, swings = 0;
             void Strike()
             {
@@ -5593,16 +6111,17 @@ namespace Gloomdelve
                 if (Mathf.Abs(d) < b.size.x * 0.5f + 1.2f) { swings++; cd = 20; c.Bot(Seq((1, F(x: d > 0 ? 1 : -1, atk: true)), (18, F()))); }
                 else c.Bot(Seq((1, F(x: d > 0 ? 1 : -1))));
             }
+            bool OnFloor() => Mathf.Abs(b.pos.y - 1f) < 0.1f;
 
-            // ---- the leap slam: run off the mark as it hangs overhead; it sits panting after and is struck
-            //      (the second time wounded: two leaps running, each run off)
+            // ---- the dive: run off the mark as he hangs overhead; he sits dazed after and is struck
+            //      (the second time wounded: two dives running, each run off)
             for (int pass = 0; pass < 2; pass++)
             {
                 yield return Settle(pass == 0 ? 10.5f : 20.5f, pass == 0 ? 16f : 25f);
                 if (pass == 1) b.health = b.maxHealth / 2 - 1;
                 int h0 = c.run.health, bh = b.health, hangs = 0, slams = 0;
-                b.LeapNow();
-                bool hanging = false, sat = false, struck = false, dropping = false; string log = "";
+                b.DiveNow();
+                bool hanging = false, dazed = false, struck = false, dropping = false; string log = "";
                 swings = 0; cd = 0;
                 for (int i = 0; i < 500; i++)
                 {
@@ -5610,210 +6129,320 @@ namespace Gloomdelve
                     if (b.Hanging && !hanging)
                     {
                         hangs++;
-                        float mid = 16f, away = c.p.pos.x >= b.SlamX ? 1f : -1f;
-                        if (Mathf.Abs(c.p.pos.x - b.SlamX) < 0.3f) away = c.p.pos.x < mid ? 1f : -1f;      // right under it: towards the open side
+                        float away = c.p.pos.x >= b.MarkX ? 1f : -1f;
+                        if (Mathf.Abs(c.p.pos.x - b.MarkX) < 0.3f) away = c.p.pos.x < 16f ? 1f : -1f;
                         if ((c.p.pos.x < 4f && away < 0f) || (c.p.pos.x > 28f && away > 0f)) away = -away;
                         c.Bot(Seq((22, F(x: (int)away)), (1, F())));
-                        log += $" mark {b.SlamX:0.0}, player {c.p.pos.x:0.0};";
-                        if (pass == 0 && hangs == 1) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_silverback_leap.png"));
+                        log += $" mark {b.MarkX:0.0}, player {c.p.pos.x:0.0}, hung at {b.pos.y:0.0};";
+                        if (pass == 0 && hangs == 1) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_monkeyking_hang.png"));
                     }
                     hanging = b.Hanging;
                     if (dropping && !b.Dropping) { slams++; log += $" landed {Mathf.Abs(b.pos.x - c.p.pos.x):0.0} off;"; }
                     dropping = b.Dropping;
-                    if (b.Sitting)
+                    if (b.Dazed)
                     {
-                        if (!sat && pass == 0) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_silverback_sitting.png"));
-                        sat = true; Strike();
+                        if (!dazed && pass == 0) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_monkeyking_dazed.png"));
+                        dazed = true; Strike();
                     }
                     if (b.health < bh) struck = true;
-                    if (sat && !b.Sitting) break;
+                    if (dazed && !b.Dazed) break;
                 }
                 int want = pass == 0 ? 1 : 2;
-                c.Expect(hangs == want && slams == want && c.run.health == h0, $"running off the mark as it hangs overhead clears its leap slam, {want} time(s) (hangs {hangs}, slams {slams}, health {h0} -> {c.run.health}):{log}");
-                c.Expect(sat && struck, $"sitting panting after the landing, it is struck (health {bh} -> {b.health}, swings {swings})");
+                c.Expect(hangs == want && slams == want && c.run.health == h0, $"running off the mark as he hangs overhead clears his dive, {want} time(s) (hangs {hangs}, slams {slams}, health {h0} -> {c.run.health}):{log}");
+                c.Expect(dazed && struck && OnFloor(), $"dazed on the floor after the landing, he is struck (health {bh} -> {b.health}, swings {swings}, at height {b.pos.y:0.0})");
                 b.health = b.maxHealth;
             }
 
-            // ---- fruit: a step into a gap between them
+            // ---- fruit from the canopy: keep running and none lands on you; he drops where he is and is on the floor after
             for (int pass = 0; pass < 2; pass++)
             {
-                yield return Settle(10.5f, 17f);
-                int h0 = c.run.health, most = 0;
-                float target = c.p.pos.x + (pass == 0 ? -1.3f : 1.3f);
+                yield return Settle(pass == 0 ? 6.5f : 25.5f, pass == 0 ? 10f : 22f);
+                int h0 = c.run.health, most = 0, thrown = 0;
+                int run = pass == 0 ? 1 : -1;
                 b.FruitNow();
-                bool moving = false;
-                for (int i = 0; i < 160; i++)
-                {
-                    yield return new WaitForFixedUpdate();
-                    int n = 0; foreach (var e in c.world.Entities) if (e is BossShot bs && !bs.Dead && bs.displayName == "a big fruit") n++;
-                    most = Mathf.Max(most, n);
-                    if (n > 0) moving = true;
-                    if (moving) { float d = target - c.p.pos.x; c.Bot(Seq((1, F(x: Mathf.Abs(d) < 0.12f ? 0 : (d > 0 ? 1 : -1))))); }
-                    if (pass == 0 && i == 25) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_silverback_fruit.png"));
-                }
-                c.Expect(most == b.fruits && c.run.health == h0, $"it hurls {b.fruits} big fruits on the player and to either side, and a step into a gap clears them (most {most}, health {h0} -> {c.run.health})");
-            }
-
-            // ---- the knuckle charge: a jump clears it; it hits the wall and stands dizzy to be struck
-            for (int pass = 0; pass < 2; pass++)
-            {
-                yield return Settle(pass == 0 ? 10.5f : 21.5f, pass == 0 ? 17f : 15f);
-                int h0 = c.run.health, bh = b.health;
-                b.ChargeNow();
-                bool jumped = false, charged = false, dizzy = false, struck = false;
-                swings = 0; cd = 0;
-                int jumpAt = -1;
+                bool up = false;
+                var seen = new HashSet<Entity>();
                 for (int i = 0; i < 400; i++)
                 {
                     yield return new WaitForFixedUpdate();
-                    if (b.Charging)
+                    int n = 0;
+                    foreach (var e in c.world.Entities) if (e is BossShot bs && !bs.Dead && bs.displayName == "a big fruit") { n++; seen.Add(bs); }
+                    most = Mathf.Max(most, n); thrown = seen.Count;
+                    if (b.Throwing) up = true;
+                    // on the move while he throws: up and down the hall
+                    if (up)
                     {
-                        charged = true;
-                        float gap = Mathf.Abs(b.pos.x - c.p.pos.x) - b.size.x * 0.5f;
-                        if (!jumped && gap < 1.5f) { jumped = true; jumpAt = i; c.Bot(Seq((1, F(jp: true, jh: true)), (30, F(jh: true)), (10, F()))); if (pass == 0) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_silverback_charge.png")); }
+                        if (c.p.pos.x > 28f) run = -1; else if (c.p.pos.x < 4f) run = 1;
+                        c.Bot(Seq((1, F(x: b.Throwing || b.Hanging || b.Dropping ? run : 0))));
                     }
-                    if (b.Charging && jumped && i - jumpAt > 32) Strike();          // after it as it runs on
-                    if (b.Dizzy) { dizzy = true; Strike(); }
-                    if (b.health < bh) struck = true;
-                    if (dizzy && !b.Dizzy) break;
+                    if (pass == 0 && i == 50) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_monkeyking_fruit.png"));
+                    if (up && !b.Busy) break;
                 }
-                c.Expect(charged && jumped && c.run.health == h0, $"a jump clears its low charge (health {h0} -> {c.run.health})");
-                c.Expect(dizzy && struck, $"into the wall, it stands dizzy and is struck (health {bh} -> {b.health}, swings {swings})");
+                c.Expect(up && thrown == b.fruits && c.run.health == h0, $"from the canopy he hurls {b.fruits} big fruits, one after another, and keeping on the move clears them (thrown {thrown}, health {h0} -> {c.run.health})");
+                c.Expect(OnFloor(), $"he lets go and lands back on the floor (height {b.pos.y:0.0})");
             }
 
-            // ---- troop: two monkeys, never more than three
+            // ---- bounds: move once he is in the air and none lands on you
+            for (int pass = 0; pass < 2; pass++)
+            {
+                yield return Settle(pass == 0 ? 10.5f : 20.5f, pass == 0 ? 18f : 12f);
+                int h0 = c.run.health, springs = 0;
+                b.BoundsNow();
+                bool bounding = false; string log = "";
+                for (int i = 0; i < 400; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    if (b.Bounding && !bounding)
+                    {
+                        springs++;
+                        float room = c.p.pos.x - 2f, roomR = 30f - c.p.pos.x;
+                        int away = roomR > room ? 1 : -1;
+                        c.Bot(Seq((24, F(x: away)), (1, F())));
+                        log += $" mark {b.MarkX:0.0} player {c.p.pos.x:0.0} ->{away};";
+                        if (pass == 0 && springs == 2) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_monkeyking_bound.png"));
+                    }
+                    bounding = b.Bounding;
+                    if (springs > 0 && !b.Busy) break;
+                }
+                c.Expect(springs == b.bounds && c.run.health == h0 && OnFloor(), $"he bounds at the player {b.bounds} times, and moving once he is in the air clears each (bounds {springs}, health {h0} -> {c.run.health}):{log}");
+            }
+
+            // ---- hoot: two monkeys, never more than three
             yield return Settle(10.5f, 17f);
             {
                 c.p.godMode = true;
-                b.TroopNow();
+                b.HootNow();
                 yield return c.Frames(100);
                 int n1 = c.Count<Monkey>();
-                if (n1 > 0) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_silverback_troop.png"));
-                b.TroopNow();
+                if (n1 > 0) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_monkeyking_hoot.png"));
+                b.HootNow();
                 yield return c.Frames(100);
                 int n2 = c.Count<Monkey>();
-                c.Expect(n1 == b.troopCount && n2 == b.troopMax, $"pounding its chest calls {b.troopCount} monkeys, never more than {b.troopMax} ({n1}, then {n2})");
+                c.Expect(n1 == b.troopCount && n2 == b.troopMax, $"his hoot calls {b.troopCount} monkeys, never more than {b.troopMax} ({n1}, then {n2})");
                 foreach (var e in c.world.Entities) if (!e.Dead && e is Monkey) e.Despawn();
+                c.p.godMode = false;
+            }
+
+            // ---- left to himself he always comes back down to the floor, where he can be reached
+            {
+                c.p.godMode = true;
+                b.holdMoves = false;
+                float highest = 0f; int moves = 0; bool wasBusy = false, stuckUp = false;
+                for (int i = 0; i < 60 * 25; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    if (b.Busy && !wasBusy) moves++;
+                    if (!b.Busy && wasBusy && !OnFloor()) stuckUp = true;
+                    wasBusy = b.Busy;
+                    highest = Mathf.Max(highest, b.pos.y);
+                    foreach (var e in c.world.Entities) if (!e.Dead && e is Monkey) e.Despawn();
+                }
+                c.Expect(moves >= 5 && !stuckUp, $"in 25 s on his own he makes {moves} moves and ends every one on the floor (highest {highest:0.0})");
+                b.holdMoves = true;
                 c.p.godMode = false;
             }
             b.Despawn();
             ClearFight(c);
         }
 
-        static IEnumerator ThornwardenCase(Ctx c)
+        static IEnumerator ElderbarkCase(Ctx c)
         {
             c.run.health = c.run.maxHealth = 10;
             c.Bot(Seq((10, F())));
             c.Teleport(8.5f, 1f);
-            var b = c.Spawn<Thornwarden>("thornwarden", 18, 1);
-            c.Expect(b != null, "the thornwarden spawned");
+            var b = c.Spawn<Elderbark>("elderbark", 16, 1);
+            c.Expect(b != null, "the elderbark spawned");
             if (b == null) yield break;
             b.holdMoves = true;
             yield return c.Frames(60);
-            ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_thornwarden_idle.png"));
+            ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_elderbark_idle.png"));
             void Heal() { c.run.health = Mathf.Max(c.run.health, 8); }
-            IEnumerator Settle(float px, float bx)
+            IEnumerator Settle(float px)
             {
-                for (int i = 0; i < 400 && b.Busy; i++) yield return new WaitForFixedUpdate();
-                foreach (var e in c.world.Entities) if (!e.Dead && e != b && (e is Enemy || e is BossShot || e is Bramble || e is Snapjaw || e is RootSpike)) e.Despawn();
+                for (int i = 0; i < 500 && b.Busy; i++) yield return new WaitForFixedUpdate();
+                foreach (var e in c.world.Entities) if (!e.Dead && e != b && (e is Enemy || e is BossShot || e is Bramble || e is RootSpike || e is RootLash)) e.Despawn();
                 c.Bot(Seq((10, F())));
                 Heal();
-                b.pos = new Vector2(bx, 1f); b.prevPos = b.pos;
                 c.Teleport(px, 1f);
-                yield return c.Frames(80);
+                yield return c.Frames(60);
             }
-            RootSpike AnyRoot() { foreach (var e in c.world.Entities) if (e is RootSpike r && !r.Dead) return r; return null; }
+            RootSpike Crack(float near)
+            {
+                RootSpike best = null;
+                foreach (var e in c.world.Entities) if (e is RootSpike r && !r.Dead && r.Warning && Mathf.Abs(r.pos.x - c.p.pos.x) < near) best = r;
+                return best;
+            }
+            float trunk = b.pos.x;
 
-            // ---- roots: step off the cracks, then strike it while its arms are in the ground
+            // ---- the bark turns a blow while the heartwood is shut
+            yield return Settle(trunk - 1.6f);
+            {
+                int bh = b.health, t0 = b.Turned;
+                c.Bot(Seq((1, F(x: 1, atk: true)), (20, F())));
+                yield return c.Frames(30);
+                c.Expect(b.health == bh && b.Turned > t0, $"shut, the bark turns the blade (health {bh} -> {b.health}, turned {b.Turned - t0})");
+            }
+
+            // ---- spears: step off the cracks
             for (int pass = 0; pass < 2; pass++)
             {
-                yield return Settle(pass == 0 ? 10.5f : 24.5f, pass == 0 ? 16f : 18f);
-                int h0 = c.run.health, bh = b.health;
-                b.RootsNow();
-                bool stepped = false, rooted = false, struck = false, roots = false; int swings = 0, cd = 0;
-                for (int i = 0; i < 400; i++)
-                {
-                    yield return new WaitForFixedUpdate();
-                    var r = AnyRoot();
-                    if (r != null) roots = true;
-                    int toBoss = b.pos.x > c.p.pos.x ? 1 : -1;
-                    // the cracks: step off, half the way to the next one, away from the boss
-                    if (!stepped && r != null && r.Warning) { stepped = true; c.Bot(Seq((14, F(x: -toBoss)), (1, F()))); if (pass == 0) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_thornwarden_cracks.png")); }
-                    if (b.Rooted) rooted = true;
-                    // the roots are down again and its arms still in the ground: in and strike
-                    if (stepped && r == null && b.Rooted && --cd <= 0)
-                    {
-                        float d = b.pos.x - c.p.pos.x;
-                        if (Mathf.Abs(d) < b.size.x * 0.5f + 1.2f) { swings++; cd = 20; c.Bot(Seq((1, F(x: d > 0 ? 1 : -1, atk: true)), (18, F()))); }
-                        else c.Bot(Seq((1, F(x: d > 0 ? 1 : -1))));
-                    }
-                    if (b.health < bh) struck = true;
-                    if (rooted && !b.Rooted) break;
-                }
-                c.Expect(roots && stepped && c.run.health == h0, $"stepping off the cracks clears its roots (health {h0} -> {c.run.health})");
-                c.Expect(rooted && struck, $"with its arms in the ground it is struck (health {bh} -> {b.health}, swings {swings})");
-            }
-
-            // ---- stamp: a jump clears the wave along the floor
-            yield return Settle(10.5f, 17f);
-            {
-                int h0 = c.run.health;
-                b.StampNow();
-                bool jumped = false;
+                yield return Settle(pass == 0 ? 10.5f : 23.5f);
+                if (pass == 1) b.health = b.maxHealth / 2 - 1;
+                int h0 = c.run.health, cracks = 0;
+                b.SpearsNow();
+                bool stepped = false;
                 for (int i = 0; i < 200; i++)
                 {
                     yield return new WaitForFixedUpdate();
-                    foreach (var e in c.world.Entities)
-                        if (!jumped && e is BossShot bs && !bs.Dead && bs.displayName == "shockwave" && bs.vel.x < 0f && bs.pos.x - c.p.pos.x < 1.6f)
-                        { jumped = true; c.Bot(Seq((1, F(jp: true, jh: true)), (30, F(jh: true)), (30, F()))); }
+                    foreach (var e in c.world.Entities) if (e is RootSpike r && !r.Dead && r.Warning) cracks = Mathf.Max(cracks, 1);
+                    if (!stepped && Crack(0.6f) != null) { stepped = true; c.Bot(Seq((14, F(x: pass == 0 ? -1 : 1)), (1, F()))); if (pass == 0) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_elderbark_cracks.png")); }
+                    if (pass == 0 && i == 70) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_elderbark_spears.png"));
                 }
-                c.Expect(jumped && c.run.health == h0, $"a jump clears its stamp's wave (health {h0} -> {c.run.health})");
+                int n = 0; // how many came up: counted from the move's own numbers
+                n = pass == 0 ? b.spears : b.spearsLow;
+                c.Expect(stepped && c.run.health == h0, $"stepping off the crack under you clears its {n} spears (health {h0} -> {c.run.health})");
+                b.health = b.maxHealth;
             }
 
-            // ---- seeds: they open into snapjaws, which wither
-            yield return Settle(10.5f, 17f);
+            // ---- lash: behind its base (pass 0), or out past its tip and over the wave (pass 1)
+            for (int pass = 0; pass < 2; pass++)
             {
-                c.p.godMode = true;
-                b.SeedsNow();
-                int most = 0;
-                for (int i = 0; i < 600; i++)
+                yield return Settle(pass == 0 ? 22.5f : 9.5f);
+                int h0 = c.run.health;
+                b.LashNow();
+                RootLash lash = null; bool moved = false, jumped = false; string log = "";
+                for (int i = 0; i < 260; i++)
                 {
                     yield return new WaitForFixedUpdate();
-                    most = Mathf.Max(most, c.Count<Snapjaw>());
-                    if (i == 100) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_thornwarden_seeds.png"));
+                    if (lash == null) foreach (var e in c.world.Entities) if (e is RootLash l && !l.Dead) lash = l;
+                    if (lash != null && !moved)
+                    {
+                        moved = true;
+                        int toBase = lash.pos.x > c.p.pos.x ? 1 : -1;
+                        log += $" base {lash.pos.x:0.0} tip {lash.Tip:0.0} player {c.p.pos.x:0.0};";
+                        if (pass == 0) c.Bot(Seq((36, F(x: toBase)), (1, F())));
+                        else c.Bot(Seq((30, F(x: -toBase)), (1, F())));
+                        ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, $"boss_elderbark_lash{pass}.png"));
+                    }
+                    if (pass == 1 && !jumped)
+                        foreach (var e in c.world.Entities)
+                            if (e is BossShot bs && !bs.Dead && bs.displayName == "shockwave" && Mathf.Abs(bs.pos.x - c.p.pos.x) < 1.6f && Mathf.Sign(c.p.pos.x - bs.pos.x) == Mathf.Sign(bs.vel.x))
+                            { jumped = true; c.Bot(Seq((1, F(jp: true, jh: true)), (30, F(jh: true)), (30, F()))); }
                 }
-                c.Expect(most >= b.seeds && c.Count<Snapjaw>() == 0, $"its seeds open into snapjaws ({most}), which wither ({c.Count<Snapjaw>()} left)");
-                c.p.godMode = false;
+                c.Expect(moved && (pass == 0 || jumped) && c.run.health == h0, pass == 0
+                    ? $"a lash: stepping in behind its base clears it (health {h0} -> {c.run.health}):{log} player ends {c.p.pos.x:0.0}"
+                    : $"a lash: out past its tip and a jump over its wave clears it (health {h0} -> {c.run.health}, jumped {jumped}):{log} player ends {c.p.pos.x:0.0}");
+            }
+
+            // ---- sweep: a jump as the ripple comes clears it
+            for (int pass = 0; pass < 2; pass++)
+            {
+                yield return Settle(pass == 0 ? 8.5f : 25.5f);
+                int h0 = c.run.health;
+                b.SweepNow();
+                bool jumped = false, swept = false; int jumpAt = -1; string log = "";
+                for (int i = 0; i < 300; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    if (log.Length == 0 && c.run.health < h0)
+                    {
+                        log = $" hurt {i - jumpAt} frames after the jump at x {c.p.pos.x:0.00} y {c.p.pos.y:0.00}, front {b.SweepFront:0.0}, roots up at";
+                        foreach (var e in c.world.Entities) if (e is RootSpike r && !r.Dead && r.Up) log += $" {r.pos.x:0.0}";
+                    }
+                    if (b.Sweeping)
+                    {
+                        swept = true;
+                        float ahead = (c.p.pos.x - b.SweepFront) * b.SweepDir;
+                        if (!jumped && ahead > 0f && ahead < 0.6f) { jumped = true; jumpAt = i; c.Bot(Seq((1, F(jp: true, jh: true)), (30, F(jh: true)), (20, F()))); if (pass == 0) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_elderbark_sweep.png")); }
+                    }
+                }
+                c.Expect(swept && jumped && c.run.health == h0, $"a jump as the ripple of roots comes clears its sweep (health {h0} -> {c.run.health}){log}");
             }
 
             // ---- shake: pods fall where the dust shows; stepping out from under the dust is safe
-            for (int pass = 0; pass < 3; pass++)
+            for (int pass = 0; pass < 2; pass++)
             {
-                yield return Settle(10.5f, 17f);
+                yield return Settle(pass == 0 ? 10.5f : 21.5f);
                 int h0 = c.run.health, pods = 0;
                 b.ShakeNow();
-                var spots = new List<float>(); var falling = new List<float>(); string lg = "";
+                var spots = new List<float>(); var falling = new List<float>();
                 for (int i = 0; i < 300; i++)
                 {
                     yield return new WaitForFixedUpdate();
                     b.PodSpots(spots);
                     falling.Clear();
                     foreach (var e in c.world.Entities) if (e is BossShot bs && !bs.Dead && bs.displayName == "a seed pod") falling.Add(bs.pos.x);
-                    pods = Mathf.Max(pods, falling.Count);
+                    pods = Mathf.Max(pods, falling.Count + spots.Count);
                     falling.AddRange(spots);
                     if (falling.Count == 0) { c.Bot(Seq((1, F()))); continue; }
-                    // the nearest spot clear of every pod by a step
                     float px = c.p.pos.x, best = px, bestD = 99f;
-                    for (float x = px - 4f; x <= px + 4f; x += 0.25f)
+                    for (float x = px - 5f; x <= px + 5f; x += 0.25f)
                     {
-                        if (x < 2f || x > 14f) continue;
+                        if (x < 2f || x > 29f) continue;
                         bool clear = true; foreach (var f in falling) if (Mathf.Abs(f - x) < 1.1f) clear = false;
                         if (clear && Mathf.Abs(x - px) < bestD) { bestD = Mathf.Abs(x - px); best = x; }
                     }
-                    if (lg.Length == 0 && spots.Count > 0) lg = $" pods at {string.Join(",", spots.ConvertAll(f => f.ToString("0.0")))}, player {px:0.0} -> {best:0.0}";
                     c.Bot(Seq((1, F(x: Mathf.Abs(best - px) < 0.15f ? 0 : (best > px ? 1 : -1)))));
                 }
-                c.Expect(pods > 0 && c.run.health == h0, $"shaking the canopy drops seed pods ({pods}) where the dust falls, and stepping out from under it is safe (health {h0} -> {c.run.health}):{lg}");
+                c.Expect(pods > 0 && c.run.health == h0, $"shaking its crown drops seed pods ({pods}) where the dust falls, and stepping out from under it is safe (health {h0} -> {c.run.health})");
+            }
+
+            // ---- gale: walking into the wind keeps you off the spears by the walls; standing still it carries you
+            for (int pass = 0; pass < 2; pass++)
+            {
+                yield return Settle(pass == 0 ? 9.5f : 22.5f);
+                int h0 = c.run.health;
+                float x0 = c.p.pos.x, far = 0f;
+                b.GaleNow();
+                for (int i = 0; i < 200; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    int into = c.p.pos.x < trunk ? 1 : -1;
+                    if (pass == 0 && b.Gale) c.Bot(Seq((1, F(x: Mathf.Abs(c.p.pos.x - x0) > 0.4f && (c.p.pos.x - x0) * into > 0f ? 0 : into))));
+                    else c.Bot(Seq((1, F())));
+                    far = Mathf.Max(far, Mathf.Abs(c.p.pos.x - x0));
+                    if (pass == 0 && i == 60) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_elderbark_gale.png"));
+                }
+                if (pass == 0) c.Expect(c.run.health == h0 && far < 1.5f, $"walking into the gale holds your ground, clear of the spears by the walls (moved at most {far:0.0}, health {h0} -> {c.run.health})");
+                else c.Expect(far > 2f, $"standing still, the gale carries you towards the wall ({far:0.0} tiles)");
+            }
+
+            // ---- open: walk in and strike the heartwood, stepping off the spear cracks that still come under you
+            yield return Settle(trunk - 5f);
+            {
+                int h0 = c.run.health, bh = b.health, swings = 0, cd = 0, dodges = 0;
+                b.OpenNow();
+                bool shot = false;
+                for (int i = 0; i < 60 * 4; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    if (!b.HeartOpen) break;
+                    if (!shot && i == 40) { shot = true; ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_elderbark_open.png")); }
+                    if (--cd > 0) continue;
+                    // a crack under you: step across the knot to its other side, still within reach
+                    if (Crack(0.7f) != null) { dodges++; cd = 14; c.Bot(Seq((12, F(x: c.p.pos.x < trunk ? 1 : -1)), (1, F()))); continue; }
+                    float d = trunk - c.p.pos.x;
+                    if (Mathf.Abs(d) < b.size.x * 0.5f + 1f) { swings++; cd = 20; c.Bot(Seq((1, F(x: d > 0 ? 1 : -1, atk: true)), (18, F()))); }
+                    else c.Bot(Seq((1, F(x: d > 0 ? 1 : -1))));
+                }
+                c.Expect(b.health < bh && c.run.health == h0, $"with the heartwood split open it is struck, stepping off the spears that come under you (health {bh} -> {b.health}, swings {swings}, dodged {dodges}, player {h0} -> {c.run.health})");
+            }
+
+            // ---- left to itself, every few moves it is spent and the heartwood opens
+            yield return Settle(9.5f);
+            {
+                c.p.godMode = true;
+                b.holdMoves = false;
+                int opens = 0; bool was = false;
+                for (int i = 0; i < 60 * 30; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    if (b.HeartOpen && !was) opens++;
+                    was = b.HeartOpen;
+                }
+                c.Expect(opens >= 2, $"in 30 s on its own the heartwood opens {opens} times (every {b.movesPerOpening} moves)");
+                b.holdMoves = true;
+                c.p.godMode = false;
             }
             b.Despawn();
             ClearFight(c);

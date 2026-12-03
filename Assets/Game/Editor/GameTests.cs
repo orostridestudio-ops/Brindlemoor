@@ -576,8 +576,8 @@ namespace Gloomdelve.EditorTools
 
                     {
                         // what is open from the start and what wants a blueprint: of each area's pair the lesser piece is open
-                        string[] open = { "compass", "ironcap", "softsoles", "pebblepouch", "warmcoat", "sporemask", "heavyboots", "wardscarab", "truthlens", "flippers", "briargloves" };
-                        string[] plans = { "ironwhip", "blastpowder", "springboots", "hobnailboots", "spyglass", "iceboots", "lantern", "magnetcharm", "sandstriders", "dampener", "lampoil", FlareGear.OfferId, "vigor", "wisp", "mendingcharm", "antidote", "grapplinghook", "climbgloves", "firecloak", "divinghelm", "vinegrip" };
+                        string[] open = { "compass", "ironcap", "softsoles", "pebblepouch", "warmcoat", "sporemask", "heavyboots", "wardscarab", "truthlens", "flippers", "briargloves", "beekeeperveil" };
+                        string[] plans = { "ironwhip", "blastpowder", "springboots", "hobnailboots", "spyglass", "iceboots", "lantern", "magnetcharm", "sandstriders", "dampener", "lampoil", FlareGear.OfferId, "vigor", "wisp", "mendingcharm", "antidote", "grapplinghook", "climbgloves", "firecloak", "divinghelm", "vinegrip", "combhooks" };
                         bool ok = true; string why = "";
                         foreach (var id in open) if (Blueprints.VillageWares.Contains(id)) { ok = false; why += id + " has a stall; "; }
                         foreach (var id in plans)

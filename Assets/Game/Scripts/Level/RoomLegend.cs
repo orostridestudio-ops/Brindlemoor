@@ -55,7 +55,8 @@ namespace Gloomdelve
             E('K', "Chủ tiệm", "Chủ tiệm (phòng tag shop).", "Special", new Color(0.95f, 0.55f, 0.75f)),
             E('S', "Món hàng", "Chỗ bày hàng (phòng tag shop).", "Special", new Color(0.95f, 0.75f, 0.85f)),
             E('R', "Chỗ ném dây", "Chỗ đứng ném dây lên vách (chướng ngại dây).", "Special", new Color(0.8f, 0.65f, 0.45f)),
-            E('J', "Dây leo", "Một sợi dây leo treo từ ô này (Briarwood Canopy; chướng ngại dây leo gate_vine). Ô ngay phía trên phải là đất / đá - đá cứng (X) với chướng ngại, kẻo bom làm rơi dây.", "Special", new Color(0.4f, 0.7f, 0.25f)),
+            E('J', "Dây leo", "Một sợi dây leo căng ngang qua hàng này, trên vực (Briarwood Canopy; chướng ngại dây leo gate_vine). Dây chạy hai phía tới gờ đầu tiên (buộc vào cọc trên mép gờ) hoặc tới đá. Đặt cao hơn mặt gờ 3 ô; hàng ngay dưới dây phải trống.", "Special", new Color(0.4f, 0.7f, 0.25f)),
+            E('y', "Vách mật ong", "Ô sáp phủ mật ong (Waxhive; chướng ngại mật ong gate_honey): nhảy vào bám dính, leo lên / xuống, nhảy bật ra. Mặt nào giáp ô trống thì mặt đó có mật.", "Terrain", new Color(0.95f, 0.66f, 0.18f)),
             E('!', "Biển gợi ý", "Biển gợi ý trang bị của chướng ngại. Cần sàn bên dưới.", "Special", new Color(0.9f, 0.9f, 0.6f)),
         };
 
@@ -183,7 +184,8 @@ namespace Gloomdelve
             if (t.HasTag("gate_rope") && Count('R') == 0) Warn("Phòng gate_rope nên có 'R' (chỗ đứng ném dây) để validator biết móc dây ở đâu.");
             if (t.HasTag("gate_bomb") && Count('%') == 0) Warn("Phòng gate_bomb nên có đá vụn '%'.");
             if (t.HasTag("gate_glider") && Count('~') == 0) Warn("Phòng gate_glider nên có vực gai '~'.");
-            if (t.HasTag("gate_vine") && (Count('~') == 0 || Count('J') == 0)) Warn("Phòng gate_vine nên có vực gai '~' và dây leo 'J' phía trên.");
+            if (t.HasTag("gate_honey") && Count('y') == 0) Warn("Phòng gate_honey nên có vách mật ong 'y' cao quá tầm nhảy.");
+            if (t.HasTag("gate_vine") && (Count('~') == 0 || Count('J') == 0)) Warn("Phòng gate_vine nên có vực gai '~' và dây leo ngang 'J' phía trên.");
             foreach (var tag in t.tags)
                 if (tag.StartsWith("gate_") && !t.types.Contains(1)) Warn($"Phòng {tag} chỉ được đặt vào phòng loại 1 (trái-phải).");
 
@@ -197,6 +199,9 @@ namespace Gloomdelve
                         Warn($"'{c}' tại cột {x}, hàng {r} không có sàn bên dưới.");
                     if ((c == 'B' || c == 'v') && !roofAbove)
                         Warn($"'{c}' tại cột {x}, hàng {r} không có trần phía trên.");
+                    // (the cage stands taller than a cell: with rock right over it, its top is drawn in the rock)
+                    if (c == 'P' && r > 0 && MaybeSolid(x, r - 1))
+                        Err($"Lồng 'P' tại cột {x}, hàng {r} sát trần: lồng cao hơn một ô, cần ô trống phía trên.");
                     if (c == 'f' && r > 0 && Solid(x, r - 1))
                         Warn($"Lỗ lửa 'f' tại cột {x}, hàng {r} bị bịt phía trên.");
                 }

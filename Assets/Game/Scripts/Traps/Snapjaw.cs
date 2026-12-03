@@ -8,7 +8,7 @@ namespace Gloomdelve
     /// throwing them up and off; it chews for a while, shut and harmless, then opens again. Jump it, or step on and
     /// straight off again, or strike it while it lies open - it snaps at nothing and you walk over it shut. Creatures
     /// and thrown things set it off too. Placed by the level generator (AreaConfig.snapjawChance) on plain floor with
-    /// room over it to jump; the Thornwarden throws seeds that open into ones that wither by themselves (Sow).
+    /// room over it to jump.
     /// </summary>
     public class Snapjaw : Entity
     {
@@ -17,16 +17,14 @@ namespace Gloomdelve
         [Tooltip("Seconds it stays shut, chewing, before it opens again.")] public float shutTime = 2.2f;
         [Tooltip("How high over it the snap reaches (a jump clears it).")] public float biteHeight = 1.05f;
         [Tooltip("Pictures: open, trembling, shut.")] public Sprite[] frames;
-        [Tooltip("Above 0: one sown by the Thornwarden's seed - it buds (shut) this long first ...")] public float sownBud;
-        [Tooltip("... then lies open this long and withers.")] public float sownLife;
 
         enum State { Open, Trembling, Shut }
         State state;
-        float timer, life = -1f, budding;
+        float timer;
         int shown = -1;
 
         public override bool IsHazard => true;
-        public bool Open => state == State.Open && budding <= 0f;
+        public bool Open => state == State.Open;
         public bool Trembling => state == State.Trembling;
         public bool Shut => state == State.Shut;
         /// <summary>How many times it has bitten the player (tests).</summary>
@@ -35,23 +33,8 @@ namespace Gloomdelve
         Rect BiteRect => new Rect(pos.x - size.x * 0.5f, pos.y, size.x, biteHeight);
         Rect StepRect => new Rect(pos.x - size.x * 0.45f, pos.y, size.x * 0.9f, 0.4f);
 
-        /// <summary>One thrown by the Thornwarden: it buds (shut, harmless) for a moment, lies open so long, then withers.</summary>
-        public void Sow(float bud, float lasts)
-        {
-            budding = bud; life = bud + lasts;
-            state = State.Shut; timer = bud;
-        }
-
-        public override void OnSpawn()
-        {
-            base.OnSpawn();
-            if (sownLife > 0f) Sow(sownBud, sownLife);
-        }
-
         public override void Tick(float dt)
         {
-            if (life > 0f) { life -= dt; if (life <= 0f && state != State.Trembling) { Fx.Debris(Center, new Color(0.5f, 0.35f, 0.3f), 6); Despawn(); return; } }
-            if (budding > 0f) budding -= dt;
             timer -= dt;
             switch (state)
             {
@@ -97,13 +80,13 @@ namespace Gloomdelve
         /// <summary>A stroke on it while it lies open: it snaps at nothing.</summary>
         public override void OnWhipped(PlayerController p, int damage, int dir)
         {
-            if (state != State.Open || budding > 0f) return;
+            if (state != State.Open) return;
             state = State.Trembling; timer = 0.05f;
         }
         public override bool CanBeHitByItems => Open;
         public override bool TakeDamage(in DamageInfo d)
         {
-            if (state != State.Open || budding > 0f) return false;
+            if (state != State.Open) return false;
             state = State.Trembling; timer = 0.05f;
             return true;
         }

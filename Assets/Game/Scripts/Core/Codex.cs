@@ -268,18 +268,36 @@ namespace Gloomdelve
                 "A forest grown over the caves, so thick its crowns are a floor of their own. Here the way goes up, not down: you start at the roots and climb to the light.\n\n" +
                 "Vines hang from the branches. Jump at one holding up and you catch it; hold left or right to swing, up or down to climb, and jump to let go and fly off the swing. " +
                 "Where the way crosses a pit of thorns, a vine is the only way over. Vine Grip from Tam makes your swing stronger; Briar Gloves blunt every thorn.");
-            Info("Vine", "vine", "Not a trap: a way across. Jump at it holding up to catch it, swing with left and right, climb with up and down, jump to let go. Blow away the rock it hangs from and it falls.");
+            Info("Vine", "vine", "Not a trap: a way across. Stretched level over a drop: jump up into it to hang from it (falling onto it, hold up), go hand over hand with left and right, jump to let go with a hop, down to drop. Blow away what it is tied to and it falls.");
             Info("Bramble", "bramble", "Trap. A knot of thorns on the floor that scratches whoever walks into it (1). A stroke of the blade, anything thrown or a bomb cuts it down - but it grows back a few seconds later.");
             Info("Snapjaw", "snapjaw", "Trap. A great flower open on the floor. Step on it and it trembles, then snaps shut on whatever stands there (2). Jump clear while it trembles, or strike it first and it bites at nothing. A bomb tears it out.");
             One("Monkey", "monkey", "It keeps its distance and lobs nuts at you (1). Come close and it runs. One stroke.");
             One("Briar Shrike", "shrike", "A grey bird with a black mask and a hooked beak. It flits about until it sees you, then lines up beside you, hovers a moment and darts straight at you. Only the dart hurts. One stroke.");
             One("Leaflurk", "leaflurk", "A chameleon the colour of the leaves: you can hardly see it until it sees you. Its tongue lashes out a long way at the height of your chest - duck it, or jump it. Two strokes.");
-            One("The Silverback", "silverback",
-                "An old gorilla as big as a cart, its back gone silver. When it crouches and roars it leaps high and hangs overhead - leaves fall where it will come down: run off the mark. It sits panting after the landing: strike it then. " +
-                "It hurls big fruit at you and to either side (step into a gap), charges low along the floor until it hits a wall (jump it; it stands dizzy after) and pounds its chest to call the monkeys down. Wounded, it leaps twice.");
-            One("The Thornwarden", "thornwarden",
-                "An old tree-keeper on a tangle of roots, met by those who reach the canopy late in a climb. When it raises its arms the floor cracks under you and to either side: step off the cracks before the roots burst up. " +
-                "Its arms stay in the ground after - the time to strike. It lobs snapjaw seeds, shakes pods out of the ceiling (the dust shows where) and stamps a wave along the floor: jump it.");
+            One("The Monkey King", "monkeyking",
+                "The canopy's monkey grown big and lordly: a gold circlet, a cape of leaves. When he crouches he springs up into the canopy and hangs there by his tail - leaves fall where he will drop: run off the mark. He sits dazed after the landing: strike him then. " +
+                "From up there he also hurls big fruit at you, one after another (keep moving); on the floor he bounds at you three times (move once he is in the air), and he hoots the monkeys down. Wounded, he dives twice.");
+            One("The Elderbark", "elderbark",
+                "An ancient tree that fills its hall and never moves, met by those who reach the canopy late in a climb. Its bark turns every blow. It fights with its roots: the floor cracks where spears will burst up (step off), " +
+                "a long root rears over you and comes down along the floor (get behind its base, or jump the wave past its tip), a ripple of short roots runs from wall to wall (jump it). It shakes pods out of its crown and roars a gale at you: walk into the wind. " +
+                "Every few moves it is spent - the heartwood knot low on its trunk splits open and glows: strike it there.");
+
+            Place("Waxhive",
+                "A hive as big as a mountain, its comb grown into the rock and warm as a kitchen. Bees built it; something else has been eating it.\n\n" +
+                "Honey glazes the comb walls. Jump at one holding towards it and you stick: up and down climb, slowly, and a jump leaps you off. " +
+                "Where a wall of comb is too tall to jump, the honey is the only way up. A Beekeeper's Veil keeps every drop of honey off you; Comb Hooks from Tam make you climb faster.");
+            Info("Honey Wall", "honeycoat", "Not a trap: a way up. Jump at it holding towards it and you stick. [up] / [down] climb, [jump] leaps off, away from the wall. At the top, [up] pulls you over.");
+            Info("Honey Puddle", "honeypuddle", "Trap. Honey on the floor: you wade through it at half speed. The puddles a glob leaves dry up after a while.");
+            Info("Full Comb", "dripcomb", "Trap. A cell of comb under the ceiling, full of honey. Pass under it and it swells, then a glob drops (1) and leaves a puddle. It fills again. Anything thrown, the blade or a bomb breaks it.");
+            One("Worker Bee", "bee", "It flits about until it sees you, then lines up beside you, hovers a moment and darts straight at you. Only the dart hurts. One stroke.");
+            One("Honey Grub", "honeygrub", "A fat larva gorged on honey. When it sees you on its floor it curls into a ball and rolls at you, fast, until it hits a wall: jump it. It lies dizzy after. Two strokes; it bursts into a puddle of honey.");
+            One("Soldier Bee", "soldierbee", "A bee twice the size of a worker, hanging over its patch of the hive. Pass under it and it shivers, then plunges straight down sting first - step out from under it. Its sting sticks in the floor a moment: strike it then. Two strokes.");
+            One("The Hive Queen", "hivequeen",
+                "The mother of the hive, hanging over her hall out of reach. When she draws up and shivers she stoops at you: run off the spot. Her sting sticks in the floor - the time to strike. " +
+                "She drops honey over you and to either side (step into a gap, and mind the puddles), calls her workers and looses a fan of stingers. Wounded, she stoops twice.");
+            One("The Waxmoth", "waxmoth",
+                "A wax-moth grub as long as a cart, met by those who reach the hive late in a climb. When it rears and eats its way into the comb, the floor cracks under you a moment later: get off the crack before it bursts up. It lies dazed after - strike it. It spits sticky silk that slows. " +
+                "Halfway down it spins a cocoon and comes out a moth: it swoops (it sits spent on the floor after) and sheds wing dust that sinks - inside it left and right swap.");
 
             Place("The Sunken Vault",
                 "The last hall, under all the others: bare stone, no traps, nothing alive but its keeper. The Sunstone is here - in his chest.");
@@ -309,7 +327,8 @@ namespace Gloomdelve
             { "Arrow Trap", "Tiles/Mossroot/trapblock+Sprites/Traps/arrowtrap_armed" }, { "Stalactite", "Sprites/Traps/stalactite" }, { "Rotten Platform", "Sprites/Traps/crumble" },
             { "Rock Dropper", "Sprites/Traps/dropper" }, { "Flame Vent", "Tiles/Emberdeep/ventblock" }, { "Crusher", "Sprites/Traps/crusher" },
             { "Saw", "Sprites/Traps/saw" }, { "Spear Plate", "Sprites/Traps/spear_2" }, { "Resonant Crystal", "Sprites/Traps/crystal_0" }, { "Light Lens", "Sprites/Traps/lens" },
-            { "Whirlpool", "Sprites/Traps/whirlpool_0" }, { "Vine", "Sprites/Traps/vine" }, { "Bramble", "Sprites/Traps/bramble_0" }, { "Snapjaw", "Sprites/Traps/snapjaw_0" },
+            { "Whirlpool", "Sprites/Traps/whirlpool_0" }, { "Vine", "Sprites/Traps/vinerope" }, { "Bramble", "Sprites/Traps/bramble_0" }, { "Snapjaw", "Sprites/Traps/snapjaw_0" },
+            { "Honey Wall", "Sprites/Traps/honeycoat_2" }, { "Honey Puddle", "Sprites/Traps/honeypuddle" }, { "Full Comb", "Sprites/Traps/dripcomb_0" },
         };
 
         /// <summary>Which tiles each place is built of (the name of its tile set).</summary>
@@ -317,7 +336,7 @@ namespace Gloomdelve
         {
             { "The Mountain", "Sunfall" }, { "Mossroot Caverns", "Mossroot" }, { "Emberdeep Mines", "Emberdeep" }, { "Sunfall Cliffs", "Sunfall" },
             { "Frostdeep Hollows", "Frost" }, { "Sporegloom", "Sporegloom" }, { "Gearworks", "Gearworks" }, { "Sandsunk Tombs", "Sandsunk" },
-            { "Shardlight Geode", "Geode" }, { "Drowned Grotto", "Grotto" }, { "Briarwood Canopy", "Briarwood" }, { "The Sunken Vault", "Vault" },
+            { "Shardlight Geode", "Geode" }, { "Drowned Grotto", "Grotto" }, { "Briarwood Canopy", "Briarwood" }, { "Waxhive", "Waxhive" }, { "The Sunken Vault", "Vault" },
         };
     }
 }

@@ -138,8 +138,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 29d47d2981f7b9f49b08ac7586622281
-      internalID: -1489874881
+      spriteID: c2870cafb0f40de4182b3f30c69823b2
+      internalID: 1804736046
       vertices: []
       indices: 
       edges: []
@@ -151,7 +151,7 @@ TextureImporter:
         x: 18
         y: 0
         width: 16
-        height: 42
+        height: 44
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -160,8 +160,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: d334ed1f753f1284d9cc934258fa071a
-      internalID: -549566742
+      spriteID: 4ca19e8a99ba4304da873a1bdde5c658
+      internalID: 1130023817
       vertices: []
       indices: 
       edges: []
@@ -170,7 +170,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: b96115045b78e1f41ad6cb531a646d3d
+    spriteID: 2463daecc969dcb4a9d17b96a17993e2
     internalID: 0
     vertices: []
     indices: 
@@ -180,8 +180,8 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      rootspike_0: -1489874881
-      rootspike_1: -549566742
+      rootspike_0: 1804736046
+      rootspike_1: 1130023817
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

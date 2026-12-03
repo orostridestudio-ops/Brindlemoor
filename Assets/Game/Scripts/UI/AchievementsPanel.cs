@@ -23,6 +23,8 @@ namespace Gloomdelve
         /// <summary>Called when the screen is shown (the menu fills the statistics).</summary>
         public System.Action onStats;
         [Tooltip("The window the grid scrolls in (more than two rows); the box is hidden when it moves.")] public ScrollRect scroll;
+        [Tooltip("The window the bosses' Challenge times scroll in (the wheel, its bar, a pad's right stick).")] public ScrollRect bossScroll;
+        [Tooltip("How fast a pad's right stick scrolls the bosses (pixels a second at full tilt).")] public float stickScroll = 520f;
 
         int tipOf = -1;
 
@@ -35,6 +37,19 @@ namespace Gloomdelve
         {
             HideTip(tipOf);
             if (scroll != null) scroll.verticalNormalizedPosition = 1f;      // (from the top each time)
+            if (bossScroll != null) bossScroll.verticalNormalizedPosition = 1f;
+        }
+
+        void Update()
+        {
+            // a pad's right stick scrolls the bosses (the left one and the d-pad go from tile to tile)
+            var pad = UnityEngine.InputSystem.Gamepad.current;
+            if (bossScroll == null || pad == null || bossScroll.content == null) return;
+            float y = pad.rightStick.ReadValue().y;
+            if (Mathf.Abs(y) < 0.2f) return;
+            float over = bossScroll.content.rect.height - bossScroll.viewport.rect.height;
+            if (over <= 0f) return;
+            bossScroll.verticalNormalizedPosition = Mathf.Clamp01(bossScroll.verticalNormalizedPosition + y * stickScroll * Time.unscaledDeltaTime / over);
         }
 
         public void Refresh()

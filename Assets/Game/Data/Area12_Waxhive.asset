@@ -1,0 +1,125 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fba76dd5935fa7a43abf3cc03dde5205, type: 3}
+  m_Name: Area12_Waxhive
+  m_EditorClassIdentifier: Assembly-CSharp::Gloomdelve.AreaConfig
+  displayName: Waxhive
+  areaNumber: 12
+  tiles: {fileID: 11400000, guid: cd3b34a217c3c0544bf536bc98b03b3c, type: 2}
+  musicId: waxhive
+  cameraBackground: {r: 0.09, g: 0.05, b: 0.02, a: 1}
+  roomsX: 5
+  roomsY: 6
+  outdoor: 0
+  openAir: 0
+  skyRows: 7
+  treeChance: 0.25
+  pathUp: 0.3
+  pathSide: 3
+  pathDown: 1.6
+  pathStartBottom: 0
+  pathAcross: 0
+  skyTint: {r: 1, g: 1, b: 1, a: 1}
+  branchDensity: 0.22
+  layoutVersion: 4
+  groundGrip: 1
+  groundEnemies:
+  - id: honeygrub
+    weight: 2
+  - id: soldierbee
+    weight: 1.2
+  - id: spider
+    weight: 0.4
+  ceilingEnemies:
+  - id: bat
+    weight: 1
+  - id: spider
+    weight: 1
+  groundEnemyChance: 0.45
+  ceilingEnemyChance: 0.3
+  extraEnemiesPerRoom: 0.25
+  airEnemies:
+  - id: bee
+    weight: 1
+  airEnemiesPerLevel: 3
+  sideRoomRiskMultiplier: 1.4
+  items:
+  - id: rock
+    weight: 2
+  - id: pot
+    weight: 2
+  - id: crate
+    weight: 2
+  itemChance: 0.5
+  treasureChancePath: 0.35
+  treasureChanceSide: 0.7
+  goldVeinChance: 0.02
+  gemVeinChance: 0.006
+  idolRoomChance: 0.35
+  songRoom: 0
+  vaultRoomChance: 0.3
+  spikes: 1
+  arrowTraps: 1
+  stalactites: 0
+  crushers: 0
+  flameVents: 0
+  spikeDensity: 0.02
+  arrowTrapDensity: 0.012
+  ceilingHazardChance: 0.3
+  markedTrapChance: 0.75
+  bounceCapChance: 0
+  glowPlantChance: 0
+  glowPlantId: glowshroom
+  conveyorChance: 0
+  sawChance: 0
+  quicksandChance: 0
+  spearChance: 0
+  crystalChance: 0
+  lensChance: 0
+  floodRooms: 0
+  floodDryRows: 1
+  shopHigh: 0
+  maxDive: 30
+  poolChance: 0
+  pitChance: 0
+  tideRows: 0
+  tidePeriod: 0
+  piranhaChance: 0
+  jellyChance: 0
+  whirlpoolChance: 0
+  vineChance: 0
+  brambleChance: 0
+  snapjawChance: 0
+  honeyWallChance: 0.25
+  honeyPuddleChance: 0.03
+  dripcombChance: 0.03
+  perLevelDensityBonus: 0.15
+  requiredGear: honey
+  gatesByLevel: 010000000100000002000000
+  grantGear: 
+  ambientColor: {r: 1, g: 0.84, b: 0.62, a: 1}
+  ambientIntensity: 0.4
+  darkBossHall: 0
+  playerLightIntensity: 0.85
+  playerLightRadius: 7.5
+  torchColor: {r: 1, g: 0.72, b: 0.3, a: 1}
+  torchChance: 0.5
+  ambientParticles: 3
+  ambientParticleCount: 22
+  backdropTint: {r: 0.5, g: 0.34, b: 0.14, a: 1}
+  shopChanceByLevel:
+  - 1
+  - 0.6
+  - 0.5
+  shopFeatured:
+  - beekeeperveil
+  - combhooks

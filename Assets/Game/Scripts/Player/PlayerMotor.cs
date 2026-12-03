@@ -47,15 +47,20 @@ namespace Gloomdelve
         [Tooltip("Fastest anyone falling into the water still goes once in it.")] public float waterEntrySpeed = 5f;
 
         [Header("Vines (Briarwood Canopy)")]
-        [Tooltip("Pull that swings someone on a vine back down to hang straight (less than the fall's gravity: a swing is a little floaty).")] public float swingGravity = 34f;
-        [Tooltip("Push along the swing from holding left or right (tiles/s^2).")] public float swingPump = 15f;
-        [Tooltip("How fast a swing dies away (per second).")] public float swingDamping = 0.35f;
-        [Tooltip("Highest a swing goes either side of hanging straight (degrees).")] public float swingMaxAngle = 80f;
-        [Tooltip("A jump off a vine: the swing's own speed plus this much of a jump straight up.")] public float swingJumpFactor = 0.6f;
-        [Tooltip("Shortest hold on a vine (tiles below its root).")] public float swingMinLength = 1.2f;
+        [Tooltip("Hand over hand along a vine (tiles/s).")] public float vineSpeed = 4.2f;
+        [Tooltip("A jump off a vine: this much of a jump up...")] public float vineJumpFactor = 0.75f;
+        [Tooltip("...and this much of the running speed the way it is held.")] public float vineJumpSide = 0.8f;
+        [Tooltip("How far over the head the hands close on a vine (tiles).")] public float vineHandGap = 0.2f;
+        [Tooltip("How far over the head a vine is still caught (tiles beyond the hands).")] public float vineCatchReach = 0.45f;
+
+        [Header("Honey walls (Waxhive)")]
+        [Tooltip("Climbing a honey wall: this much of the ladder speed.")] public float clingClimbFactor = 0.55f;
+        [Tooltip("Sliding down a honey wall (down held): this much of the ladder speed.")] public float clingSlideFactor = 0.8f;
+        [Tooltip("A jump off a honey wall: this much of the running speed away from it...")] public float clingJumpSide = 0.75f;
+        [Tooltip("...and this much of a jump up.")] public float clingJumpFactor = 0.95f;
     }
 
-    public enum MotorMode : byte { Normal, Climb, Hang, PullUp, Swing }
+    public enum MotorMode : byte { Normal, Climb, Hang, PullUp, Vine, Cling }
 
     public struct MotorInput
     {
@@ -74,10 +79,14 @@ namespace Gloomdelve
         public float grip;
         /// <summary>Swimming speed: 1 (or 0 = not set) as usual (the Flippers raise it).</summary>
         public float swimMult;
-        /// <summary>How far to either side a vine is caught (tiles beyond the body): 0 as usual (the Vine Grip raises it).</summary>
+        /// <summary>How much further over the head a vine is caught (tiles), and how much faster the hands go along it: 0 as usual (the Vine Grip raises it).</summary>
         public float vineReach;
         /// <summary>Vines are not there (the route check proving a vine gate cannot be crossed without them).</summary>
         public bool noVines;
+        /// <summary>Honey does not stick (the route check proving a honey gate cannot be crossed without clinging).</summary>
+        public bool noHoney;
+        /// <summary>Added to the honey wall climbing speed (fraction) and a little to the jump off it (the Comb Hooks).</summary>
+        public float honeyClimb;
     }
 
     public struct MotorState
@@ -90,10 +99,8 @@ namespace Gloomdelve
         public Vector2 pullFrom, pullTo;
         public int hangDir, hangX, hangY, climbX;
         public float apexY;
-        /// <summary>On a vine (MotorMode.Swing): which, how far below its root the hands are, the angle out from
-        /// hanging straight (radians, + = to the right) and how fast that angle changes.</summary>
-        public int swingVine;
-        public float swingLen, swingAng, swingVel;
+        /// <summary>On a vine (MotorMode.Vine): which.</summary>
+        public int vine;
 
         // Per-step events
         public bool landed, jumpedThisStep, grabbedThisStep, hitSpikes, hitWall;
@@ -154,7 +161,8 @@ namespace Gloomdelve
                 case MotorMode.Climb: StepClimb(ref s, i, g, st, dt); break;
                 case MotorMode.Hang: StepHang(ref s, i, g, st); break;
                 case MotorMode.PullUp: StepPullUp(ref s, st, dt); break;
-                case MotorMode.Swing: StepSwing(ref s, i, g, st, dt); break;
+                case MotorMode.Vine: StepVine(ref s, i, g, st, dt); break;
+                case MotorMode.Cling: StepCling(ref s, i, g, st, dt); break;
             }
         }
 
@@ -181,8 +189,11 @@ namespace Gloomdelve
                 return;
             }
 
-            // --- Catch a vine (in the air, up held) ---
-            if (!stunned && !s.grounded && i.up && !i.noVines && s.climbCooldown <= 0f && TryCatchVine(ref s, i, g, st)) return;
+            // --- Catch a vine (in the air: jumping up into it, or up held; never with down held) ---
+            if (!stunned && !s.grounded && (i.up || s.vel.y > 0f) && !i.down && !i.noVines && s.climbCooldown <= 0f && TryCatchVine(ref s, i, g, st)) return;
+
+            // --- Stick to a honey wall (in the air, pushing against it) ---
+            if (!stunned && !s.grounded && ix != 0 && !i.noHoney && g.HasHoney && s.climbCooldown <= 0f && TryCling(ref s, g, st, ix)) return;
 
             // --- Grab ladder / rope ---
             if (!stunned && s.climbCooldown <= 0f)
@@ -383,110 +394,75 @@ namespace Gloomdelve
         // ------------------------------------------------------------------ vines (Briarwood Canopy)
 
         /// <summary>
-        /// A vine through the body (or within the Vine Grip's reach of it) is caught: the hands close on it where they
-        /// are, and whatever speed the body had along the swing goes on as the swing.
+        /// A vine stretched level over the head (between the hands and a little above, or the Vine Grip's reach) is
+        /// caught: hanging under it by the hands, still, wherever along it they closed. A jump up into one catches it
+        /// by itself; falling onto one, only with up held.
         /// </summary>
         static bool TryCatchVine(ref MotorState s, in MotorInput i, TileGrid g, MotorStats st)
         {
             if (g.VineCount == 0) return false;
-            float hw = st.width * 0.5f + Mathf.Max(0f, i.vineReach);
-            int x0 = Mathf.FloorToInt(s.pos.x - hw), x1 = Mathf.FloorToInt(s.pos.x + hw);
-            int y0 = Mathf.FloorToInt(s.pos.y + 0.2f), y1 = Mathf.FloorToInt(s.pos.y + st.height);
-            int best = -1; float bestD = 99f;
-            for (int y = y0; y <= y1; y++)
-                for (int x = x0; x <= x1; x++)
-                {
-                    int v = g.VineAt(x, y);
-                    if (v < 0) continue;
-                    float d = Mathf.Abs(g.GetVine(v).root.x - s.pos.x);
-                    if (d < bestD) { bestD = d; best = v; }
-                }
-            if (best < 0) return false;
-            var vine = g.GetVine(best);
-            float handY = Mathf.Min(s.pos.y + st.height, vine.root.y - st.swingMinLength);
-            float len = Mathf.Clamp(vine.root.y - handY, st.swingMinLength, Mathf.Max(st.swingMinLength, vine.length));
-            // where the body is now, as an angle out from the vine's root (a catch to one side starts the swing there)
-            float ang = Mathf.Asin(Mathf.Clamp((s.pos.x - vine.root.x) / len, -0.9f, 0.9f));
-            var pos = SwingBody(vine, ang, len, st);
-            if (BodyPhysics.OverlapsSolid(g, pos, st.width * 0.5f, st.height))
+            float top = s.pos.y + st.height + st.vineHandGap;
+            int y0 = Mathf.FloorToInt(s.pos.y + st.height * 0.5f), y1 = Mathf.FloorToInt(top + st.vineCatchReach + Mathf.Max(0f, i.vineReach));
+            int cx = Mathf.FloorToInt(s.pos.x);
+            for (int y = y1; y >= y0; y--)
             {
-                ang = 0f;
-                pos = SwingBody(vine, ang, len, st);
-                if (BodyPhysics.OverlapsSolid(g, pos, st.width * 0.5f, st.height)) return false;
+                int v = g.VineAt(cx, y);
+                if (v < 0) continue;
+                var vine = g.GetVine(v);
+                float hand = vine.HandY;
+                if (hand < s.pos.y + st.height * 0.5f || hand > top + st.vineCatchReach + Mathf.Max(0f, i.vineReach)) continue;
+                var pos = new Vector2(Mathf.Clamp(s.pos.x, vine.x0 + 0.2f, vine.x1 - 0.2f), hand - st.vineHandGap - st.height);
+                if (BodyPhysics.OverlapsSolid(g, pos, st.width * 0.5f, st.height)) continue;
+                s.mode = MotorMode.Vine;
+                s.vine = v;
+                s.pos = pos;
+                s.vel = Vector2.zero;
+                s.grounded = false; s.jumping = false; s.crouching = false; s.gliding = false;
+                s.apexY = s.pos.y;
+                s.grabbedThisStep = true;
+                return true;
             }
-            s.mode = MotorMode.Swing;
-            s.swingVine = best; s.swingLen = len; s.swingAng = ang;
-            s.swingVel = (s.vel.x * Mathf.Cos(ang) + s.vel.y * Mathf.Sin(ang)) / len;
-            s.pos = pos;
-            s.grounded = false; s.jumping = false; s.crouching = false; s.gliding = false;
-            s.apexY = s.pos.y;
-            s.grabbedThisStep = true;
-            return true;
+            return false;
         }
 
-        /// <summary>Where the body (its feet) is with the hands this far along the vine at this angle.</summary>
-        static Vector2 SwingBody(in TileGrid.VineDef vine, float ang, float len, MotorStats st) =>
-            new Vector2(vine.root.x + Mathf.Sin(ang) * len, vine.root.y - Mathf.Cos(ang) * len - st.height);
-
         /// <summary>
-        /// Swinging on a vine: it swings by itself (a pendulum), left / right held pushes it on that way, up and down
-        /// climb along it, jump lets go with the swing's speed and a hop, and sliding off its end drops off. Whatever
-        /// the swing runs into stops it.
+        /// Hanging from a vine: left / right go hand over hand along it (to its ends, or until something is in the
+        /// way), jump lets go with a hop up and on the way held, down lets go and drops.
         /// </summary>
-        static void StepSwing(ref MotorState s, in MotorInput i, TileGrid g, MotorStats st, float dt)
+        static void StepVine(ref MotorState s, in MotorInput i, TileGrid g, MotorStats st, float dt)
         {
-            if (s.swingVine < 0 || s.swingVine >= g.VineCount || i.noVines || i.stunned) { LetGo(ref s, 0f); return; }
-            var vine = g.GetVine(s.swingVine);
-            if (vine.length <= 0f) { LetGo(ref s, 0f); return; }        // (its root blown away)
-            if (s.jumpBuffer > 0f)
+            if (s.vine < 0 || s.vine >= g.VineCount || i.noVines || i.stunned) { LetGo(ref s, Vector2.zero); return; }
+            var vine = g.GetVine(s.vine);
+            if (vine.cut) { LetGo(ref s, Vector2.zero); return; }        // (what it was tied to blown away)
+            int ix = Math.Sign(i.x);
+            if (s.jumpBuffer > 0f && !i.down)
             {
                 s.jumpBuffer = 0f;
-                LetGo(ref s, st.jumpVelocity * st.swingJumpFactor * JumpMult(i));
+                if (ix != 0) s.facing = ix;
+                LetGo(ref s, new Vector2(ix * st.runSpeed * st.vineJumpSide * (i.speedMult > 0f ? i.speedMult : 1f), st.jumpVelocity * st.vineJumpFactor * JumpMult(i)));
                 s.jumping = true; s.jumpedThisStep = true;
                 return;
             }
-            int ix = Math.Sign(i.x);
-            float len = s.swingLen;
-            // climbing along it
-            float climb = st.climbSpeed * 0.6f * (i.climbMult > 0f ? i.climbMult : 1f);
-            if (i.up) len = Mathf.Max(st.swingMinLength, len - climb * dt);
-            else if (i.down)
-            {
-                len += climb * dt;
-                if (len > vine.length) { LetGo(ref s, 0f); return; }
-            }
-            float w = s.swingVel;
-            float pump = st.swingPump * (1f + Mathf.Max(0f, i.vineReach) * 0.5f);        // (the Vine Grip pushes harder)
-            w += (-st.swingGravity / len * Mathf.Sin(s.swingAng) + ix * pump * Mathf.Cos(s.swingAng) / len) * dt;
-            w *= Mathf.Max(0f, 1f - st.swingDamping * dt);
-            float a = s.swingAng + w * dt;
-            float max = st.swingMaxAngle * Mathf.Deg2Rad;
-            if (Mathf.Abs(a) > max) { a = Mathf.Sign(a) * max; w = 0f; }
-            var next = SwingBody(vine, a, len, st);
+            if (i.down) { s.jumpBuffer = 0f; LetGo(ref s, Vector2.zero); return; }
+            float speed = st.vineSpeed * (1f + Mathf.Max(0f, i.vineReach) * 0.5f);        // (the Vine Grip goes faster)
+            float x = Mathf.Clamp(s.pos.x + ix * speed * dt, vine.x0 + 0.2f, vine.x1 - 0.2f);
+            var next = new Vector2(x, vine.HandY - st.vineHandGap - st.height);
             s.hitWall = false;
-            if (BodyPhysics.OverlapsSolid(g, next, st.width * 0.5f, st.height))
-            {
-                // it runs into rock: stopped with a little knock back, the hands where they were
-                a = s.swingAng; w = -w * 0.15f; s.hitWall = true;
-                next = SwingBody(vine, a, len, st);
-                if (BodyPhysics.OverlapsSolid(g, next, st.width * 0.5f, st.height)) { len = s.swingLen; next = SwingBody(vine, a, len, st); }
-                if (BodyPhysics.OverlapsSolid(g, next, st.width * 0.5f, st.height)) { LetGo(ref s, 0f); return; }
-            }
-            s.swingAng = a; s.swingVel = w; s.swingLen = len;
+            if (BodyPhysics.OverlapsSolid(g, next, st.width * 0.5f, st.height)) { next = s.pos; s.hitWall = ix != 0; }
+            s.vel = new Vector2((next.x - s.pos.x) / dt, 0f);
             s.pos = next;
-            s.vel = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (w * len);
-            if (ix != 0) s.facing = ix; else if (Mathf.Abs(w) > 0.2f) s.facing = w > 0f ? 1 : -1;
+            if (ix != 0) s.facing = ix;
             s.apexY = s.pos.y;
             s.grounded = false;
         }
 
-        /// <summary>Off the vine, with the swing's speed (and a hop up when it was a jump).</summary>
-        static void LetGo(ref MotorState s, float hop)
+        /// <summary>Off the vine with this speed (none: it drops straight down).</summary>
+        static void LetGo(ref MotorState s, Vector2 vel)
         {
             s.mode = MotorMode.Normal;
-            s.vel = new Vector2(Mathf.Cos(s.swingAng), Mathf.Sin(s.swingAng)) * (s.swingVel * s.swingLen) + Vector2.up * hop;
-            s.swingVine = -1;
-            s.climbCooldown = 0.35f;
+            s.vel = vel;
+            s.vine = -1;
+            s.climbCooldown = 0.3f;
             s.grounded = false;
             s.apexY = s.pos.y;
         }
@@ -502,6 +478,99 @@ namespace Gloomdelve
             s.jumping = false; s.grounded = false; s.crouching = false;
             s.apexY = s.pos.y;
             return true;
+        }
+
+        // ------------------------------------------------------------------ honey walls (Waxhive)
+
+        /// <summary>The row the middle of the body is in: honey there holds the body.</summary>
+        static int ClingRow(in MotorState s, MotorStats st) => Mathf.FloorToInt(s.pos.y + st.height * 0.5f);
+
+        /// <summary>In the air, pushed against a honey wall: the body sticks to it where it is, every speed gone.</summary>
+        static bool TryCling(ref MotorState s, TileGrid g, MotorStats st, int dir)
+        {
+            float hw = st.width * 0.5f;
+            float face = s.pos.x + dir * hw;
+            int wx = Mathf.FloorToInt(face + dir * 0.05f);
+            float surf = dir > 0 ? wx : wx + 1;
+            if (Mathf.Abs(surf - face) > 0.08f) return false;
+            if (!g.IsHoney(wx, ClingRow(s, st))) return false;
+            s.mode = MotorMode.Cling;
+            s.hangDir = dir; s.hangX = wx;
+            s.pos.x = surf - dir * (hw + 0.001f);
+            s.vel = Vector2.zero;
+            s.facing = dir;
+            s.grounded = false; s.jumping = false; s.crouching = false; s.gliding = false;
+            s.apexY = s.pos.y;
+            s.grabbedThisStep = true;
+            return true;
+        }
+
+        /// <summary>
+        /// Stuck to a honey wall: it holds still by itself; up climbs it (slowly), down slides down it, pushing away lets
+        /// go, jump leaps off it away from the wall. At the top of the wall the hands take its edge (a ledge hang: up
+        /// again pulls over it); where the honey ends below or above the body, so does the hold.
+        /// </summary>
+        static void StepCling(ref MotorState s, in MotorInput i, TileGrid g, MotorStats st, float dt)
+        {
+            int dir = s.hangDir;
+            float hw = st.width * 0.5f, h = st.height;
+            if (i.stunned || i.noHoney || !g.IsHoney(s.hangX, ClingRow(s, st))) { LetGoWall(ref s, 0f, 0.3f); return; }
+            s.facing = dir;
+            if (s.jumpBuffer > 0f)
+            {
+                s.jumpBuffer = 0f;
+                if (i.down) { LetGoWall(ref s, -dir * 1.5f, 0.3f); return; }
+                float boost = 1f + Mathf.Max(0f, i.honeyClimb) * 0.25f;
+                LetGoWall(ref s, -dir * st.runSpeed * st.clingJumpSide, 0.25f);
+                s.vel.y = st.jumpVelocity * st.clingJumpFactor * JumpMult(i) * boost;
+                s.jumping = true; s.jumpedThisStep = true;
+                s.facing = -dir;
+                return;
+            }
+            int ix = Math.Sign(i.x);
+            if (ix == -dir) { LetGoWall(ref s, -dir * 2f, 0.25f); return; }
+            float climb = st.climbSpeed * (i.climbMult > 0f ? i.climbMult : 1f) * (1f + Mathf.Max(0f, i.honeyClimb));
+            float vy = i.up ? climb * st.clingClimbFactor : (i.down ? -climb * st.clingSlideFactor : 0f);
+            s.vel = new Vector2(0f, vy);
+            if (vy == 0f) return;
+            float y0 = s.pos.y;
+            var b = new Body { pos = s.pos, vel = s.vel, hw = hw, h = h };
+            BodyPhysics.Move(g, ref b, dt, true);
+            s.pos = b.pos;
+            if (vy > 0f)
+            {
+                // the wall ends above the head: its top edge is taken as a ledge
+                int head = Mathf.FloorToInt(s.pos.y + h - 0.1f);
+                if (!g.IsSolid(s.hangX, head) && g.IsSolid(s.hangX, head - 1))
+                {
+                    var hp = new Vector2(s.pos.x, head + 0.1f - h);
+                    if (!BodyPhysics.OverlapsSolid(g, hp, hw, h))
+                    {
+                        s.mode = MotorMode.Hang;
+                        s.hangY = head - 1;
+                        s.pos = hp; s.vel = Vector2.zero;
+                        s.grabbedThisStep = true;
+                        s.apexY = s.pos.y;
+                        return;
+                    }
+                }
+                if (b.hitCeiling || !g.IsHoney(s.hangX, ClingRow(s, st))) { s.pos.y = b.hitCeiling ? s.pos.y : y0; s.vel.y = 0f; }
+            }
+            else
+            {
+                if (b.grounded) { s.mode = MotorMode.Normal; s.grounded = true; s.vel = Vector2.zero; s.apexY = s.pos.y; s.climbCooldown = 0.2f; return; }
+                if (!g.IsHoney(s.hangX, ClingRow(s, st))) LetGoWall(ref s, 0f, 0.3f);      // slid off the foot of the honey
+            }
+            s.apexY = s.pos.y;
+        }
+
+        static void LetGoWall(ref MotorState s, float vx, float cooldown)
+        {
+            s.mode = MotorMode.Normal;
+            s.vel = new Vector2(vx, 0f);
+            s.climbCooldown = cooldown;
+            s.grounded = false;
+            s.apexY = s.pos.y;
         }
 
         static bool TryEdgeHang(ref MotorState s, TileGrid g, MotorStats st, int dir)

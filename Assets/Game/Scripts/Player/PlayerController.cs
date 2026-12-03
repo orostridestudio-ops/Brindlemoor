@@ -57,6 +57,7 @@ namespace Gloomdelve
         public SpriteAnim animCrawl;
         public SpriteAnim animClimb;
         public SpriteAnim animHang;
+        [Tooltip("Hanging from a vine, hand over hand (Briarwood Canopy).")] public SpriteAnim animVine;
         public SpriteAnim animWhip;
         public SpriteAnim animThrow;
         public SpriteAnim animStunned;
@@ -247,6 +248,7 @@ namespace Gloomdelve
                 grip = Mathf.Max(World.Level != null ? World.Level.grip : 1f, Run != null ? Run.stats.iceGrip : 0f),
                 swimMult = Run != null ? 1f + Run.stats.swimBonus : 1f,          // (the Flippers)
                 vineReach = Run != null ? Run.stats.vineReach : 0f,               // (the Vine Grip)
+                honeyClimb = Run != null ? Run.stats.honeyClimb : 0f,             // (the Comb Hooks)
             };
             EquippedGear?.ModifyMotor(this, ref mi);
             if (choiceOf != null && motor.mode == MotorMode.Normal && motor.grounded) { mi.up = false; mi.down = false; }      // (they move the chosen row: Interactions)
@@ -370,6 +372,8 @@ namespace Gloomdelve
                 if (prevMode != MotorMode.Climb) { Sfx.Play("ladder_grab", pos); climbStepTimer = 0.25f; }
                 else if (Mathf.Abs(motor.vel.y) > 0.5f) { climbStepTimer -= GameConst.Dt; if (climbStepTimer <= 0f) { climbStepTimer = 0.28f; Sfx.Play("ladder_step", pos, 0.6f); } }
             }
+            // a honey wall: a squelch as it takes hold
+            if (motor.mode == MotorMode.Cling && prevMode != MotorMode.Cling) Sfx.Play("honey_stick", pos, 0.7f);
             // water: a stroke, and coming up out of it
             if (motor.stroked) Sfx.Play("swim_stroke", pos, 0.7f);
             bool wetNow = World.Grid.InWater(pos.x, pos.y + 0.2f);
@@ -1127,7 +1131,8 @@ namespace Gloomdelve
             else if (motor.mode == MotorMode.Hang) a = animHang;
             else if (motor.mode == MotorMode.PullUp) a = animClimb;
             else if (motor.mode == MotorMode.Climb) { a = animClimb; anim.speed = Mathf.Abs(vel.y) > 0.01f ? 1f : 0f; }
-            else if (motor.mode == MotorMode.Swing) { a = animClimb; anim.speed = 0f; }           // on a vine (Briarwood Canopy)
+            else if (motor.mode == MotorMode.Vine) { a = animVine != null ? animVine : animClimb; anim.speed = Mathf.Abs(vel.x) > 0.01f ? 1f : 0f; }      // hand over hand along a vine (Briarwood Canopy)
+            else if (motor.mode == MotorMode.Cling) { a = animClimb; anim.speed = Mathf.Abs(vel.y) > 0.01f ? 1f : 0f; }      // on a honey wall (Waxhive)
             else if (whipTimer >= 0f) a = animWhip;
             else if (throwAnimTimer > 0f) a = animThrow;
             else if (!grounded) a = vel.y > 0f ? animJump : animFall;

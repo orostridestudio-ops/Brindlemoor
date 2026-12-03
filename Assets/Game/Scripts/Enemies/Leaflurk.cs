@@ -5,7 +5,7 @@ namespace Gloomdelve
     /// <summary>
     /// Briarwood Canopy: a leaflurk, a lizard the colour of the leaves. Lying still it is all but invisible - a faint
     /// shimmer - until the player comes along its floor within reach: then it shows itself (the tell: it goes
-    /// green, with a "!") and shoots its tongue straight out at head height of someone standing (1). Jump it, or
+    /// green, with a "!") and shoots its tongue straight out of its mouth, low along the floor (1). Jump it, or
     /// stay out of reach. After a while with no one about it fades away again. Two strokes; it can be stomped.
     /// </summary>
     public class Leaflurk : Enemy
@@ -13,8 +13,8 @@ namespace Gloomdelve
         public float speed = 1.1f;
         [Tooltip("How far along its floor it sees the player.")] public float sight = 4.2f;
         [Tooltip("How far its tongue reaches from its snout (tiles).")] public float tongueReach = 2.6f;
-        [Tooltip("The tongue runs at this height over the floor ... ")] public float tongueLow = 0.35f;
-        [Tooltip("... up to this height (a jump clears it).")] public float tongueHigh = 0.75f;
+        [Tooltip("The tongue runs at this height over the floor (out of its mouth) ... ")] public float tongueLow = 0.08f;
+        [Tooltip("... up to this height (a jump clears it).")] public float tongueHigh = 0.38f;
         public float windup = 0.5f, strike = 0.28f, recover = 1f;
         [Tooltip("Seconds with no one in sight before it fades away again.")] public float fadeAfter = 3f;
         [Tooltip("How much of it shows while it is hidden.")] [Range(0, 1)] public float hiddenAlpha = 0.16f;

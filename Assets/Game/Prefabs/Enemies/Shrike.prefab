@@ -174,3 +174,5 @@ MonoBehaviour:
   recover: 0.9
   animFly: {fileID: 11400000, guid: 9dd4ba8d93bf3c2429f0d75f02b5cb49, type: 2}
   animDart: {fileID: 11400000, guid: 87b57a84fb4417f4daada80521e877ea, type: 2}
+  callSfx: shrike_call
+  dartSfx: shrike_dart

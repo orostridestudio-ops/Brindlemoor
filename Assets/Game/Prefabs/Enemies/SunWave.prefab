@@ -169,6 +169,8 @@ MonoBehaviour:
   shatterInto: 
   shatterSpeed: 7
   chill: 0
+  slowOnHit: 0
+  honey: 0
   homing: 0
   homeSpeed: 2.6
   homeDelay: 0.4

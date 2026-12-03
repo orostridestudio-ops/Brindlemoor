@@ -17,6 +17,8 @@ namespace Gloomdelve
         public string shatterInto = "";
         public float shatterSpeed = 7f;
         [Tooltip("Above 0: whoever it hits is frozen this long (a fur coat only slows them).")] public float chill;
+        [Tooltip("Above 0: whoever it hits is slowed to half speed this long (silk, honey).")] public float slowOnHit;
+        [Tooltip("Honey (Waxhive): the Beekeeper's Veil takes its harm and its slowing away.")] public bool honey;
 
         [Tooltip("Above 0: once 'Home Delay' has passed it steers after the player at 'Home Speed' - this is how fast it turns (tiles/s each second). A drifting spore.")]
         public float homing;
@@ -61,6 +63,9 @@ namespace Gloomdelve
                 int dmg = damage;
                 var run = RunSession.Current;
                 if (displayName == "venom" && run != null && run.stats.venomGuard > 0f) dmg--;
+                bool veiled = honey && Hive.HoneyProof;
+                if (veiled) dmg = 0;
+                if (slowOnHit > 0f && !veiled) p.Slow(0.5f, slowOnHit);
                 if (dmg <= 0) { Fx.Sparks(p.Center, new Color(0.6f, 1f, 0.5f), 6, 3f); Burst(); return; }
                 bool hit = p.TakeDamage(new DamageInfo(dmg, DamageType.Contact, owner, new Vector2(Mathf.Sign(v.x) * 5f, 4f),
                     owner != null ? owner.displayName : displayName));

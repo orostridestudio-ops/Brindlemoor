@@ -5,8 +5,8 @@ namespace Gloomdelve.EditorTools
 {
     /// <summary>
     /// Briarwood Canopy: its tiles (bark and moss), the vine, the bramble, the snapjaw, its three creatures (canopy
-    /// monkey and its nut, briar shrike, leaflurk and its tongue), the Silverback (with its big fruit), the
-    /// Thornwarden (its root, its snapjaw seed, its seed pod), the two things a shop sells for the place
+    /// monkey and its nut, briar shrike, leaflurk and its tongue), the Monkey King (with its big fruit), the
+    /// Elderbark (its roots, its seed pod), the two things a shop sells for the place
     /// (Briar Gloves, Vine Grip) and the two bosses' achievements. First versions only: every file is the user's from
     /// then on. All creatures face right in the art.
     /// </summary>
@@ -518,13 +518,31 @@ namespace Gloomdelve.EditorTools
             Color32 ol = C(20, 18, 12);
             Color32 leaf = C(78, 146, 64), leafL = C(140, 200, 98), leafD = C(40, 92, 40), stem = C(92, 70, 42), thorn = C(232, 226, 196);
 
-            // vine: one tile of it, hanging from its top (scaled to its length)
+            // vine: one tile of it stretched level (tiled along its length; the hands close on its middle) - two
+            // stems twisted round each other, leaves hanging off it
             {
-                var p = new Px(6, 16);
-                for (int y = 0; y < 16; y++) { int x = 2 + ((y / 3) % 2); p.Set(x, y, stem); p.Set(x + 1, y, C(70, 52, 30)); }
-                foreach (int y in new[] { 2, 7, 12 }) { p.Set(0, y, leaf); p.Set(1, y, leafL); p.Set(1, y + 1, leaf); }
-                foreach (int y in new[] { 4, 10, 15 }) { p.Set(5, y, leaf); p.Set(4, y, leafL); p.Set(4, y - 1, leaf); }
-                Save(p, "Sprites/Traps/vine", new Vector2(0.5f, 1f));
+                var p = new Px(16, 8);
+                Color32 stemL = C(128, 100, 60), stemD = C(64, 46, 26);
+                for (int x = 0; x < 16; x++)
+                {
+                    // the two stems cross every 8 px: each is up a pixel for half the way, down for the other half
+                    int a = (x / 4) % 2, b = 1 - a;
+                    p.Set(x, 4 + a, stem); p.Set(x, 3 + b, stemD);
+                    if (x % 4 == 1) p.Set(x, 5 + a, stemL);
+                }
+                foreach (int x in new[] { 2, 10 }) { p.Set(x, 2, leaf); p.Set(x + 1, 2, leafD); p.Set(x, 1, leafL); p.Set(x + 1, 1, leaf); p.Set(x + 1, 0, leafD); }
+                foreach (int x in new[] { 6, 14 }) { p.Set(x, 6, leafL); p.Set(x + 1, 6, leaf); p.Set(x + 1, 7, leafD); }
+                Save(p, "Sprites/Traps/vinerope", new Vector2(0.5f, 0.5f));
+            }
+            // the stake a vine is tied to on a ledge: a peeled pole (tiled up to the vine), lashed where the vine meets it
+            {
+                var p = new Px(8, 16);
+                Color32 wood = C(150, 112, 70), woodL = C(196, 156, 102), woodD = C(98, 70, 42);
+                for (int y = 0; y < 16; y++)
+                    for (int x = 2; x <= 5; x++)
+                        p.Set(x, y, x == 2 ? woodL : x == 5 ? woodD : ((y + x * 3) % 7 == 0 ? woodD : wood));
+                foreach (int y in new[] { 5, 13 }) { p.Set(3, y, woodD); p.Set(4, y, woodD); }
+                Save(p, "Sprites/Traps/vinestake", new Vector2(0.5f, 0f));
             }
 
             // bramble: 0 grown, 1 a cut stump, 2 sprouting
@@ -639,106 +657,11 @@ namespace Gloomdelve.EditorTools
                 Save(p, "Sprites/Enemies/leaflurk_tongue", new Vector2(0f, 0.5f));
             }
 
-            // the Silverback: 0 / 1 knuckle-walking, 2 crouched roaring (a tell), 3 in the air (arms up), 4 sitting
-            // panting, 5 throwing (a fruit held up behind), 6 charging low, 7 pounding its chest. Faces right.
-            for (int f = 0; f < 8; f++)
-            {
-                var p = new Px(48, 42);
-                Color32 fur = C(60, 58, 66), furD = C(38, 36, 44), furL = C(88, 86, 96), silver = C(168, 170, 180), silverL = C(208, 210, 216),
-                    skin = C(44, 38, 44), skinL = C(78, 70, 76), eye = C(238, 172, 60), mouth = C(118, 34, 40), tooth = C(240, 236, 220);
-                void Limb(float x0, float y0, float x1, float y1, float r0, float r1, Color32 col)
-                {
-                    int n = Mathf.CeilToInt(Mathf.Max(Mathf.Abs(x1 - x0), Mathf.Abs(y1 - y0))) + 1;
-                    for (int i = 0; i <= n; i++) { float t = i / (float)n; p.Disc(Mathf.Lerp(x0, x1, t), Mathf.Lerp(y0, y1, t), Mathf.Lerp(r0, r1, t), col); }
-                }
-                void Head(float hx, float hy, int open)
-                {
-                    p.Ellipse(hx, hy, 6f, 6f, fur);
-                    p.Ellipse(hx - 1.5f, hy + 4.5f, 4.5f, 2.6f, furD);                                    // the crest
-                    p.Ellipse(hx + 2.2f, hy - 1f, 4.4f, 4f, skin);                                       // the face
-                    p.Rect((int)hx - 1, (int)hy + 1, 8, 2, furD);                                          // heavy brow
-                    p.Set((int)hx + 3, (int)hy, eye); p.Set((int)hx + 4, (int)hy, eye);
-                    p.Ellipse(hx + 4f, hy - 3f, 2.8f, 2f + open * 0.8f, skinL);                            // muzzle
-                    p.Set((int)hx + 6, (int)hy - 2, skin);                                                 // nostril
-                    if (open > 0)
-                    {
-                        p.Ellipse(hx + 4f, hy - 4f - open * 0.5f, 2f, 0.8f + open * 0.9f, mouth);
-                        p.Set((int)hx + 3, (int)hy - 3, tooth); p.Set((int)hx + 5, (int)hy - 3, tooth);
-                        p.Set((int)hx + 3, (int)hy - 5 - open, tooth); p.Set((int)hx + 5, (int)hy - 5 - open, tooth);
-                    }
-                }
-                void Knuckles(float x, float y) { p.Ellipse(x, y, 3.4f, 1.8f, skin); p.Set((int)x - 1, (int)y + 1, skinL); p.Set((int)x + 1, (int)y + 1, skinL); }
-                switch (f)
-                {
-                    case 0: case 1: case 2:
-                    {
-                        int s = f == 1 ? 2 : 0, c = f == 2 ? 3 : 0;                    // stride, crouch
-                        Limb(26, 18 - c, 28 - s, 2, 3f, 2.6f, furD); Knuckles(28 - s, 1.5f);                  // far arm
-                        Limb(13, 14 - c, 11 + s, 2, 4.5f, 3f, furD); p.Ellipse(11 + s, 1.6f, 4f, 1.6f, skin); // hind leg
-                        p.Ellipse(21f, 19f - c, 13f, 10f, fur);                                              // body
-                        p.Ellipse(23f, 13f - c, 8f, 4f, furD);                                               // belly
-                        p.Ellipse(17f, 24f - c, 10f, 5f, silver); p.Ellipse(14f, 26f - c, 6f, 2.2f, silverL); // the silver saddle
-                        p.Ellipse(31f, 23f - c, 8f, 9f, fur); p.Ellipse(29f, 27f - c, 5f, 3f, furL);          // shoulders
-                        Head(38f, 29f - c * 1.4f, f == 2 ? 2 : 0);
-                        Limb(33, 21 - c, 35 + s, 2, 4.2f, 3.2f, fur); Knuckles(35 + s, 1.5f);                // near arm
-                        break;
-                    }
-                    case 3:
-                    {
-                        Limb(18, 12, 14, 2, 4f, 3f, furD); Limb(27, 12, 31, 3, 4f, 3f, fur);                  // legs hanging
-                        p.Ellipse(23f, 18f, 10f, 11f, fur); p.Ellipse(23f, 15f, 6f, 5f, furD);
-                        p.Ellipse(21f, 24f, 8f, 4f, silver);
-                        Limb(17, 25, 11, 39, 3.6f, 2.8f, furD); p.Disc(11, 39.5f, 2.2f, skin);                // arms up over the head
-                        Limb(29, 25, 35, 39, 3.6f, 2.8f, fur); p.Disc(35, 39.5f, 2.2f, skin);
-                        Head(25f, 30f, 2);
-                        break;
-                    }
-                    case 4:
-                    {
-                        p.Ellipse(18f, 12f, 12f, 11f, fur); p.Ellipse(15f, 18f, 8f, 4f, silver);              // sitting on its rump
-                        Limb(22, 6, 34, 3, 4f, 3.2f, furD); p.Ellipse(36f, 2.5f, 3.5f, 2f, skin);             // a leg out in front
-                        p.Ellipse(24f, 10f, 6f, 5f, furD);
-                        Limb(27, 18, 33, 2, 3.6f, 3f, fur); Knuckles(33, 1.5f);                              // arm resting on the floor
-                        Head(30f, 22f, 1);
-                        p.Set(37, 14, C(170, 210, 240)); p.Set(37, 13, C(130, 180, 220));                    // a drop of sweat
-                        break;
-                    }
-                    case 5:
-                    {
-                        Limb(26, 18, 28, 2, 3f, 2.6f, furD); Knuckles(28, 1.5f);
-                        Limb(13, 14, 11, 2, 4.5f, 3f, furD); p.Ellipse(11, 1.6f, 4f, 1.6f, skin);
-                        p.Ellipse(21f, 19f, 13f, 10f, fur); p.Ellipse(23f, 13f, 8f, 4f, furD);
-                        p.Ellipse(17f, 24f, 10f, 5f, silver); p.Ellipse(14f, 26f, 6f, 2.2f, silverL);
-                        p.Ellipse(31f, 24f, 8f, 9f, fur);
-                        Head(38f, 29f, 1);
-                        Limb(30, 27, 22, 36, 3.6f, 2.8f, fur);                                              // arm up behind
-                        p.Disc(21f, 37.5f, 3.2f, C(236, 160, 46)); p.Disc(20f, 38.5f, 1.4f, C(252, 212, 110)); p.Set(21, 40, C(70, 130, 50));
-                        break;
-                    }
-                    case 6:
-                    {
-                        Limb(10, 8, 4, 2, 3.6f, 3f, furD); p.Ellipse(4, 1.6f, 3.6f, 1.5f, skin);              // legs thrown back
-                        p.Ellipse(21f, 9f, 15f, 6.5f, fur); p.Ellipse(19f, 13f, 10f, 3f, silver); p.Ellipse(16f, 14f, 6f, 1.5f, silverL);
-                        Limb(30, 8, 40, 2, 3.6f, 3f, fur); Knuckles(40, 1.5f);                              // arms reaching forward
-                        Head(40f, 10f, 2);
-                        break;
-                    }
-                    default:
-                    {
-                        Limb(18, 12, 15, 2, 4.2f, 3f, furD); p.Ellipse(15, 1.6f, 4f, 1.6f, skin);             // standing up on its legs
-                        Limb(28, 12, 31, 2, 4.2f, 3f, fur); p.Ellipse(31, 1.6f, 4f, 1.6f, skin);
-                        p.Ellipse(23f, 20f, 11f, 12f, fur); p.Ellipse(19f, 24f, 6f, 6f, silver);
-                        p.Ellipse(26f, 21f, 6f, 6f, skinL);                                                 // bare chest
-                        Head(26f, 34f, 2);
-                        // fists on the chest, one up, one down
-                        Limb(17, 26, 26, 24, 3f, 2.6f, furD); p.Disc(27, 24, 2.6f, skin);
-                        Limb(31, 26, 25, 19, 3f, 2.6f, fur); p.Disc(25, 19, 2.6f, skin);
-                        break;
-                    }
-                }
-                p.Outline(ol);
-                Save(p, $"Sprites/Bosses/silverback_{f}", PFoot);
-            }
+            // the Monkey King (ArtGenerator.BriarBosses): 0 crouched, 1 leaping, 2 hanging upside down from the canopy,
+            // 3 landing slam, 4 dazed (sat down), 5 hooting (calling the troop), 6 / 7 loping, 8 / 9 hand over hand along
+            // his bough; and the big fruit he hurls down
+            for (int f = 0; f < 10; f++) Save(MonkeyKingPose(f), $"Sprites/Bosses/monkeyking_{f}", PFoot);
+            Save(KingBough(), "Sprites/Bosses/kingbough", new Vector2(0.5f, 1f));     // hung from its top edge, under the ceiling
             {
                 var p = new Px(11, 11);
                 p.Disc(5f, 4.8f, 4.3f, C(236, 160, 46)); p.Ellipse(5.8f, 3.6f, 2.6f, 2f, C(206, 120, 36)); p.Disc(3.6f, 6.4f, 1.5f, C(252, 214, 120));
@@ -746,12 +669,9 @@ namespace Gloomdelve.EditorTools
                 p.Outline(ol);
                 Save(p, "Sprites/Bosses/bigfruit", PCenter);
             }
-            {
-                var p = new Px(7, 7);
-                p.Disc(3.2f, 3.2f, 2.8f, C(196, 70, 86)); p.Disc(2.6f, 4f, 1.2f, C(238, 130, 140)); p.Set(3, 6, C(60, 110, 50));
-                p.Outline(ol);
-                Save(p, "Sprites/Bosses/snapseed", PCenter);
-            }
+            // the Elderbark (ArtGenerator.BriarBosses): the tree on the back wall of its hall, its roots on the floor
+            // line - 0 watching, 1 roaring, 2 staggered (the heartwood split open); the seed pods its crown drops
+            for (int f = 0; f < 3; f++) Save(ElderbarkPose(f), $"Sprites/Bosses/elderbark_{f}", PFoot);
             {
                 var p = new Px(9, 11);
                 p.Ellipse(4.5f, 4.5f, 3.6f, 4.4f, C(150, 112, 60)); p.Ellipse(3.6f, 5.4f, 1.6f, 2.6f, C(196, 156, 96));
@@ -760,52 +680,16 @@ namespace Gloomdelve.EditorTools
                 Save(p, "Sprites/Bosses/seedpod", PCenter);
             }
 
-            // the Thornwarden: 0 / 1 walking, 2 arms raised, 3 stamping (crouched), 4 arms driven into the floor
-            for (int f = 0; f < 5; f++)
-            {
-                var p = new Px(44, 56);
-                Color32 bark = C(104, 76, 50), barkD = C(70, 50, 32), barkL = C(140, 108, 72), moss = C(84, 140, 62), mossL = C(140, 196, 96), eye = C(250, 220, 110);
-                int crouch = f == 3 ? 6 : 0;
-                int s = f == 1 ? 2 : 0;
-                // roots for legs
-                for (int i = 0; i < 4; i++) p.Line(14 + i * 5, 10 - crouch / 2, 10 + i * 7 + (i % 2 == 0 ? s : -s), 0, barkD);
-                for (int i = 0; i < 4; i++) p.Line(15 + i * 5, 10 - crouch / 2, 11 + i * 7 + (i % 2 == 0 ? s : -s), 0, bark);
-                // trunk
-                p.Ellipse(22f, 26f - crouch, 11f, 17f, bark);
-                p.Ellipse(19f, 28f - crouch, 5f, 13f, barkL);
-                for (int y = 12; y < 42; y += 5) p.Line(14, y - crouch, 30, y + 2 - crouch, barkD);
-                // face: a hollow with two lights
-                p.Ellipse(26f, 34f - crouch, 6f, 4f, C(30, 20, 14));
-                p.Disc(24f, 35f - crouch, 1.3f, eye); p.Disc(29f, 35f - crouch, 1.3f, eye);
-                // briar crown and moss
-                for (int i = 0; i < 7; i++) { int x = 12 + i * 3; p.Line(x, 42 - crouch, x + (i % 2 == 0 ? -2 : 2), 50 - crouch + (i % 3), barkD); p.Set(x + (i % 2 == 0 ? -2 : 2), 51 - crouch + (i % 3), thorn); }
-                p.Ellipse(22f, 43f - crouch, 10f, 3f, moss); p.Ellipse(18f, 44f - crouch, 4f, 1.4f, mossL);
-                // arms
-                if (f == 2) { p.Line(12, 34, 4, 50, barkD); p.Line(32, 34, 40, 50, barkD); p.Line(13, 34, 5, 50, bark); p.Line(31, 34, 39, 50, bark); }
-                else if (f == 4) { p.Line(12, 30, 6, 0, barkD); p.Line(32, 30, 38, 0, barkD); p.Line(13, 30, 7, 0, bark); p.Line(31, 30, 37, 0, bark); }
-                else { int ay = f == 3 ? 4 : 0; p.Line(12, 32 - crouch, 6, 14 - ay, barkD); p.Line(32, 32 - crouch, 38, 14 - ay, barkD); p.Line(13, 32 - crouch, 7, 14 - ay, bark); p.Line(31, 32 - crouch, 37, 14 - ay, bark); }
-                p.Outline(ol);
-                Save(p, $"Sprites/Bosses/thornwarden_{f}", PFoot);
-            }
-            // its root: 0 the floor cracking, 1 the root up (drawn at full height, squashed while it rises)
+            // its roots: 0 the floor cracking where a spear will come up, 1 the spear; the lash, its base in the floor (0 breaking
+            // out, 1 reared over, 2 coming down, 3 down along the floor)
             {
                 var p = new Px(16, 4);
                 p.Line(2, 0, 6, 2, C(40, 28, 18)); p.Line(6, 2, 9, 0, C(40, 28, 18)); p.Line(9, 0, 13, 2, C(40, 28, 18));
                 p.Set(5, 3, C(120, 90, 60)); p.Set(11, 3, C(120, 90, 60));
                 Save(p, "Sprites/Bosses/rootspike_0", PFoot);
             }
-            {
-                var p = new Px(16, 42);
-                for (int y = 0; y < 42; y++)
-                {
-                    float w = Mathf.Lerp(5f, 0.6f, y / 41f);
-                    int cx = 8 + Mathf.RoundToInt(Mathf.Sin(y * 0.25f) * 1.5f);
-                    p.Rect(cx - Mathf.CeilToInt(w), y, Mathf.CeilToInt(w) * 2, 1, y % 4 == 0 ? C(90, 64, 40) : C(120, 88, 56));
-                    if (y % 5 == 2 && y < 38) { p.Set(cx - Mathf.CeilToInt(w) - 1, y, thorn); p.Set(cx + Mathf.CeilToInt(w), y + 1, thorn); }
-                }
-                p.Outline(ol);
-                Save(p, "Sprites/Bosses/rootspike_1", PFoot);
-            }
+            Save(ElderSpear(), "Sprites/Bosses/rootspike_1", PFoot);
+            for (int f = 0; f < 4; f++) Save(ElderLash(f), $"Sprites/Bosses/rootlash_{f}", new Vector2(8f / 80f, 0f));
 
             // the shop's two pieces for the place
             {
@@ -829,27 +713,9 @@ namespace Gloomdelve.EditorTools
 
         static void BriarwoodAchievementArt()
         {
-            {
-                var v = new Px(24, 24);
-                v.Rect(0, 0, 24, 24, C(26, 40, 22));
-                v.Ellipse(11f, 12f, 8f, 8f, C(60, 58, 66)); v.Ellipse(10f, 18f, 6f, 3f, C(168, 170, 180));     // head, silver crest
-                v.Ellipse(12f, 10f, 6f, 5.5f, C(44, 38, 44)); v.Rect(6, 12, 12, 2, C(38, 36, 44));
-                v.Set(9, 11, C(238, 172, 60)); v.Set(14, 11, C(238, 172, 60));
-                v.Ellipse(12f, 7f, 3.5f, 2.4f, C(78, 70, 76)); v.Set(11, 8, C(44, 38, 44)); v.Set(13, 8, C(44, 38, 44));
-                for (int i = 0; i < 7; i++) v.Rect(15 + i, 2 + (int)(Mathf.Sin(i * 0.5f) * 2f), 1, 2, C(246, 214, 70));   // a banana
-                v.Set(15, 3, C(90, 70, 30)); v.Set(21, 4, C(90, 70, 30));
-                Save(v, "UI/ach_boss_silverback", PCenter);
-            }
-            {
-                var v = new Px(24, 24);
-                v.Rect(0, 0, 24, 24, C(24, 30, 18));
-                v.Ellipse(12f, 11f, 6f, 8f, C(104, 76, 50)); v.Ellipse(10f, 12f, 2.5f, 6f, C(140, 108, 72));
-                v.Ellipse(13f, 14f, 3f, 2f, C(30, 20, 14)); v.Set(12, 14, C(250, 220, 110)); v.Set(14, 14, C(250, 220, 110));
-                for (int i = 0; i < 5; i++) { v.Line(8 + i * 2, 19, 7 + i * 2 + (i % 2) * 2, 22, C(70, 50, 32)); v.Set(7 + i * 2 + (i % 2) * 2, 23, C(232, 226, 196)); }
-                v.Ellipse(12f, 19f, 5f, 1.4f, C(84, 140, 62));
-                for (int i = 0; i < 3; i++) v.Line(9 + i * 3, 3, 7 + i * 4, 0, C(70, 50, 32));
-                Save(v, "UI/ach_boss_thornwarden", PCenter);
-            }
+            // the Monkey King's head and crown, and the Elderbark's face, each on a dark leaf-green ground
+            Save(Badge(MonkeyKingPose(0), 19, 11, 24, 24, 1, C(26, 40, 22)), "UI/ach_boss_monkeyking", PCenter);
+            Save(Badge(ElderbarkPose(1), 152, 22, 96, 96, 4, C(24, 30, 18)), "UI/ach_boss_elderbark", PCenter);
         }
     }
 }

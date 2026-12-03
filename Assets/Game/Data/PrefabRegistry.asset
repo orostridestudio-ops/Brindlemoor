@@ -148,8 +148,6 @@ MonoBehaviour:
     prefab: {fileID: 3891613441264972115, guid: b31bcd0d57b440c46b238d0c6ab0a49c, type: 3}
   - id: snapjaw
     prefab: {fileID: 7497800438189061338, guid: 767ca3e55cd33ae4991db82153ce20b5, type: 3}
-  - id: sownsnapjaw
-    prefab: {fileID: 7114555161027055420, guid: 001f6981df80ec8479ebf8543fd3ddee, type: 3}
   - id: monkey
     prefab: {fileID: 7921552159096563673, guid: 1bed88a8bf51b8a43937c6ad69a3e352, type: 3}
   - id: nut
@@ -160,16 +158,44 @@ MonoBehaviour:
     prefab: {fileID: 6293654320588361792, guid: 0739399328d4f0b48b35f1769fb00af3, type: 3}
   - id: bigfruit
     prefab: {fileID: 5827264908713836091, guid: cf136146154ef9a4fad149843c95cc5d, type: 3}
-  - id: snapseed
-    prefab: {fileID: 8647434191557511188, guid: d81f8f00f3b7be3428a69886d1d381a4, type: 3}
   - id: seedpod
     prefab: {fileID: 3843867518072106536, guid: 4228310487ac2e1478e11f4a69511a2d, type: 3}
   - id: rootspike
     prefab: {fileID: 3088673727972619141, guid: 76078aa3ddded944493cbc4eecba9110, type: 3}
-  - id: silverback
-    prefab: {fileID: 1026764461041879479, guid: 578da10d34932b6449db8dbb49061a58, type: 3}
-  - id: thornwarden
-    prefab: {fileID: 2724360994799136726, guid: 14744060e86822b4a8a590f2255bf2f2, type: 3}
+  - id: rootlash
+    prefab: {fileID: 5177648775675064025, guid: d57385c09702f88459cf50e6b7094178, type: 3}
+  - id: kingbough
+    prefab: {fileID: 945235020047586093, guid: 95a6b1d61f9246242aa4fca9b17dc7e1, type: 3}
+  - id: monkeyking
+    prefab: {fileID: 7189647453647152784, guid: fb3f98134c367ba438257073c1694856, type: 3}
+  - id: elderbark
+    prefab: {fileID: 3255545363415386968, guid: c43f0883dada4a74cab0d2ef85fe72a7, type: 3}
+  - id: honeycoat
+    prefab: {fileID: 4659132423464042493, guid: 6d9047e2dacd4df4ea0653b8be07d966, type: 3}
+  - id: honeypuddle
+    prefab: {fileID: 7025366059377427635, guid: 84f4fa32c41c27d40b1d3896dd8200cb, type: 3}
+  - id: honeypuddle_sown
+    prefab: {fileID: 8634680073220880316, guid: 0d9ea51078696a94992b59ed1a54254f, type: 3}
+  - id: dripcomb
+    prefab: {fileID: 1263962155791585055, guid: f0088aed88a611849a4a73d99ee1fee5, type: 3}
+  - id: honeyglob
+    prefab: {fileID: 5484624997520979756, guid: c37910a53bffaa34ea96657256fe6a6a, type: 3}
+  - id: stinger
+    prefab: {fileID: 7528871383406853605, guid: f266f25aac480b24f907f9d8a469bc4e, type: 3}
+  - id: silkshot
+    prefab: {fileID: 5180580950458241178, guid: 912eb40441aedbc45869e2af74bbcaa0, type: 3}
+  - id: mothdust
+    prefab: {fileID: 703761079329984298, guid: 706fb9231e20d2940ac6de95120af2ba, type: 3}
+  - id: bee
+    prefab: {fileID: 8202038226544241072, guid: 8970a57214ed2164989df43014398b92, type: 3}
+  - id: honeygrub
+    prefab: {fileID: 4609712873184487578, guid: 078f6f7949716c249ad8653e7b2138f1, type: 3}
+  - id: soldierbee
+    prefab: {fileID: 4014376387485300067, guid: e2e0f4d7f178ab84db331e07c3a1eeb6, type: 3}
+  - id: hivequeen
+    prefab: {fileID: 7335452141335233929, guid: 261f81cf31e602f4cb69698cc50bead5, type: 3}
+  - id: waxmoth
+    prefab: {fileID: 1787310132882079007, guid: d2070db10c167c94993ff4a51ce35f26, type: 3}
   - id: cantorgem
     prefab: {fileID: 2606241969424617879, guid: 6d30deb9f0cc13444afca8578181c3fe, type: 3}
   - id: cantor

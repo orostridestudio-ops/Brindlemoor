@@ -4003,79 +4003,6 @@
             ]
         },
         {
-            "sheet": "Sprites/Bosses/rootspike_sheet",
-            "frames": [
-                {
-                    "name": "rootspike_0",
-                    "x": 0,
-                    "y": 0,
-                    "w": 16,
-                    "h": 4,
-                    "px": 0.5,
-                    "py": 0.0
-                },
-                {
-                    "name": "rootspike_1",
-                    "x": 18,
-                    "y": 0,
-                    "w": 16,
-                    "h": 42,
-                    "px": 0.5,
-                    "py": 0.0
-                }
-            ]
-        },
-        {
-            "sheet": "Sprites/Bosses/thornwarden_sheet",
-            "frames": [
-                {
-                    "name": "thornwarden_0",
-                    "x": 0,
-                    "y": 0,
-                    "w": 44,
-                    "h": 56,
-                    "px": 0.5,
-                    "py": 0.0
-                },
-                {
-                    "name": "thornwarden_1",
-                    "x": 46,
-                    "y": 0,
-                    "w": 44,
-                    "h": 56,
-                    "px": 0.5,
-                    "py": 0.0
-                },
-                {
-                    "name": "thornwarden_2",
-                    "x": 92,
-                    "y": 0,
-                    "w": 44,
-                    "h": 56,
-                    "px": 0.5,
-                    "py": 0.0
-                },
-                {
-                    "name": "thornwarden_3",
-                    "x": 138,
-                    "y": 0,
-                    "w": 44,
-                    "h": 56,
-                    "px": 0.5,
-                    "py": 0.0
-                },
-                {
-                    "name": "thornwarden_4",
-                    "x": 184,
-                    "y": 0,
-                    "w": 44,
-                    "h": 56,
-                    "px": 0.5,
-                    "py": 0.0
-                }
-            ]
-        },
-        {
             "sheet": "Sprites/Enemies/leaflurk_sheet",
             "frames": [
                 {
@@ -4204,83 +4131,6 @@
             ]
         },
         {
-            "sheet": "Sprites/Bosses/silverback_sheet",
-            "frames": [
-                {
-                    "name": "silverback_0",
-                    "x": 0,
-                    "y": 0,
-                    "w": 48,
-                    "h": 42,
-                    "px": 0.5,
-                    "py": 0.0
-                },
-                {
-                    "name": "silverback_1",
-                    "x": 50,
-                    "y": 0,
-                    "w": 48,
-                    "h": 42,
-                    "px": 0.5,
-                    "py": 0.0
-                },
-                {
-                    "name": "silverback_2",
-                    "x": 100,
-                    "y": 0,
-                    "w": 48,
-                    "h": 42,
-                    "px": 0.5,
-                    "py": 0.0
-                },
-                {
-                    "name": "silverback_3",
-                    "x": 150,
-                    "y": 0,
-                    "w": 48,
-                    "h": 42,
-                    "px": 0.5,
-                    "py": 0.0
-                },
-                {
-                    "name": "silverback_4",
-                    "x": 200,
-                    "y": 0,
-                    "w": 48,
-                    "h": 42,
-                    "px": 0.5,
-                    "py": 0.0
-                },
-                {
-                    "name": "silverback_5",
-                    "x": 250,
-                    "y": 0,
-                    "w": 48,
-                    "h": 42,
-                    "px": 0.5,
-                    "py": 0.0
-                },
-                {
-                    "name": "silverback_6",
-                    "x": 300,
-                    "y": 0,
-                    "w": 48,
-                    "h": 42,
-                    "px": 0.5,
-                    "py": 0.0
-                },
-                {
-                    "name": "silverback_7",
-                    "x": 350,
-                    "y": 0,
-                    "w": 48,
-                    "h": 42,
-                    "px": 0.5,
-                    "py": 0.0
-                }
-            ]
-        },
-        {
             "sheet": "Sprites/Enemies/shrike_sheet",
             "frames": [
                 {
@@ -4309,6 +4159,557 @@
                     "h": 10,
                     "px": 0.5,
                     "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Enemies/bee_sheet",
+            "frames": [
+                {
+                    "name": "bee_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 14,
+                    "h": 12,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "bee_1",
+                    "x": 16,
+                    "y": 0,
+                    "w": 14,
+                    "h": 12,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "bee_2",
+                    "x": 32,
+                    "y": 0,
+                    "w": 14,
+                    "h": 12,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Enemies/honeygrub_sheet",
+            "frames": [
+                {
+                    "name": "honeygrub_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 16,
+                    "h": 11,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "honeygrub_1",
+                    "x": 18,
+                    "y": 0,
+                    "w": 16,
+                    "h": 11,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "honeygrub_2",
+                    "x": 36,
+                    "y": 0,
+                    "w": 16,
+                    "h": 11,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Enemies/soldierbee_sheet",
+            "frames": [
+                {
+                    "name": "soldierbee_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 18,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "soldierbee_1",
+                    "x": 20,
+                    "y": 0,
+                    "w": 18,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "soldierbee_2",
+                    "x": 40,
+                    "y": 0,
+                    "w": 18,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Traps/dripcomb_sheet",
+            "frames": [
+                {
+                    "name": "dripcomb_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 12,
+                    "h": 10,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "dripcomb_1",
+                    "x": 14,
+                    "y": 0,
+                    "w": 12,
+                    "h": 10,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "dripcomb_2",
+                    "x": 28,
+                    "y": 0,
+                    "w": 12,
+                    "h": 10,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Traps/honeycoat_sheet",
+            "frames": [
+                {
+                    "name": "honeycoat_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 16,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "honeycoat_1",
+                    "x": 18,
+                    "y": 0,
+                    "w": 16,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "honeycoat_2",
+                    "x": 36,
+                    "y": 0,
+                    "w": 16,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Bosses/waxmoth_sheet",
+            "frames": [
+                {
+                    "name": "waxmoth_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 92,
+                    "h": 48,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "waxmoth_1",
+                    "x": 94,
+                    "y": 0,
+                    "w": 92,
+                    "h": 48,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "waxmoth_2",
+                    "x": 188,
+                    "y": 0,
+                    "w": 92,
+                    "h": 48,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "waxmoth_3",
+                    "x": 282,
+                    "y": 0,
+                    "w": 92,
+                    "h": 48,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "waxmoth_4",
+                    "x": 376,
+                    "y": 0,
+                    "w": 92,
+                    "h": 48,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "waxmoth_5",
+                    "x": 470,
+                    "y": 0,
+                    "w": 112,
+                    "h": 96,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "waxmoth_6",
+                    "x": 584,
+                    "y": 0,
+                    "w": 112,
+                    "h": 96,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "waxmoth_7",
+                    "x": 698,
+                    "y": 0,
+                    "w": 112,
+                    "h": 96,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "waxmoth_8",
+                    "x": 812,
+                    "y": 0,
+                    "w": 112,
+                    "h": 96,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Bosses/hivequeen_sheet",
+            "frames": [
+                {
+                    "name": "hivequeen_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 92,
+                    "h": 84,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "hivequeen_1",
+                    "x": 94,
+                    "y": 0,
+                    "w": 92,
+                    "h": 84,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "hivequeen_2",
+                    "x": 188,
+                    "y": 0,
+                    "w": 92,
+                    "h": 84,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "hivequeen_3",
+                    "x": 282,
+                    "y": 0,
+                    "w": 92,
+                    "h": 84,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "hivequeen_4",
+                    "x": 376,
+                    "y": 0,
+                    "w": 92,
+                    "h": 84,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Player/vine_sheet",
+            "frames": [
+                {
+                    "name": "vine_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 20,
+                    "h": 20,
+                    "px": 0.5,
+                    "py": 0.05000000074505806
+                },
+                {
+                    "name": "vine_1",
+                    "x": 22,
+                    "y": 0,
+                    "w": 20,
+                    "h": 20,
+                    "px": 0.5,
+                    "py": 0.05000000074505806
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Bosses/elderbark_sheet",
+            "frames": [
+                {
+                    "name": "elderbark_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 400,
+                    "h": 160,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "elderbark_1",
+                    "x": 402,
+                    "y": 0,
+                    "w": 400,
+                    "h": 160,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "elderbark_2",
+                    "x": 804,
+                    "y": 0,
+                    "w": 400,
+                    "h": 160,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Bosses/monkeyking_sheet",
+            "frames": [
+                {
+                    "name": "monkeyking_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 48,
+                    "h": 48,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "monkeyking_1",
+                    "x": 50,
+                    "y": 0,
+                    "w": 48,
+                    "h": 48,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "monkeyking_2",
+                    "x": 100,
+                    "y": 0,
+                    "w": 48,
+                    "h": 48,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "monkeyking_3",
+                    "x": 150,
+                    "y": 0,
+                    "w": 48,
+                    "h": 48,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "monkeyking_4",
+                    "x": 200,
+                    "y": 0,
+                    "w": 48,
+                    "h": 48,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "monkeyking_5",
+                    "x": 250,
+                    "y": 0,
+                    "w": 48,
+                    "h": 48,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "monkeyking_6",
+                    "x": 300,
+                    "y": 0,
+                    "w": 48,
+                    "h": 48,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "monkeyking_7",
+                    "x": 350,
+                    "y": 0,
+                    "w": 48,
+                    "h": 48,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "monkeyking_8",
+                    "x": 400,
+                    "y": 0,
+                    "w": 48,
+                    "h": 48,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "monkeyking_9",
+                    "x": 450,
+                    "y": 0,
+                    "w": 48,
+                    "h": 48,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Bosses/rootlash_sheet",
+            "frames": [
+                {
+                    "name": "rootlash_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 80,
+                    "h": 60,
+                    "px": 0.10000000149011612,
+                    "py": 0.0
+                },
+                {
+                    "name": "rootlash_1",
+                    "x": 82,
+                    "y": 0,
+                    "w": 80,
+                    "h": 60,
+                    "px": 0.10000000149011612,
+                    "py": 0.0
+                },
+                {
+                    "name": "rootlash_2",
+                    "x": 164,
+                    "y": 0,
+                    "w": 80,
+                    "h": 60,
+                    "px": 0.10000000149011612,
+                    "py": 0.0
+                },
+                {
+                    "name": "rootlash_3",
+                    "x": 246,
+                    "y": 0,
+                    "w": 80,
+                    "h": 60,
+                    "px": 0.10000000149011612,
+                    "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Bosses/rootspike_sheet",
+            "frames": [
+                {
+                    "name": "rootspike_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 16,
+                    "h": 4,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "rootspike_1",
+                    "x": 18,
+                    "y": 0,
+                    "w": 16,
+                    "h": 44,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Center/leaf_sheet",
+            "frames": [
+                {
+                    "name": "leaf_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 6,
+                    "h": 6,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "leaf_1",
+                    "x": 8,
+                    "y": 0,
+                    "w": 6,
+                    "h": 6,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "leaf_2",
+                    "x": 16,
+                    "y": 0,
+                    "w": 6,
+                    "h": 6,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "leaf_3",
+                    "x": 24,
+                    "y": 0,
+                    "w": 6,
+                    "h": 6,
+                    "px": 0.5,
+                    "py": 0.5
                 }
             ]
         }

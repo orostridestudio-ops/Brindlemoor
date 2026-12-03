@@ -6,7 +6,7 @@ namespace Gloomdelve
     /// Briarwood Canopy: a clump of thorns grown up out of the floor. Walking into it pricks (1) and throws you back;
     /// creatures blunder into it too. A stroke of the blade, a bomb or a thrown thing cuts it down to a stump - and
     /// some seconds later it has grown back (never while someone stands in it). The Briar Gloves let you through.
-    /// Placed by the level generator (AreaConfig.brambleChance) on plain floor; the Thornwarden's pods sow
+    /// Placed by the level generator (AreaConfig.brambleChance) on plain floor; the Elderbark's pods sow
     /// ones that wither by themselves (Sow).
     /// </summary>
     public class Bramble : Entity

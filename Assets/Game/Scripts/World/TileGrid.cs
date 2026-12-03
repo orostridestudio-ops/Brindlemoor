@@ -41,6 +41,7 @@ namespace Gloomdelve
             Array.Copy(ropes, g.ropes, ropes.Length);
             g.vines.AddRange(vines);
             if (vineAt != null) g.vineAt = (byte[])vineAt.Clone();
+            if (honey != null) g.honey = (bool[])honey.Clone();
             if (basin != null)
             {
                 g.basin = (byte[])basin.Clone();
@@ -49,16 +50,39 @@ namespace Gloomdelve
             return g;
         }
 
-        // ------------------------------------------------------------------ vines (Briarwood Canopy)
-        // A vine hangs straight down from a solid cell above it, so long. Hanging still, it fills the cells under its
-        // root; the motor catches it there (PlayerMotor: swinging), so the route check swings on it exactly as the
-        // player does. The vine itself is drawn by Vine (an entity) - the grid only knows where it hangs.
+        // ------------------------------------------------------------------ honey (Waxhive)
+        // A cell of rock or wax coated in honey: whoever jumps against it in the air sticks to it (PlayerMotor: clinging)
+        // and can climb it. The coat counts only while the cell is solid (a bomb takes the wall and its honey).
 
-        /// <summary>One vine: where its root is (the bottom of the cell it hangs from) and how long it hangs.</summary>
+        bool[] honey;
+        public bool HasHoney => honey != null;
+
+        /// <summary>Coats (or uncoats) a cell in honey.</summary>
+        public void SetHoney(int x, int y, bool on)
+        {
+            if (!InBounds(x, y)) return;
+            if (honey == null) { if (!on) return; honey = new bool[Width * Height]; }
+            honey[y * Width + x] = on;
+        }
+
+        /// <summary>A solid cell coated in honey (sticks whoever jumps against it).</summary>
+        public bool IsHoney(int x, int y) => honey != null && InBounds(x, y) && honey[y * Width + x] && IsSolid(x, y);
+
+        // ------------------------------------------------------------------ vines (Briarwood Canopy)
+        // A vine is stretched level across a gap, from one rock (or a stake on a ledge) to another: it fills the cells
+        // of its row between them, and the motor catches it there (PlayerMotor: hand over hand along it), so the route
+        // check crosses on it exactly as the player does. The vine itself is drawn by Vine (an entity) - the grid
+        // only knows where it runs.
+
+        /// <summary>One vine: the row it runs along (the hands close at y + 0.5), its ends (x0 the left edge of its
+        /// first cell, x1 the right edge of its last) and the two cells it is tied to: blow either away and it falls.</summary>
         public struct VineDef
         {
-            public UnityEngine.Vector2 root;
-            public float length;
+            public int row;
+            public float x0, x1;
+            public UnityEngine.Vector2Int tieL, tieR;
+            public bool cut;
+            public float HandY => row + 0.5f;
         }
 
         readonly System.Collections.Generic.List<VineDef> vines = new System.Collections.Generic.List<VineDef>();
@@ -66,25 +90,25 @@ namespace Gloomdelve
         public int VineCount => vines.Count;
         public VineDef GetVine(int i) => vines[i];
 
-        /// <summary>A vine from the bottom of cell (x, top) down so many cells (whole cells: the part the motor catches).</summary>
-        public int AddVine(int x, int top, int cells)
+        /// <summary>A vine along row 'row' over cells x0..x1, tied to the cells tieL and tieR.</summary>
+        public int AddVine(int row, int x0, int x1, UnityEngine.Vector2Int tieL, UnityEngine.Vector2Int tieR)
         {
-            if (vines.Count >= 250 || !InBounds(x, top)) return -1;
+            if (vines.Count >= 250 || !InBounds(x0, row) || !InBounds(x1, row) || x1 < x0) return -1;
             if (vineAt == null) vineAt = new byte[Width * Height];
-            vines.Add(new VineDef { root = new UnityEngine.Vector2(x + 0.5f, top + 1f), length = cells });
-            for (int y = top; y > top - cells && y >= 0; y--) vineAt[y * Width + x] = (byte)vines.Count;
+            vines.Add(new VineDef { row = row, x0 = x0, x1 = x1 + 1, tieL = tieL, tieR = tieR });
+            for (int x = x0; x <= x1; x++) vineAt[row * Width + x] = (byte)vines.Count;
             return vines.Count - 1;
         }
 
-        /// <summary>A vine is gone (its root blown away): nothing catches it any more.</summary>
+        /// <summary>A vine is gone (what it is tied to blown away): nothing catches it any more.</summary>
         public void CutVine(int i)
         {
             if (vineAt == null || i < 0 || i >= vines.Count) return;
             for (int k = 0; k < vineAt.Length; k++) if (vineAt[k] == i + 1) vineAt[k] = 0;
-            var v = vines[i]; v.length = 0f; vines[i] = v;
+            var v = vines[i]; v.cut = true; vines[i] = v;
         }
 
-        /// <summary>The vine hanging (still) through this cell, or -1.</summary>
+        /// <summary>The vine running through this cell, or -1.</summary>
         public int VineAt(int x, int y) => vineAt != null && InBounds(x, y) ? vineAt[y * Width + x] - 1 : -1;
 
         // ------------------------------------------------------------------ water (Drowned Grotto)

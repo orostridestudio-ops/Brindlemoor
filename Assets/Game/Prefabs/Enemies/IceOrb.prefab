@@ -153,6 +153,8 @@ MonoBehaviour:
   shatterInto: iceshard
   shatterSpeed: 7.5
   chill: 0.8
+  slowOnHit: 0
+  honey: 0
   homing: 0
   homeSpeed: 2.6
   homeDelay: 0.4

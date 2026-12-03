@@ -4,8 +4,9 @@ using UnityEngine;
 namespace Gloomdelve
 {
     /// <summary>
-    /// Briarwood Canopy: what grows in a level of the canopy. Vines hang where a room template asks for one ('J': a
-    /// vine gate swings over a thorn pit) and, here and there, from any ceiling with a long drop under it; brambles
+    /// Briarwood Canopy: what grows in a level of the canopy. Vines are stretched level across gaps where a room
+    /// template asks for one ('J': a vine gate's vine over a thorn pit) and, here and there, from the edge of one
+    /// ledge to the next over a drop (tied to a stake on each, or to rock); brambles
     /// grow on plain floor and snapjaws open on it. The vines go into the grid at once (TileGrid.AddVine), so the
     /// route check swings on them; brambles and snapjaws are only in the way (a blade cuts a bramble, a snapjaw is
     /// jumped or let to bite shut), so the check leaves them out.
@@ -15,51 +16,87 @@ namespace Gloomdelve
         /// <summary>AreaConfig.requiredGear of an area whose gates are vines (template tag gate_vine): no gear - the vine hangs there.</summary>
         public const string VineGate = "vine";
 
-        /// <summary>A vine hangs no shorter and no longer than this (cells).</summary>
-        public const int MinVine = 3, MaxVine = 7;
+        /// <summary>A vine that grows by itself spans a gap this wide (cells of drop between its ledges).</summary>
+        public const int MinGap = 3, MaxGap = 12;
+        /// <summary>A vine runs this many rows over the ledges it is tied to (2 to 4: caught with a jump, hanging clear of the floor).</summary>
+        public const int OverLedge = 3;
 
-        public static void Fill(LevelData d, AreaConfig area, Rng rng, System.Func<int, int, bool> inShop, float scale, List<Vector2Int> templateRoots)
+        public static void Fill(LevelData d, AreaConfig area, Rng rng, System.Func<int, int, bool> inShop, float scale, List<Vector2Int> templateMarks)
         {
             var g = d.grid;
+            var ties = new Dictionary<RectInt, (Vector2Int, Vector2Int)>();
             var taken = new HashSet<Vector2Int>();
             foreach (var sp in d.spawns) taken.Add(sp.cell);
             bool NearADoor(int x, int y, int r) =>
                 (Mathf.Abs(x - d.entrance.x) <= r && Mathf.Abs(y - d.entrance.y) <= 2) || (Mathf.Abs(x - d.exit.x) <= r && Mathf.Abs(y - d.exit.y) <= 2);
 
-            // how many empty cells lie straight under (x, y), this one counted (down to rock, spikes or the map's edge)
-            int Drop(int x, int y)
+            // the ground under column x within the rows a vine on 'row' can be tied over (a ledge), or -1
+            int Ledge(int x, int row)
             {
-                int n = 0;
-                while (y - n > 0 && g.IsEmpty(x, y - n) && !g.IsSpike(x, y - n)) n++;
-                return n;
+                if (!g.IsEmpty(x, row - 1)) return -2;              // (something in the way of the hanging body: no vine)
+                for (int y = row - 2; y >= row - 4; y--)
+                {
+                    if (g.IsSpike(x, y)) return -1;                   // (thorns: the drop, whatever is under them)
+                    if (g.IsSolid(x, y)) return y;
+                }
+                return -1;
             }
 
-            // ---- vines: the template's first (a vine gate's vine ends three cells over the thorns: hanging from it
-            // the feet stay well clear of them), then the ones that grow by themselves
-            var vines = new List<Vector2Int>();
-            foreach (var c in templateRoots)
-            {
-                if (!g.IsSolid(c.x, c.y + 1)) continue;
-                int len = Mathf.Clamp(Drop(c.x, c.y) - 2, MinVine, MaxVine);
-                AddVine(d, c, len);
-                vines.Add(c);
-            }
+            // ---- vines: the template's first (marked on the vine's row, over the gap), then the ones that grow by themselves
+            var vines = new List<RectInt>();
+            foreach (var c in templateMarks)
+                if (Span(c.x, c.y, out var v, out int gap) && gap > 0) Add(v);
             if (area.vineChance > 0f)
             {
-                for (int y = 3; y < g.Height - 2; y++)
-                    for (int x = 2; x < g.Width - 2; x++)
+                for (int y = 5; y < g.Height - 2; y++)
+                    for (int x = 2; x < g.Width - 3; x++)
                     {
-                        // under a ceiling of rock (not a wooden ledge), a long way down to the floor
-                        if (!g.IsEmpty(x, y) || !g.IsSolid(x, y + 1) || g.IsPlatformTop(x, y + 1) || inShop(x, y)) continue;
-                        int drop = Drop(x, y);
-                        if (drop < 6 || NearADoor(x, y - drop + 1, 2)) continue;
+                        // from the edge of a ledge OverLedge rows down, out over a drop
+                        if (Ledge(x, y) != y - OverLedge || Ledge(x + 1, y) != -1 || inShop(x, y) || NearADoor(x, y - OverLedge + 1, 2)) continue;
+                        if (!Span(x + 1, y, out var v, out int gap) || gap < MinGap || gap > MaxGap) continue;
                         bool near = false;
-                        foreach (var v in vines) if (Mathf.Abs(v.x - x) < 4 && Mathf.Abs(v.y - y) < 8) { near = true; break; }
+                        foreach (var o in vines) if (o.xMin - 2 < v.xMax && v.xMin < o.xMax + 2 && Mathf.Abs(o.y - v.y) < 4) { near = true; break; }
                         if (near || !rng.Chance(area.vineChance)) continue;
-                        var c = new Vector2Int(x, y);
-                        AddVine(d, c, Mathf.Clamp(drop - 3, MinVine, MaxVine));
-                        vines.Add(c);
+                        Add(v);
                     }
+            }
+
+            // a vine along 'row' through (x, row): out both ways over the drop to the first ledge (tied to a stake on its
+            // edge) or rock (tied to it) - no vine when either way runs into something else, a door or a shop
+            bool Span(int x, int row, out RectInt v, out int gap)
+            {
+                v = default; gap = 0;
+                int x0 = -1, x1 = -1;
+                Vector2Int tl = default, tr = default;
+                for (int dir = -1; dir <= 1; dir += 2)
+                {
+                    int end = -1; Vector2Int tie = default;
+                    for (int cx = x, n = 0; n < MaxGap + 4; cx += dir, n++)
+                    {
+                        if (!g.InBounds(cx, row) || cx <= 0 || cx >= g.Width - 1 || inShop(cx, row)) return false;
+                        if (g.IsSolid(cx, row)) { if (cx == x) return false; end = cx - dir; tie = new Vector2Int(cx, row); break; }
+                        if (!g.IsEmpty(cx, row) || g.VineAt(cx, row) >= 0) return false;
+                        int l = Ledge(cx, row);
+                        if (l == -2) return false;
+                        if (l >= 0 && cx != x) { end = cx; tie = new Vector2Int(cx, l); break; }
+                        if (l == -1 && cx != x) gap++;
+                    }
+                    if (end < 0) return false;
+                    if (dir < 0) { x0 = end; tl = tie; } else { x1 = end; tr = tie; }
+                }
+                if (Ledge(x, row) == -1) gap++;
+                if (NearADoor(x0, row - 2, 1) || NearADoor(x1, row - 2, 1)) return false;
+                v = new RectInt(x0, row, x1 - x0 + 1, 1);
+                ties[v] = (tl, tr);
+                return true;
+            }
+
+            void Add(RectInt v)
+            {
+                var (tl, tr) = ties[v];
+                if (g.AddVine(v.y, v.xMin, v.xMax - 1, tl, tr) < 0) return;
+                d.spawns.Add(new SpawnPoint("vine", new Vector2Int(v.xMin, v.y), 0, v.width));
+                vines.Add(v);
             }
 
             // ---- flying creatures in open air under the canopy (outdoors the generator places them itself)
@@ -111,13 +148,6 @@ namespace Gloomdelve
         {
             foreach (var o in list) if (Mathf.Abs(o.x - c.x) + Mathf.Abs(o.y - c.y) < dist) return false;
             return true;
-        }
-
-        /// <summary>A vine from the bottom of cell c down len cells: into the grid (the motor catches it) and as a spawn (drawn).</summary>
-        public static void AddVine(LevelData d, Vector2Int c, int len)
-        {
-            if (d.grid.AddVine(c.x, c.y, len) < 0) return;
-            d.spawns.Add(new SpawnPoint("vine", c, 0, len));
         }
     }
 }

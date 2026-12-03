@@ -522,27 +522,49 @@ A..#..#..A
 .!........
 ##~~~~~~##
 
-# Vine gate (Briarwood Canopy): the same 6-wide thorn chasm, with a vine hanging over it from a bedrock ceiling.
-# Jump at the vine holding UP, swing, jump off the far end of the swing.
+# Vine gate (Briarwood Canopy): the same 6-wide thorn chasm, with a vine stretched level over it ('J' marks its row,
+# three over the ledges: it is tied to a stake on each). Jump up at it holding UP, go hand over hand, drop off.
 [gate_vine_a] types=1 tags=gate_vine weight=2
 ###XXXX###
-#...J....#
+#........#
 #........#
 ..........
-..........
+....J.....
 ..........
 .!........
 ##~~~~~~##
 
 [gate_vine_b] types=1 tags=gate_vine weight=2
 ##XXXXXX##
-#....J...#
+#........#
 #........#
 ..........
-..........
+.....J....
 ..........
 .!......E.
 ##~~~~~~##
+
+# Honey gate (Waxhive): a wall of comb too tall to jump, glazed with honey on both faces ('y'), under a bedrock
+# ceiling. Jump at it holding towards it to stick, climb UP to the top, pull up and drop down the far side.
+[gate_honey_a] types=1 tags=gate_honey weight=2
+XXXXXXXXXX
+X........X
+X....yy..X
+.....yy...
+.....yy...
+.....yy...
+.!...yy...
+##########
+
+[gate_honey_b] types=1 tags=gate_honey weight=2
+XXXXXXXXXX
+X........X
+X..y.....X
+...y..y...
+...y..y...
+...y..y...
+.!.y..y.E.
+##########
 
 # ------------------------------------------------------------------ outdoor surface rooms (Sunfall Cliffs, area 4)
 [o_meadow] types=1,0 tags=surface areas=4 weight=2
@@ -1263,9 +1285,9 @@ A...H....#
 
 [cell_shelf] types=0 tags=captive weight=2
 ##########
+#........#
 #...P....#
 #.#####..#
-#........#
 ......==..
 ..........
 .E..^^..T.

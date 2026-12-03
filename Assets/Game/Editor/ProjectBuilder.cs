@@ -363,6 +363,7 @@ namespace Gloomdelve.EditorTools
             Anim("player_crawl", ArtGenerator.Frames(p + "crawl", 2), 6f);
             Anim("player_climb", ArtGenerator.Frames(p + "climb", 2), 8f);
             Anim("player_hang", F(p + "hang_0"), 1);
+            Anim("player_vine", ArtGenerator.Frames(p + "vine", 2), 6f);
             Anim("player_whip", ArtGenerator.Frames(p + "whip", 2), 10f, false);
             Anim("player_throw", F(p + "throw_0"), 1);
             Anim("player_stunned", ArtGenerator.Frames(p + "stunned", 2), 6f);
@@ -399,6 +400,10 @@ namespace Gloomdelve.EditorTools
             Anim("monkey_walk", F(e + "monkey_0", e + "monkey_1"), 7f); Anim("monkey_throw", F(e + "monkey_2"), 1);
             Anim("shrike_fly", F(e + "shrike_0", e + "shrike_1"), 12f); Anim("shrike_dart", F(e + "shrike_2"), 1);
             Anim("leaflurk_walk", F(e + "leaflurk_0", e + "leaflurk_1"), 5f); Anim("leaflurk_lash", F(e + "leaflurk_2"), 1);
+            // Waxhive
+            Anim("bee_fly", F(e + "bee_0", e + "bee_1"), 14f); Anim("bee_dart", F(e + "bee_2"), 1);
+            Anim("honeygrub_crawl", F(e + "honeygrub_0", e + "honeygrub_1"), 4f); Anim("honeygrub_roll", F(e + "honeygrub_2"), 1);
+            Anim("soldierbee_fly", F(e + "soldierbee_0", e + "soldierbee_1"), 12f); Anim("soldierbee_plunge", F(e + "soldierbee_2"), 1);
             // Sandsunk Tombs
             Anim("quicksand_flow", F("Sprites/Props/quicksand_0", "Sprites/Props/quicksand_1"), 1.6f);
             Anim("scarab_walk", F(e + "scarab_0", e + "scarab_1"), 12f);
@@ -467,7 +472,7 @@ namespace Gloomdelve.EditorTools
         {
             var result = new Dictionary<string, TileSet>();
             // "Village" is the Frost art used in the open: the snow of Brindlemoor under the night sky
-            foreach (var setName in new[] { "Mossroot", "Emberdeep", "Vault", "Sunfall", "Frost", "Sporegloom", "Gearworks", "Sandsunk", "Geode", "Grotto", "Briarwood", "Village" })
+            foreach (var setName in new[] { "Mossroot", "Emberdeep", "Vault", "Sunfall", "Frost", "Sporegloom", "Gearworks", "Sandsunk", "Geode", "Grotto", "Briarwood", "Waxhive", "Village" })
             {
                 string area = setName == "Village" ? "Frost" : setName;
                 string d = "Tiles/" + area + "/";
@@ -659,7 +664,14 @@ namespace Gloomdelve.EditorTools
                     description = "thick hide: brambles do nothing, a snapjaw bites 1 less", modifiers = new StatModifiers { thornGuard = 1f } });
             if (shop.Find("vinegrip") == null)
                 shop.offers.Add(new ShopOffer { id = "vinegrip", displayName = "Vine Grip", price = 600, isUpgrade = true, slot = "charm",
-                    description = "vines are caught from further off and swing higher", modifiers = new StatModifiers { vineReach = 0.8f } });
+                    description = "vines are caught from further below and crossed faster", modifiers = new StatModifiers { vineReach = 0.8f } });
+            // Waxhive: honey kept off, and a better grip on the honey walls
+            if (shop.Find("beekeeperveil") == null)
+                shop.offers.Add(new ShopOffer { id = "beekeeperveil", displayName = "Beekeeper's Veil", price = 500, isUpgrade = true, slot = "body",
+                    description = "honey cannot slow you, and a glob of honey does you no harm", modifiers = new StatModifiers { honeyGuard = 1f } });
+            if (shop.Find("combhooks") == null)
+                shop.offers.Add(new ShopOffer { id = "combhooks", displayName = "Comb Hooks", price = 600, isUpgrade = true, slot = "hand",
+                    description = "climb the honey walls faster and leap further off them", modifiers = new StatModifiers { honeyClimb = 0.6f } });
             // the villagers' new wares (25/11): Hilde's boots and cap, Tam's soft soles, Oswin's spyglass and letter, Bera's flares
             // shot for the slingshot: one of the three consumables every mountain shelf may carry from the start (Blueprints)
             if (shop.Find("pebbles") == null)
@@ -718,6 +730,7 @@ namespace Gloomdelve.EditorTools
             icons["sandstriders"] = "Sprites/Items/sandstriders"; icons["wardscarab"] = "Sprites/Items/wardscarab";
             icons["flippers"] = "Sprites/Items/flippers"; icons["divinghelm"] = "Sprites/Items/divinghelm";
             icons["briargloves"] = "Sprites/Items/briargloves"; icons["vinegrip"] = "Sprites/Items/vinegrip";
+            icons["beekeeperveil"] = "Sprites/Items/beekeeperveil"; icons["combhooks"] = "Sprites/Items/combhooks";
             icons["pebblepouch"] = "Sprites/Items/pebblepouch";
             icons[Story.Paper] = "Sprites/Items/paper";
             icons[MapScreen.ItemId] = "Sprites/Items/map";
@@ -736,7 +749,7 @@ namespace Gloomdelve.EditorTools
                 ["iceboots"] = 2, ["lantern"] = 2, ["magnetcharm"] = 2, ["sandstriders"] = 2, ["dampener"] = 2,
                 ["lampoil"] = 1, [FlareGear.OfferId] = 2, ["vigor"] = 2, ["wisp"] = 4,
                 ["mendingcharm"] = 3, ["antidote"] = 2, ["grapplinghook"] = 3, ["climbgloves"] = 2, ["firecloak"] = 3,
-                ["divinghelm"] = 2, ["vinegrip"] = 2,
+                ["divinghelm"] = 2, ["vinegrip"] = 2, ["combhooks"] = 2,
             };
             foreach (var o in shop.offers) if (o.blueprintPrice <= 0 && plans.TryGetValue(o.id, out var bp)) o.blueprintPrice = bp;
             EditorUtility.SetDirty(shop);
@@ -1069,7 +1082,7 @@ namespace Gloomdelve.EditorTools
             briar.airEnemiesPerLevel = 3f;
             briar.groundEnemyChance = 0.45f; briar.ceilingEnemyChance = 0.3f; briar.extraEnemiesPerRoom = 0.25f;
             briar.spikeDensity = 0.022f; briar.arrowTrapDensity = 0.012f; briar.ceilingHazardChance = 0.3f;
-            briar.vineChance = 0.05f; briar.brambleChance = 0.03f; briar.snapjawChance = 0.025f;
+            briar.vineChance = 0.3f; briar.brambleChance = 0.03f; briar.snapjawChance = 0.025f;
             // in the open (a forest crown, not a cave): islands in the air before the forest far off, a bright sky
             // colour behind the backdrop, full daylight, no torches
             briar.openAir = true;
@@ -1081,6 +1094,40 @@ namespace Gloomdelve.EditorTools
             briar.backdropTint = new Color(0.4f, 0.56f, 0.34f);
             briar.tiles = ts["Briarwood"];
             EditorUtility.SetDirty(briar);
+
+            // Waxhive: a hive the size of a mountain, its comb grown into the rock. Honey glazes the comb walls: jump at
+            // one and you stick, climb it slowly, leap off it - the honey gates can be climbed no other way. Puddles of
+            // honey slow you, full combs under the ceilings drip; grubs that roll, soldier bees that plunge, workers that dart.
+            var hive = LoadOrCreate<AreaConfig>(G + "Data/Area12_Waxhive.asset", out bool newHive);
+            if (newHive)
+            {
+                hive.displayName = "Waxhive"; hive.areaNumber = 12; hive.musicId = "waxhive";
+                hive.cameraBackground = new Color(0.09f, 0.05f, 0.02f);
+                hive.items = new[] { new WeightedId("rock", 2f), new WeightedId("pot", 2f), new WeightedId("crate", 2f) };
+                hive.spikes = true; hive.arrowTraps = true; hive.stalactites = false; hive.crushers = false; hive.flameVents = false;
+                hive.goldVeinChance = 0.02f; hive.gemVeinChance = 0.006f; hive.treasureChancePath = 0.35f; hive.treasureChanceSide = 0.7f;
+                hive.requiredGear = Hive.HoneyGate; hive.gatesByLevel = new[] { 1, 1, 2 };
+                hive.shopFeatured = new[] { "beekeeperveil", "combhooks" };
+                hive.shopChanceByLevel = new[] { 1f, 0.6f, 0.5f };
+                hive.roomsX = 5; hive.roomsY = 6;
+                hive.pathAcross = false; hive.pathUp = 0.3f; hive.pathSide = 3f; hive.pathDown = 1.6f; hive.pathStartBottom = false;
+                hive.branchDensity = 0.22f; hive.layoutVersion = 4;
+            }
+            // (tuned in code, not in the inspector: these are set again on every build)
+            hive.groundEnemies = new[] { new WeightedId("honeygrub", 2f), new WeightedId("soldierbee", 1.2f), new WeightedId("spider", 0.4f) };
+            hive.ceilingEnemies = new[] { new WeightedId("bat", 1f), new WeightedId("spider", 1f) };
+            hive.airEnemies = new[] { new WeightedId("bee", 1f) };
+            hive.airEnemiesPerLevel = 3f;
+            hive.groundEnemyChance = 0.45f; hive.ceilingEnemyChance = 0.3f; hive.extraEnemiesPerRoom = 0.25f;
+            hive.spikeDensity = 0.02f; hive.arrowTrapDensity = 0.012f; hive.ceilingHazardChance = 0.3f;
+            hive.honeyWallChance = 0.25f; hive.honeyPuddleChance = 0.03f; hive.dripcombChance = 0.03f;
+            // warm and close: amber light through the wax, torches burning low
+            hive.ambientColor = new Color(1f, 0.84f, 0.62f); hive.ambientIntensity = 0.4f;
+            hive.torchColor = new Color(1f, 0.72f, 0.3f); hive.torchChance = 0.5f;
+            hive.ambientParticles = AmbientParticles.Pollen; hive.ambientParticleCount = 22;
+            hive.backdropTint = new Color(0.5f, 0.34f, 0.14f);
+            hive.tiles = ts["Waxhive"];
+            EditorUtility.SetDirty(hive);
 
             var vault = LoadOrCreate<AreaConfig>(G + "Data/Area3_Vault.asset", out bool newVault);
             if (newVault)
@@ -1460,7 +1507,7 @@ namespace Gloomdelve.EditorTools
                 list.InsertRange(at, add);
                 cfg.stages = list.ToArray();
             }
-            // Briarwood Canopy joins the catalogue the same way: three levels and the Silverback's hall.
+            // Briarwood Canopy joins the catalogue the same way: three levels and the Monkey King's hall.
             if (!System.Array.Exists(cfg.stages, st => st.area == briar))
             {
                 var list = new List<StageDef>(cfg.stages);
@@ -1476,9 +1523,22 @@ namespace Gloomdelve.EditorTools
                 list.AddRange(add);
                 cfg.stages = list.ToArray();
             }
+            // ... and the Waxhive: three levels and the Hive Queen's hall.
+            if (!System.Array.Exists(cfg.stages, st => st.area == hive))
+            {
+                var list = new List<StageDef>(cfg.stages);
+                int blocks = 1; AreaConfig prevA = null;
+                foreach (var st in list) if ((st.kind == LevelKind.Area || st.kind == LevelKind.Boss) && !st.lateBoss && st.area != prevA) { blocks++; prevA = st.area; }
+                var add = new List<StageDef>();
+                for (int lv = 1; lv <= 3; lv++) add.Add(new StageDef { displayName = $"{blocks}-{lv}", kind = LevelKind.Area, area = hive, levelNumber = lv });
+                add.Add(new StageDef { displayName = $"{blocks}-4", kind = LevelKind.Boss, area = hive, levelNumber = 4,
+                    handcrafted = AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/Levels/Boss_Waxhive.txt") });
+                list.AddRange(add);
+                cfg.stages = list.ToArray();
+            }
             // The areas' second, harder bosses: fought when the area comes third or fourth in a run (RunPlan.Fight).
             // Written at the end of the catalogue, so the stages of runs saved before them keep their numbers.
-            foreach (var (area, arena) in new[] { (moss, "Boss_Mossfang"), (ember, "Boss_Cindermaw"), (frost, "Boss_Rimecaller"), (sunfall, "Boss_Thunderhorn"), (spore, "Boss_Mycelord"), (gear, "Boss_Foreman"), (sand, "Boss_TombKing"), (geode, "Boss_Cantor"), (grotto, "Boss_Kraken"), (briar, "Boss_Thornwarden") })
+            foreach (var (area, arena) in new[] { (moss, "Boss_Mossfang"), (ember, "Boss_Cindermaw"), (frost, "Boss_Rimecaller"), (sunfall, "Boss_Thunderhorn"), (spore, "Boss_Mycelord"), (gear, "Boss_Foreman"), (sand, "Boss_TombKing"), (geode, "Boss_Cantor"), (grotto, "Boss_Kraken"), (briar, "Boss_Elderbark"), (hive, "Boss_Waxmoth") })
             {
                 if (System.Array.Exists(cfg.stages, st => st.area == area && st.kind == LevelKind.Boss && st.lateBoss)) continue;
                 var list = new List<StageDef>(cfg.stages);
@@ -1754,7 +1814,7 @@ namespace Gloomdelve.EditorTools
                 p.displayName = GameConst.HeroName;
                 p.cfg = cfg.player;
                 p.animIdle = anims["player_idle"]; p.animRun = anims["player_run"]; p.animJump = anims["player_jump"]; p.animFall = anims["player_fall"];
-                p.animCrouch = anims["player_crouch"]; p.animCrawl = anims["player_crawl"]; p.animClimb = anims["player_climb"]; p.animHang = anims["player_hang"];
+                p.animCrouch = anims["player_crouch"]; p.animCrawl = anims["player_crawl"]; p.animClimb = anims["player_climb"]; p.animHang = anims["player_hang"]; p.animVine = anims["player_vine"];
                 p.animWhip = anims["player_whip"]; p.animThrow = anims["player_throw"]; p.animStunned = anims["player_stunned"]; p.animDead = anims["player_dead"];
                 p.animLookUp = anims["player_lookup"];
                 p.whipRenderer = wsr;
@@ -1989,9 +2049,9 @@ namespace Gloomdelve.EditorTools
                     e.bloodColor = new Color(0.9f, 0.35f, 0.45f);
                 }));
             // Briarwood Canopy: the vine, the bramble and the snapjaw (and the ones the bosses sow), its creatures, the
-            // Silverback with its big fruit, the Thornwarden with its root, seed and pod
-            Reg("vine", Make<Vine>("Vine", "Traps", "a vine", new Vector2(0.4f, 1f), ArtGenerator.S("Sprites/Traps/vine"), null, 4,
-                (e, go, sr) => { e.flipWithFacing = false; }));
+            // Monkey King with his big fruit, the Elderbark with its roots and pods
+            Reg("vine", Make<Vine>("Vine", "Traps", "a vine", new Vector2(1f, 0.4f), ArtGenerator.S("Sprites/Traps/vinerope"), null, 4,
+                (e, go, sr) => { e.flipWithFacing = false; e.stakeSprite = ArtGenerator.S("Sprites/Traps/vinestake"); }));
             Sprite[] BrambleFrames() => new[] { ArtGenerator.S("Sprites/Traps/bramble_0"), ArtGenerator.S("Sprites/Traps/bramble_1"), ArtGenerator.S("Sprites/Traps/bramble_2") };
             Sprite[] JawFrames() => new[] { ArtGenerator.S("Sprites/Traps/snapjaw_0"), ArtGenerator.S("Sprites/Traps/snapjaw_1"), ArtGenerator.S("Sprites/Traps/snapjaw_2") };
             Reg("bramble", Make<Bramble>("Bramble", "Traps", "a bramble", new Vector2(0.9f, 0.75f), ArtGenerator.S("Sprites/Traps/bramble_0"), null, 6,
@@ -2000,8 +2060,6 @@ namespace Gloomdelve.EditorTools
                 (e, go, sr) => { e.flipWithFacing = false; e.frames = BrambleFrames(); e.sownWarn = 0.6f; e.sownLife = 5f; }));
             Reg("snapjaw", Make<Snapjaw>("Snapjaw", "Traps", "a snapjaw", new Vector2(1f, 0.5f), ArtGenerator.S("Sprites/Traps/snapjaw_0"), null, 6,
                 (e, go, sr) => { e.flipWithFacing = false; e.frames = JawFrames(); }));
-            Reg("sownsnapjaw", Make<Snapjaw>("SownSnapjaw", "Traps", "a snapjaw", new Vector2(1f, 0.5f), ArtGenerator.S("Sprites/Traps/snapjaw_2"), null, 6,
-                (e, go, sr) => { e.flipWithFacing = false; e.frames = JawFrames(); e.sownBud = 0.6f; e.sownLife = 7f; }));
             Reg("monkey", Make<Monkey>("Monkey", "Enemies", "canopy monkey", new Vector2(0.6f, 0.8f), ArtGenerator.S("Sprites/Enemies/monkey_0"), anims["monkey_walk"], 14,
                 (e, go, sr) => { e.goldDrop = 50; e.goldChance = 0.5f; e.heartDropChance = 0.03f; e.animWalk = anims["monkey_walk"]; e.animThrow = anims["monkey_throw"]; e.bloodColor = new Color(0.65f, 0.2f, 0.15f); }));
             Reg("nut", Make<BossShot>("Nut", "Enemies", "nut", new Vector2(0.35f, 0.35f), ArtGenerator.S("Sprites/Bosses/nut"), null, 32,
@@ -2012,31 +2070,77 @@ namespace Gloomdelve.EditorTools
                 (e, go, sr) => { e.maxHealth = 2; e.goldDrop = 100; e.animWalk = anims["leaflurk_walk"]; e.animLash = anims["leaflurk_lash"]; e.tongueSprite = ArtGenerator.S("Sprites/Enemies/leaflurk_tongue"); e.bloodColor = new Color(0.4f, 0.7f, 0.3f); }));
             Reg("bigfruit", Make<BossShot>("BigFruit", "Enemies", "a big fruit", new Vector2(0.6f, 0.6f), ArtGenerator.S("Sprites/Bosses/bigfruit"), null, 16,
                 (e, go, sr) => { e.flipWithFacing = false; e.fall = 30f; e.lifetime = 3f; e.burstColor = new Color(0.95f, 0.75f, 0.3f); }));
-            Reg("snapseed", Make<BossShot>("SnapSeed", "Enemies", "a seed", new Vector2(0.4f, 0.4f), ArtGenerator.S("Sprites/Bosses/snapseed"), null, 32,
-                (e, go, sr) => { e.flipWithFacing = false; e.fall = 30f; e.lifetime = 3f; e.leaveOnLand = "sownsnapjaw"; e.burstColor = new Color(0.85f, 0.35f, 0.4f); }));
             Reg("seedpod", Make<BossShot>("SeedPod", "Enemies", "a seed pod", new Vector2(0.5f, 0.6f), ArtGenerator.S("Sprites/Bosses/seedpod"), null, 32,
                 (e, go, sr) => { e.flipWithFacing = false; e.fall = 30f; e.lifetime = 4f; e.leaveOnLand = "sownbramble"; e.burstColor = new Color(0.6f, 0.45f, 0.25f); }));
-            Reg("rootspike", Make<RootSpike>("RootSpike", "Enemies", "a root", new Vector2(0.9f, 2.6f), ArtGenerator.S("Sprites/Bosses/rootspike_0"), null, 9,
+            Reg("rootspike", Make<RootSpike>("RootSpike", "Enemies", "a root", new Vector2(0.9f, 2.7f), ArtGenerator.S("Sprites/Bosses/rootspike_0"), null, 9,
                 (e, go, sr) => { e.flipWithFacing = false; e.frames = new[] { ArtGenerator.S("Sprites/Bosses/rootspike_0"), ArtGenerator.S("Sprites/Bosses/rootspike_1") }; }));
-            Reg("silverback", Make<Silverback>("Silverback", "Enemies", "The Silverback", new Vector2(2.4f, 2.5f), ArtGenerator.S("Sprites/Bosses/silverback_0"), null, 15,
+            Reg("rootlash", Make<RootLash>("RootLash", "Enemies", "a root", new Vector2(0.9f, 0.9f), ArtGenerator.S("Sprites/Bosses/rootlash_1"), null, 9,
+                (e, go, sr) => { e.frames = new Sprite[4]; for (int i = 0; i < 4; i++) e.frames[i] = ArtGenerator.S("Sprites/Bosses/rootlash_" + i); }));
+            Reg("kingbough", Make<Prop>("KingBough", "Enemies", "a bough", new Vector2(8f, 0.4f), ArtGenerator.S("Sprites/Bosses/kingbough"), null, -8,
+                (e, go, sr) => { e.flipWithFacing = false; }));
+            Reg("monkeyking", Make<MonkeyKing>("MonkeyKing", "Enemies", "The Monkey King", new Vector2(2.2f, 2.1f), ArtGenerator.S("Sprites/Bosses/monkeyking_0"), null, 15,
                 (e, go, sr) =>
                 {
                     e.maxHealth = 28; e.contactDamage = 2; e.goldDrop = 0; e.heartDropChance = 0f; e.rewardId = "heartvessel"; e.stompable = true;
-                    var fr = new Sprite[8];
-                    for (int i = 0; i < fr.Length; i++) fr[i] = ArtGenerator.S("Sprites/Bosses/silverback_" + i);
+                    var fr = new Sprite[10];
+                    for (int i = 0; i < fr.Length; i++) fr[i] = ArtGenerator.S("Sprites/Bosses/monkeyking_" + i);
                     e.frames = fr;
-                    e.animCounter = null; e.counterFx = anims["cfx_buck"]; e.counterMotion = Boss.CounterMotion.Buck; e.counterFxScale = 1.5f;
+                    e.animCounter = null; e.counterFx = anims["cfx_buck"]; e.counterMotion = Boss.CounterMotion.Buck; e.counterFxScale = 1.7f;
                     e.bloodColor = new Color(0.65f, 0.15f, 0.15f);
                 }));
-            Reg("thornwarden", Make<Thornwarden>("Thornwarden", "Enemies", "The Thornwarden", new Vector2(2.6f, 3.4f), ArtGenerator.S("Sprites/Bosses/thornwarden_0"), null, 15,
+            // the Elderbark: the tree is a picture on the back wall (behind the rock, its roots on the floor line); what
+            // can be struck is the heartwood knot low on its trunk
+            Reg("elderbark", Make<Elderbark>("Elderbark", "Enemies", "The Elderbark", new Vector2(1.8f, 2.6f), ArtGenerator.S("Sprites/Bosses/elderbark_0"), null, -9,
+                (e, go, sr) =>
+                {
+                    e.maxHealth = 36; e.contactDamage = 0; e.goldDrop = 0; e.heartDropChance = 0f; e.rewardId = "heartvessel"; e.stompable = false; e.flipWithFacing = false;
+                    e.frames = new[] { ArtGenerator.S("Sprites/Bosses/elderbark_0"), ArtGenerator.S("Sprites/Bosses/elderbark_1"), ArtGenerator.S("Sprites/Bosses/elderbark_2") };
+                    e.bloodColor = new Color(0.6f, 0.45f, 0.25f);
+                }));
+            // Waxhive: the honey glaze, puddles and the full comb, its creatures, the Hive Queen with her honey and
+            // stingers, the Waxmoth with its silk and its wing dust
+            Reg("honeycoat", Make<HoneyCoat>("HoneyCoat", "Traps", "honey", new Vector2(1f, 1f), ArtGenerator.S("Sprites/Traps/honeycoat_0"), null, 3,
+                (e, go, sr) => { e.flipWithFacing = false; e.frames = new[] { ArtGenerator.S("Sprites/Traps/honeycoat_0"), ArtGenerator.S("Sprites/Traps/honeycoat_1"), ArtGenerator.S("Sprites/Traps/honeycoat_2") }; }));
+            Reg("honeypuddle", Make<HoneyPuddle>("HoneyPuddle", "Traps", "a puddle of honey", new Vector2(0.95f, 0.3f), ArtGenerator.S("Sprites/Traps/honeypuddle"), null, 5,
+                (e, go, sr) => { e.flipWithFacing = false; }));
+            Reg("honeypuddle_sown", Make<HoneyPuddle>("SownHoneyPuddle", "Traps", "a puddle of honey", new Vector2(0.95f, 0.3f), ArtGenerator.S("Sprites/Traps/honeypuddle"), null, 5,
+                (e, go, sr) => { e.flipWithFacing = false; e.life = 8f; }));
+            Reg("dripcomb", Make<Dripcomb>("Dripcomb", "Traps", "a full comb", new Vector2(0.7f, 0.7f), ArtGenerator.S("Sprites/Traps/dripcomb_0"), null, 6,
+                (e, go, sr) => { e.flipWithFacing = false; e.frames = new[] { ArtGenerator.S("Sprites/Traps/dripcomb_0"), ArtGenerator.S("Sprites/Traps/dripcomb_1"), ArtGenerator.S("Sprites/Traps/dripcomb_2") }; }));
+            Reg("honeyglob", Make<BossShot>("HoneyGlob", "Enemies", "honey", new Vector2(0.4f, 0.4f), ArtGenerator.S("Sprites/Bosses/honeyglob"), null, 32,
+                (e, go, sr) => { e.flipWithFacing = false; e.fall = 30f; e.lifetime = 3f; e.honey = true; e.slowOnHit = 1f; e.leaveOnLand = "honeypuddle_sown"; e.burstColor = new Color(0.95f, 0.66f, 0.18f); }));
+            Reg("stinger", Make<BossShot>("Stinger", "Enemies", "a stinger", new Vector2(0.4f, 0.25f), ArtGenerator.S("Sprites/Bosses/stinger"), null, 32,
+                (e, go, sr) => { e.flipWithFacing = false; e.faceVelocity = true; e.lifetime = 3f; e.burstColor = new Color(0.3f, 0.2f, 0.1f); }));
+            Reg("silkshot", Make<BossShot>("SilkShot", "Enemies", "silk", new Vector2(0.4f, 0.4f), ArtGenerator.S("Sprites/Bosses/silkshot"), null, 32,
+                (e, go, sr) => { e.flipWithFacing = false; e.faceVelocity = true; e.lifetime = 3f; e.slowOnHit = 1.5f; e.burstColor = new Color(0.95f, 0.93f, 0.85f); }));
+            Reg("mothdust", Make<SporeCloud>("MothDust", "Enemies", "wing dust", new Vector2(2.2f, 1.8f), ArtGenerator.S("Center/mothdust"), null, 25,
+                (e, go, sr) => { e.flipWithFacing = false; e.riseSpeed = -0.45f; e.lifetime = 4f; e.dizzyTime = 1.6f; e.color = new Color(0.92f, 0.88f, 0.76f); e.spriteScale = 1.2f; sr.transform.localPosition = new Vector3(0f, 0.9f, 0f); }));
+            Reg("bee", Make<Shrike>("Bee", "Enemies", "worker bee", new Vector2(0.5f, 0.45f), ArtGenerator.S("Sprites/Enemies/bee_0"), anims["bee_fly"], 14,
+                (e, go, sr) => { e.goldDrop = 50; e.goldChance = 0.3f; e.heartDropChance = 0.02f; e.animFly = anims["bee_fly"]; e.animDart = anims["bee_dart"]; e.callSfx = "bee_buzz"; e.dartSfx = "bee_dart"; e.bloodColor = new Color(0.95f, 0.75f, 0.3f); }));
+            Reg("honeygrub", Make<HoneyGrub>("HoneyGrub", "Enemies", "honey grub", new Vector2(0.9f, 0.55f), ArtGenerator.S("Sprites/Enemies/honeygrub_0"), anims["honeygrub_crawl"], 14,
+                (e, go, sr) => { e.maxHealth = 2; e.goldDrop = 100; e.heartDropChance = 0.03f; e.animCrawl = anims["honeygrub_crawl"]; e.animRoll = anims["honeygrub_roll"]; e.bloodColor = new Color(0.95f, 0.75f, 0.3f); }));
+            Reg("soldierbee", Make<SoldierBee>("SoldierBee", "Enemies", "soldier bee", new Vector2(0.75f, 0.7f), ArtGenerator.S("Sprites/Enemies/soldierbee_0"), anims["soldierbee_fly"], 14,
+                (e, go, sr) => { e.maxHealth = 2; e.goldDrop = 100; e.heartDropChance = 0.03f; e.animFly = anims["soldierbee_fly"]; e.animPlunge = anims["soldierbee_plunge"]; e.bloodColor = new Color(0.95f, 0.75f, 0.3f); }));
+            Reg("hivequeen", Make<HiveQueen>("HiveQueen", "Enemies", "The Hive Queen", new Vector2(2.6f, 2.3f), ArtGenerator.S("Sprites/Bosses/hivequeen_0"), null, 15,
+                (e, go, sr) =>
+                {
+                    e.maxHealth = 28; e.contactDamage = 2; e.goldDrop = 0; e.heartDropChance = 0f; e.rewardId = "heartvessel"; e.stompable = true;
+                    e.honeyId = "honeyglob"; e.hoverHeight = 4.6f;
+                    var fr = new Sprite[5];
+                    for (int i = 0; i < fr.Length; i++) fr[i] = ArtGenerator.S("Sprites/Bosses/hivequeen_" + i);
+                    e.frames = fr;
+                    e.animCounter = null; e.counterFx = anims["cfx_gust"]; e.counterMotion = Boss.CounterMotion.Flap; e.counterFxScale = 1.9f;
+                    e.bloodColor = new Color(0.95f, 0.75f, 0.3f);
+                }));
+            Reg("waxmoth", Make<Waxmoth>("Waxmoth", "Enemies", "The Waxmoth", new Vector2(3.2f, 1.5f), ArtGenerator.S("Sprites/Bosses/waxmoth_0"), null, 15,
                 (e, go, sr) =>
                 {
                     e.maxHealth = 36; e.contactDamage = 2; e.goldDrop = 0; e.heartDropChance = 0f; e.rewardId = "heartvessel"; e.stompable = true;
-                    var fr = new Sprite[5];
-                    for (int i = 0; i < fr.Length; i++) fr[i] = ArtGenerator.S("Sprites/Bosses/thornwarden_" + i);
+                    var fr = new Sprite[9];
+                    for (int i = 0; i < fr.Length; i++) fr[i] = ArtGenerator.S("Sprites/Bosses/waxmoth_" + i);
                     e.frames = fr;
-                    e.animCounter = null; e.counterFx = anims["cfx_buck"]; e.counterMotion = Boss.CounterMotion.Buck; e.counterFxScale = 1.6f;
-                    e.bloodColor = new Color(0.45f, 0.7f, 0.3f);
+                    e.animCounter = null; e.counterFx = anims["cfx_buck"]; e.counterMotion = Boss.CounterMotion.Buck; e.counterFxScale = 2f;
+                    e.bloodColor = new Color(0.9f, 0.86f, 0.7f);
                 }));
             // the Geode's second boss: the Cantor and the amethyst it throws (the crystals it grows are the geode's own)
             Reg("cantorgem", Make<BossShot>("CantorGem", "Enemies", "amethyst", new Vector2(0.45f, 0.45f), ArtGenerator.S("Sprites/Bosses/cantorgem"), null, 32,
@@ -2655,6 +2759,7 @@ namespace Gloomdelve.EditorTools
                 case "Shardlight Geode": return ("Geode", new Color(0.55f, 0.85f, 1f), "Geode");
                 case "Drowned Grotto": return ("Grotto", new Color(0.4f, 0.9f, 0.85f), "Grotto");
                 case "Briarwood Canopy": return ("Briarwood", new Color(0.6f, 0.9f, 0.4f), "Briarwood");
+                case "Waxhive": return ("Waxhive", new Color(1f, 0.75f, 0.3f), "Waxhive");
                 default: return (n, new Color(0.85f, 0.85f, 0.85f), null);
             }
         }
@@ -2927,11 +3032,42 @@ namespace Gloomdelve.EditorTools
                 }
                 TopLeft("StatsHead", "Overall Statistics", 36, gold, 80, -40, 700, 50);
                 TopLeft("RunsHead", "Runs", 20, dimGold, 110, -112, 440, 30, FontStyle.Bold);
-                TopLeft("BossHead", "Challenge  -  best time against each boss", 20, dimGold, 620, -112, 520, 30, FontStyle.Bold);
+                TopLeft("BossHead", "Challenge  -  best time against each boss", 20, dimGold, 540, -112, 560, 30, FontStyle.Bold);
                 menu.recordsText = TopLeft("Stats", "", 24, Color.white, 110, -152, 480, 300);
                 menu.recordsText.lineSpacing = 30f;
-                menu.bossRecordsText = TopLeft("Bosses", "", 22, Color.white, 620, -152, 520, 330);
-                menu.bossRecordsText.lineSpacing = 14f;
+                // the bosses: one column, the size of the statistics beside it, in a window between the heading and the
+                // Achievements heading that it scrolls in (the wheel, its bar, a pad's right stick) - however many there are
+                {
+                    const float bx = 540, by = -150, bw = 540, bh = 300;
+                    var bossView = UIBuilder.Img(ap.transform, "BossView", null, new Color(0f, 0f, 0f, 0f), new Vector2(0f, 1f), new Vector2(bx, by), new Vector2(bw, bh));
+                    bossView.rectTransform.pivot = new Vector2(0f, 1f);
+                    bossView.rectTransform.anchoredPosition = new Vector2(bx, by);
+                    bossView.raycastTarget = true;                       // (so the wheel works over it)
+                    bossView.gameObject.AddComponent<RectMask2D>();
+                    var bl = UIBuilder.Label(bossView.transform, "Bosses", "", 22, Color.white, TextAnchor.UpperLeft, new Vector2(0f, 1f), Vector2.zero, new Vector2(bw - 24, bh), true);
+                    var brt = bl.rectTransform;
+                    brt.anchorMin = brt.anchorMax = new Vector2(0f, 1f); brt.pivot = new Vector2(0f, 1f); brt.anchoredPosition = Vector2.zero;
+                    bl.lineSpacing = 12f;
+                    bl.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
+                    bl.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+                    menu.bossRecordsText = bl;
+                    var bscroll = bossView.gameObject.AddComponent<ScrollRect>();
+                    bscroll.content = brt; bscroll.viewport = bossView.rectTransform;
+                    bscroll.horizontal = false; bscroll.vertical = true;
+                    bscroll.movementType = ScrollRect.MovementType.Clamped; bscroll.scrollSensitivity = 30f; bscroll.inertia = false;
+                    var btrack = UIBuilder.Img(ap.transform, "BossScrollbar", null, new Color(1f, 1f, 1f, 0.1f), new Vector2(0f, 1f), new Vector2(bx + bw + 4, by - 8), new Vector2(10, bh - 16));
+                    btrack.raycastTarget = true;
+                    var bhandle = UIBuilder.Img(btrack.transform, "Handle", null, new Color(1f, 0.84f, 0.38f, 0.85f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+                    UIBuilder.Stretch(bhandle.rectTransform);
+                    bhandle.raycastTarget = true;
+                    var bbar = btrack.gameObject.AddComponent<Scrollbar>();
+                    bbar.direction = Scrollbar.Direction.BottomToTop;
+                    bbar.handleRect = bhandle.rectTransform; bbar.targetGraphic = bhandle;
+                    var bnav = bbar.navigation; bnav.mode = Navigation.Mode.None; bbar.navigation = bnav;
+                    bscroll.verticalScrollbar = bbar;
+                    bscroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
+                    ach.bossScroll = bscroll;
+                }
                 TopLeft("AchHead", "Achievements", 36, gold, 80, -484, 700, 50);
                 ach.count = UIBuilder.Label(ap.transform, "Count", "", 26, new Color(1f, 1f, 1f, 0.7f), TextAnchor.MiddleRight, new Vector2(1f, 1f), new Vector2(-80, -508), new Vector2(200, 40));
                 ach.count.rectTransform.pivot = new Vector2(1f, 0.5f);
@@ -3130,7 +3266,7 @@ namespace Gloomdelve.EditorTools
             {
                 ForestLayer("FarTrunks", "Sky/forest_far", -40, ForestBackdrop.Kind.Trunks, 0.12f),
                 ForestLayer("MidTrunks", "Sky/forest_mid", -39, ForestBackdrop.Kind.Trunks, 0.25f),
-                ForestLayer("Shafts", "Sky/forest_shafts", -38, ForestBackdrop.Kind.Shafts, 0.05f),
+                ForestLayer("Shafts", "Sky/forest_shafts", -38, ForestBackdrop.Kind.Shafts, 0.25f),   // with the mid trunks it lights
                 ForestLayer("NearTrunks", "Sky/forest_near", -37, ForestBackdrop.Kind.Trunks, 0.42f),
                 ForestLayer("Undergrowth", "Sky/forest_under", -36, ForestBackdrop.Kind.Undergrowth, 0.5f),
                 ForestLayer("Canopy", "Sky/forest_canopy", -35, ForestBackdrop.Kind.Canopy, 0.5f),
@@ -3180,6 +3316,7 @@ namespace Gloomdelve.EditorTools
             var fx = fxGo.AddComponent<Fx>();
             fx.pixel = ArtGenerator.S("Center/pixel");
             fx.smokeFrames = ArtGenerator.Frames("Center/smoke", 4);
+            fx.leafFrames = ArtGenerator.Frames("Center/leaf", 4);
             fx.explosionAnim = anims["explosion"];
             fx.font = font;
             fx.spriteMaterial = spriteMat;

@@ -17,6 +17,7 @@ namespace Gloomdelve
         public float windup = 0.42f, dartTime = 0.32f, dartSpeed = 10f, recover = 0.9f;
         public SpriteAnim animFly;
         public SpriteAnim animDart;
+        [Tooltip("Sounds: when it notices the player, and its dart (the worker bee of the Waxhive uses its own).")] public string callSfx = "shrike_call", dartSfx = "shrike_dart";
 
         Vector2 home, dartDir;
         bool noticed;
@@ -49,7 +50,7 @@ namespace Gloomdelve
             if (!noticed && p != null && !p.IsDead && (p.Center - Center).sqrMagnitude < notice * notice && World.LineClear(Center, p.Center))
             {
                 noticed = true;
-                Sfx.Play("shrike_call", pos, 0.6f);
+                Sfx.Play(callSfx, pos, 0.6f);
             }
             Vector2 desired;
             if (stunTimer > 0f) desired = Vector2.zero;
@@ -83,7 +84,7 @@ namespace Gloomdelve
             Vector2 to = p != null ? p.Center - Center : Vector2.down;
             dartDir = to.sqrMagnitude > 0.0001f ? to.normalized : Vector2.down;
             facing = dartDir.x >= 0f ? 1 : -1;
-            Sfx.Play("shrike_dart", pos, 0.7f);
+            Sfx.Play(dartSfx, pos, 0.7f);
         }
 
         protected override void OnMeleeWindup()

@@ -10,6 +10,7 @@ namespace Gloomdelve
 
         public Sprite pixel;
         public Sprite[] smokeFrames;
+        [Tooltip("A small leaf tumbling (its pictures in turn).")] public Sprite[] leafFrames;
         public SpriteAnim explosionAnim;
         public PixelFont font;
         public Material spriteMaterial;
@@ -22,7 +23,8 @@ namespace Gloomdelve
             public Vector2 pos, vel;
             public float life, maxLife, gravity, size;
             public Color color;
-            public bool smoke;
+            public bool smoke, leaf;
+            public float spin;
             public bool active;
         }
 
@@ -56,18 +58,19 @@ namespace Gloomdelve
 
         Material Glow => glowMaterial != null ? glowMaterial : spriteMaterial;
 
-        void Emit(Vector2 pos, Vector2 vel, Color c, float life, float gravity, float size, bool smoke = false, bool glow = false)
+        void Emit(Vector2 pos, Vector2 vel, Color c, float life, float gravity, float size, bool smoke = false, bool glow = false, bool leaf = false)
         {
             int i = cursor;
             cursor = (cursor + 1) % maxParticles;
-            ps[i] = new P { pos = pos, vel = vel, life = life, maxLife = life, gravity = gravity, size = size, color = c, active = true, smoke = smoke };
+            ps[i] = new P { pos = pos, vel = vel, life = life, maxLife = life, gravity = gravity, size = size, color = c, active = true, smoke = smoke, leaf = leaf, spin = R(0f, 4f) };
             var r = renderers[i];
             r.enabled = true;
-            r.sprite = smoke && smokeFrames != null && smokeFrames.Length > 0 ? smokeFrames[0] : pixel;
+            r.sprite = smoke && smokeFrames != null && smokeFrames.Length > 0 ? smokeFrames[0]
+                : leaf && leafFrames != null && leafFrames.Length > 0 ? leafFrames[0] : pixel;
             r.color = c;
             var mat = glow ? Glow : spriteMaterial;
             if (mat != null && r.sharedMaterial != mat) r.sharedMaterial = mat;
-            r.transform.localScale = smoke ? Vector3.one : new Vector3(size, size, 1f);
+            r.transform.localScale = smoke || leaf ? Vector3.one : new Vector3(size, size, 1f);
             r.transform.position = pos;
         }
 
@@ -83,7 +86,17 @@ namespace Gloomdelve
                 if (p.life <= 0f) { p.active = false; r.enabled = false; continue; }
                 p.vel.y -= p.gravity * dt;
                 p.vel *= p.smoke ? (1f - 2f * dt) : 1f;
+                if (p.leaf)
+                {
+                    // a leaf: falls slowly, rocking side to side, tumbling over
+                    if (p.vel.y < -1.1f) p.vel.y = -1.1f;
+                    p.vel.x *= 1f - 1.5f * dt;
+                    p.spin += dt;
+                    if (leafFrames != null && leafFrames.Length > 0)
+                        r.sprite = leafFrames[(int)(p.spin * 9f) % leafFrames.Length];
+                }
                 p.pos += p.vel * dt;
+                if (p.leaf && p.vel.y < 0f) p.pos.x += Mathf.Sin(p.spin * 6f) * 0.9f * dt;
                 float t = p.life / p.maxLife;
                 if (p.smoke && smokeFrames != null && smokeFrames.Length > 0)
                     r.sprite = smokeFrames[Mathf.Clamp((int)((1f - t) * smokeFrames.Length), 0, smokeFrames.Length - 1)];
@@ -129,6 +142,16 @@ namespace Gloomdelve
             for (int i = 0; i < n; i++)
                 Instance.Emit(pos + new Vector2(R(-0.4f, 0.4f), R(-0.4f, 0.4f)), new Vector2(R(-4f, 4f), R(1f, 7f)),
                     c * R(0.8f, 1.15f), R(0.4f, 0.9f), 22f, R(1.5f, 3f));
+        }
+
+        /// <summary>A few small leaves tossed up out of the floor at 'pos' (up to a tile or so, 'power' 0..1 how high) that
+        /// tumble back down: something stirring under the ground there.</summary>
+        public static void Leaves(Vector2 pos, int n = 1, float power = 1f)
+        {
+            if (Instance == null) return;
+            for (int i = 0; i < n; i++)
+                Instance.Emit(pos + new Vector2(R(-0.35f, 0.35f), 0.1f), new Vector2(R(-1.1f, 1.1f), R(3f, 4.6f) * Mathf.Lerp(0.7f, 1f, power)),
+                    Color.white * R(0.85f, 1.05f), R(0.9f, 1.3f), 9f, 1f, false, false, true);
         }
 
         public static void Sparks(Vector2 pos, Color c, int n = 6, float speed = 5f)

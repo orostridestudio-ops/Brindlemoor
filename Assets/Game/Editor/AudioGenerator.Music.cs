@@ -609,6 +609,19 @@ namespace Gloomdelve.EditorTools
                     Play(s, FluteI, Melody(s, 19, 0.6f, 4, 16, 41), 0.15f);
                 });
 
+            // Waxhive: warm and close, a little drowsy. D dorian, a marimba in a busy ostinato like work in the comb,
+            // a low buzzing drone, soft electric piano chords, a horn far off.
+            Song("waxhive", 98, 16, 2, Dorian,
+                new[] { Ch(0, Min7), Ch(5, Maj), Ch(0, Min7), Ch(-2, Maj7), Ch(3, Maj), Ch(5, Dom7), Ch(0, Min9), Ch(-5, Sus4) },
+                0.18f, 0.24f, 0.7f, 3200f, 0.55f, 173, s =>
+                {
+                    Arp(s, MarimbaI(0.32f), 0.5f, new[] { 0, 2, 1, 2, 0, 2, 1, 3 }, 12, 0.11f);
+                    Hold(s, PadI(0.7f, 1.4f, 900f), -12, 0.05f);
+                    Arp(s, EPianoI(0.6f), 2f, new[] { 0, 1, 2 }, 0, 0.06f);
+                    BassLine(s, 1, -24, 0.36f);
+                    Play(s, HornI, Melody(s, 7, 0.45f, 4, 16, 53), 0.1f);
+                });
+
             // The Sunken Vault: an old, solemn place of stone. C minor, a choir, low bells on the bars, a slow horn.
             Song("vault", 76, 16, -9, HarmonicMinor,
                 new[] { Ch(0, Min), Ch(-4, Maj), Ch(-7, Min), Ch(-5, Maj), Ch(0, Min), Ch(-4, Maj), Ch(-2, Maj), Ch(-5, Dom7) },

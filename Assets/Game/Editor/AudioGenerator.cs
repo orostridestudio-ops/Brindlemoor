@@ -13,7 +13,7 @@ namespace Gloomdelve.EditorTools
         const int SR = 22050;
 
         public static readonly List<string> SfxIds = new List<string>();
-        public static readonly List<string> MusicIds = new List<string> { "title", "village", "mossroot", "emberdeep", "sunfall", "frostdeep", "sporegloom", "gearworks", "sandsunk", "geode", "grotto", "briarwood", "vault", "boss" };
+        public static readonly List<string> MusicIds = new List<string> { "title", "village", "mossroot", "emberdeep", "sunfall", "frostdeep", "sporegloom", "gearworks", "sandsunk", "geode", "grotto", "briarwood", "waxhive", "vault", "boss" };
 
         // ------------------------------------------------------------------ helpers
 
@@ -191,9 +191,24 @@ namespace Gloomdelve.EditorTools
             Sfx("shrike_call", 0.32f, b => { for (int i = 0; i < 3; i++) Tone(b, i * 0.09f, 0.06f, 2400 - i * 200, 1700 - i * 150, Tri, 0.22f, 0.004f, 20f, 30f); }, 0.4f);
             Sfx("shrike_dart", 0.22f, b => { NoiseBurst(b, 0, 0.2f, 0.35f, 0.75f, 0.55f, 1.2f); Tone(b, 0, 0.1f, 2600, 1500, Tri, 0.18f); }, 0.5f);
             Sfx("leaflurk_hiss", 0.35f, b => { NoiseBurst(b, 0, 0.32f, 0.5f, 0.75f, 0.55f, 1f); Tone(b, 0.02f, 0.1f, 600, 300, Tri, 0.12f); }, 0.5f);
-            Sfx("silverback_roar", 0.7f, b => { Tone(b, 0, 0.65f, 95, 70, Saw, 0.45f, 0.06f, 9f, 14f); Tone(b, 0, 0.6f, 190, 140, p => Sq(p, 0.3f), 0.15f, 0.06f, 7f, 11f); NoiseBurst(b, 0.02f, 0.6f, 0.35f, 0.25f, 0.2f, 0.6f); }, 0.75f);
-            Sfx("silverback_slam", 0.55f, b => { Tone(b, 0, 0.45f, 90, 32, Sin, 1f); NoiseBurst(b, 0, 0.35f, 0.9f, 0.2f, 0.06f, 1.8f); for (int i = 0; i < 4; i++) Tone(b, 0.04f + i * 0.04f, 0.05f, 700 - i * 120, 400, Tri, 0.1f); }, 0.85f);
-            Sfx("silverback_pound", 0.9f, b => { for (int i = 0; i < 6; i++) { Tone(b, i * 0.14f, 0.1f, 120, 70, Sin, 0.8f); NoiseBurst(b, i * 0.14f, 0.05f, 0.35f, 0.2f, 0.1f); } }, 0.75f);
+            Sfx("monkeyking_screech", 0.55f, b => { for (int i = 0; i < 3; i++) { Tone(b, i * 0.13f, 0.14f, 900 + i * 120, 1600 + i * 150, Saw, 0.3f, 0.01f, 14f, 22f); Tone(b, i * 0.13f, 0.14f, 1800, 2600, Tri, 0.12f); } NoiseBurst(b, 0, 0.4f, 0.15f, 0.6f, 0.4f, 0.5f); }, 0.6f);
+            Sfx("monkeyking_slam", 0.55f, b => { Tone(b, 0, 0.45f, 90, 32, Sin, 1f); NoiseBurst(b, 0, 0.35f, 0.9f, 0.2f, 0.06f, 1.8f); for (int i = 0; i < 4; i++) Tone(b, 0.04f + i * 0.04f, 0.05f, 700 - i * 120, 400, Tri, 0.1f); }, 0.85f);
+            Sfx("monkeyking_hoot", 0.95f, b => { for (int i = 0; i < 5; i++) { float t = i * (0.2f - i * 0.025f) + i * 0.02f; Tone(b, t, 0.13f, 260 + i * 70, 420 + i * 110, Sin, 0.7f, 0.02f, 5f, 8f); Tone(b, t, 0.13f, 520 + i * 140, 840 + i * 220, Tri, 0.15f); } }, 0.7f);
+            // Waxhive
+            Sfx("honey_stick", 0.22f, b => { NoiseBurst(b, 0, 0.18f, 0.35f, 0.2f, 0.6f, 0.8f); Tone(b, 0, 0.16f, 260, 150, Sin, 0.35f); }, 0.5f);
+            Sfx("drip_swell", 0.5f, b => { Tone(b, 0, 0.48f, 300, 520, Sin, 0.25f, 0.02f, 9f, 20f); NoiseBurst(b, 0.05f, 0.4f, 0.12f, 0.15f, 0.5f, 0.6f); }, 0.5f);
+            Sfx("drip_fall", 0.3f, b => { Tone(b, 0, 0.12f, 900, 380, Sin, 0.45f); Tone(b, 0.1f, 0.18f, 300, 160, Sin, 0.25f); }, 0.55f);
+            Sfx("grub_curl", 0.3f, b => { NoiseBurst(b, 0, 0.26f, 0.3f, 0.15f, 0.55f, 0.7f); Tone(b, 0, 0.25f, 180, 120, Tri, 0.2f); }, 0.5f);
+            Sfx("grub_roll", 0.45f, b => { for (int i = 0; i < 5; i++) { Tone(b, i * 0.08f, 0.06f, 140, 100, Sin, 0.45f); NoiseBurst(b, i * 0.08f, 0.05f, 0.25f, 0.2f, 0.2f); } }, 0.6f);
+            Sfx("honey_burst", 0.35f, b => { NoiseBurst(b, 0, 0.3f, 0.6f, 0.2f, 0.7f, 1f); Tone(b, 0, 0.2f, 220, 90, Sin, 0.45f); }, 0.6f);
+            Sfx("bee_buzz", 0.45f, b => { Tone(b, 0, 0.42f, 210, 230, p => Sq(p, 0.3f), 0.25f, 0.02f, 40f, 6f); Tone(b, 0, 0.42f, 420, 450, Saw, 0.08f, 0.02f, 40f, 10f); }, 0.45f);
+            Sfx("bee_dart", 0.25f, b => { Tone(b, 0, 0.22f, 330, 520, p => Sq(p, 0.3f), 0.25f, 0.005f, 45f, 8f); NoiseBurst(b, 0, 0.2f, 0.25f, 0.7f, 0.55f, 1.2f); }, 0.5f);
+            Sfx("queen_dive", 0.5f, b => { Tone(b, 0, 0.48f, 260, 120, p => Sq(p, 0.3f), 0.4f, 0.01f, 38f, 10f); NoiseBurst(b, 0, 0.45f, 0.35f, 0.6f, 0.5f, 1f); }, 0.7f);
+            Sfx("moth_hiss", 0.5f, b => { NoiseBurst(b, 0, 0.46f, 0.55f, 0.75f, 0.6f, 0.9f); Tone(b, 0, 0.3f, 160, 110, Saw, 0.12f); }, 0.6f);
+            Sfx("moth_burrow", 0.6f, b => { for (int i = 0; i < 8; i++) NoiseBurst(b, i * 0.07f, 0.06f, 0.4f, 0.25f, 0.15f, 1.3f); Tone(b, 0, 0.55f, 90, 60, Sin, 0.4f); }, 0.6f);
+            Sfx("moth_burst", 0.55f, b => { NoiseBurst(b, 0, 0.4f, 0.9f, 0.25f, 0.08f, 1.5f); Tone(b, 0, 0.35f, 120, 45, Sin, 0.7f); for (int i = 0; i < 4; i++) Tone(b, 0.03f + i * 0.05f, 0.05f, 800 - i * 120, 500, Tri, 0.12f); }, 0.75f);
+            Sfx("moth_wings", 0.4f, b => { for (int i = 0; i < 4; i++) NoiseBurst(b, i * 0.09f, 0.08f, 0.4f, 0.35f, 0.5f, 0.7f); }, 0.5f);
+            Sfx("moth_spit", 0.3f, b => { NoiseBurst(b, 0, 0.2f, 0.5f, 0.6f, 0.5f, 1.4f); Tone(b, 0, 0.14f, 500, 250, Tri, 0.2f); }, 0.55f);
             Sfx("root_burst", 0.4f, b => { NoiseBurst(b, 0, 0.3f, 0.9f, 0.25f, 0.08f, 1.5f); Tone(b, 0, 0.25f, 110, 50, Sin, 0.6f); for (int i = 0; i < 3; i++) Tone(b, 0.03f + i * 0.05f, 0.04f, 900 - i * 150, 600, Tri, 0.12f); }, 0.7f);
 
             MoreSounds();

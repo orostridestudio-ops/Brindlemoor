@@ -8,7 +8,8 @@ namespace Gloomdelve
     /// - Trunks: tall trunks that run the whole height, tiled both ways (far ones pale in the mist, near ones dark).
     /// - Canopy: the crowns, hanging from above the top of the level (tiled sideways only).
     /// - Undergrowth: ferns and roots standing up from below the bottom of the level (tiled sideways only).
-    /// - Shafts: slanting light, fixed to the view, tiled sideways.
+    /// - Shafts: slanting light over the whole height of the view, sliding sideways with the trunks it falls on
+    ///   (a shaft held still while the trunks slide past reads as something sweeping across them).
     /// </summary>
     // (after the camera has moved this frame: a backdrop placed from where it was a frame ago judders)
     [DefaultExecutionOrder(200)]

@@ -507,7 +507,8 @@ namespace Gloomdelve
 
             var markers = new List<Marker>();
             var thornPits = new List<Vector2Int>();
-            var vineRoots = new List<Vector2Int>();         // 'J': a vine hangs here (Briarwood Canopy)
+            var vineMarks = new List<Vector2Int>();         // 'J': a vine is stretched along this row (Briarwood Canopy)
+            var honeyCells = new List<Vector2Int>();        // 'Y': wax coated in honey (Waxhive)
             var templateWater = new HashSet<Vector2Int>();
             var data = new LevelData
             {
@@ -545,7 +546,8 @@ namespace Gloomdelve
                                 case 'A': case 'f': tt = TileType.Dirt; break;
                                 case '%': tt = TileType.Rubble; break;
                                 case '~': tt = TileType.Spikes; thornPits.Add(new Vector2Int(gx, gy)); break;
-                                case 'J': tt = TileType.Empty; vineRoots.Add(new Vector2Int(gx, gy)); break;           // vine (Briarwood Canopy)
+                                case 'J': tt = TileType.Empty; vineMarks.Add(new Vector2Int(gx, gy)); break;           // vine (Briarwood Canopy)
+                                case 'y': tt = TileType.Dirt; honeyCells.Add(new Vector2Int(gx, gy)); break;           // honey wall (Waxhive)
                                 case 'w': tt = TileType.Empty; templateWater.Add(new Vector2Int(gx, gy)); break;      // water (Drowned Grotto)
                                 default: if (custom.TryGetValue(ch, out var cmTile)) tt = cmTile.tile; break;
                             }
@@ -749,6 +751,7 @@ namespace Gloomdelve
                             var gearDef = cfg.FindGear(gear);
                             string hint = gearDef != null && !string.IsNullOrEmpty(gearDef.gateSign) ? gearDef.gateSign
                                 : gear == Canopy.VineGate ? "Jump at the vine with [up] held to catch it and swing. [left] / [right] swing it higher, [jump] lets go."
+                                : gear == Hive.HoneyGate ? "Jump against the honey holding towards it and you stick. [up] / [down] climb, [jump] leaps off."
                                 : $"You need your {gear.ToUpperInvariant()} to get past this. Hold [gear] to change gear.";
                             spawns.Add(new SpawnPoint("sign", c, 0, 0, hint));
                         }
@@ -1046,7 +1049,9 @@ namespace Gloomdelve
             WaterPools.Fill(data, area, rng, InShop, scale, templateWater);
 
             // ---------------------------------------------------------------- 9j. Briarwood Canopy: vines, brambles, snapjaws
-            Canopy.Fill(data, area, rng, InShop, scale, vineRoots);
+            Canopy.Fill(data, area, rng, InShop, scale, vineMarks);
+            // ---------------------------------------------------------------- 9k. Waxhive: honey walls, honey puddles, dripcombs
+            Hive.Fill(data, area, rng, InShop, scale, honeyCells);
 
             // ---------------------------------------------------------------- 10. safety + cleanup
             SafetyPass(data, cfg, area);

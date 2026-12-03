@@ -167,8 +167,8 @@ MonoBehaviour:
   speed: 1.1
   sight: 4.2
   tongueReach: 2.6
-  tongueLow: 0.35
-  tongueHigh: 0.75
+  tongueLow: 0.08
+  tongueHigh: 0.38
   windup: 0.5
   strike: 0.28
   recover: 1

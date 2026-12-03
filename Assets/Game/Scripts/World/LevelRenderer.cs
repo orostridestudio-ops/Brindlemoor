@@ -63,11 +63,12 @@ namespace Gloomdelve
 
         /// <summary>
         /// True where the back wall is drawn behind a cell. Indoors: everywhere. Outdoors: only below the terrain
-        /// surface - above it, and behind floating islands, the sky shows.
+        /// surface - above it, and behind floating islands, the sky shows. In open air (Briarwood Canopy) nowhere: even
+        /// the shop is a stall in the open, the forest behind it.
         /// </summary>
         public bool HasBackWall(int x, int y)
         {
-            if (ts != null && ts.openAir) return grid.InBounds(x, y) && shopCells != null && shopCells[x, y];
+            if (ts != null && ts.openAir) return false;
             if (ts == null || !ts.outdoor || wall == null) return true;
             if (grid.InBounds(x, y)) return wall[x, y];
             return y <= SurfaceAt(x);

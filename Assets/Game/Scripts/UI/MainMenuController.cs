@@ -26,7 +26,7 @@ namespace Gloomdelve
         [Tooltip("... and the stage of the run (GameConfig.stages index) each one starts.")] public int[] bossStages;
         [Tooltip("Display name of each boss (the key of its Challenge record).")] public string[] bossNames;
         [Tooltip("Best time / no-damage badge shown on each boss button.")] public TMPro.TMP_Text[] bossBest;
-        [Tooltip("Records screen: the Challenge times of every boss.")] public TMPro.TMP_Text bossRecordsText;
+        [Tooltip("Records screen: the Challenge times of every boss (one column, in a window it scrolls in).")] public TMPro.TMP_Text bossRecordsText;
         /// <summary>Set when a boss test ends: the menu opens on the boss list instead of the main panel.</summary>
         public static bool OpenBossListOnLoad;
         [Tooltip("The studio's logo (Art/UI/studio_logo.png), animated over the screen when the game opens.")] public Sprite studioLogo;
@@ -522,7 +522,11 @@ namespace Gloomdelve
             if (bossRecordsText != null && bossNames != null)
             {
                 var sb = new System.Text.StringBuilder();
-                foreach (var n in bossNames) sb.Append(n).Append(": ").Append(V).Append(BossBest(n, "--")).Append(E).Append((char)10);
+                for (int k = 0; k < bossNames.Length; k++)
+                {
+                    if (k > 0) sb.Append((char)10);
+                    sb.Append(bossNames[k]).Append(": ").Append(V).Append(BossBest(bossNames[k], "--")).Append(E);
+                }
                 bossRecordsText.text = sb.ToString();
             }
         }

@@ -1,5 +1,5 @@
-name: The Silverback's Clearing
-boss: silverback
+name: The Monkey King's Clearing
+boss: monkeyking
 ---
 XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 X..............................X

@@ -292,6 +292,7 @@ namespace Gloomdelve.EditorTools
             public bool vine;   // ladders drawn as vines (outdoor)
             public bool ashlar; // walls of big dressed blocks with sand drifted on top instead of small bricks (the tombs)
             public bool canopy; // up in the trees: living bark under moss, cut heartwood, a back wall of leaves (Briarwood)
+            public bool comb;   // wax comb, its cells capped or full of honey, and old comb for the back wall (Waxhive)
         }
 
         static readonly Pal Moss = new Pal
@@ -400,6 +401,7 @@ namespace Gloomdelve.EditorTools
 
         static void AllTiles()
         {
+            TileSetArt("Waxhive", Hive, 181);
             TileSetArt("Briarwood", Briar, 167);
             TileSetArt("Grotto", Grotto, 149);
             TileSetArt("Geode", Geode, 131);
@@ -498,10 +500,10 @@ namespace Gloomdelve.EditorTools
             string dir = "Tiles/" + name + "/";
             for (int v = 0; v < 2; v++)
                 for (int m = 0; m < 16; m++)
-                    Save(p.canopy ? IslandStone(m, v, p, seed) : p.ashlar ? Ashlar(m, v, p, seed) : p.style == 2 ? Brick(m, v, p, seed) : Earth(m, v, p, seed), $"{dir}dirt_{m:00}_{v}", PCenter);
+                    Save(p.comb ? Comb(m, v, p, seed) : p.canopy ? IslandStone(m, v, p, seed) : p.ashlar ? Ashlar(m, v, p, seed) : p.style == 2 ? Brick(m, v, p, seed) : Earth(m, v, p, seed), $"{dir}dirt_{m:00}_{v}", PCenter);
             for (int m = 0; m < 16; m++) Save(Bedrock(m, p, seed), $"{dir}bedrock_{m:00}", PCenter);
             for (int m = 0; m < 16; m++) Save(Brick(m, 0, p, seed + 5), $"{dir}brick_{m:00}", PCenter);
-            for (int v = 0; v < 4; v++) Save(p.canopy ? Foliage(v, p, seed) : Background(v, p, seed), $"{dir}bg_{v}", PCenter);
+            for (int v = 0; v < 4; v++) Save(p.comb ? Comb(0, v, p, seed + 40, true) : p.canopy ? Foliage(v, p, seed) : Background(v, p, seed), $"{dir}bg_{v}", PCenter);
             Save(ShopBackground(), dir + "bg_shop", PCenter);
             Save(Platform(p), dir + "platform", PCenter);
             Save(Ladder(p), dir + "ladder", PCenter);
@@ -1069,6 +1071,8 @@ namespace Gloomdelve.EditorTools
             if (s.arm == 4) { R(4, y0 + 2, 1, 4, k.jacketD); P(4, y0 + 6, k.skin); }
             else if (s.arm == 6) { R(4, y0 + 3, 1, 2, k.jacketD); P(3, y0 + 5, k.skin); }
             else if (s.arm == 5) { }
+            else if (s.arm == 8) { R(4, y0 + 3, 1, 9, k.jacketD); P(4, y0 + 12, k.skin); }         // (hanging from a vine: both hands over the head)
+            else if (s.arm == 9) { R(4, y0 + 3, 1, 7, k.jacketD); P(3, y0 + 10, k.jacketD); P(3, y0 + 11, k.skin); }
             else { R(4, y0 + 1, 1, 3, k.jacketD); P(4, y0, k.skin); }
 
             // legs
@@ -1128,6 +1132,8 @@ namespace Gloomdelve.EditorTools
                 case 5: R(10, y0 + 3, 1, 4, k.jacketD); R(11, y0 + 3, 1, 4, k.jacketD); P(10, y0 + 7, k.skin); P(11, y0 + 7, k.skin); break;
                 case 6: R(11, y0 + 3, 1, 2, k.jacketD); P(12, y0 + 5, k.skin); break;
                 case 7: R(11, y0, 2, 1, k.jacketD); P(13, y0, k.skin); break;
+                case 8: R(12, y0 + 3, 1, 7, k.jacketD); P(13, y0 + 10, k.jacketD); P(13, y0 + 11, k.skin); break;
+                case 9: R(12, y0 + 3, 1, 9, k.jacketD); P(12, y0 + 12, k.skin); break;
             }
             p.Outline(k.outline);
             if (s.stun)
@@ -1156,6 +1162,9 @@ namespace Gloomdelve.EditorTools
             Save(Humanoid(new Pose { arm = 3, liftA = 1 }, k), d + "climb_0", pv);
             Save(Humanoid(new Pose { arm = 4, liftB = 1, scarf = 1 }, k), d + "climb_1", pv);
             Save(Humanoid(new Pose { arm = 5, legA = 0, legB = 0, scarf = 1 }, k), d + "hang_0", pv);
+            // hanging from a vine (Briarwood Canopy), hand over hand: one hand reaches on while the other holds
+            Save(Humanoid(new Pose { arm = 8, legA = -1, legB = 0, liftA = 1, scarf = 1 }, k), d + "vine_0", pv);
+            Save(Humanoid(new Pose { arm = 9, legA = 0, legB = 1, liftB = 1, scarf = 0 }, k), d + "vine_1", pv);
             Save(Humanoid(new Pose { arm = 2 }, k), d + "whip_0", pv);
             Save(Humanoid(new Pose { arm = 1, legB = 1 }, k), d + "whip_1", pv);
             Save(Humanoid(new Pose { arm = 1 }, k), d + "throw_0", pv);
@@ -1242,6 +1251,7 @@ namespace Gloomdelve.EditorTools
             GeodeArt();
             GrottoArt();
             BriarwoodArt();
+            WaxhiveArt();
             LateBossArt();
             SpiritArt();
             BroodArt(pv18);
@@ -3301,6 +3311,22 @@ namespace Gloomdelve.EditorTools
                 p.Disc(4, 4, r, C(220, 220, 220, 220 - f * 40));
                 p.Disc(3.5f, 4.5f, r * 0.5f, C(255, 255, 255, 230 - f * 40));
                 Save(p, $"Center/smoke_{f}", PCenter);
+            }
+            // a small leaf tumbling: flat, tipped one way, edge on, tipped the other way
+            {
+                Color32 g = C(118, 176, 66), gd = C(66, 112, 38), gl = C(170, 212, 98);
+                for (int f = 0; f < 4; f++)
+                {
+                    var p = new Px(6, 6);
+                    switch (f)
+                    {
+                        case 0: p.Rect(1, 2, 4, 2, g); p.Set(2, 1, g); p.Set(3, 1, gl); p.Set(2, 4, gd); p.Set(3, 4, gd); p.Set(0, 3, gd); p.Line(1, 3, 4, 3, gd); break;
+                        case 1: p.Line(1, 1, 4, 4, gd); p.Set(2, 1, g); p.Set(3, 2, gl); p.Set(4, 3, g); p.Set(1, 2, g); p.Set(2, 3, g); p.Set(3, 4, g); break;
+                        case 2: p.Line(0, 3, 5, 3, gd); p.Line(1, 2, 4, 2, g); break;
+                        default: p.Line(1, 4, 4, 1, gd); p.Set(1, 3, g); p.Set(2, 2, gl); p.Set(3, 1, g); p.Set(2, 4, g); p.Set(3, 3, g); p.Set(4, 2, g); break;
+                    }
+                    Save(p, $"Center/leaf_{f}", PCenter);
+                }
             }
             for (int f = 0; f < 6; f++)
             {

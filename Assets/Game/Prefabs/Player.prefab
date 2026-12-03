@@ -356,6 +356,7 @@ MonoBehaviour:
   animCrawl: {fileID: 11400000, guid: 6d24a68eba3666349b450d07cf7bf498, type: 2}
   animClimb: {fileID: 11400000, guid: 229f37c0a7249804aad945248ac4f80b, type: 2}
   animHang: {fileID: 11400000, guid: 4d9bc7e789106eb44bb849fbacf1a6bf, type: 2}
+  animVine: {fileID: 11400000, guid: 79b56859fd1630646989d841f853258e, type: 2}
   animWhip: {fileID: 11400000, guid: 8dbe70bbaa940fb4ba26f80077c88c04, type: 2}
   animThrow: {fileID: 11400000, guid: 9b294605c488d4c4c8736e2aa248d9c3, type: 2}
   animStunned: {fileID: 11400000, guid: f3315cf32a5a6ad429e27080c0bc4803, type: 2}

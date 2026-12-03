@@ -356,6 +356,53 @@ namespace Gloomdelve.EditorTools
                 });
                 Save(p, "UI/challenge_briarwood", PCenter);
             }
+            // Waxhive: warm amber - walls of comb at the ends, honey dripping from the top edge, a puddle below, a bee
+            {
+                var p = BannerBase(C(150, 96, 34), C(78, 44, 16), C(255, 206, 96), 12);
+                Color32 wax = C(236, 196, 110), cap = C(204, 150, 62), honey = C(240, 164, 40), honeyL = C(255, 214, 100), hole = C(110, 64, 24);
+                BothEnds((X, right) =>
+                {
+                    // comb: a block of six-sided cells at the very end
+                    int cols = right ? 7 : 4;
+                    for (int cx = 0; cx < cols; cx++)
+                        for (int cy = 0; cy < 4; cy++)
+                        {
+                            float x = X(4 + cx * 6), y = 5 + cy * 7 + (cx % 2) * 3.5f;
+                            if (y > BH - 4) continue;
+                            for (int yy = (int)y - 3; yy <= y + 3; yy++)
+                                for (int xx = (int)x - 3; xx <= x + 3; xx++)
+                                {
+                                    if (xx < 2 || xx > BW - 3 || yy < 2 || yy > BH - 3) continue;
+                                    float dx = Mathf.Abs(xx + 0.5f - x), dy = Mathf.Abs(yy + 0.5f - y);
+                                    float hex = Mathf.Max(dx * 0.866f + dy * 0.5f, dy);
+                                    if (hex > 3.3f) continue;
+                                    int k = cx * 5 + cy * 3;
+                                    Color32 col = hex > 2.4f ? wax : k % 4 == 0 ? hole : k % 3 == 0 ? honey : cap;
+                                    if (col.Equals(honey) && hex < 1.2f) col = honeyL;
+                                    p.Set(xx, yy, col);
+                                }
+                        }
+                    // honey dripping from the top edge
+                    foreach (var (dx, len) in new[] { (30, 6), (38, 10), (47, 4), (58, 8), (72, 5), (86, 9), (100, 6) })
+                    {
+                        if (!right && dx > 48) continue;
+                        int x = X(dx);
+                        for (int i = 0; i < len; i++) { p.Set(x, BH - 3 - i, honey); if (i < len - 2) p.Set(x + 1, BH - 3 - i, C(200, 120, 30)); }
+                        p.Set(x, BH - 3 - len, honey); p.Set(x + 1, BH - 3 - len, honey); p.Set(x, BH - 4 - len, honeyL);
+                    }
+                    // a puddle on the floor
+                    { int x = X(right ? 54 : 34); for (int i = -6; i <= 6; i++) { p.Set(x + i, 2, honey); if (Mathf.Abs(i) < 4) p.Set(x + i, 3, i == -1 ? honeyL : honey); } }
+                    // a bee
+                    if (right)
+                    {
+                        int x = X(66), y = 18;
+                        p.Set(x - 2, y + 3, C(230, 240, 255)); p.Set(x - 1, y + 3, C(230, 240, 255)); p.Set(x - 1, y + 4, C(230, 240, 255));
+                        for (int i = -3; i <= 0; i++) { p.Set(x + i, y, (i % 2 == 0) ? C(42, 32, 26) : C(244, 192, 52)); p.Set(x + i, y + 1, (i % 2 == 0) ? C(42, 32, 26) : C(244, 192, 52)); }
+                        p.Set(x + 1, y, C(42, 32, 26)); p.Set(x + 1, y + 1, C(42, 32, 26));
+                    }
+                });
+                Save(p, "UI/challenge_waxhive", PCenter);
+            }
             // The Sunken Vault: black stone and gold - a trim of gold, and the Sunstone's light rising at the end
             {
                 var p = BannerBase(C(44, 36, 30), C(20, 16, 14), C(255, 210, 110), 10);

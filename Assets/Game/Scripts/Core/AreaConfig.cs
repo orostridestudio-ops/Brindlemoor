@@ -124,12 +124,20 @@ namespace Gloomdelve
         [Tooltip("Chance of a whirlpool at the bottom of a wide, deep pool.")] [Range(0, 1)] public float whirlpoolChance = 0f;
 
         [Header("Briarwood Canopy")]
-        [Tooltip("Chance of a vine on each ceiling spot with a long drop under it (they keep apart). Vine gates (template tag gate_vine, 'J') hang theirs whatever this is. 0 = none.")]
+        [Tooltip("Chance of a vine stretched level from each ledge's edge over a drop to the next ledge or rock (they keep apart). Vine gates (template tag gate_vine, 'J') have theirs whatever this is. 0 = none.")]
         [Range(0, 0.3f)] public float vineChance = 0f;
         [Tooltip("Chance of a bramble on each plain floor spot (a blade cuts it, it grows back). 0 = none.")]
         [Range(0, 0.3f)] public float brambleChance = 0f;
         [Tooltip("Chance of a snapjaw on each plain floor spot with room over it to jump. 0 = none.")]
         [Range(0, 0.3f)] public float snapjawChance = 0f;
+
+        [Header("Waxhive")]
+        [Tooltip("Chance of honey on each run of wall (three cells or more) beside a shaft: it sticks whoever jumps against it, and can be climbed. Honey gates (template tag gate_honey, 'Y') have theirs whatever this is. 0 = none.")]
+        [Range(0, 0.5f)] public float honeyWallChance = 0f;
+        [Tooltip("Chance of a honey puddle on each plain floor spot (it slows whoever walks through it). 0 = none.")]
+        [Range(0, 0.3f)] public float honeyPuddleChance = 0f;
+        [Tooltip("Chance of a dripcomb on each ceiling spot with a drop under it (it lets a glob of honey fall on whoever passes under). 0 = none.")]
+        [Range(0, 0.3f)] public float dripcombChance = 0f;
 
         [Header("Difficulty scaling per level (added per level beyond the first)")]
         public float perLevelDensityBonus = 0.15f;

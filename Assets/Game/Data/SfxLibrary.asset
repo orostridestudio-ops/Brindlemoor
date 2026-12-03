@@ -517,23 +517,121 @@ MonoBehaviour:
     pitchJitter: 0.06
     minInterval: 0.03
     hearRange: 0
-  - id: silverback_roar
+  - id: monkeyking_screech
     clips:
-    - {fileID: 8300000, guid: 81282918aa9da7b4186f359aed9f3166, type: 3}
+    - {fileID: 8300000, guid: 5665700971f0e594698a7c39d32103d0, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
     hearRange: 0
-  - id: silverback_slam
+  - id: monkeyking_slam
     clips:
-    - {fileID: 8300000, guid: 611af0d5e86894e4a8f3c33403fc05f7, type: 3}
+    - {fileID: 8300000, guid: 3dc1f697be9b8024292e18aa504ed093, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
     hearRange: 0
-  - id: silverback_pound
+  - id: monkeyking_hoot
     clips:
-    - {fileID: 8300000, guid: 2f69cb337a4e9cf4891ed1c71c990bfd, type: 3}
+    - {fileID: 8300000, guid: 841cfb85eb378dc4ca7c7251df239e01, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: honey_stick
+    clips:
+    - {fileID: 8300000, guid: 04a614c866b9ad740b80bc2cabef8546, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: drip_swell
+    clips:
+    - {fileID: 8300000, guid: 62ceb1eceeea754469e4632d31bc6696, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: drip_fall
+    clips:
+    - {fileID: 8300000, guid: d796e639fe206194e886a9626dadb09d, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: grub_curl
+    clips:
+    - {fileID: 8300000, guid: 9ea64376f5333624e961977e77429941, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: grub_roll
+    clips:
+    - {fileID: 8300000, guid: e4ca74de5b94be74a84dae3da23c6e16, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: honey_burst
+    clips:
+    - {fileID: 8300000, guid: 8829c38b296b1554685343c192e8e983, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: bee_buzz
+    clips:
+    - {fileID: 8300000, guid: 2b355c84a2038ef4e874858a0a603b65, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: bee_dart
+    clips:
+    - {fileID: 8300000, guid: b2c7e7d46825240409288df716c5df97, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: queen_dive
+    clips:
+    - {fileID: 8300000, guid: f70056d974f59d241925b592bbeba919, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: moth_hiss
+    clips:
+    - {fileID: 8300000, guid: 2f60599ffa900f147a2ab8610a665c61, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: moth_burrow
+    clips:
+    - {fileID: 8300000, guid: e6477eef6f4e7d1478286df64ffbcff1, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: moth_burst
+    clips:
+    - {fileID: 8300000, guid: b9956712c93d927489bd6258b2527bd0, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: moth_wings
+    clips:
+    - {fileID: 8300000, guid: 6262fec7351ae114d9f56619474f7e17, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: moth_spit
+    clips:
+    - {fileID: 8300000, guid: e4f22c77ec0e5054ba9c071b31a9aac9, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
@@ -1491,6 +1589,9 @@ MonoBehaviour:
     volume: 0.55
   - id: briarwood
     clip: {fileID: 8300000, guid: 391acaab4b3d6a743be51df26f966587, type: 3}
+    volume: 0.55
+  - id: waxhive
+    clip: {fileID: 8300000, guid: 3b00acd1bf8fdda41bc96beb21b3fd61, type: 3}
     volume: 0.55
   - id: vault
     clip: {fileID: 8300000, guid: 0dd3f3fa89d4f81499debf42bd30adc5, type: 3}
