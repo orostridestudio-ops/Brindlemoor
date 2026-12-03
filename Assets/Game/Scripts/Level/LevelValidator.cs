@@ -27,7 +27,7 @@ namespace Gloomdelve
     /// </summary>
     public static class LevelValidator
     {
-        enum K : byte { Walk, WalkRelease, Jump, CrawlHang, Drop, ClimbUp, ClimbDown, ClimbJump, HangUp, HangJump, HangDrop, WalkGlide, VineJump, ClingUp, ClingDown, ClingJump, ClingDrop }
+        enum K : byte { Walk, WalkRelease, Jump, CrawlHang, Drop, ClimbUp, ClimbDown, ClimbJump, HangUp, HangJump, HangDrop, WalkGlide, VineJump, ClingUp, ClingDown, ClingJump, ClingDrop, Run }
 
         struct Pattern
         {
@@ -42,6 +42,8 @@ namespace Gloomdelve
 
         static readonly Pattern[] groundPatterns, climbPatterns, hangPatterns, glidePatterns, swimPatterns, vinePatterns, clingPatterns;
         const int MaxFrames = 260;
+        /// <summary>The most frames the proof stands on any one cell of thin ice (it breaks at 0.9 s: ThinIce.breakTime).</summary>
+        const int ThinIceFrames = 30;
 
         static LevelValidator()
         {
@@ -64,6 +66,8 @@ namespace Gloomdelve
                 g.Add(new Pattern(K.Jump, d, 30, 0, 0, true));
                 g.Add(new Pattern(K.Jump, d, 12, 0, 0, true));
             }
+            // over thin ice (Frostdeep): run on without stopping until there is firm ground underfoot again
+            foreach (int d in new[] { -1, 1 }) g.Add(new Pattern(K.Run, d));
             g.Add(new Pattern(K.Drop));
             g.Add(new Pattern(K.ClimbUp));
             g.Add(new Pattern(K.ClimbDown));
@@ -197,6 +201,7 @@ namespace Gloomdelve
             var r = new ValidationResult();
             baseOptions.grip = d.grip;
             var noGear = baseOptions;
+            var noGearGrid = d.gateGear == Floe.IceGate ? Floe.WithoutThinIce(d.grid) : d.grid;       // (an ice gate without its ice)
             noGear.glide = false;
             noGear.noVines = d.gateGear == "vine";
             noGear.noHoney = d.gateGear == "honey";
@@ -234,7 +239,7 @@ namespace Gloomdelve
             if (d.gateCount > 0 && r.exitReachable)
             {
                 // The puzzle must be mandatory: without the gear the exit has to be out of reach.
-                int found = Search(d.grid, start, noGear, s => IsAtCell(s, exit), out _, null);
+                int found = Search(noGearGrid, start, noGear, s => IsAtCell(s, exit), out _, null);
                 r.bypassed = found >= 0;
                 if (r.bypassed) r.reason += "gate can be bypassed without " + d.gateGear + "; ";
             }
@@ -407,6 +412,14 @@ namespace Gloomdelve
             int cx = Mathf.FloorToInt(s.pos.x);
             switch (p.kind)
             {
+                case K.Run:
+                {
+                    // only where thin ice lies ahead underfoot
+                    if (!g.HasThinIce || s.mode != MotorMode.Normal || !s.grounded) return false;
+                    int row = Mathf.FloorToInt(s.pos.y - 0.02f);
+                    for (int k = 0; k <= 3; k++) if (g.Get(cx + p.dir * k, row) == TileType.ThinIce) return true;
+                    return false;
+                }
                 case K.Drop:
                 {
                     int row = Mathf.FloorToInt(s.pos.y - 0.02f);
@@ -450,6 +463,7 @@ namespace Gloomdelve
             int jumpFrame = p.runUp;
             var neutral = new MotorInput { speedMult = o.speedMult, jumpMult = o.jumpMult, glide = o.glide, grip = o.grip, noVines = o.noVines, noHoney = o.noHoney };
             int swingFrames = 0, catches = 0, letGoAt = -1;
+            int iceX = -1, iceY = -1, iceFrames = 0;
 
             for (int f = 0; f < MaxFrames; f++)
             {
@@ -458,6 +472,16 @@ namespace Gloomdelve
                 {
                     switch (p.kind)
                     {
+                        case K.Run:
+                        {
+                            // on until firm ground (not thin ice) a cell or more on, or a wall stops it
+                            int row = Mathf.FloorToInt(s.pos.y - 0.02f), cx = Mathf.FloorToInt(s.pos.x);
+                            if (f > 3 && s.grounded && s.mode == MotorMode.Normal && ((cx != startCX && g.Get(cx, row) != TileType.ThinIce) || Mathf.Abs(s.vel.x) < 0.01f))
+                            { released = true; break; }
+                            if (f > 200) return false;
+                            i.x = p.dir;
+                            break;
+                        }
                         case K.Walk:
                         case K.WalkRelease:
                             if (s.mode != MotorMode.Normal || (f > 0 && s.grounded && (Mathf.FloorToInt(s.pos.x) != startCX)) ||
@@ -589,6 +613,17 @@ namespace Gloomdelve
                 record?.Add(i);
                 PlayerMotor.Step(ref s, i, g, o.stats, GameConst.Dt);
                 if (s.hitSpikes) return false;
+                if (g.HasThinIce)
+                {
+                    // never long on one cell of thin ice (it would break), never resting on it
+                    int ix = Mathf.FloorToInt(s.pos.x), iy = Mathf.FloorToInt(s.pos.y - 0.02f);
+                    if (s.mode == MotorMode.Normal && s.grounded && g.Get(ix, iy) == TileType.ThinIce)
+                    {
+                        if (ix == iceX && iy == iceY) iceFrames++; else { iceX = ix; iceY = iy; iceFrames = 1; }
+                        if (iceFrames > ThinIceFrames || (released && IsRest(s))) return false;
+                    }
+                    else iceFrames = 0;
+                }
                 if (s.landed && s.fallDistance >= o.fallLimit) return false;
                 if (s.pos.y < 0.5f || s.pos.x < 0.5f || s.pos.x > g.Width - 0.5f) return false;
                 if (released && IsRest(s))

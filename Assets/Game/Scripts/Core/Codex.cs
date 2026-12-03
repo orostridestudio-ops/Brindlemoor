@@ -164,8 +164,14 @@ namespace Gloomdelve
 
             Place("Frostdeep Hollows",
                 "The ground is ice. You slide before you stop, so slow down before a ledge: hold the walk button. Cleats give your boots their grip back.\n\n" +
-                "The cold freezes whoever it catches for a moment; a fur coat only lets it slow you.");
+                "The cold freezes whoever it catches for a moment; a fur coat only lets it slow you.\n\n" +
+                "Where the floor is pale green ice over a pit of spikes, keep running: thin ice holds you only while you do. The Ice Pick makes it bear you twice as long, keeps you on your feet in the wind and drives a struck block of ice faster.");
             Info("Ice", null, "Not a trap, but it kills like one. On ice you slide before you stop, and a slide carries you off the ledge you meant to stand on. Walk near edges; cleats give your boots their grip back.");
+            Info("Thin Ice", "thinice", "Trap. A sheet of ice over a drop. It cracks under weight and breaks if you stand on it about a second; run across without stopping and it holds. It freezes over again a few seconds later.");
+            Info("Block of Ice", "iceblock", "Not a trap: a tool. Strike it with the blade and it slides until it meets a wall - running down whatever creature is in the way. One that drops into a hole fills it, a floor to walk over. A bomb shatters it.");
+            Info("Snowdrift", "snowdrift", "Soft snow on the floor. A fall into it does no harm, however far - but you sink in and go slowly a moment. A fox may lie hidden in one: look for the ears.");
+            Info("Gust Vent", "gustvent", "Trap. A hole in the rock that blows a freezing wind on a beat. Snow whirls at its mouth first; then it pushes whoever stands in front of it along the floor. Harmless itself - it is the ice and what lies beyond that hurt. The Ice Pick holds you on your feet.");
+            One("Snow Fox", "snowfox", "It lies hidden in a snowdrift, only its ears showing. Come near and it crouches, then springs at you (1). Jump it: it skids on and runs into the wall, dazed. Two strokes.");
             One("Penguin", "penguin", "Stands still until it sees you on its level; then it slides on its belly in a straight line - off ledges too - until a wall stops it. Jump it, or stomp it.");
             One("Yeti", "yeti", "Holds its ground and lobs snowballs. They do no harm by themselves: they shove you and freeze you - next to a drop, that is harm enough.");
             One("Frost Bat", "frostbat", "A bat of the frozen caves. Killed, it freezes solid and drops as a chunk of ice you can pick up and throw.");
@@ -328,6 +334,7 @@ namespace Gloomdelve
             { "Rock Dropper", "Sprites/Traps/dropper" }, { "Flame Vent", "Tiles/Emberdeep/ventblock" }, { "Crusher", "Sprites/Traps/crusher" },
             { "Saw", "Sprites/Traps/saw" }, { "Spear Plate", "Sprites/Traps/spear_2" }, { "Resonant Crystal", "Sprites/Traps/crystal_0" }, { "Light Lens", "Sprites/Traps/lens" },
             { "Whirlpool", "Sprites/Traps/whirlpool_0" }, { "Vine", "Sprites/Traps/vinerope" }, { "Bramble", "Sprites/Traps/bramble_0" }, { "Snapjaw", "Sprites/Traps/snapjaw_0" },
+            { "Thin Ice", "Sprites/Traps/thinice_0" }, { "Block of Ice", "Sprites/Traps/iceblock" }, { "Snowdrift", "Sprites/Traps/snowdrift" }, { "Gust Vent", "Sprites/Traps/gustvent_1" },
             { "Honey Wall", "Sprites/Traps/honeycoat_2" }, { "Honey Puddle", "Sprites/Traps/honeypuddle" }, { "Full Comb", "Sprites/Traps/dripcomb_0" },
         };
 

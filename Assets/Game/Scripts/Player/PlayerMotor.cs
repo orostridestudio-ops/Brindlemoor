@@ -229,7 +229,8 @@ namespace Gloomdelve
                 else if (ix != 0) accel = (Mathf.Abs(s.vel.x) > 0.01f && Mathf.Sign(target) != Mathf.Sign(s.vel.x)) ? st.groundAccel * 2f : st.groundAccel;
                 else accel = st.groundDecel;
                 // ice: stopping takes much longer, starting and turning a little longer
-                if (i.grip > 0f && i.grip < 1f) accel *= ix != 0 ? Mathf.Lerp(0.45f, 1f, i.grip) : i.grip;
+                // (in a snowdrift the footing holds)
+                if (i.grip > 0f && i.grip < 1f && !g.IsSnow(Mathf.FloorToInt(s.pos.x), Mathf.FloorToInt(s.pos.y + 0.01f))) accel *= ix != 0 ? Mathf.Lerp(0.45f, 1f, i.grip) : i.grip;
             }
             else accel = stunned ? st.airDecel * 0.3f : (ix != 0 ? st.airAccel : st.airDecel);
             s.vel.x = Mathf.MoveTowards(s.vel.x, target, accel * dt);

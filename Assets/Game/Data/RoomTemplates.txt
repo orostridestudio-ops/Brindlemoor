@@ -566,6 +566,39 @@ X..y.....X
 .!.y..y.E.
 ##########
 
+# Ice gate (Frostdeep Hollows): a pit of spikes six wide under a sheet of thin ice ('i'). The ice holds only while
+# you keep running across it: stop on it and it breaks under you.
+[gate_ice_a] types=1 tags=gate_ice weight=2
+###XXXX###
+#........#
+#........#
+..........
+..........
+.!........
+##iiiiii##
+XX~~~~~~XX
+
+[gate_ice_b] types=1 tags=gate_ice weight=2
+##XXXXXX##
+#.....v..#
+#........#
+..........
+..........
+.!......E.
+##iiiiii##
+XX~~~~~~XX
+
+# Frostdeep Hollows: a frozen pond, its ice thin over a pit of spikes (narrow enough to jump, or run across it).
+[f1_thinpond] types=1 areas=5 weight=2
+##########
+#????????#
+#.B....B.#
+..........
+..........
+.I......T.
+###iiii###
+##X~~~~X##
+
 # ------------------------------------------------------------------ outdoor surface rooms (Sunfall Cliffs, area 4)
 [o_meadow] types=1,0 tags=surface areas=4 weight=2
 ..........

@@ -549,6 +549,7 @@ namespace Gloomdelve
                                 case 'J': tt = TileType.Empty; vineMarks.Add(new Vector2Int(gx, gy)); break;           // vine (Briarwood Canopy)
                                 case 'y': tt = TileType.Dirt; honeyCells.Add(new Vector2Int(gx, gy)); break;           // honey wall (Waxhive)
                                 case 'w': tt = TileType.Empty; templateWater.Add(new Vector2Int(gx, gy)); break;      // water (Drowned Grotto)
+                                case 'i': tt = TileType.ThinIce; break;                                                // thin ice (Frostdeep)
                                 default: if (custom.TryGetValue(ch, out var cmTile)) tt = cmTile.tile; break;
                             }
                             g.SetRaw(gx, gy, tt);
@@ -752,6 +753,7 @@ namespace Gloomdelve
                             string hint = gearDef != null && !string.IsNullOrEmpty(gearDef.gateSign) ? gearDef.gateSign
                                 : gear == Canopy.VineGate ? "Jump at the vine with [up] held to catch it and swing. [left] / [right] swing it higher, [jump] lets go."
                                 : gear == Hive.HoneyGate ? "Jump against the honey holding towards it and you stick. [up] / [down] climb, [jump] leaps off."
+                                : gear == Floe.IceGate ? "Thin ice over spikes: it holds only while you keep running. Don't stop!"
                                 : $"You need your {gear.ToUpperInvariant()} to get past this. Hold [gear] to change gear.";
                             spawns.Add(new SpawnPoint("sign", c, 0, 0, hint));
                         }
@@ -1052,6 +1054,8 @@ namespace Gloomdelve
             Canopy.Fill(data, area, rng, InShop, scale, vineMarks);
             // ---------------------------------------------------------------- 9k. Waxhive: honey walls, honey puddles, dripcombs
             Hive.Fill(data, area, rng, InShop, scale, honeyCells);
+            // ---------------------------------------------------------------- 9l. Frostdeep: thin ice, gust vents, ice blocks, snowdrifts
+            Floe.Fill(data, area, rng, InShop, scale);
 
             // ---------------------------------------------------------------- 10. safety + cleanup
             SafetyPass(data, cfg, area);
@@ -1231,7 +1235,8 @@ namespace Gloomdelve
                 if (fromCeiling && Mathf.Abs(c.x - d.exit.x) <= 0 && c.y >= d.exit.y && c.y - d.exit.y < 3) return true;
                 if (hostile)
                     foreach (var r in d.shopRects) if (r.Contains(c)) return true;
-                if (!g.IsEmpty(c.x, c.y) && sp.id != "arrowtrap" && sp.id != "flamevent" && sp.id != "crumble") return true;
+                // (what lives in its own cell of rock or ice - a vent, thin ice, a block of ice - stays: it is not "in a wall")
+                if (!g.IsEmpty(c.x, c.y) && !(prefab is ITileBound) && sp.id != "arrowtrap" && sp.id != "flamevent" && sp.id != "crumble") return true;
                 return false;
             });
         }

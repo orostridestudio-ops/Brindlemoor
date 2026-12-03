@@ -4712,6 +4712,111 @@
                     "py": 0.5
                 }
             ]
+        },
+        {
+            "sheet": "Sprites/Enemies/snowfox_sheet",
+            "frames": [
+                {
+                    "name": "snowfox_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 26,
+                    "h": 18,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "snowfox_1",
+                    "x": 28,
+                    "y": 0,
+                    "w": 26,
+                    "h": 18,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "snowfox_2",
+                    "x": 56,
+                    "y": 0,
+                    "w": 26,
+                    "h": 18,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "snowfox_3",
+                    "x": 84,
+                    "y": 0,
+                    "w": 26,
+                    "h": 18,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "snowfox_4",
+                    "x": 112,
+                    "y": 0,
+                    "w": 26,
+                    "h": 18,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Traps/gustvent_sheet",
+            "frames": [
+                {
+                    "name": "gustvent_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 16,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "gustvent_1",
+                    "x": 18,
+                    "y": 0,
+                    "w": 16,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Traps/thinice_sheet",
+            "frames": [
+                {
+                    "name": "thinice_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 16,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "thinice_1",
+                    "x": 18,
+                    "y": 0,
+                    "w": 16,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "thinice_2",
+                    "x": 36,
+                    "y": 0,
+                    "w": 16,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
         }
     ]
 }

@@ -154,6 +154,15 @@ namespace Gloomdelve
                     Color.white * R(0.85f, 1.05f), R(0.9f, 1.3f), 9f, 1f, false, false, true);
         }
 
+        /// <summary>Flecks of snow carried along by a gust from 'from' towards 'dir', across a band 'height' tall.</summary>
+        public static void Gust(Vector2 from, int dir, float height, int n = 2, float speed = 11f)
+        {
+            if (Instance == null) return;
+            for (int i = 0; i < n; i++)
+                Instance.Emit(from + new Vector2(0f, R(0.05f, height)), new Vector2(dir * R(speed * 0.7f, speed * 1.15f), R(-0.4f, 0.4f)),
+                    new Color(0.92f, 0.97f, 1f, 0.85f), R(0.35f, 0.6f), 0.5f, R(1f, 2f));
+        }
+
         public static void Sparks(Vector2 pos, Color c, int n = 6, float speed = 5f)
         {
             if (Instance == null) return;

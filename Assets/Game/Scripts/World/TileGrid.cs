@@ -16,6 +16,8 @@ namespace Gloomdelve
         VentBlock = 9,   // solid destructible block with a flame vent entity
         Brick = 10,      // destructible stone brick (final vault)
         Rubble = 11,     // cracked rubble: blocks the way, cleared by bombs (bomb puzzle gates)
+        ThinIce = 12,    // a sheet of ice over a drop (Frostdeep): solid, but whatever stands on it too long breaks it (ThinIce)
+        IceBlock = 13,   // a block of ice at rest (Frostdeep): solid; a blow sends it sliding (IceBlock)
     }
 
     /// <summary>Pure data tile grid. (0,0) is bottom-left; y goes up. Out of bounds counts as bedrock.</summary>
@@ -38,10 +40,12 @@ namespace Gloomdelve
         {
             var g = new TileGrid(Width, Height);
             Array.Copy(tiles, g.tiles, tiles.Length);
+            g.HasThinIce = HasThinIce;
             Array.Copy(ropes, g.ropes, ropes.Length);
             g.vines.AddRange(vines);
             if (vineAt != null) g.vineAt = (byte[])vineAt.Clone();
             if (honey != null) g.honey = (bool[])honey.Clone();
+            if (snow != null) g.snow = (bool[])snow.Clone();
             if (basin != null)
             {
                 g.basin = (byte[])basin.Clone();
@@ -67,6 +71,21 @@ namespace Gloomdelve
 
         /// <summary>A solid cell coated in honey (sticks whoever jumps against it).</summary>
         public bool IsHoney(int x, int y) => honey != null && InBounds(x, y) && honey[y * Width + x] && IsSolid(x, y);
+
+        // ------------------------------------------------------------------ snow (Frostdeep)
+        // A cell of open air with a snowdrift lying in it (Snowdrift keeps it): footing there does not slide
+        // (PlayerMotor), for the player and the route check alike.
+        bool[] snow;
+
+        public void SetSnow(int x, int y, bool on)
+        {
+            if (!InBounds(x, y)) return;
+            if (snow == null) { if (!on) return; snow = new bool[Width * Height]; }
+            snow[y * Width + x] = on;
+        }
+
+        /// <summary>A snowdrift lies in this cell.</summary>
+        public bool IsSnow(int x, int y) => snow != null && InBounds(x, y) && snow[y * Width + x];
 
         // ------------------------------------------------------------------ vines (Briarwood Canopy)
         // A vine is stretched level across a gap, from one rock (or a stake on a ledge) to another: it fills the cells
@@ -244,6 +263,7 @@ namespace Gloomdelve
             int i = y * Width + x;
             if (tiles[i] == t) return;
             tiles[i] = t;
+            if (t == TileType.ThinIce) HasThinIce = true;
             runDirty = true;
             TileChanged?.Invoke(x, y);
         }
@@ -251,12 +271,16 @@ namespace Gloomdelve
         /// <summary>Set without raising change events (used during generation).</summary>
         public void SetRaw(int x, int y, TileType t)
         {
-            if (InBounds(x, y)) { tiles[y * Width + x] = t; runDirty = true; }
+            if (InBounds(x, y)) { tiles[y * Width + x] = t; runDirty = true; if (t == TileType.ThinIce) HasThinIce = true; }
         }
 
         public static bool IsSolidType(TileType t) =>
             t == TileType.Dirt || t == TileType.Bedrock || t == TileType.ArrowTrap || t == TileType.GoldVein ||
-            t == TileType.GemVein || t == TileType.VentBlock || t == TileType.Brick || t == TileType.Rubble;
+            t == TileType.GemVein || t == TileType.VentBlock || t == TileType.Brick || t == TileType.Rubble ||
+            t == TileType.ThinIce || t == TileType.IceBlock;
+
+        /// <summary>The grid has thin ice somewhere (the route check then tries a run across it).</summary>
+        public bool HasThinIce { get; private set; }
 
         public bool IsSolid(int x, int y) => IsSolidType(Get(x, y));
 

@@ -162,6 +162,19 @@ namespace Gloomdelve
             return m;
         }
 
+        /// <summary>Which sides of a cell are open, for the shade inside a hollow: a sheet of thin ice is thin and
+        /// lets the light through - it casts no shade of its own (the dirt's edges still meet it as a solid).</summary>
+        int ShadeMask(int x, int y)
+        {
+            bool Shades(int cx, int cy) => grid.IsSolid(cx, cy) && grid.Get(cx, cy) != TileType.ThinIce;
+            int m = 0;
+            if (!Shades(x, y + 1)) m |= 1;
+            if (!Shades(x + 1, y)) m |= 2;
+            if (!Shades(x, y - 1)) m |= 4;
+            if (!Shades(x - 1, y)) m |= 8;
+            return m;
+        }
+
         public void RefreshCell(int x, int y)
         {
             var p = new Vector3Int(x, y, 0);
@@ -195,7 +208,7 @@ namespace Gloomdelve
                 TileBase sh = null;
                 if (!grid.IsSolid(x, y) && HasBackWall(x, y))
                 {
-                    int solidSides = ~Mask(x, y) & 15;
+                    int solidSides = ~ShadeMask(x, y) & 15;
                     if (solidSides != 0) sh = ts.shade[solidSides];
                 }
                 shade.SetTile(p, sh);

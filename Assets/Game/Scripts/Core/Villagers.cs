@@ -84,7 +84,7 @@ namespace Gloomdelve
         {
             new VillagerDef { id = "smith", name = "Hilde", role = "the Smith", place = "The forge is lit again",
                 cagedLine = "Break this open and my forge is yours!", homeLine = "Steel and powder. Nothing leaves my forge dull.",
-                wares = new[] { "ironwhip", "blastpowder", "hobnailboots", "magnetcharm" } },
+                wares = new[] { "ironwhip", "blastpowder", "hobnailboots", "magnetcharm", "icepick" } },
             new VillagerDef { id = "roper", name = "Tam", role = "the Ropemaker", place = "The ropewalk is open again",
                 cagedLine = "I tied my own rope too short. Get me out!", homeLine = "Boots with a spring in them. Climb well.",
                 wares = new[] { "springboots", "grapplinghook", "climbgloves", "iceboots", "sandstriders", "vinegrip", "combhooks" } },       // (no ropes here: Pip sells every consumable)

@@ -672,6 +672,10 @@ namespace Gloomdelve.EditorTools
             if (shop.Find("combhooks") == null)
                 shop.offers.Add(new ShopOffer { id = "combhooks", displayName = "Comb Hooks", price = 600, isUpgrade = true, slot = "hand",
                     description = "climb the honey walls faster and leap further off them", modifiers = new StatModifiers { honeyClimb = 0.6f } });
+            // Frostdeep Hollows: the third piece, for the thin ice, the blocks and the gusts
+            if (shop.Find("icepick") == null)
+                shop.offers.Add(new ShopOffer { id = "icepick", displayName = "Ice Pick", price = 550, isUpgrade = true, slot = "hand",
+                    description = "thin ice bears you twice as long, a blow sends an ice block faster, and no gust moves you while on your feet", modifiers = new StatModifiers { icePick = 1f } });
             // the villagers' new wares (25/11): Hilde's boots and cap, Tam's soft soles, Oswin's spyglass and letter, Bera's flares
             // shot for the slingshot: one of the three consumables every mountain shelf may carry from the start (Blueprints)
             if (shop.Find("pebbles") == null)
@@ -731,6 +735,7 @@ namespace Gloomdelve.EditorTools
             icons["flippers"] = "Sprites/Items/flippers"; icons["divinghelm"] = "Sprites/Items/divinghelm";
             icons["briargloves"] = "Sprites/Items/briargloves"; icons["vinegrip"] = "Sprites/Items/vinegrip";
             icons["beekeeperveil"] = "Sprites/Items/beekeeperveil"; icons["combhooks"] = "Sprites/Items/combhooks";
+            icons["icepick"] = "Sprites/Items/icepick";
             icons["pebblepouch"] = "Sprites/Items/pebblepouch";
             icons[Story.Paper] = "Sprites/Items/paper";
             icons[MapScreen.ItemId] = "Sprites/Items/map";
@@ -749,7 +754,7 @@ namespace Gloomdelve.EditorTools
                 ["iceboots"] = 2, ["lantern"] = 2, ["magnetcharm"] = 2, ["sandstriders"] = 2, ["dampener"] = 2,
                 ["lampoil"] = 1, [FlareGear.OfferId] = 2, ["vigor"] = 2, ["wisp"] = 4,
                 ["mendingcharm"] = 3, ["antidote"] = 2, ["grapplinghook"] = 3, ["climbgloves"] = 2, ["firecloak"] = 3,
-                ["divinghelm"] = 2, ["vinegrip"] = 2, ["combhooks"] = 2,
+                ["divinghelm"] = 2, ["vinegrip"] = 2, ["combhooks"] = 2, ["icepick"] = 2,
             };
             foreach (var o in shop.offers) if (o.blueprintPrice <= 0 && plans.TryGetValue(o.id, out var bp)) o.blueprintPrice = bp;
             EditorUtility.SetDirty(shop);
@@ -859,6 +864,15 @@ namespace Gloomdelve.EditorTools
                 frost.shopFeatured = new[] { "iceboots", "warmcoat" };
                 frost.shopChanceByLevel = new[] { 1f, 1f, 0.5f };
             }
+            // Frostdeep made over (03/12): thin ice over spikes is its gate (keep running), gust vents blow you across the
+            // ice, blocks of ice to strike sliding, snowdrifts that take a fall (a fox hiding in some); fewer arrow traps.
+            // (tuned in code, not in the inspector: these are set again on every build)
+            frost.requiredGear = Floe.IceGate; frost.gatesByLevel = new[] { 1, 1, 2 };
+            frost.groundEnemies = new[] { new WeightedId("penguin", 2f), new WeightedId("yeti", 1f), new WeightedId("snowfox", 1f) };
+            frost.ceilingEnemies = new[] { new WeightedId("frostbat", 2f), new WeightedId("spider", 1f) };
+            frost.arrowTrapDensity = 0.006f;
+            frost.gustVentChance = 0.05f; frost.snowdriftChance = 0.035f; frost.foxInDriftChance = 0.45f; frost.iceBlockChance = 0.02f;
+            frost.shopFeatured = new[] { "iceboots", "warmcoat", "icepick" };
             frost.tiles = ts["Frost"];
             EditorUtility.SetDirty(frost);
 
@@ -1858,6 +1872,21 @@ namespace Gloomdelve.EditorTools
                 (e, go, sr) => { e.contactDamage = 2; e.animIdle = anims["penguin_idle"]; e.animWindup = anims["penguin_windup"]; e.animSlide = anims["penguin_slide"]; e.bloodColor = new Color(0.8f, 0.9f, 1f); }));
             Reg("yeti", Make<Yeti>("Yeti", "Enemies", "yeti", new Vector2(0.8f, 1.0f), ArtGenerator.S("Sprites/Enemies/yeti_0"), anims["yeti_idle"], 14,
                 (e, go, sr) => { e.maxHealth = 2; e.goldDrop = 100; e.animIdle = anims["yeti_idle"]; e.animThrow = anims["yeti_throw"]; e.bloodColor = new Color(0.85f, 0.92f, 1f); }));
+            Reg("snowfox", Make<SnowFox>("SnowFox", "Enemies", "snow fox", new Vector2(0.7f, 0.55f), ArtGenerator.S("Sprites/Enemies/snowfox_1"), null, 14,
+                (e, go, sr) =>
+                {
+                    e.maxHealth = 2; e.contactDamage = 1; e.goldDrop = 50; e.bloodColor = new Color(0.85f, 0.92f, 1f);
+                    e.frames = new Sprite[5]; for (int i = 0; i < 5; i++) e.frames[i] = ArtGenerator.S("Sprites/Enemies/snowfox_" + i);
+                }));
+            // Frostdeep's ground: thin ice (its cell's sheet, cracking), ice blocks, snowdrifts, gust vents in the walls
+            Reg("thinice", Make<ThinIce>("ThinIce", "Traps", "thin ice", new Vector2(1f, 0.9f), ArtGenerator.S("Sprites/Traps/thinice_0"), null, 1,
+                (e, go, sr) => { e.flipWithFacing = false; e.frames = new Sprite[3]; for (int i = 0; i < 3; i++) e.frames[i] = ArtGenerator.S("Sprites/Traps/thinice_" + i); }));
+            Reg("iceblock", Make<IceBlock>("IceBlock", "Traps", "a block of ice", new Vector2(0.92f, 0.92f), ArtGenerator.S("Sprites/Traps/iceblock"), null, 4,
+                (e, go, sr) => { e.flipWithFacing = false; }));
+            Reg("snowdrift", Make<Snowdrift>("Snowdrift", "Traps", "a snowdrift", new Vector2(1.3f, 0.55f), ArtGenerator.S("Sprites/Traps/snowdrift"), null, 13,
+                (e, go, sr) => { e.flipWithFacing = false; }));
+            Reg("gustvent", Make<GustVent>("GustVent", "Traps", "a gust vent", new Vector2(1f, 1f), ArtGenerator.S("Sprites/Traps/gustvent_0"), null, 2,
+                (e, go, sr) => { e.frames = new[] { ArtGenerator.S("Sprites/Traps/gustvent_0"), ArtGenerator.S("Sprites/Traps/gustvent_1") }; }));
             Reg("frostbat", Make<FrostBat>("FrostBat", "Enemies", "frost bat", new Vector2(0.6f, 0.5f), ArtGenerator.S("Sprites/Enemies/frostbat_2"), anims["frostbat_hang"], 14,
                 (e, go, sr) => { e.animHang = anims["frostbat_hang"]; e.animFly = anims["frostbat_fly"]; e.speed = 3.9f; e.bloodColor = new Color(0.7f, 0.88f, 1f); }));
             Reg("snowball", Make<Snowball>("Snowball", "Enemies", "snowball", new Vector2(0.3f, 0.3f), ArtGenerator.S(I("snowball")), null, 16,

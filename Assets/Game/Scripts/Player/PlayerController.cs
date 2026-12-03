@@ -245,7 +245,7 @@ namespace Gloomdelve
                 speedMult = (held != null && held.heavy ? cfg.heavyCarrySpeed : 1f) * (slowTimer > 0f ? 1f - slowAmount : 1f),
                 jumpMult = Run != null ? 1f + Run.stats.jumpBonus : 1f,
                 climbMult = Run != null ? 1f + Run.stats.climbBonus : 1f,          // (the Climbing Gloves)
-                grip = Mathf.Max(World.Level != null ? World.Level.grip : 1f, Run != null ? Run.stats.iceGrip : 0f),
+                grip = Mathf.Max(World.Level != null ? World.Level.grip : 1f, Run != null ? Run.stats.iceGrip : 0f),     // (snow underfoot holds: PlayerMotor, TileGrid.IsSnow)
                 swimMult = Run != null ? 1f + Run.stats.swimBonus : 1f,          // (the Flippers)
                 vineReach = Run != null ? Run.stats.vineReach : 0f,               // (the Vine Grip)
                 honeyClimb = Run != null ? Run.stats.honeyClimb : 0f,             // (the Comb Hooks)
@@ -389,7 +389,8 @@ namespace Gloomdelve
                 Fx.Dust(pos, motor.landImpact < -10f ? 6 : 2);
                 if (motor.landImpact < -7f) Sfx.Play("land", pos, Mathf.Clamp01(-motor.landImpact / 18f));
                 // Landing on a creature's head breaks the fall: the stomp (Contacts, right after this) takes the hit instead.
-                if (motor.fallDistance >= cfg.fallDamageHeight + (Run != null ? Run.stats.fallBonus : 0f) && !godMode && !StompTargetBelow())      // (Soft-Sole Boots: fallBonus)
+                // (a snowdrift takes any fall softly)
+                if (motor.fallDistance >= cfg.fallDamageHeight + (Run != null ? Run.stats.fallBonus : 0f) && !godMode && !StompTargetBelow() && !Snowdrift.At(motor.pos))      // (Soft-Sole Boots: fallBonus)
                 {
                     TakeDamage(new DamageInfo(cfg.fallDamage, DamageType.Fall, null, Vector2.zero, "a long fall"));
                     stunTimer = Mathf.Max(stunTimer, cfg.fallStunTime);

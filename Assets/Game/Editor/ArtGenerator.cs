@@ -1252,6 +1252,7 @@ namespace Gloomdelve.EditorTools
             GrottoArt();
             BriarwoodArt();
             WaxhiveArt();
+            FrostdeepArt();
             LateBossArt();
             SpiritArt();
             BroodArt(pv18);

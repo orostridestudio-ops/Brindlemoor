@@ -636,6 +636,41 @@ MonoBehaviour:
     pitchJitter: 0.06
     minInterval: 0.03
     hearRange: 0
+  - id: ice_crack
+    clips:
+    - {fileID: 8300000, guid: efb0611f464903b40ba4fd0c5c5632df, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: ice_break
+    clips:
+    - {fileID: 8300000, guid: f9865505be5691d49b8dd5a189f16287, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: ice_slide
+    clips:
+    - {fileID: 8300000, guid: 85d938b25aa6ec141804c17b64c85358, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: gust
+    clips:
+    - {fileID: 8300000, guid: 2655e9466315e024b8fddca2cba8377c, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: fox_yip
+    clips:
+    - {fileID: 8300000, guid: 4d5b8495c57069045b20393b8ab11c35, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
   - id: root_burst
     clips:
     - {fileID: 8300000, guid: c537afa3a414ac94e9f6166866dbbcde, type: 3}

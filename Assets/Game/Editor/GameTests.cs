@@ -69,6 +69,7 @@ namespace Gloomdelve.EditorTools
             var retrySeeds = new List<string>();
             var templateUse = new Dictionary<string, int>();
 
+            int gustVents = 0;
             for (int seed = firstSeed; seed < firstSeed + seeds; seed++)
             {
                 for (int si = 0; si < cfg.stages.Length; si++)
@@ -90,6 +91,18 @@ namespace Gloomdelve.EditorTools
                     }
                     if (!d.validation.ok) { fails++; sb.AppendLine($"FAIL seed {seed} {st.displayName}: {d.validation.reason}"); }
                     var issues = SafetyIssues(d, cfg);
+                    // every cell of thin ice and every block of ice has what draws and keeps it (else: solid and unseen)
+                    {
+                        var kept = new HashSet<Vector2Int>();
+                        foreach (var sp in d.spawns) if (sp.id == "thinice" || sp.id == "iceblock") kept.Add(sp.cell);
+                        for (int ty = 0; ty < d.Height; ty++)
+                            for (int tx = 0; tx < d.Width; tx++)
+                            {
+                                var tt = d.grid.Get(tx, ty);
+                                if ((tt == TileType.ThinIce || tt == TileType.IceBlock) && !kept.Contains(new Vector2Int(tx, ty))) issues.Add($"{tt} at {tx},{ty} has nothing to draw it");
+                            }
+                        foreach (var sp in d.spawns) if (sp.id == "gustvent") gustVents++;
+                    }
                     if (issues.Count > 0) { safetyIssues += issues.Count; foreach (var i in issues) sb.AppendLine($"SAFETY seed {seed} {st.displayName}: {i}"); }
                     if (d.hasShop) shops++;
                     float sc = st.area.shopChanceByLevel != null && st.levelNumber - 1 < st.area.shopChanceByLevel.Length ? st.area.shopChanceByLevel[st.levelNumber - 1] : 0f;
@@ -157,6 +170,7 @@ namespace Gloomdelve.EditorTools
             sb.AppendLine($"Generation time             : avg {ms / Math.Max(1, levels):0.0} ms, max {maxMs:0} ms (incl. validation)");
             sb.AppendLine($"Shops placed                : {shops} (levels with guaranteed shop: {shopsExpected})");
             sb.AppendLine($"Idol rooms                  : {idols}");
+            sb.AppendLine($"Gust vents placed           : {gustVents}");
             sb.AppendLine($"Levels with a caged villager: {captives}");
             sb.AppendLine($"Runs without a caged villager: {runsWithoutCage} of {seeds}");
             sb.AppendLine($"Holes in the path's floors  : {dropsTrue / (float)Math.Max(1, levels):0.0} lead on per level, {dropsFalse / (float)Math.Max(1, levels):0.0} are dead ends");
@@ -218,7 +232,7 @@ namespace Gloomdelve.EditorTools
                     list.Add($"{sp.id} spawns {sp.cell} near entrance");
                 if ((sp.id == "stalactite" || sp.id == "crusher") && Math.Abs(sp.cell.x - e.x) <= 1 && sp.cell.y >= e.y)
                     list.Add($"{sp.id} above entrance");
-                if (sp.id != "arrowtrap" && sp.id != "flamevent" && sp.id != "crumble" && !g.IsEmpty(sp.cell.x, sp.cell.y)) list.Add($"{sp.id} spawned inside {g.Get(sp.cell.x, sp.cell.y)} at {sp.cell}");
+                if (!(cfg.prefabs.Get(sp.id) is ITileBound) && sp.id != "arrowtrap" && sp.id != "flamevent" && sp.id != "crumble" && !g.IsEmpty(sp.cell.x, sp.cell.y)) list.Add($"{sp.id} spawned inside {g.Get(sp.cell.x, sp.cell.y)} at {sp.cell}");
                 if (cfg.prefabs.Get(sp.id) == null) list.Add($"unknown spawn id {sp.id}");
             }
             return list;
@@ -577,7 +591,7 @@ namespace Gloomdelve.EditorTools
                     {
                         // what is open from the start and what wants a blueprint: of each area's pair the lesser piece is open
                         string[] open = { "compass", "ironcap", "softsoles", "pebblepouch", "warmcoat", "sporemask", "heavyboots", "wardscarab", "truthlens", "flippers", "briargloves", "beekeeperveil" };
-                        string[] plans = { "ironwhip", "blastpowder", "springboots", "hobnailboots", "spyglass", "iceboots", "lantern", "magnetcharm", "sandstriders", "dampener", "lampoil", FlareGear.OfferId, "vigor", "wisp", "mendingcharm", "antidote", "grapplinghook", "climbgloves", "firecloak", "divinghelm", "vinegrip", "combhooks" };
+                        string[] plans = { "ironwhip", "blastpowder", "springboots", "hobnailboots", "spyglass", "iceboots", "lantern", "magnetcharm", "sandstriders", "dampener", "lampoil", FlareGear.OfferId, "vigor", "wisp", "mendingcharm", "antidote", "grapplinghook", "climbgloves", "firecloak", "divinghelm", "vinegrip", "combhooks", "icepick" };
                         bool ok = true; string why = "";
                         foreach (var id in open) if (Blueprints.VillageWares.Contains(id)) { ok = false; why += id + " has a stall; "; }
                         foreach (var id in plans)

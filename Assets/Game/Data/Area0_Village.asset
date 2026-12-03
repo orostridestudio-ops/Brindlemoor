@@ -90,6 +90,10 @@ MonoBehaviour:
   honeyWallChance: 0
   honeyPuddleChance: 0
   dripcombChance: 0
+  gustVentChance: 0
+  snowdriftChance: 0
+  foxInDriftChance: 0
+  iceBlockChance: 0
   perLevelDensityBonus: 0.15
   requiredGear: 
   gatesByLevel: 010000000100000002000000

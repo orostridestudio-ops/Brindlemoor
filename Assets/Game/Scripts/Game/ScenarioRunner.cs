@@ -282,6 +282,15 @@ namespace Gloomdelve
             new Scenario { name = "bosses: the yeti king runs in and punches a frozen player, once per freeze", map = m => { Set(m, 3, 1, 'S'); },
                 run = c => YetiPunchCase(c) },
 
+            new Scenario { name = "frostdeep: thin ice over spikes holds a player who runs across it, breaks under one who stops (sooner than the ice pick lets it), and freezes over again", map = ThinIceMap, width = 32,
+                run = c => ThinIceCase(c) },
+            new Scenario { name = "frostdeep: a block of ice struck with the blade slides until it meets a wall, fills a hole it drops into (walked over after), and runs a creature down", map = IceBlockMap, width = 32,
+                run = c => IceBlockCase(c) },
+            new Scenario { name = "frostdeep: a gust vent warns with snow, then pushes the player along the floor; the ice pick holds them; a snowdrift breaks any fall and slows", map = m => { Set(m, 3, 1, 'S'); for (int y = 1; y <= 4; y++) Set(m, 5, y, '#'); }, width = 32,
+                run = c => GustCase(c) },
+            new Scenario { name = "frostdeep: a snow fox hides in a drift until the player comes near, crouches, springs and bites for 1; jumped over, it runs into the wall dazed and two blows kill it", map = m => { Set(m, 3, 1, 'S'); for (int y = 1; y <= 4; y++) Set(m, 19, y, '#'); }, width = 32,
+                run = c => SnowFoxCase(c) },
+
             new Scenario { name = "recall charm: use it to return to where the level began; it needs a rest between uses", map = m => { Set(m, 3, 1, 'S'); },
                 run = c => RecallCase(c) },
 
@@ -5812,6 +5821,270 @@ namespace Gloomdelve
             }
             b.Despawn();
             ClearFight(c);
+        }
+
+        // ================================================================== Frostdeep Hollows
+        /// <summary>A raised floor (rows 1-2) with a pit at x 12-17, spikes at its bottom; thin ice goes over it at row 2.</summary>
+        static void ThinIceMap(char[,] m)
+        {
+            int w = m.GetLength(0);
+            for (int x = 1; x < w - 1; x++) for (int y = 1; y <= 2; y++) Set(m, x, y, (x >= 12 && x <= 17) ? (y == 1 ? '^' : '.') : '#');
+            Set(m, 3, 3, 'S'); Set(m, w - 3, 3, 'G');
+        }
+
+        static List<ThinIce> LaySheet(Ctx c, int x0, int x1, int y)
+        {
+            var l = new List<ThinIce>();
+            for (int x = x0; x <= x1; x++)
+            {
+                c.world.Grid.Set(x, y, TileType.ThinIce);
+                var t = c.Spawn<ThinIce>("thinice", x, y);
+                if (t != null) l.Add(t);
+            }
+            return l;
+        }
+
+        static IEnumerator ThinIceCase(Ctx c)
+        {
+            c.run.health = c.run.maxHealth = 10;
+            c.Bot(Seq((10, F())));
+            var sheet = LaySheet(c, 12, 17, 2);
+            c.Expect(sheet.Count == 6, $"a sheet of thin ice laid over the pit ({sheet.Count} cells)");
+            if (sheet.Count == 0) yield break;
+            c.Teleport(6.5f, 3f);
+            yield return c.Frames(30);
+
+            // ---- running across: it holds
+            int h0 = c.run.health;
+            c.Bot(Seq((400, F(x: 1))));
+            float most = 0f;
+            for (int i = 0; i < 300 && c.p.pos.x < 20f; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                foreach (var t in sheet) most = Mathf.Max(most, t.Load);
+                if (i == 40) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "frost_thinice_run.png"));
+            }
+            c.Bot(Seq((20, F())));
+            yield return c.Frames(20);
+            bool anyBroken = false; foreach (var t in sheet) if (t.Broken) anyBroken = true;
+            c.Expect(!anyBroken && c.p.pos.x > 18f && c.p.pos.y > 2.9f && c.run.health == h0,
+                $"running across, the thin ice holds (at {c.p.pos.x:0.0},{c.p.pos.y:0.0}, most weight {most:0.00}, health {h0} -> {c.run.health})");
+
+            // ---- stopping on it: it breaks, the player drops onto the spikes
+            yield return c.Frames(150);          // (the weight comes off it)
+            c.Bot(Seq((10, F())));
+            c.Teleport(14.5f, 3f);
+            var under = sheet[2];
+            int breakAt = -1;
+            for (int i = 0; i < 150; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                if (breakAt < 0 && under.Broken) breakAt = i;
+                if (i == 30) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "frost_thinice_crack.png"));
+            }
+            c.Expect(breakAt > 25 && breakAt < 75 && c.p.pos.y < 2.5f,
+                $"standing still on it, it breaks in about {under.breakTime:0.0} s and the player falls through (broke after {breakAt} frames, player at y {c.p.pos.y:0.0})");
+
+            // ---- out of the pit; it freezes over again
+            c.run.health = 10;
+            c.Teleport(6.5f, 3f);
+            yield return c.Frames(Mathf.CeilToInt(under.reformTime * 50f) + 60);
+            c.Expect(!under.Broken && c.world.Grid.Get(14, 2) == TileType.ThinIce, "after a while it has frozen over again");
+
+            // ---- the ice pick: it bears its wearer twice as long
+            c.run.AddUpgrade(c.world.config.shop.Find("icepick"));
+            yield return c.Frames(150);
+            c.Teleport(14.5f, 3f);
+            breakAt = -1;
+            for (int i = 0; i < 200 && breakAt < 0; i++) { yield return new WaitForFixedUpdate(); if (under.Broken) breakAt = i; }
+            c.Expect(breakAt > 75, $"with the ice pick it bears the player about twice as long (broke after {breakAt} frames)");
+            c.run.RemoveUpgrade("icepick");
+            c.Teleport(6.5f, 3f);
+        }
+
+        /// <summary>A floor two cells deep (rows 1-2) with a one-cell hole at x 16 (row 2), a wall at x 26.</summary>
+        static void IceBlockMap(char[,] m)
+        {
+            int w = m.GetLength(0);
+            for (int x = 1; x < w - 1; x++) { Set(m, x, 1, '#'); if (x != 16) Set(m, x, 2, '#'); }
+            for (int y = 3; y <= 5; y++) Set(m, 26, y, '#');
+            Set(m, 3, 3, 'S'); Set(m, w - 3, 3, 'G');
+        }
+
+        static IEnumerator IceBlockCase(Ctx c)
+        {
+            var g = c.world.Grid;
+            c.run.health = c.run.maxHealth = 10;
+            c.Bot(Seq((10, F())));
+            g.Set(10, 3, TileType.IceBlock);
+            var blk = c.Spawn<IceBlock>("iceblock", 10, 3);
+            c.Expect(blk != null && blk.Settled && g.Get(10, 3) == TileType.IceBlock, "a block of ice stands on the floor as a cell of the grid");
+            if (blk == null) yield break;
+            c.Teleport(9.0f, 3f);
+            yield return c.Frames(20);
+            c.p.facing = 1;
+            c.Bot(Seq((1, F(x: 1)), (1, F(atk: true)), (30, F())));
+            bool slid = false;
+            for (int i = 0; i < 150; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                if (blk.Sliding) slid = true;
+                if (i == 12) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "frost_iceblock_slide.png"));
+            }
+            c.Expect(slid && g.Get(10, 3) == TileType.Empty, "struck with the blade, it slides off");
+            c.Expect(g.Get(16, 2) == TileType.IceBlock && blk.Settled, $"it drops into the hole and fills it (cell 16,2: {g.Get(16, 2)})");
+            // walked over: the hole is a floor now
+            c.Bot(Seq((90, F(x: 1)), (10, F())));
+            yield return c.Frames(100);
+            c.Expect(c.p.pos.x > 18f && c.p.pos.y > 2.9f, $"the player walks over the filled hole (at {c.p.pos.x:0.0},{c.p.pos.y:0.0})");
+
+            // ---- a block struck at a creature runs it down
+            c.Bot(Seq((10, F())));
+            g.Set(19, 3, TileType.IceBlock);
+            var blk2 = c.Spawn<IceBlock>("iceblock", 19, 3);
+            var sn = c.Spawn<Snake>("snake", 24, 3, 0, null, -1);
+            c.Teleport(18.0f, 3f);
+            yield return c.Frames(5);
+            c.p.facing = 1;
+            c.Bot(Seq((1, F(x: 1)), (1, F(atk: true)), (60, F())));
+            yield return c.Frames(80);
+            c.Expect(sn == null || sn.Dead, "the sliding block runs down the snake in its way");
+            c.Expect(blk2 != null && blk2.Settled && g.Get(25, 3) == TileType.IceBlock, $"and stops against the wall, a block again (at {(blk2 != null ? blk2.pos.x : 0f):0.0})");
+            // a bomb shatters it
+            if (blk2 != null) blk2.OnExplosion(blk2.Center, 2f, null, 0, 10);
+            yield return c.Frames(5);
+            c.Expect((blk2 == null || blk2.Dead) && g.Get(25, 3) == TileType.Empty, "a blast shatters it and leaves its cell empty");
+            // a block the generator put where a creature stands is still a block, seen and whole (never a bare solid cell)
+            var sn2 = c.Spawn<Snake>("snake", 6, 3, 0, null, -1);
+            g.Set(6, 3, TileType.IceBlock);
+            var blk3 = c.Spawn<IceBlock>("iceblock", 6, 3);
+            yield return c.Frames(5);
+            c.Expect(blk3 != null && !blk3.Dead && blk3.Settled && g.Get(6, 3) == TileType.IceBlock, "a block laid down where a creature stands stays a block (no unseen solid cell)");
+        }
+
+        static IEnumerator GustCase(Ctx c)
+        {
+            c.run.health = c.run.maxHealth = 10;
+            c.Bot(Seq((10, F())));
+            var vent = c.Spawn<GustVent>("gustvent", 5, 1, 0, null, 1);
+            c.Expect(vent != null, "a gust vent in the wall");
+            if (vent == null) yield break;
+            vent.Hold();
+            for (int pass = 0; pass < 2; pass++)
+            {
+                if (pass == 1) c.run.AddUpgrade(c.world.config.shop.Find("icepick"));
+                c.Teleport(7.5f, 1f);
+                yield return c.Frames(30);
+                float x0 = c.p.pos.x;
+                vent.BlowNow();
+                bool told = false;
+                for (int i = 0; i < Mathf.CeilToInt(vent.tellTime * 50f) - 2; i++) { yield return new WaitForFixedUpdate(); if (vent.Telling) told = true; }
+                bool stillInTell = Mathf.Abs(c.p.pos.x - x0) < 0.05f;
+                bool blew = false;
+                for (int i = 0; i < Mathf.CeilToInt(vent.blowTime * 50f) + 10; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    if (vent.Blowing) blew = true;
+                    if (pass == 0 && i == 20) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "frost_gust.png"));
+                }
+                vent.Hold();
+                float moved = c.p.pos.x - x0;
+                if (pass == 0) c.Expect(told && blew && stillInTell && moved > 3f, $"snow whirls first (nothing moves), then the gust pushes the player {moved:0.0} cells along the floor");
+                else c.Expect(blew && Mathf.Abs(moved) < 0.2f, $"with the ice pick the player digs in and is not moved ({moved:0.00})");
+            }
+            c.run.RemoveUpgrade("icepick");
+
+            // ---- a snowdrift: a fall from high up into it does not hurt, and it slows
+            var drift = c.Spawn<Snowdrift>("snowdrift", 14, 1);
+            c.Expect(drift != null, "a snowdrift on the floor");
+            yield return c.Frames(5);
+            int h0 = c.run.health;
+            c.Teleport(14.5f, 8.5f);
+            yield return c.Frames(80);
+            c.Expect(c.run.health == h0 && c.p.grounded, $"a long fall into the snowdrift does not hurt (health {h0} -> {c.run.health})");
+            ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "frost_snowdrift.png"));
+            // walking out of it goes slower than over bare floor
+            c.Teleport(14.5f, 1f);
+            yield return c.Frames(10);
+            float xa = c.p.pos.x;
+            c.Bot(Seq((20, F(x: 1)), (5, F())));
+            yield return c.Frames(20);
+            float inDrift = c.p.pos.x - xa;
+            c.Teleport(20.5f, 1f);
+            yield return c.Frames(40);
+            xa = c.p.pos.x;
+            c.Bot(Seq((20, F(x: 1)), (5, F())));
+            yield return c.Frames(20);
+            float bare = c.p.pos.x - xa;
+            c.Expect(inDrift < bare * 0.8f, $"in the drift the player goes slowly ({inDrift:0.0} cells against {bare:0.0} on bare floor)");
+            // a fox lies hidden only while its drift covers it: blown away, it stands up (no ears left floating)
+            c.Teleport(25.5f, 1f);
+            var drift2 = c.Spawn<Snowdrift>("snowdrift", 10, 1);
+            var fox = c.Spawn<SnowFox>("snowfox", 10, 1, 1, null, 1);
+            yield return c.Frames(10);
+            bool hid = fox != null && fox.Hidden;
+            drift2.OnExplosion(drift2.Center, 2f, null, 0, 10);
+            yield return c.Frames(5);
+            c.Expect(hid && fox != null && !fox.Hidden, "a fox hidden in a drift stands up when the drift is blown away");
+        }
+
+        static IEnumerator SnowFoxCase(Ctx c)
+        {
+            c.world.Level.grip = 0.3f;          // (the footing of the hollows: a missed spring skids far)
+            c.run.health = c.run.maxHealth = 10;
+            c.Bot(Seq((10, F())));
+            c.Teleport(17.5f, 1f);
+            yield return c.Frames(20);
+            for (int pass = 0; pass < 2; pass++)
+            {
+                c.Spawn<Snowdrift>("snowdrift", 12, 1);
+                var fox = c.Spawn<SnowFox>("snowfox", 12, 1, 1, null, 1);
+                c.Expect(fox != null, "a snow fox in a drift");
+                if (fox == null) yield break;
+                yield return c.Frames(30);
+                c.Expect(fox.Hidden, "out of its sight it lies hidden, only its ears showing");
+                if (pass == 0) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "frost_fox_hidden.png"));
+                // step towards it until it notices
+                c.Bot(Seq((200, F(x: -1))));
+                bool told = false;
+                for (int i = 0; i < 200 && !told; i++) { yield return new WaitForFixedUpdate(); if (fox.Telling) told = true; }
+                c.Bot(Seq((5, F())));
+                if (pass == 0) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "frost_fox_tell.png"));
+                c.Expect(told && c.p.pos.x - fox.pos.x < fox.sight + 0.5f, $"near enough ({c.p.pos.x - fox.pos.x:0.0} cells) it comes out and crouches - the warning");
+                int h0 = c.run.health;
+                if (pass == 0)
+                {
+                    // standing there: bitten for 1
+                    yield return c.Frames(80);
+                    c.Expect(h0 - c.run.health == 1, $"standing there, its spring bites for 1 (health {h0} -> {c.run.health})");
+                    fox.Despawn();
+                    foreach (var e in c.world.Entities) if (e is Snowdrift d && !d.Dead) d.Despawn();
+                    c.Bot(Seq((10, F())));
+                    c.Teleport(17.5f, 1f);
+                    yield return c.Frames(150);      // (the player's grace runs out)
+                    continue;
+                }
+                // jumped as it comes: it passes under, runs into the wall and lies dazed
+                bool jumped = false, dazed = false;
+                for (int i = 0; i < 160; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    if (!jumped && fox.Springing && Mathf.Abs(fox.pos.x - c.p.pos.x) < 2.2f) { jumped = true; c.Bot(Seq((1, F(jp: true, jh: true)), (25, F(jh: true)), (20, F()))); }
+                    if (fox.Dazed) { dazed = true; break; }
+                }
+                c.Expect(jumped && dazed && c.run.health == h0, $"jumped over as it springs, it runs into the wall and lies dazed (health {h0} -> {c.run.health}, fox at {fox.pos.x:0.0})");
+                ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "frost_fox_dazed.png"));
+                // two blows while it lies there
+                for (int k = 0; k < 2 && !fox.Dead; k++)
+                {
+                    c.Teleport(fox.pos.x - 1.0f, 1f);
+                    yield return c.Frames(3);
+                    c.p.facing = 1;
+                    c.Bot(Seq((1, F(x: 1)), (1, F(atk: true)), (20, F())));
+                    yield return c.Frames(22);
+                }
+                c.Expect(fox.Dead, "two blows kill it");
+            }
         }
 
         // ================================================================== Briarwood Canopy

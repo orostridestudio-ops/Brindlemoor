@@ -139,6 +139,16 @@ namespace Gloomdelve
         [Tooltip("Chance of a dripcomb on each ceiling spot with a drop under it (it lets a glob of honey fall on whoever passes under). 0 = none.")]
         [Range(0, 0.3f)] public float dripcombChance = 0f;
 
+        [Header("Frostdeep Hollows")]
+        [Tooltip("Chance of a gust vent in each cell of wall with plain floor running four cells or more in front of it (it blows whoever is there away from the wall, on a beat). 0 = none.")]
+        [Range(0, 0.3f)] public float gustVentChance = 0f;
+        [Tooltip("Chance of a snowdrift on each plain floor spot (a fall into it does not hurt; it slows whoever goes through it). 0 = none.")]
+        [Range(0, 0.3f)] public float snowdriftChance = 0f;
+        [Tooltip("Chance that a snowdrift has a snow fox hidden in it.")]
+        [Range(0, 1f)] public float foxInDriftChance = 0f;
+        [Tooltip("Chance of a block of ice on each plain floor spot with room about it (a blow of the blade sends it sliding). 0 = none.")]
+        [Range(0, 0.3f)] public float iceBlockChance = 0f;
+
         [Header("Difficulty scaling per level (added per level beyond the first)")]
         public float perLevelDensityBonus = 0.15f;
 

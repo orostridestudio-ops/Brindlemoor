@@ -37,7 +37,7 @@ MonoBehaviour:
     weight: 2
   - id: yeti
     weight: 1
-  - id: snake
+  - id: snowfox
     weight: 1
   ceilingEnemies:
   - id: frostbat
@@ -71,7 +71,7 @@ MonoBehaviour:
   crushers: 0
   flameVents: 0
   spikeDensity: 0.03
-  arrowTrapDensity: 0.015
+  arrowTrapDensity: 0.006
   ceilingHazardChance: 0.75
   markedTrapChance: 0.75
   bounceCapChance: 0
@@ -100,9 +100,13 @@ MonoBehaviour:
   honeyWallChance: 0
   honeyPuddleChance: 0
   dripcombChance: 0
+  gustVentChance: 0.05
+  snowdriftChance: 0.035
+  foxInDriftChance: 0.45
+  iceBlockChance: 0.02
   perLevelDensityBonus: 0.15
-  requiredGear: 
-  gatesByLevel: 000000000000000000000000
+  requiredGear: ice
+  gatesByLevel: 010000000100000002000000
   grantGear: 
   ambientColor: {r: 0.72, g: 0.86, b: 1, a: 1}
   ambientIntensity: 0.7
@@ -121,3 +125,4 @@ MonoBehaviour:
   shopFeatured:
   - iceboots
   - warmcoat
+  - icepick

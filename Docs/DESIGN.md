@@ -52,7 +52,7 @@ Thứ tự trong danh mục: Mossroot, Sporegloom, Emberdeep, Frostdeep, Sunfall
 | **Mossroot Caverns** | 6×9 phòng, đi xuống | Vách bedrock 4 ô bắt buộc dùng **dây** (1–2/màn); chông, bẫy tên, thạch nhũ | rắn, dơi, nhện | – | Broodmother |
 | **Sporegloom** | 6×9, đi xuống | Gần như tối (nguồn sáng là nấm phát sáng); **nấm nảy** (bật cao, không tính sát thương rơi); không có bẫy tên | puffshroom, lurecap, gloom moth, rắn, nhện, dơi | Spore Mask, Lantern | Rot Heart |
 | **Emberdeep Mines** | 6×9, đi xuống | Tường đá vụn bắt buộc dùng **bom**; khối nghiền, lỗ phun lửa, chông, bẫy tên | cóc lửa, gã húc, dơi lửa | – | Forge Brute |
-| **Frostdeep Hollows** | 11×5, đi ngang | **Sàn băng trơn** (`groundGrip` 0,3); chông, bẫy tên, thạch nhũ | chim cánh cụt, yêu tuyết, dơi băng, rắn, nhện | Ice Cleats, Fur Coat | Yeti King |
+| **Frostdeep Hollows** | 11×5, đi ngang | **Sàn băng trơn** (`groundGrip` 0,3); **băng mỏng** trên hố chông (ô `i`, chướng ngại `gate_ice`, 1 cổng ở màn 1–2, 2 ở màn 3): đứng chịu sức nặng 0,9 s thì vỡ, chạy liền qua thì giữ, vỡ 8 s sau đóng lại; **khối băng** (ô lưới đứng/leo được; chém thì trượt tới tường, đâm quái mất 2, rơi xuống hố thì lấp hố, bom làm vỡ); **đụn tuyết** (rơi vào không mất máu, lún chậm 0,6 s, không trơn; chỉ đặt nơi sàn còn dài ra hai bên, không chìa ra mép gờ); bẫy **lỗ gió** trong vách (tuyết xoáy báo 0,7 s, thổi 1,2 s đẩy người ~5 ô dọc sàn, nghỉ 2,5 s); chông, thạch nhũ, bẫy tên ít hơn (0,006) | chim cánh cụt, yêu tuyết, dơi băng, nhện, **cáo tuyết** (nấp trong đụn tuyết chỉ ló tai, đụn tuyết mất thì đứng dậy, người tới gần thì khom 0,4 s rồi vồ mất 1; vồ hụt trượt đi, đâm tường thì choáng 1,3 s; 2 máu); không còn rắn | Ice Cleats, Fur Coat, **Ice Pick** (băng mỏng chịu lâu gấp đôi, khối băng chém đi nhanh hơn, đứng trên đất thì gió không đẩy được) | Yeti King |
 | **Sunfall Cliffs** (ngoài trời) | 6×8, **leo lên** (vào ở đáy, ra trên mặt đất) | Nhận **tàu lượn** khi vào khu; vực gai 6 ô bắt buộc lượn; bẫy leo: Rock Dropper, bệ gỗ mục | rắn, cóc, dơi, diều hâu (2/màn) | – | Storm Hawk |
 | **Gearworks** | 11×5, đi ngang | **Băng chuyền**, lưỡi cưa trên ray, khối nghiền | sentry, drone, scrap beetle, dơi | Heavy Boots, Magnet Charm | Cogwyrm |
 | **Sandsunk Tombs** | 6×9, đi xuống | **Cát lún** (chậm, đứng 2 s thì bị nuốt, nuốt bom), bẫy giáo theo nhịp | bọ hung (theo bầy), xác ướp, giun cát, dơi | Sand Striders, Warding Scarab | Dune Queen |
@@ -164,6 +164,7 @@ Lúc nó hở (bị kẹt ở dạng vỏ, mở ngực ở dạng lõi), đòn c
 | Compass | $450 | charm | Dấu chỉ đường tới cửa ra / Sunstone |
 | Blast Powder | $800 | charm | Bán kính nổ +0,9 |
 | Ice Cleats / Fur Coat | $600 / $650 | feet / body | Không trượt trên băng / không bị đóng băng |
+| Ice Pick | $550 | hand | Băng mỏng chịu lâu gấp đôi, khối băng chém đi nhanh hơn (12 so với 8 ô/s), đứng trên đất thì lỗ gió không đẩy được; cần bản thiết kế (2 ember, Hilde) |
 | Spore Mask / Lantern | $550 / $600 | charm | Mây bào tử vô hại / đèn xa hơn 60% |
 | Heavy Boots / Magnet Charm | $600 / $650 | feet / charm | Băng chuyền không cuốn / kiếm xuyên khiên sentry |
 | Sand Striders / Warding Scarab | $600 / $550 | feet / charm | Cát lún an toàn / xác ướp không lấy được vàng |
