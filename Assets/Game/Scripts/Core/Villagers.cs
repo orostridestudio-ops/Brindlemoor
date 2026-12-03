@@ -22,7 +22,7 @@ namespace Gloomdelve
     /// <summary>
     /// The people of Brindlemoor and what the player keeps between runs.
     ///  - Lost villagers: in every run, while any of them is still lost, one is caged somewhere off the main path
-    ///    in ONE level, in the second, third or fourth area (which level: by the run seed). Freed villagers are home for good; each keeps their own kind of shop outside
+    ///    in ONE level, in any of the run's four areas (which level: by the run seed). Freed villagers are home for good; each keeps their own kind of shop outside
     ///    their house in the village, where the player buys things for the coming run.
     ///  - Key items: the few things that are not lost when a run ends (kept in the save file). The first one is
     ///    the Ember Pouch the village elder gives.
@@ -158,14 +158,14 @@ namespace Gloomdelve
         }
 
         /// <summary>
-        /// The one level of a run that hides a caged villager: a level of the second, third or fourth area (never
-        /// the first), picked by the run seed. The number is the position of the level in the run (each area is
+        /// The one level of a run that hides a caged villager: a level of any of its four areas (the first one too),
+        /// picked by the run seed. The number is the position of the level in the run (each area is
         /// three levels and a boss). Every run has one (CaptiveChance is 1; below that, -1 means this run has none).
         /// </summary>
         public static int CaptiveStage(int runSeed)
         {
             if ((uint)Rng.Hash(runSeed, 9263) % 1000u >= (uint)(CaptiveChance * 1000f)) return -1;
-            int area = 1 + (int)((uint)Rng.Hash(runSeed, 9241) % 3u);
+            int area = (int)((uint)Rng.Hash(runSeed, 9241) % 4u);
             int level = (int)((uint)Rng.Hash(runSeed, 9257) % 3u);
             return area * 4 + level;
         }

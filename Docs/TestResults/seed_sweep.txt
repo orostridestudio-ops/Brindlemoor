@@ -1,174 +1,190 @@
-Brindlemoor seed sweep  2026-12-03 02:03:10
-seeds 1..20, stages per seed: 27 procedural + final
+Brindlemoor seed sweep  2026-12-03 07:48:08
+seeds 1..60, stages per seed: 27 procedural + final
 
 NOTE seed 2 4-1: guaranteed shop could not be placed
 NOTE seed 6 9-1: guaranteed shop could not be placed
 NOTE seed 12 4-1: guaranteed shop could not be placed
 NOTE seed 20 9-1: guaranteed shop could not be placed
+NOTE seed 24 4-2: guaranteed shop could not be placed
+NOTE seed 27 9-1: guaranteed shop could not be placed
+NOTE seed 28 9-1: guaranteed shop could not be placed
+NOTE seed 37 6-1: guaranteed shop could not be placed
+NOTE seed 38 4-1: guaranteed shop could not be placed
+NOTE seed 43 6-1: guaranteed shop could not be placed
+NOTE seed 46 4-1: guaranteed shop could not be placed
+NOTE seed 52 4-2: guaranteed shop could not be placed
+NOTE seed 53 9-1: guaranteed shop could not be placed
+NOTE seed 57 4-2: guaranteed shop could not be placed
 
-Procedural levels generated : 540
+Procedural levels generated : 1620
 Levels without a valid route: 0
 Entrance/spawn safety issues: 0
-Total re-rolls (attempts-1) : 351   max attempts for one level: 13
-Generation time             : avg 248.8 ms, max 1396 ms (incl. validation)
-Shops placed                : 323 (levels with guaranteed shop: 200)
-Idol rooms                  : 186
-Levels with a caged villager: 20
-Runs without a caged villager: 0 of 20
-Holes in the path's floors  : 5.0 lead on per level, 3.0 are dead ends
-Gold per level (estimate)   : 442 lying about + 358 from enemies + 602 in veins at the surface + 136 idols = 1537   (and 2692 buried in rock, bombs only)
-Rooms in the grid           : 15984 of 28980 cells (55% - the rest is solid rock)
-Levels with mandatory gear  : 180 / 540   gates total 219  (rope 70, bomb 71, glider 78)
+Total re-rolls (attempts-1) : 1076   max attempts for one level: 42
+Generation time             : avg 245.5 ms, max 1474 ms (incl. validation)
+Shops placed                : 993 (levels with guaranteed shop: 600)
+Idol rooms                  : 579
+Levels with a caged villager: 60
+Runs without a caged villager: 0 of 60
+Holes in the path's floors  : 5.0 lead on per level, 3.1 are dead ends
+Gold per level (estimate)   : 450 lying about + 361 from enemies + 609 in veins at the surface + 141 idols = 1560   (and 2648 buried in rock, bombs only)
+Rooms in the grid           : 48478 of 86940 cells (56% - the rest is solid rock)
+Levels with mandatory gear  : 540 / 1620   gates total 650  (rope 210, bomb 205, glider 235)
   (each gated level: exit reachable WITH the gear, NOT reachable without it - checked by the validator)
 Final level validator       : OK; bot plan 416 frames
 Tutorial parse              : OK (9 signs)
 
 Re-roll causes (rejected attempts):
-    224  exit unreachable;
-    103  exit unreachable; shop unreachable;
-      3  a dive of 32 tiles from air;
-      2  gate can be bypassed without glider;
-      2  shop unreachable;
+    652  exit unreachable;
+    363  exit unreachable; shop unreachable;
+      8  a dive of 31 tiles from air;
+      7  a dive of 32 tiles from air;
+      6  gate can be bypassed without glider;
+      6  shop unreachable;
+      6  a dive of 33 tiles from air;
+      4  a dive of 35 tiles from air;
+      3  exit unreachable; a dive of 32 tiles from air;
+      3  a dive of 38 tiles from air;
+      3  a dive of 37 tiles from air;
       2  a dive of 45 tiles from air;
-      2  a dive of 35 tiles from air;
-      2  exit unreachable; a dive of 32 tiles from air;
-      2  a dive of 31 tiles from air;
+      2  a dive of 36 tiles from air;
+      2  a dive of 40 tiles from air;
       2  a dive of 34 tiles from air;
-      2  a dive of 33 tiles from air;
+      2  a dive of 43 tiles from air;
       1  exit unreachable; a dive of 37 tiles from air;
-      1  a dive of 36 tiles from air;
-      1  a dive of 40 tiles from air;
       1  exit unreachable; a dive of 31 tiles from air;
       1  exit unreachable; a dive of 33 tiles from air;
+      1  a dive of 41 tiles from air;
+      1  a dive of 39 tiles from air;
 
 Levels that needed re-rolls (seed/stage:attempts):
-  1/1-3:2  1/2-2:2  1/3-2:2  1/4-1:2  1/5-1:6  1/5-2:12  1/5-3:7  1/6-1:2  1/6-3:2  1/7-2:2  1/9-1:2  1/9-3:2  2/1-2:2  2/2-3:2  2/4-1:3  2/4-2:2  2/5-1:3  2/5-2:3  2/5-3:2  2/6-3:2  2/8-3:2  3/3-2:2  3/4-2:2  3/5-2:9  3/5-3:2  3/7-2:2  3/9-2:3  3/9-3:4  4/2-3:2  4/4-3:2  4/5-1:4  4/5-2:7  4/5-3:7  4/7-1:2  4/9-1:2  4/9-3:2  5/1-1:2  5/3-3:2  5/4-2:4  5/4-3:2  5/5-1:6  5/5-2:3  5/6-3:2  5/9-1:2  6/1-2:2  6/4-1:2  6/5-1:8  6/5-3:2  6/6-3:2  6/7-1:2  6/9-1:2  6/9-2:5  7/1-1:2  7/1-2:2  7/3-3:2  7/5-1:4  7/5-2:3  7/5-3:5  7/7-3:3  7/8-3:2  7/9-2:3  8/1-1:2  8/2-2:2  8/2-3:2  8/5-1:2  8/5-3:2  8/6-2:3  8/6-3:2  8/7-3:2  8/8-3:3  9/3-3:2  9/4-1:2  9/4-2:2  9/4-3:2  9/5-1:5  10/1-1:2  10/3-2:2  10/4-1:2  10/5-1:2  10/6-1:5  10/6-2:3  10/8-2:2  10/8-3:2  11/1-2:2  11/4-1:2  11/5-1:4  11/5-3:3  11/6-1:2  11/9-1:3  12/3-2:2  12/4-2:3  12/5-1:2  12/5-2:5  12/7-1:2  12/7-3:2  12/8-3:2  13/1-3:2  13/2-1:2  13/2-2:3  13/3-3:4  13/5-1:2  13/5-3:4  13/6-1:2  13/7-2:2  13/9-2:5  14/1-1:2  14/1-2:2  14/2-1:2  14/2-2:2  14/2-3:2  14/5-1:13  14/5-2:3  14/5-3:2  14/7-3:2  14/9-2:3  14/9-3:3  15/1-2:2  15/2-1:2  15/2-2:2  15/3-2:2  15/5-1:10  15/5-2:6  15/5-3:2  15/9-1:4  15/9-2:3  15/9-3:3  16/1-2:2  16/3-3:2  16/4-1:2  16/4-2:4  16/4-3:2  16/5-2:2  16/5-3:6  16/9-1:4  16/9-3:2  17/1-1:2  17/3-1:3  17/3-3:2  17/5-1:9  17/5-2:12  17/7-1:2  17/7-2:2  17/9-1:2  17/9-3:2  18/1-2:2  18/2-1:2  18/3-1:2  18/3-2:2  18/5-1:6  18/5-2:4  18/5-3:6  18/7-3:2  18/8-2:2  18/9-1:3  18/9-3:3  19/1-2:2  19/1-3:2  19/3-2:4  19/3-3:2  19/5-1:2  19/6-1:2  19/7-1:2  19/8-1:2  19/9-1:2  20/1-2:2  20/1-3:2  20/2-1:2  20/3-2:2  20/5-1:8  20/5-2:6  20/6-2:2  20/8-1:2  20/9-1:4  20/9-2:2  20/9-3:3
+  1/1-3:2  1/2-2:2  1/3-2:2  1/4-1:2  1/5-1:6  1/5-2:12  1/5-3:7  1/6-1:2  1/6-3:2  1/7-2:2  1/9-1:2  1/9-3:2  2/1-2:2  2/2-3:2  2/4-1:3  2/4-2:2  2/5-1:3  2/5-2:3  2/5-3:2  2/6-3:2  2/8-3:2  3/4-2:2  3/5-2:9  3/5-3:2  3/7-2:2  3/9-2:3  3/9-3:4  4/2-3:2  4/4-2:2  4/4-3:2  4/5-1:4  4/5-2:7  4/5-3:7  4/7-1:2  4/9-1:2  4/9-3:2  5/1-1:2  5/4-2:4  5/5-1:6  5/5-2:3  5/6-3:2  5/9-1:2  6/1-2:2  6/4-1:2  6/5-1:8  6/5-3:2  6/6-3:2  6/7-1:2  6/9-1:2  6/9-2:5  7/1-2:2  7/3-3:2  7/5-1:4  7/5-2:3  7/5-3:5  7/7-3:3  7/8-3:2  7/9-2:3  8/1-1:2  8/2-2:2  8/2-3:3  8/5-1:2  8/5-3:2  8/6-2:3  8/6-3:2  8/7-3:2  8/8-3:3  9/3-3:2  9/4-1:5  9/4-2:2  9/4-3:2  9/5-1:5  10/1-1:2  10/3-2:2  10/4-1:2  10/5-1:2  10/6-1:5  10/6-2:3  10/8-2:2  10/8-3:2  11/1-2:2  11/4-1:2  11/5-1:4  11/5-3:3  11/6-1:2  11/9-1:3  12/1-1:3  12/3-2:2  12/4-2:3  12/5-1:2  12/5-2:5  12/7-1:2  12/7-3:2  12/8-3:2  13/1-3:2  13/2-1:2  13/2-2:3  13/5-1:2  13/5-3:4  13/6-1:2  13/7-2:2  13/9-2:5  14/1-1:2  14/1-2:2  14/2-1:2  14/2-2:2  14/2-3:2  14/3-1:2  14/5-1:13  14/5-2:3  14/5-3:2  14/7-3:2  14/9-2:3  14/9-3:3  15/1-2:2  15/2-1:2  15/2-2:2  15/3-2:2  15/5-1:10  15/5-2:6  15/5-3:2  15/9-1:4  15/9-2:3  15/9-3:3  16/1-2:2  16/3-3:2  16/4-1:2  16/4-2:4  16/4-3:2  16/5-2:2  16/5-3:6  16/9-1:4  16/9-3:2  17/3-1:3  17/3-3:2  17/5-1:9  17/5-2:12  17/7-1:2  17/7-2:2  17/9-1:2  17/9-3:2  18/1-2:2  18/2-1:2  18/3-1:2  18/3-2:2  18/5-1:6  18/5-2:4  18/5-3:6  18/7-3:2  18/8-2:2  18/9-1:3  18/9-3:3  19/1-2:2  19/1-3:2  19/3-2:4  19/5-1:2  19/6-1:2  19/7-1:2  19/8-1:2  19/9-1:2  20/1-3:2  20/2-1:2  20/3-2:2  20/5-1:8  20/5-2:6  20/6-2:2  20/8-1:2  20/9-1:4  20/9-2:2  20/9-3:3  21/2-1:2  21/3-1:2  21/3-2:2  21/4-2:2  21/5-2:5  21/5-3:5  21/6-2:2  21/7-3:2  21/9-3:2  22/4-1:3  22/4-3:2  22/5-1:5  22/5-2:7  22/7-1:2  22/7-2:2  22/7-3:2  22/8-2:2  22/9-1:2  23/3-3:2  23/4-3:2  23/5-2:2  23/5-3:5  23/8-1:3  23/9-1:2  23/9-2:2  23/9-3:3  24/1-1:2  24/1-2:2  24/4-1:2  24/4-3:2
 
 Template usage in accepted levels:
-  cell_pillars       3
-  cell_rubble        7
-  cell_shelf         10
-  crystal_song       20
-  g0_flooded         20
-  g1_lagoon          43
-  g1_pond            48
-  g1_steps_pool      27
-  g1_sump            9
-  g3_pond            83
-  gate_bomb_a        49
-  gate_bomb_b        22
-  gate_glide_a       7
-  gate_glide_b       71
-  gate_rope_a        48
-  gate_rope_b        22
-  idol_pedestal      108
-  idol_spikes        78
-  o_bridge           3
-  o_drop             1
-  o_drop_hill        1
-  o_exit_a           26
-  o_exit_b           34
-  o_hills            16
-  o_islands          7
-  o_meadow           12
-  o_rock             6
-  o_steps            6
-  o_up_in_a          30
-  o_up_in_b          30
-  o_vineisland       3
-  p1_arch            207
-  p1_arrowhall       31
-  p1_block           35
-  p1_bridge          26
-  p1_cavern          185
-  p1_columns         202
-  p1_decks           172
-  p1_gallery         176
-  p1_gap             42
-  p1_goldstairs      185
-  p1_hall            297
-  p1_hollow          190
-  p1_ladderhump      184
-  p1_ledges          213
-  p1_lowceiling      82
-  p1_mound           178
-  p1_pillars         199
-  p1_platforms       216
-  p1_rise            170
-  p1_shelf           196
-  p1_steps           207
-  p1_teeth           25
-  p1_trench          32
-  p2_bridges         232
-  p2_cage            207
-  p2_funnel          229
-  p2_halfshelf       235
-  p2_ledge           244
-  p2_overhang        223
-  p2_pit             340
-  p2_slope           228
-  p2_spikes          221
-  p2_tunnel          275
-  p3_bowl            229
-  p3_cups            201
-  p3_fangs           207
-  p3_hill            223
-  p3_ladder          102
-  p3_open            335
-  p3_raft            207
-  p3_shelves         213
-  p3_steps           215
-  p3_twinladder      233
-  p4_basin           363
-  p4_cross           338
-  p4_ledge           447
-  p4_platform        316
-  p4_split           322
-  p4_well            358
-  p4_zig             328
-  s1_camp            115
-  s1_high            105
-  s1_ledge           96
-  s1_plain           95
-  s2_ledge           61
-  s2_step            68
-  shop_a             323
-  side_arrows        81
-  side_cache         150
-  side_cave          162
-  side_crypt         79
-  side_goldpit       166
-  side_ladder        85
-  side_lode          156
-  side_maze          88
-  side_nest          167
-  side_roost         184
-  side_solid         172
-  side_stack         155
-  side_towers        160
-  side_treasure      163
-  solid_a            5601
-  solid_b            3741
-  solid_c            3654
-  u_in_ladder        114
-  u_in_ledges        83
-  u_in_perch         81
-  u_in_plain         76
-  u_in_step          90
-  u_out_chimney      95
-  u_out_ladder       141
-  u_out_platforms    21
-  u_out_steps        147
-  u_out_zigzag       100
-  u_shaft_ladder     78
-  u_shaft_ledges     48
-  u_shaft_rest       64
-  vault_a            87
-  vault_b            77
-  x1_alcove          82
-  x1_gate            68
-  x1_perch           90
-  x1_plain           90
-  x3_ledge           47
-  x3_plain           52
-  x3_steps           51
+  cell_pillars       16
+  cell_rubble        22
+  cell_shelf         22
+  crystal_song       60
+  g0_flooded         73
+  g1_lagoon          125
+  g1_pond            170
+  g1_steps_pool      78
+  g1_sump            32
+  g3_pond            230
+  gate_bomb_a        135
+  gate_bomb_b        70
+  gate_glide_a       20
+  gate_glide_b       215
+  gate_rope_a        131
+  gate_rope_b        79
+  idol_pedestal      291
+  idol_spikes        288
+  o_bridge           9
+  o_drop             12
+  o_drop_hill        7
+  o_exit_a           89
+  o_exit_b           91
+  o_hills            42
+  o_islands          19
+  o_meadow           29
+  o_rock             31
+  o_steps            16
+  o_up_in_a          109
+  o_up_in_b          73
+  o_vineisland       18
+  p1_arch            577
+  p1_arrowhall       104
+  p1_block           89
+  p1_bridge          95
+  p1_cavern          555
+  p1_columns         621
+  p1_decks           563
+  p1_gallery         560
+  p1_gap             100
+  p1_goldstairs      551
+  p1_hall            837
+  p1_hollow          588
+  p1_ladderhump      568
+  p1_ledges          593
+  p1_lowceiling      288
+  p1_mound           558
+  p1_pillars         625
+  p1_platforms       613
+  p1_rise            519
+  p1_shelf           580
+  p1_steps           583
+  p1_teeth           100
+  p1_trench          85
+  p1_vents           1
+  p2_bridges         698
+  p2_cage            700
+  p2_funnel          687
+  p2_halfshelf       695
+  p2_ledge           709
+  p2_overhang        679
+  p2_pit             1041
+  p2_slope           692
+  p2_spikes          679
+  p2_tunnel          844
+  p3_bowl            669
+  p3_cups            651
+  p3_fangs           677
+  p3_hill            642
+  p3_ladder          339
+  p3_open            1038
+  p3_raft            615
+  p3_shelves         681
+  p3_steps           659
+  p3_twinladder      662
+  p4_basin           1016
+  p4_cross           1026
+  p4_ledge           1438
+  p4_platform        1013
+  p4_split           1038
+  p4_well            1073
+  p4_zig             1005
+  s1_camp            314
+  s1_high            338
+  s1_ledge           299
+  s1_plain           301
+  s2_ledge           179
+  s2_step            189
+  shop_a             993
+  side_arrows        248
+  side_cache         476
+  side_cave          509
+  side_crypt         221
+  side_goldpit       483
+  side_ladder        239
+  side_lode          482
+  side_maze          247
+  side_nest          506
+  side_roost         511
+  side_solid         467
+  side_stack         475
+  side_towers        496
+  side_treasure      476
+  solid_a            16634
+  solid_b            10975
+  solid_c            10853
+  u_in_ladder        379
+  u_in_ledges        237
+  u_in_perch         253
+  u_in_plain         252
+  u_in_step          257
+  u_out_chimney      287
+  u_out_ladder       419
+  u_out_platforms    79
+  u_out_steps        462
+  u_out_zigzag       313
+  u_shaft_ladder     229
+  u_shaft_ledges     152
+  u_shaft_rest       190
+  vault_a            242
+  vault_b            217
+  x1_alcove          239
+  x1_gate            226
+  x1_perch           253
+  x1_plain           259
+  x3_ledge           165
+  x3_plain           150
+  x3_steps           148

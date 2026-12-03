@@ -2232,7 +2232,7 @@ namespace Gloomdelve
             yield return c.Frames(3);
             c.Expect(empty == null || empty.Dead, "with everyone home there is no cage any more");
 
-            // one cage per run, never in the first area: the second, third or fourth (levels 4-6, 8-10, 12-14 of the run)
+            // one cage per run, in any of the four areas, the first one too (levels 0-2, 4-6, 8-10, 12-14 of the run: never a boss room)
             {
                 bool ok = true; var areas = new HashSet<int>();
                 int without = 0;
@@ -2240,10 +2240,10 @@ namespace Gloomdelve
                 {
                     int st = Villagers.CaptiveStage(seed);
                     if (st < 0) { without++; continue; }
-                    if (st < 4 || st > 14 || st % 4 == 3) ok = false;
+                    if (st < 0 || st > 14 || st % 4 == 3) ok = false;
                     areas.Add(st / 4);
                 }
-                c.Expect(ok && areas.Count == 3, $"the cage is in one level of area 2, 3 or 4 - never the first, never a boss room ({areas.Count} different areas over 300 runs)");
+                c.Expect(ok && areas.Count == 4 && areas.Contains(0), $"the cage is in one level of any of the four areas, the first one too - never a boss room ({areas.Count} different areas over 300 runs)");
                 c.Expect(without == 0, $"every run has a caged villager in it ({without} of 300 runs without)");
             }
 

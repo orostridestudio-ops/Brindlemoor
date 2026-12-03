@@ -70,7 +70,7 @@ Cửa hàng: Mossroot, Emberdeep, Sunfall có shop chắc chắn ở màn 2 (40%
 - **Xoáy nước** (`Whirlpool`, bẫy riêng): ở đáy hồ rộng và sâu; kéo người đang bơi về tâm (bơi ngược lại được), tâm xoáy làm mất 1 máu và hất lên. Quay một lúc rồi chậm lại một lúc (lúc để bơi qua). Kéo cả đồ và quái dưới nước.
 - **Quái:** piranha chỉ để ý người ở trong nước của nó: rung (báo trước) rồi lao, chỉ cú lao cắn; nước rút để nó trên đá thì giãy rồi chết sau 5 giây. Sứa trôi lại gần người bơi, chạm là chích; một nhát kiếm làm vỡ, nhưng chém khi đang đứng trong nước thì bị giật ngược (1 máu) - chém từ bờ hoặc ném đồ. Cua đi trên bờ và dưới đáy hồ, giơ càng (báo trước) rồi lao ngang; mai cứng, giẫm lên chỉ bật ra (2 nhát kiếm).
 
-**Lồng dân làng:** **mọi lượt** có đúng một lồng (`Villagers.CaptiveChance` = 1), đặt trong phòng phụ của một màn (1–3) thuộc khu thứ 2, 3 hoặc 4, không bao giờ ở khu đầu; seed quyết định màn nào. Mở lồng là cứu một người dân còn lạc, được ghi vào save ngay cả khi lượt đó thất bại. Cứu đủ 6 người thì không còn lồng.
+**Lồng dân làng:** **mọi lượt** có đúng một lồng (`Villagers.CaptiveChance` = 1), đặt trong phòng phụ của một màn (1–3) thuộc một trong 4 khu của lượt (kể cả khu đầu), không bao giờ ở đấu trường boss; seed quyết định màn nào. Mở lồng là cứu một người dân còn lạc, được ghi vào save ngay cả khi lượt đó thất bại. Cứu đủ 6 người thì không còn lồng.
 
 ## 3. Boss
 Luật chung (`Boss.cs`):

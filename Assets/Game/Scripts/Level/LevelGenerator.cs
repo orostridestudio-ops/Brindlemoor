@@ -414,6 +414,26 @@ namespace Gloomdelve
             {
                 var r = sides[rng.Range(0, sides.Count)]; sides.Remove(r); kinds[r.x, r.y] = RoomKind.Captive;
             }
+            else if (req.captive)
+            {
+                // no closed side room in this level (its only rooms off the path are a false drop's shaft): the cage is
+                // cut into the rock beside the path instead, a room of rock opened onto a path room next to it
+                var rock = new List<(Vector2Int room, int dir)>();
+                for (int y = 0; y < ry; y++)
+                    for (int x = 0; x < rx; x++)
+                    {
+                        if (kinds[x, y] != RoomKind.Solid) continue;
+                        if (x + 1 < rx && onPath[x + 1, y]) rock.Add((new Vector2Int(x, y), 1));
+                        if (x - 1 >= 0 && onPath[x - 1, y]) rock.Add((new Vector2Int(x, y), -1));
+                    }
+                if (rock.Count > 0)
+                {
+                    var c = rock[rng.Range(0, rock.Count)];
+                    kinds[c.room.x, c.room.y] = RoomKind.Captive;
+                    isRoom[c.room.x, c.room.y] = true; types[c.room.x, c.room.y] = 0;
+                    joined.Add(c.room.y * 100 + Mathf.Min(c.room.x, c.room.x + c.dir));
+                }
+            }
             // the doll shrine: a room of its own, while the dolls are carried (LevelFactory decides)
             if (req.dollShrine && sides.Count > 0)
             {
@@ -991,6 +1011,9 @@ namespace Gloomdelve
 
             // ---------------------------------------------------------------- 10. safety + cleanup
             SafetyPass(data, cfg, area);
+            // the run's one cage is in the level meant to have it, whatever: with no side room for it (a level that
+            // is one row of path rooms) it stands on a floor of the path, well away from the entrance
+            if (req.captive && !data.spawns.Exists(sp => sp.id == CaptiveId)) PlaceCageOnPath(data, rng);
 
             // tile-bound trap entities from the final grid
             for (int y = 0; y < H; y++)
@@ -1077,9 +1100,42 @@ namespace Gloomdelve
         }
 
         /// <summary>Removes hazards near the entrance, inside shops, and invalid trap placements.</summary>
+        const string CaptiveId = "captive";
+
+        /// <summary>The cage put on a floor of a path room (types 1 and 2: not a shaft), as far into the level as it goes from the entrance; never by the exit or in a shop.</summary>
+        static void PlaceCageOnPath(LevelData d, Rng rng)
+        {
+            var g = d.grid;
+            if (d.roomRects == null || d.roomTypes == null) return;
+            var cand = new List<Vector2Int>();
+            for (int ry = 0; ry < d.roomTypes.GetLength(1); ry++)
+                for (int rx = 0; rx < d.roomTypes.GetLength(0); rx++)
+                {
+                    int t = d.roomTypes[rx, ry];
+                    if (t != 1 && t != 2) continue;
+                    var r = d.roomRects[rx, ry];
+                    for (int y = r.yMin + 1; y < r.yMax - 1; y++)
+                        for (int x = r.xMin + 1; x < r.xMax - 1; x++)
+                        {
+                            if (!g.IsEmpty(x, y) || !g.IsEmpty(x, y + 1) || !g.IsSolid(x, y - 1) || g.IsWater(x, y)) continue;
+                            if (Mathf.Abs(x - d.entrance.x) + Mathf.Abs(y - d.entrance.y) < 12) continue;
+                            if (Mathf.Abs(x - d.exit.x) < 3 && Mathf.Abs(y - d.exit.y) < 2) continue;
+                            bool taken = false;
+                            foreach (var sr in d.shopRects) if (sr.Contains(new Vector2Int(x, y))) taken = true;
+                            foreach (var sp in d.spawns) if (Mathf.Abs(sp.cell.x - x) <= 1 && Mathf.Abs(sp.cell.y - y) <= 1) taken = true;
+                            if (!taken) cand.Add(new Vector2Int(x, y));
+                        }
+                }
+            if (cand.Count == 0) return;
+            d.spawns.Add(new SpawnPoint(CaptiveId, cand[rng.Range(0, cand.Count)], rng.Chance(0.5f) ? -1 : 1));
+        }
+
         public static void SafetyPass(LevelData d, GameConfig cfg, AreaConfig area)
         {
             var g = d.grid;
+            // (the cage is never lost to spikes laid on its floor: the spikes go - it is the one the run must have)
+            foreach (var sp in d.spawns)
+                if (sp.id == CaptiveId && g.Get(sp.cell.x, sp.cell.y) == TileType.Spikes) g.SetRaw(sp.cell.x, sp.cell.y, TileType.Empty);
             var e = d.entrance;
             int R = cfg.entranceSafeRadius;
             for (int y = e.y - R; y <= e.y + R; y++)
