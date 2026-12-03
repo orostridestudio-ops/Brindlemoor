@@ -142,6 +142,9 @@ namespace Gloomdelve
                     c.Expect(c.run.bombs == 3, "bomb consumed");
                 }); } },
 
+            new Scenario { name = "a bomb blast hurts the player by 2, an enemy beside it still dies", map = m => { Set(m, 3, 1, 'S'); },
+                run = c => BombHurtCase(c) },
+
             new Scenario { name = "bomb chain reaction is bounded", map = m => { Set(m, 2, 1, 'S'); },
                 run = c => ChainCase(c) },
 
@@ -604,6 +607,25 @@ namespace Gloomdelve
             yield return c.Frames(90);
             c.Expect(c.Count<Snake>() == 0, "snake dead");
             c.Expect(c.run.health >= 4, "player unhurt");   // 5 when the snake happened to drop a heart
+        }
+
+        static IEnumerator BombHurtCase(Ctx c)
+        {
+            c.run.health = c.run.maxHealth;
+            int h0 = c.run.health;
+            c.Bot(Seq((120, F())));
+            yield return c.Frames(20);
+            var snake = c.Spawn<Snake>("snake", Mathf.FloorToInt(c.p.Center.x) + 2, 1);
+            yield return c.Frames(1);
+            // a bomb going off between them (as a lit bomb does: the same blast)
+            var bomb = c.Spawn<Bomb>("bomb", Mathf.FloorToInt(c.p.Center.x) + 1, 1);
+            c.world.Explode((c.p.Center + snake.Center) * 0.5f, bomb.radius, null);
+            bomb.Despawn();
+            yield return c.Frames(10);
+            int want = c.world.config.playerExplosionDamage;
+            c.Expect(want == 2, $"player blast damage is 2 (got {want})");
+            c.Expect(!c.p.IsDead && h0 - c.run.health == want, $"the blast took {h0 - c.run.health} of {h0} (want {want})");
+            c.Expect(snake.Dead, "the snake beside the bomb died");
         }
 
         static IEnumerator ChainCase(Ctx c)

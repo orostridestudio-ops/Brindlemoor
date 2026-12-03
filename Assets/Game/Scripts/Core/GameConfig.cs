@@ -41,7 +41,8 @@ namespace Gloomdelve
         [Tooltip("Another Reaper every N seconds after the first.")] public float pressureRepeat = 60f;
 
         [Header("Explosions / chain reactions")]
-        public int explosionDamage = 10;
+        [Tooltip("What a blast does to enemies and things (a boss always loses just 1 to a blast, the player playerExplosionDamage).")] public int explosionDamage = 10;
+        [Tooltip("What a blast does to the player.")] public int playerExplosionDamage = 2;
         public int maxExplosionsPerFrame = 3;
         public int maxChainGeneration = 12;
         public float chainFuseMin = 0.12f;

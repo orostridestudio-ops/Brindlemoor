@@ -948,7 +948,9 @@ namespace Gloomdelve
         {
             Vector2 d = Center - center;
             d = d.sqrMagnitude < 0.0001f ? Vector2.up : d.normalized;
-            TakeDamage(new DamageInfo(damage, DamageType.Explosion, source, d * 9f + Vector2.up * 5f, "an explosion"));
+            // a blast does its own (smaller) damage to the player, whatever it does to the rest
+            int hurt = World != null ? World.config.playerExplosionDamage : damage;
+            TakeDamage(new DamageInfo(hurt, DamageType.Explosion, source, d * 9f + Vector2.up * 5f, "an explosion"));
             if (IsDead) vel = d * 9f + Vector2.up * 6f;
         }
 

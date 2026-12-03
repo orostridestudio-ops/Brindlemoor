@@ -386,6 +386,7 @@ MonoBehaviour:
   pressureSpawnTime: 600
   pressureRepeat: 60
   explosionDamage: 10
+  playerExplosionDamage: 2
   maxExplosionsPerFrame: 3
   maxChainGeneration: 12
   chainFuseMin: 0.12
