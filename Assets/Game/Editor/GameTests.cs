@@ -822,6 +822,37 @@ namespace Gloomdelve.EditorTools
                 bool same = a.entrance == b.entrance && a.exit == b.exit && a.spawns.Count == b.spawns.Count && Ascii(a, "") == Ascii(b, "");
                 Check("same seed -> identical level", same);
             }
+            // the same seed makes the same level whatever blueprints the save knows: only the shelves differ
+            {
+                string Layout(LevelData d)
+                {
+                    var sb = new StringBuilder(Ascii(d, ""));
+                    foreach (var sp in d.spawns) if (sp.id != "shopitem") sb.Append(sp.id).Append('@').Append(sp.cell.x).Append(',').Append(sp.cell.y).Append(';');
+                    return sb.ToString();
+                }
+                int differ = 0, compared = 0;
+                try
+                {
+                    foreach (var bst in cfg.stages)
+                    {
+                        if (bst == null || bst.kind != LevelKind.Area) continue;
+                        foreach (int seed in new[] { 777, 4242 })
+                        {
+                            // (the generator itself: LevelFactory.Create reads the save's own snapshot again)
+                            GenRequest Req() => new GenRequest { seed = LevelFactory.LevelSeed(seed, 0), area = bst.area, levelNumber = bst.levelNumber, name = bst.displayName, config = cfg,
+                                                                  templates = RoomTemplates.Parse(cfg.roomTemplates.text) };
+                            Blueprints.SetForTests(true, null);                         // a new save: every blueprint still locked
+                            var none = LevelGenerator.Generate(Req());
+                            Blueprints.SetForTests(false, null);                        // nothing locked: every ware on the shelves
+                            var all = LevelGenerator.Generate(Req());
+                            compared++;
+                            if (none == null || all == null || Layout(none) != Layout(all)) differ++;
+                        }
+                    }
+                }
+                finally { Blueprints.Refresh(); }
+                Check("same seed -> same level whatever blueprints are known", compared > 0 && differ == 0, $"{differ} of {compared} levels came out different");
+            }
 
             log.AppendLine($"\n{pass} passed, {fail} failed");
             Directory.CreateDirectory(ResultsDir);

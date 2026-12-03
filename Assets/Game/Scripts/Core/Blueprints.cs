@@ -70,6 +70,13 @@ namespace Gloomdelve
             locking = Villagers.Enabled;
         }
 
+        /// <summary>Tests: a snapshot as if the save knew these blueprints (locking = false: as if villagers were off, nothing locked). Refresh puts the real one back.</summary>
+        public static void SetForTests(bool locks, IEnumerable<string> knownIds)
+        {
+            known = knownIds != null ? new HashSet<string>(knownIds) : new HashSet<string>();
+            locking = locks;
+        }
+
         /// <summary>Not to be seen on the mountain yet: a villager's ware whose blueprint is not known (any thread).</summary>
         public static bool Locked(string id) => locking && VillageWares.Contains(id) && !known.Contains(id);
 

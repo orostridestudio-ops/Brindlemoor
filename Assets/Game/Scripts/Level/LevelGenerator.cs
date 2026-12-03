@@ -641,7 +641,10 @@ namespace Gloomdelve
                 }
 
             // ---------------------------------------------------------------- 9. enemies, items, treasure, shop, idol
-            var shopOffers = BuildShopOffers(cfg, rng, area);
+            // (from a stream of its own, one draw off the level's: what the shelves carry depends on the blueprints this
+            // save knows, and a varying number of draws from the level's stream would move every enemy, trap and pool
+            // after it - the same seed would make another level in another save)
+            var shopOffers = BuildShopOffers(cfg, new Rng(rng.Range(0, int.MaxValue)), area);
             int shopSlot = 0;
             var shopSpots = new List<Marker>();
             foreach (var m in markers)
