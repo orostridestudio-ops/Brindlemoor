@@ -30,7 +30,7 @@ namespace Gloomdelve
             int dir = vel.x >= 0f ? 1 : -1;
             var b = StepPhysics(dt, gravity, 30f);
             var p = World.Player;
-            if (p != null && !p.IsDead && Overlaps(p))
+            if (p != null && !p.IsDead && !p.DashSafe && Overlaps(p))          // a dashing player is not touched: it flies on
             {
                 var run = RunSession.Current;
                 bool warm = run != null && run.stats.coldResist > 0f;

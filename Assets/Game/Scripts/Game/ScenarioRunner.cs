@@ -2019,14 +2019,15 @@ namespace Gloomdelve
             yield return c.Frames(10);
             c.run.health = 10;
             var wave = c.Spawn<BossShot>("shockwave", 11, 1);
-            bool dashed = false;
+            bool dashed = false, passed = false;
             if (wave != null) { wave.pos = new Vector2(11.5f, 1.3f); wave.vel = new Vector2(-7f, 0f); }      // (clear of the floor: a shot that touches it bursts)
             for (int i = 0; i < 200 && wave != null && !wave.Dead && wave.pos.x > 2f; i++)
             {
                 if (!dashed && wave.pos.x - c.p.pos.x < 1.6f) { dashed = true; c.Bot(Seq((1, F(x: 1)), (1, F(dash: true)), (400, F()))); }
                 yield return new WaitForFixedUpdate();
+                if (dashed && !wave.Dead && wave.pos.x < c.p.pos.x - 1.2f) passed = true;
             }
-            c.Expect(wave != null && dashed && c.run.health == 10, $"dashed into, a shockwave does nothing (health {c.run.health}, dashed {dashed})");
+            c.Expect(wave != null && dashed && passed && c.run.health == 10, $"dashed into, a shockwave does nothing and flies on through (health {c.run.health}, dashed {dashed}, came out the other side {passed})");
             foreach (var e in c.world.Entities) if (!e.Dead && e is BossShot) e.Despawn();
             yield return c.Frames(Mathf.CeilToInt((cfg.dashRegenDelay + cfg.dashEnergyMax / cfg.dashRegenRate + 0.3f) / GameConst.Dt));
             // a wall stops it

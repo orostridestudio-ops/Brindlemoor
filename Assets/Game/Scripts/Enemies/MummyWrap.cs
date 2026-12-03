@@ -32,7 +32,7 @@ namespace Gloomdelve
             BodyPhysics.Move(World.Grid, ref b, dt, true);
             pos = b.pos;
             var p = World.Player;
-            if (p != null && !p.IsDead && Overlaps(p))
+            if (p != null && !p.IsDead && !p.DashSafe && Overlaps(p))          // a dashing player is not touched: it flies on
             {
                 if (!p.godMode)
                 {

@@ -54,7 +54,8 @@ namespace Gloomdelve
             BodyPhysics.Move(World.Grid, ref b, dt, true);
             pos = b.pos;
             var p = World.Player;
-            if (harmless <= 0f && p != null && !p.IsDead && Overlaps(p))
+            // a dashing player is not touched at all: the shot flies on through (and hits if they are still there after)
+            if (harmless <= 0f && p != null && !p.IsDead && !p.DashSafe && Overlaps(p))
             {
                 // the Antidote Vial: venom does one less (looked at here: the blow is put down to the boss that spat it)
                 int dmg = damage;
