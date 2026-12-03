@@ -92,6 +92,8 @@ namespace Gloomdelve
         [Tooltip("Above 0: flame vents and burning ground do not hurt the wearer (the Fire Cloak).")] public float fireGuard;
         [Tooltip("Added to the swimming speed (0.6 = 60% faster: the Flippers).")] public float swimBonus;
         [Tooltip("Added to how long the breath lasts under water (2 = three times as long: the Diving Helm).")] public float breathBonus;
+        [Tooltip("Above 0: brambles do not hurt the wearer and a snapjaw bites 1 less (the Briar Gloves).")] public float thornGuard;
+        [Tooltip("Added to how far to either side a vine is caught (tiles), and the swing is pushed this much harder (the Vine Grip).")] public float vineReach;
 
         public void Add(StatModifiers o)
         {
@@ -102,14 +104,15 @@ namespace Gloomdelve
             stompBonus += o.stompBonus; headGuard += o.headGuard; fallBonus += o.fallBonus; lookBonus += o.lookBonus; revive = Mathf.Max(revive, o.revive);
             mend += o.mend; venomGuard += o.venomGuard; ropeBonus += o.ropeBonus; climbBonus += o.climbBonus; fireGuard += o.fireGuard;
             swimBonus += o.swimBonus; breathBonus += o.breathBonus;
+            thornGuard += o.thornGuard; vineReach += o.vineReach;
         }
 
         public void Clear()
         {
-            jumpBonus = 0f; whipDamageBonus = 0; whipRangeBonus = 0f; blastRadiusBonus = 0f; iceGrip = 0f; coldResist = 0f; sporeResist = 0f; lightBonus = 0f; beltGrip = 0f; shieldPierce = 0f; sandGrip = 0f; goldWard = 0f; shardWard = 0f; mimicSight = 0f; pebbleBonus = 0; stompBonus = 0; headGuard = 0f; fallBonus = 0f; lookBonus = 0f; revive = 0; mend = 0; venomGuard = 0f; ropeBonus = 0; climbBonus = 0f; fireGuard = 0f; swimBonus = 0f; breathBonus = 0f;
+            jumpBonus = 0f; whipDamageBonus = 0; whipRangeBonus = 0f; blastRadiusBonus = 0f; iceGrip = 0f; coldResist = 0f; sporeResist = 0f; lightBonus = 0f; beltGrip = 0f; shieldPierce = 0f; sandGrip = 0f; goldWard = 0f; shardWard = 0f; mimicSight = 0f; pebbleBonus = 0; stompBonus = 0; headGuard = 0f; fallBonus = 0f; lookBonus = 0f; revive = 0; mend = 0; venomGuard = 0f; ropeBonus = 0; climbBonus = 0f; fireGuard = 0f; swimBonus = 0f; breathBonus = 0f; thornGuard = 0f; vineReach = 0f;
         }
 
-        public bool IsZero => jumpBonus == 0f && whipDamageBonus == 0 && whipRangeBonus == 0f && blastRadiusBonus == 0f && iceGrip == 0f && coldResist == 0f && sporeResist == 0f && lightBonus == 0f && beltGrip == 0f && shieldPierce == 0f && sandGrip == 0f && goldWard == 0f && shardWard == 0f && mimicSight == 0f && pebbleBonus == 0 && stompBonus == 0 && headGuard == 0f && fallBonus == 0f && lookBonus == 0f && revive == 0 && mend == 0 && venomGuard == 0f && ropeBonus == 0 && climbBonus == 0f && fireGuard == 0f && swimBonus == 0f && breathBonus == 0f;
+        public bool IsZero => jumpBonus == 0f && whipDamageBonus == 0 && whipRangeBonus == 0f && blastRadiusBonus == 0f && iceGrip == 0f && coldResist == 0f && sporeResist == 0f && lightBonus == 0f && beltGrip == 0f && shieldPierce == 0f && sandGrip == 0f && goldWard == 0f && shardWard == 0f && mimicSight == 0f && pebbleBonus == 0 && stompBonus == 0 && headGuard == 0f && fallBonus == 0f && lookBonus == 0f && revive == 0 && mend == 0 && venomGuard == 0f && ropeBonus == 0 && climbBonus == 0f && fireGuard == 0f && swimBonus == 0f && breathBonus == 0f && thornGuard == 0f && vineReach == 0f;
     }
 
     /// <summary>

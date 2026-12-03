@@ -50,10 +50,10 @@ namespace Gloomdelve
                     RefreshCell(x, y);
                     PlaceDecor(x, y);
                 }
-            // Bedrock frame drawn outside the grid too (purely visual).
+            // Bedrock frame drawn outside the grid too (purely visual). Open air: only the ground under the map.
             for (int y = -6; y < h + 6; y++)
                 for (int x = -10; x < w + 10; x++)
-                    if (!grid.InBounds(x, y) && HasBackWall(x, y)) terrain.SetTile(new Vector3Int(x, y, 0), ts.bedrock[0]);
+                    if (!grid.InBounds(x, y) && (ts.openAir ? y < 0 : HasBackWall(x, y))) terrain.SetTile(new Vector3Int(x, y, 0), ts.bedrock[0]);
 
             grid.TileChanged += OnTileChanged;
         }
@@ -67,6 +67,7 @@ namespace Gloomdelve
         /// </summary>
         public bool HasBackWall(int x, int y)
         {
+            if (ts != null && ts.openAir) return grid.InBounds(x, y) && shopCells != null && shopCells[x, y];
             if (ts == null || !ts.outdoor || wall == null) return true;
             if (grid.InBounds(x, y)) return wall[x, y];
             return y <= SurfaceAt(x);

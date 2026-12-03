@@ -27,5 +27,7 @@ namespace Gloomdelve
         [Range(0, 1)] public float decorChance = 0.18f;
         [Tooltip("Outdoor set: no wall background above the terrain surface (the sky backdrop shows through).")]
         public bool outdoor;
+        [Tooltip("Open-air set: no wall background at all (only behind a shop) - the forest backdrop shows everywhere.")]
+        public bool openAir;
     }
 }

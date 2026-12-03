@@ -17,6 +17,8 @@ namespace Gloomdelve
         public int roomsY = 4;
         [Tooltip("Outdoor area: open sky above the top rooms, sky backdrop, trees, no ceiling border.")]
         public bool outdoor;
+        [Tooltip("Open air (Briarwood Canopy): no earth between the rooms. Earth is kept only as islands - a top face and two rows under it, an underside - everything else opens to a forest backdrop; no back wall, no border but the floor.")]
+        public bool openAir;
         [Tooltip("Empty sky rows added above the rooms (outdoor only).")]
         public int skyRows = 7;
         [Range(0, 1)] public float treeChance = 0.25f;
@@ -120,6 +122,14 @@ namespace Gloomdelve
         [Tooltip("Chance of piranhas in a pool of fair size.")] [Range(0, 1)] public float piranhaChance = 0f;
         [Tooltip("Chance of a jellyfish in a pool of fair size.")] [Range(0, 1)] public float jellyChance = 0f;
         [Tooltip("Chance of a whirlpool at the bottom of a wide, deep pool.")] [Range(0, 1)] public float whirlpoolChance = 0f;
+
+        [Header("Briarwood Canopy")]
+        [Tooltip("Chance of a vine on each ceiling spot with a long drop under it (they keep apart). Vine gates (template tag gate_vine, 'J') hang theirs whatever this is. 0 = none.")]
+        [Range(0, 0.3f)] public float vineChance = 0f;
+        [Tooltip("Chance of a bramble on each plain floor spot (a blade cuts it, it grows back). 0 = none.")]
+        [Range(0, 0.3f)] public float brambleChance = 0f;
+        [Tooltip("Chance of a snapjaw on each plain floor spot with room over it to jump. 0 = none.")]
+        [Range(0, 0.3f)] public float snapjawChance = 0f;
 
         [Header("Difficulty scaling per level (added per level beyond the first)")]
         public float perLevelDensityBonus = 0.15f;

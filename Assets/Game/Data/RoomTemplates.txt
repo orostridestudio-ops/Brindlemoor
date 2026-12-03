@@ -9,7 +9,8 @@
 #         ^ spikes slot   A arrow-trap slot   v ceiling hazard slot (stalactite / crusher)   f flame-vent slot
 #         T treasure   E ground enemy   B ceiling enemy   I item (rock/pot/crate)   D door   O idol altar
 #         K shopkeeper   S shop item   % cracked rubble (bomb gate)   R rope spot (stand here to rope a cliff)
-#         ! gear hint sign   ~ thorn pit cell (glider gate; bedrock is put under it)
+#         ! gear hint sign   ~ thorn pit cell (glider / vine gate; bedrock is put under it)
+#         J a vine hangs from here (Briarwood Canopy); the cell above it must be rock
 # Tags surface / under: outdoor rooms. In outdoor areas the top room row only uses 'surface' templates (open sky).
 # Tags gate_rope / gate_bomb: path rooms that can only be crossed with that gear (AreaConfig.requiredGear).
 #   Gate walls use bedrock (X) so the other gear cannot cheat them; the validator rejects any level whose
@@ -519,6 +520,28 @@ A..#..#..A
 ..........
 ..........
 .!........
+##~~~~~~##
+
+# Vine gate (Briarwood Canopy): the same 6-wide thorn chasm, with a vine hanging over it from a bedrock ceiling.
+# Jump at the vine holding UP, swing, jump off the far end of the swing.
+[gate_vine_a] types=1 tags=gate_vine weight=2
+###XXXX###
+#...J....#
+#........#
+..........
+..........
+..........
+.!........
+##~~~~~~##
+
+[gate_vine_b] types=1 tags=gate_vine weight=2
+##XXXXXX##
+#....J...#
+#........#
+..........
+..........
+..........
+.!......E.
 ##~~~~~~##
 
 # ------------------------------------------------------------------ outdoor surface rooms (Sunfall Cliffs, area 4)
@@ -1371,4 +1394,55 @@ A...H....#
 ..........
 ..........
 ....Y.....
+##########
+
+# ------------------------------------------------------------------ Briarwood Canopy (area 11): vines to swing on
+[b1_swing] types=1,0 areas=11 weight=5
+##########
+#???##???#
+#...J....#
+..........
+..........
+.E........
+.##^^^^##.
+##########
+
+[b1_canopy_hall] types=1,0 areas=11 weight=4
+##########
+#??####??#
+#..J..J..#
+..........
+...=..=...
+..........
+.T..E...I.
+##########
+
+[b3_trunk] types=3 areas=11 weight=4
+###....###
+#?......?#
+#.=....=.#
+..........
+....==....
+..........
+.E......T.
+##########
+
+[b2_hollow] types=2 areas=11 weight=3
+##########
+#?##J##?##
+#........#
+..........
+..........
+...=..=...
+.E......T.
+###....###
+
+[b0_nest] types=0 areas=11 weight=3
+##########
+###J##J###
+#........#
+..........
+..........
+..T.^^.T..
+..I....E..
 ##########

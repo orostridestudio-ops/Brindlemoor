@@ -395,6 +395,10 @@ namespace Gloomdelve.EditorTools
             Anim("piranha_swim", F(e + "piranha_0", e + "piranha_1"), 6f); Anim("piranha_bite", F(e + "piranha_2"), 1);
             Anim("jelly_pulse", F(e + "jelly_0", e + "jelly_1"), 2.5f);
             Anim("crab_walk", F(e + "crab_0", e + "crab_1"), 8f); Anim("crab_claws", F(e + "crab_2"), 1);
+            // Briarwood Canopy
+            Anim("monkey_walk", F(e + "monkey_0", e + "monkey_1"), 7f); Anim("monkey_throw", F(e + "monkey_2"), 1);
+            Anim("shrike_fly", F(e + "shrike_0", e + "shrike_1"), 12f); Anim("shrike_dart", F(e + "shrike_2"), 1);
+            Anim("leaflurk_walk", F(e + "leaflurk_0", e + "leaflurk_1"), 5f); Anim("leaflurk_lash", F(e + "leaflurk_2"), 1);
             // Sandsunk Tombs
             Anim("quicksand_flow", F("Sprites/Props/quicksand_0", "Sprites/Props/quicksand_1"), 1.6f);
             Anim("scarab_walk", F(e + "scarab_0", e + "scarab_1"), 12f);
@@ -463,7 +467,7 @@ namespace Gloomdelve.EditorTools
         {
             var result = new Dictionary<string, TileSet>();
             // "Village" is the Frost art used in the open: the snow of Brindlemoor under the night sky
-            foreach (var setName in new[] { "Mossroot", "Emberdeep", "Vault", "Sunfall", "Frost", "Sporegloom", "Gearworks", "Sandsunk", "Geode", "Grotto", "Village" })
+            foreach (var setName in new[] { "Mossroot", "Emberdeep", "Vault", "Sunfall", "Frost", "Sporegloom", "Gearworks", "Sandsunk", "Geode", "Grotto", "Briarwood", "Village" })
             {
                 string area = setName == "Village" ? "Frost" : setName;
                 string d = "Tiles/" + area + "/";
@@ -492,6 +496,7 @@ namespace Gloomdelve.EditorTools
                 ts.decorCeiling = new TileBase[3];
                 for (int i = 0; i < 3; i++) ts.decorCeiling[i] = MakeTile(area, $"{d}decor_ceiling_{i}");
                 ts.outdoor = setName == "Sunfall" || setName == "Village";
+                ts.openAir = setName == "Briarwood";
                 EditorUtility.SetDirty(ts);
                 result[setName] = ts;
             }
@@ -648,6 +653,13 @@ namespace Gloomdelve.EditorTools
             if (shop.Find("divinghelm") == null)
                 shop.offers.Add(new ShopOffer { id = "divinghelm", displayName = "Diving Helm", price = 650, isUpgrade = true, slot = "body",
                     description = "a brass helm: your breath lasts three times as long under water", modifiers = new StatModifiers { breathBonus = 2f } });
+            // Briarwood Canopy: the two things worth having there
+            if (shop.Find("briargloves") == null)
+                shop.offers.Add(new ShopOffer { id = "briargloves", displayName = "Briar Gloves", price = 500, isUpgrade = true, slot = "hand",
+                    description = "thick hide: brambles do nothing, a snapjaw bites 1 less", modifiers = new StatModifiers { thornGuard = 1f } });
+            if (shop.Find("vinegrip") == null)
+                shop.offers.Add(new ShopOffer { id = "vinegrip", displayName = "Vine Grip", price = 600, isUpgrade = true, slot = "charm",
+                    description = "vines are caught from further off and swing higher", modifiers = new StatModifiers { vineReach = 0.8f } });
             // the villagers' new wares (25/11): Hilde's boots and cap, Tam's soft soles, Oswin's spyglass and letter, Bera's flares
             // shot for the slingshot: one of the three consumables every mountain shelf may carry from the start (Blueprints)
             if (shop.Find("pebbles") == null)
@@ -705,6 +717,7 @@ namespace Gloomdelve.EditorTools
             icons["dampener"] = "Sprites/Items/dampener"; icons["truthlens"] = "Sprites/Items/truthlens";
             icons["sandstriders"] = "Sprites/Items/sandstriders"; icons["wardscarab"] = "Sprites/Items/wardscarab";
             icons["flippers"] = "Sprites/Items/flippers"; icons["divinghelm"] = "Sprites/Items/divinghelm";
+            icons["briargloves"] = "Sprites/Items/briargloves"; icons["vinegrip"] = "Sprites/Items/vinegrip";
             icons["pebblepouch"] = "Sprites/Items/pebblepouch";
             icons[Story.Paper] = "Sprites/Items/paper";
             icons[MapScreen.ItemId] = "Sprites/Items/map";
@@ -723,7 +736,7 @@ namespace Gloomdelve.EditorTools
                 ["iceboots"] = 2, ["lantern"] = 2, ["magnetcharm"] = 2, ["sandstriders"] = 2, ["dampener"] = 2,
                 ["lampoil"] = 1, [FlareGear.OfferId] = 2, ["vigor"] = 2, ["wisp"] = 4,
                 ["mendingcharm"] = 3, ["antidote"] = 2, ["grapplinghook"] = 3, ["climbgloves"] = 2, ["firecloak"] = 3,
-                ["divinghelm"] = 2,
+                ["divinghelm"] = 2, ["vinegrip"] = 2,
             };
             foreach (var o in shop.offers) if (o.blueprintPrice <= 0 && plans.TryGetValue(o.id, out var bp)) o.blueprintPrice = bp;
             EditorUtility.SetDirty(shop);
@@ -1031,6 +1044,43 @@ namespace Gloomdelve.EditorTools
             grotto.backdropTint = new Color(0.26f, 0.38f, 0.46f);
             grotto.tiles = ts["Grotto"];
             EditorUtility.SetDirty(grotto);
+
+            // Briarwood Canopy: up through the crown of a forest so old its branches have grown into rock. A climb, like
+            // the cliffs; vines hang from the ceilings to swing on, and the vine gates can be crossed no other way.
+            // Brambles and snapjaws on the floors; monkeys that throw, shrikes that dart, lizards you cannot see.
+            var briar = LoadOrCreate<AreaConfig>(G + "Data/Area11_Briarwood.asset", out bool newBriar);
+            if (newBriar)
+            {
+                briar.displayName = "Briarwood Canopy"; briar.areaNumber = 11; briar.musicId = "briarwood";
+                briar.items = new[] { new WeightedId("rock", 2f), new WeightedId("pot", 2f), new WeightedId("crate", 2f) };
+                briar.spikes = true; briar.arrowTraps = true; briar.stalactites = false; briar.crushers = false; briar.flameVents = false;
+                briar.goldVeinChance = 0.02f; briar.gemVeinChance = 0.006f; briar.treasureChancePath = 0.35f; briar.treasureChanceSide = 0.7f;
+                briar.requiredGear = Canopy.VineGate; briar.gatesByLevel = new[] { 1, 1, 2 };
+                briar.shopFeatured = new[] { "briargloves", "vinegrip" };
+                briar.shopChanceByLevel = new[] { 1f, 0.6f, 0.5f };
+                briar.roomsX = 5; briar.roomsY = 6;
+                briar.pathAcross = false; briar.pathUp = 2f; briar.pathSide = 3f; briar.pathDown = 0.3f; briar.pathStartBottom = true;
+                briar.branchDensity = 0.22f; briar.layoutVersion = 4;
+            }
+            // (tuned in code, not in the inspector: these are set again on every build)
+            briar.groundEnemies = new[] { new WeightedId("monkey", 2f), new WeightedId("leaflurk", 1.5f), new WeightedId("snake", 0.5f) };
+            briar.ceilingEnemies = new[] { new WeightedId("spider", 1f), new WeightedId("bat", 0.5f) };
+            briar.airEnemies = new[] { new WeightedId("shrike", 1f) };
+            briar.airEnemiesPerLevel = 3f;
+            briar.groundEnemyChance = 0.45f; briar.ceilingEnemyChance = 0.3f; briar.extraEnemiesPerRoom = 0.25f;
+            briar.spikeDensity = 0.022f; briar.arrowTrapDensity = 0.012f; briar.ceilingHazardChance = 0.3f;
+            briar.vineChance = 0.05f; briar.brambleChance = 0.03f; briar.snapjawChance = 0.025f;
+            // in the open (a forest crown, not a cave): islands in the air before the forest far off, a bright sky
+            // colour behind the backdrop, full daylight, no torches
+            briar.openAir = true;
+            briar.cameraBackground = new Color(0.62f, 0.8f, 0.84f);
+            briar.ambientColor = new Color(0.98f, 1f, 0.92f); briar.ambientIntensity = 0.95f;
+            briar.torchColor = new Color(1f, 0.8f, 0.45f); briar.torchChance = 0f;
+            briar.playerLightIntensity = 0.25f;     // (in daylight a lamp hardly shows - as in Sunfall)
+            briar.ambientParticles = AmbientParticles.Pollen; briar.ambientParticleCount = 34;
+            briar.backdropTint = new Color(0.4f, 0.56f, 0.34f);
+            briar.tiles = ts["Briarwood"];
+            EditorUtility.SetDirty(briar);
 
             var vault = LoadOrCreate<AreaConfig>(G + "Data/Area3_Vault.asset", out bool newVault);
             if (newVault)
@@ -1410,9 +1460,25 @@ namespace Gloomdelve.EditorTools
                 list.InsertRange(at, add);
                 cfg.stages = list.ToArray();
             }
+            // Briarwood Canopy joins the catalogue the same way: three levels and the Silverback's hall.
+            if (!System.Array.Exists(cfg.stages, st => st.area == briar))
+            {
+                var list = new List<StageDef>(cfg.stages);
+                int at = list.FindIndex(st => st.kind == LevelKind.Rest || st.kind == LevelKind.Final);
+                if (at < 0) at = list.Count;
+                int blocks = 1; AreaConfig prevA = null;
+                foreach (var st in list) if ((st.kind == LevelKind.Area || st.kind == LevelKind.Boss) && !st.lateBoss && st.area != prevA) { blocks++; prevA = st.area; }
+                var add = new List<StageDef>();
+                for (int lv = 1; lv <= 3; lv++) add.Add(new StageDef { displayName = $"{blocks}-{lv}", kind = LevelKind.Area, area = briar, levelNumber = lv });
+                add.Add(new StageDef { displayName = $"{blocks}-4", kind = LevelKind.Boss, area = briar, levelNumber = 4,
+                    handcrafted = AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/Levels/Boss_Briarwood.txt") });
+                // after every stage there is (the late bosses at the end of the catalogue included): runs saved before keep their numbers
+                list.AddRange(add);
+                cfg.stages = list.ToArray();
+            }
             // The areas' second, harder bosses: fought when the area comes third or fourth in a run (RunPlan.Fight).
             // Written at the end of the catalogue, so the stages of runs saved before them keep their numbers.
-            foreach (var (area, arena) in new[] { (moss, "Boss_Mossfang"), (ember, "Boss_Cindermaw"), (frost, "Boss_Rimecaller"), (sunfall, "Boss_Thunderhorn"), (spore, "Boss_Mycelord"), (gear, "Boss_Foreman"), (sand, "Boss_TombKing"), (geode, "Boss_Cantor"), (grotto, "Boss_Kraken") })
+            foreach (var (area, arena) in new[] { (moss, "Boss_Mossfang"), (ember, "Boss_Cindermaw"), (frost, "Boss_Rimecaller"), (sunfall, "Boss_Thunderhorn"), (spore, "Boss_Mycelord"), (gear, "Boss_Foreman"), (sand, "Boss_TombKing"), (geode, "Boss_Cantor"), (grotto, "Boss_Kraken"), (briar, "Boss_Thornwarden") })
             {
                 if (System.Array.Exists(cfg.stages, st => st.area == area && st.kind == LevelKind.Boss && st.lateBoss)) continue;
                 var list = new List<StageDef>(cfg.stages);
@@ -1921,6 +1987,56 @@ namespace Gloomdelve.EditorTools
                     e.frames = fr;
                     e.animCounter = null; e.counterFx = anims["cfx_gust"]; e.counterMotion = Boss.CounterMotion.Burst; e.counterFxScale = 1.3f;
                     e.bloodColor = new Color(0.9f, 0.35f, 0.45f);
+                }));
+            // Briarwood Canopy: the vine, the bramble and the snapjaw (and the ones the bosses sow), its creatures, the
+            // Silverback with its big fruit, the Thornwarden with its root, seed and pod
+            Reg("vine", Make<Vine>("Vine", "Traps", "a vine", new Vector2(0.4f, 1f), ArtGenerator.S("Sprites/Traps/vine"), null, 4,
+                (e, go, sr) => { e.flipWithFacing = false; }));
+            Sprite[] BrambleFrames() => new[] { ArtGenerator.S("Sprites/Traps/bramble_0"), ArtGenerator.S("Sprites/Traps/bramble_1"), ArtGenerator.S("Sprites/Traps/bramble_2") };
+            Sprite[] JawFrames() => new[] { ArtGenerator.S("Sprites/Traps/snapjaw_0"), ArtGenerator.S("Sprites/Traps/snapjaw_1"), ArtGenerator.S("Sprites/Traps/snapjaw_2") };
+            Reg("bramble", Make<Bramble>("Bramble", "Traps", "a bramble", new Vector2(0.9f, 0.75f), ArtGenerator.S("Sprites/Traps/bramble_0"), null, 6,
+                (e, go, sr) => { e.flipWithFacing = false; e.frames = BrambleFrames(); }));
+            Reg("sownbramble", Make<Bramble>("SownBramble", "Traps", "a bramble", new Vector2(0.9f, 0.75f), ArtGenerator.S("Sprites/Traps/bramble_2"), null, 6,
+                (e, go, sr) => { e.flipWithFacing = false; e.frames = BrambleFrames(); e.sownWarn = 0.6f; e.sownLife = 5f; }));
+            Reg("snapjaw", Make<Snapjaw>("Snapjaw", "Traps", "a snapjaw", new Vector2(1f, 0.5f), ArtGenerator.S("Sprites/Traps/snapjaw_0"), null, 6,
+                (e, go, sr) => { e.flipWithFacing = false; e.frames = JawFrames(); }));
+            Reg("sownsnapjaw", Make<Snapjaw>("SownSnapjaw", "Traps", "a snapjaw", new Vector2(1f, 0.5f), ArtGenerator.S("Sprites/Traps/snapjaw_2"), null, 6,
+                (e, go, sr) => { e.flipWithFacing = false; e.frames = JawFrames(); e.sownBud = 0.6f; e.sownLife = 7f; }));
+            Reg("monkey", Make<Monkey>("Monkey", "Enemies", "canopy monkey", new Vector2(0.6f, 0.8f), ArtGenerator.S("Sprites/Enemies/monkey_0"), anims["monkey_walk"], 14,
+                (e, go, sr) => { e.goldDrop = 50; e.goldChance = 0.5f; e.heartDropChance = 0.03f; e.animWalk = anims["monkey_walk"]; e.animThrow = anims["monkey_throw"]; e.bloodColor = new Color(0.65f, 0.2f, 0.15f); }));
+            Reg("nut", Make<BossShot>("Nut", "Enemies", "nut", new Vector2(0.35f, 0.35f), ArtGenerator.S("Sprites/Bosses/nut"), null, 32,
+                (e, go, sr) => { e.flipWithFacing = false; e.fall = 30f; e.lifetime = 3f; e.burstColor = new Color(0.6f, 0.42f, 0.22f); }));
+            Reg("shrike", Make<Shrike>("Shrike", "Enemies", "briar shrike", new Vector2(0.6f, 0.5f), ArtGenerator.S("Sprites/Enemies/shrike_0"), anims["shrike_fly"], 14,
+                (e, go, sr) => { e.goldDrop = 50; e.goldChance = 0.3f; e.heartDropChance = 0.02f; e.animFly = anims["shrike_fly"]; e.animDart = anims["shrike_dart"]; e.bloodColor = new Color(0.75f, 0.2f, 0.2f); }));
+            Reg("leaflurk", Make<Leaflurk>("Leaflurk", "Enemies", "leaflurk", new Vector2(1.1f, 0.55f), ArtGenerator.S("Sprites/Enemies/leaflurk_0"), anims["leaflurk_walk"], 14,
+                (e, go, sr) => { e.maxHealth = 2; e.goldDrop = 100; e.animWalk = anims["leaflurk_walk"]; e.animLash = anims["leaflurk_lash"]; e.tongueSprite = ArtGenerator.S("Sprites/Enemies/leaflurk_tongue"); e.bloodColor = new Color(0.4f, 0.7f, 0.3f); }));
+            Reg("bigfruit", Make<BossShot>("BigFruit", "Enemies", "a big fruit", new Vector2(0.6f, 0.6f), ArtGenerator.S("Sprites/Bosses/bigfruit"), null, 16,
+                (e, go, sr) => { e.flipWithFacing = false; e.fall = 30f; e.lifetime = 3f; e.burstColor = new Color(0.95f, 0.75f, 0.3f); }));
+            Reg("snapseed", Make<BossShot>("SnapSeed", "Enemies", "a seed", new Vector2(0.4f, 0.4f), ArtGenerator.S("Sprites/Bosses/snapseed"), null, 32,
+                (e, go, sr) => { e.flipWithFacing = false; e.fall = 30f; e.lifetime = 3f; e.leaveOnLand = "sownsnapjaw"; e.burstColor = new Color(0.85f, 0.35f, 0.4f); }));
+            Reg("seedpod", Make<BossShot>("SeedPod", "Enemies", "a seed pod", new Vector2(0.5f, 0.6f), ArtGenerator.S("Sprites/Bosses/seedpod"), null, 32,
+                (e, go, sr) => { e.flipWithFacing = false; e.fall = 30f; e.lifetime = 4f; e.leaveOnLand = "sownbramble"; e.burstColor = new Color(0.6f, 0.45f, 0.25f); }));
+            Reg("rootspike", Make<RootSpike>("RootSpike", "Enemies", "a root", new Vector2(0.9f, 2.6f), ArtGenerator.S("Sprites/Bosses/rootspike_0"), null, 9,
+                (e, go, sr) => { e.flipWithFacing = false; e.frames = new[] { ArtGenerator.S("Sprites/Bosses/rootspike_0"), ArtGenerator.S("Sprites/Bosses/rootspike_1") }; }));
+            Reg("silverback", Make<Silverback>("Silverback", "Enemies", "The Silverback", new Vector2(2.4f, 2.5f), ArtGenerator.S("Sprites/Bosses/silverback_0"), null, 15,
+                (e, go, sr) =>
+                {
+                    e.maxHealth = 28; e.contactDamage = 2; e.goldDrop = 0; e.heartDropChance = 0f; e.rewardId = "heartvessel"; e.stompable = true;
+                    var fr = new Sprite[8];
+                    for (int i = 0; i < fr.Length; i++) fr[i] = ArtGenerator.S("Sprites/Bosses/silverback_" + i);
+                    e.frames = fr;
+                    e.animCounter = null; e.counterFx = anims["cfx_buck"]; e.counterMotion = Boss.CounterMotion.Buck; e.counterFxScale = 1.5f;
+                    e.bloodColor = new Color(0.65f, 0.15f, 0.15f);
+                }));
+            Reg("thornwarden", Make<Thornwarden>("Thornwarden", "Enemies", "The Thornwarden", new Vector2(2.6f, 3.4f), ArtGenerator.S("Sprites/Bosses/thornwarden_0"), null, 15,
+                (e, go, sr) =>
+                {
+                    e.maxHealth = 36; e.contactDamage = 2; e.goldDrop = 0; e.heartDropChance = 0f; e.rewardId = "heartvessel"; e.stompable = true;
+                    var fr = new Sprite[5];
+                    for (int i = 0; i < fr.Length; i++) fr[i] = ArtGenerator.S("Sprites/Bosses/thornwarden_" + i);
+                    e.frames = fr;
+                    e.animCounter = null; e.counterFx = anims["cfx_buck"]; e.counterMotion = Boss.CounterMotion.Buck; e.counterFxScale = 1.6f;
+                    e.bloodColor = new Color(0.45f, 0.7f, 0.3f);
                 }));
             // the Geode's second boss: the Cantor and the amethyst it throws (the crystals it grows are the geode's own)
             Reg("cantorgem", Make<BossShot>("CantorGem", "Enemies", "amethyst", new Vector2(0.45f, 0.45f), ArtGenerator.S("Sprites/Bosses/cantorgem"), null, 32,
@@ -2538,6 +2654,7 @@ namespace Gloomdelve.EditorTools
                 case "Sandsunk Tombs": return ("Sandsunk", new Color(0.95f, 0.8f, 0.55f), "Sandsunk");
                 case "Shardlight Geode": return ("Geode", new Color(0.55f, 0.85f, 1f), "Geode");
                 case "Drowned Grotto": return ("Grotto", new Color(0.4f, 0.9f, 0.85f), "Grotto");
+                case "Briarwood Canopy": return ("Briarwood", new Color(0.6f, 0.9f, 0.4f), "Briarwood");
                 default: return (n, new Color(0.85f, 0.85f, 0.85f), null);
             }
         }
@@ -2996,6 +3113,30 @@ namespace Gloomdelve.EditorTools
             cave.layers = new[] { CaveSr("Far", "Sky/cave_0", -19, 0.22f), CaveSr("Near", "Sky/cave_1", -18, 0.3f) };
             cave.parallax = new[] { 0.55f, 0.78f };
 
+            // open-air forest far off in the mist, over the camera's sky colour (enabled by GameDirector in open-air areas)
+            var forestGo = new GameObject("ForestBackdrop");
+            forestGo.transform.SetParent(cam.transform, false);
+            var forest = forestGo.AddComponent<ForestBackdrop>();
+            forest.cam = cam;
+            ForestBackdrop.Layer ForestLayer(string name, string sprite, int order, ForestBackdrop.Kind kind, float parallax)
+            {
+                var go = new GameObject(name);
+                go.transform.SetParent(forestGo.transform, false);
+                var r = go.AddComponent<SpriteRenderer>();
+                r.sprite = ArtGenerator.S(sprite); r.sharedMaterial = unlitMat; r.sortingOrder = order;
+                return new ForestBackdrop.Layer { renderer = r, kind = kind, parallax = parallax };
+            }
+            forest.layers = new[]
+            {
+                ForestLayer("FarTrunks", "Sky/forest_far", -40, ForestBackdrop.Kind.Trunks, 0.12f),
+                ForestLayer("MidTrunks", "Sky/forest_mid", -39, ForestBackdrop.Kind.Trunks, 0.25f),
+                ForestLayer("Shafts", "Sky/forest_shafts", -38, ForestBackdrop.Kind.Shafts, 0.05f),
+                ForestLayer("NearTrunks", "Sky/forest_near", -37, ForestBackdrop.Kind.Trunks, 0.42f),
+                ForestLayer("Undergrowth", "Sky/forest_under", -36, ForestBackdrop.Kind.Undergrowth, 0.5f),
+                ForestLayer("Canopy", "Sky/forest_canopy", -35, ForestBackdrop.Kind.Canopy, 0.5f),
+            };
+            forestGo.SetActive(false);
+
             // post-processing + lighting + atmosphere
             var postGo = new GameObject("PostFX");
             var vol = postGo.AddComponent<Volume>();
@@ -3053,6 +3194,7 @@ namespace Gloomdelve.EditorTools
             dir.config = cfg; dir.world = world; dir.cameraFollow = follow; dir.cam = cam; dir.input = reader;
             dir.sky = sky;
             dir.caveBackdrop = cave;
+            dir.forestBackdrop = forest;
             // Glim, the tutorial's snow spirit (TutorialSpirit)
             dir.spiritFrames = new Sprite[6];
             for (int i = 0; i < 6; i++) dir.spiritFrames[i] = ArtGenerator.S("Sprites/Props/spirit_" + i);

@@ -27,18 +27,20 @@ namespace Gloomdelve
     /// </summary>
     public static class LevelValidator
     {
-        enum K : byte { Walk, WalkRelease, Jump, CrawlHang, Drop, ClimbUp, ClimbDown, ClimbJump, HangUp, HangJump, HangDrop, WalkGlide }
+        enum K : byte { Walk, WalkRelease, Jump, CrawlHang, Drop, ClimbUp, ClimbDown, ClimbJump, HangUp, HangJump, HangDrop, WalkGlide, VineJump }
 
         struct Pattern
         {
             public K kind; public int dir; public int hold; public int runUp; public int delay; public bool walk;
-            public Pattern(K k, int dir = 0, int hold = 0, int runUp = 0, int delay = 0, bool walk = false)
-            { kind = k; this.dir = dir; this.hold = hold; this.runUp = runUp; this.delay = delay; this.walk = walk; }
+            /// <summary>VineJump: which way the swing is pushed, and so which way it lets go.</summary>
+            public int dir2;
+            public Pattern(K k, int dir = 0, int hold = 0, int runUp = 0, int delay = 0, bool walk = false, int dir2 = 0)
+            { kind = k; this.dir = dir; this.hold = hold; this.runUp = runUp; this.delay = delay; this.walk = walk; this.dir2 = dir2; }
         }
 
         struct Node { public MotorState state; public int parent; public int pattern; }
 
-        static readonly Pattern[] groundPatterns, climbPatterns, hangPatterns, glidePatterns, swimPatterns;
+        static readonly Pattern[] groundPatterns, climbPatterns, hangPatterns, glidePatterns, swimPatterns, vinePatterns;
         const int MaxFrames = 260;
 
         static LevelValidator()
@@ -94,6 +96,20 @@ namespace Gloomdelve
             }
             swimPatterns = sw.ToArray();
 
+            // Extra patterns only tried where vines hang (Briarwood Canopy): a jump with up held catches a vine on the
+            // way; the swing is pushed one way for a while, then let go with a jump - up held on, so the next vine
+            // along is caught too, and swung on the same.
+            var vn = new List<Pattern>();
+            foreach (int d in new[] { -1, 0, 1 })
+                foreach (int run in new[] { 0, 10 })
+                {
+                    if (d == 0 && run > 0) continue;
+                    foreach (int d2 in new[] { -1, 1 })
+                        foreach (int pump in new[] { 8, 25, 45, 70 })
+                            vn.Add(new Pattern(K.VineJump, d, 30, run, pump, false, d2));
+                }
+            vinePatterns = vn.ToArray();
+
             climbPatterns = new[]
             {
                 new Pattern(K.ClimbUp), new Pattern(K.ClimbDown),
@@ -121,6 +137,8 @@ namespace Gloomdelve
             public bool glide;
             /// <summary>Ground grip of the level (LevelData.grip): the proof and the bot slide exactly like the player.</summary>
             public float grip;
+            /// <summary>The vines are not used (proving a vine gate cannot be crossed without them).</summary>
+            public bool noVines;
         }
 
         public static Options DefaultOptions(PlayerConfig cfg) => new Options
@@ -167,6 +185,7 @@ namespace Gloomdelve
             baseOptions.grip = d.grip;
             var noGear = baseOptions;
             noGear.glide = false;
+            noGear.noVines = d.gateGear == "vine";
             var o = WithGear(d, baseOptions);
             var grid = GearGrid(d, o);
             var start = MotorState.At(new Vector2(d.entrance.x + 0.5f, d.entrance.y));
@@ -315,8 +334,9 @@ namespace Gloomdelve
                 var pats = s.mode == MotorMode.Climb ? climbPatterns : s.mode == MotorMode.Hang ? hangPatterns : groundPatterns;
                 int baseIdx = s.mode == MotorMode.Climb ? 1000 : s.mode == MotorMode.Hang ? 2000 : 0;
                 // (in the water the long swims are tried as well; with the glider, the glides)
-                var extras = s.mode == MotorMode.Normal && s.swimming ? swimPatterns : o.glide && s.mode == MotorMode.Normal ? glidePatterns : null;
-                int extraBase = extras == swimPatterns ? 4000 : 3000;
+                var extras = s.mode == MotorMode.Normal && s.swimming ? swimPatterns : o.glide && s.mode == MotorMode.Normal ? glidePatterns
+                    : !o.noVines && g.VineCount > 0 && s.mode == MotorMode.Normal ? vinePatterns : null;
+                int extraBase = extras == swimPatterns ? 4000 : extras == vinePatterns ? 5000 : 3000;
                 int total = pats.Length + (extras != null ? extras.Length : 0);
                 for (int pi = 0; pi < total; pi++)
                 {
@@ -342,6 +362,7 @@ namespace Gloomdelve
 
         static Pattern GetPattern(int id)
         {
+            if (id >= 5000) return vinePatterns[id - 5000];
             if (id >= 4000) return swimPatterns[id - 4000];
             if (id >= 3000) return glidePatterns[id - 3000];
             if (id >= 2000) return hangPatterns[id - 2000];
@@ -410,7 +431,8 @@ namespace Gloomdelve
             MotorMode startMode = s.mode;
             bool released = false, airborneSeen = false, climbing = s.mode == MotorMode.Climb;
             int jumpFrame = p.runUp;
-            var neutral = new MotorInput { speedMult = o.speedMult, jumpMult = o.jumpMult, glide = o.glide, grip = o.grip };
+            var neutral = new MotorInput { speedMult = o.speedMult, jumpMult = o.jumpMult, glide = o.glide, grip = o.grip, noVines = o.noVines };
+            int swingFrames = 0, catches = 0, letGoAt = -1;
 
             for (int f = 0; f < MaxFrames; f++)
             {
@@ -443,6 +465,36 @@ namespace Gloomdelve
                                 i.walk = p.walk;
                             }
                             if (f > jumpFrame + 200) released = true;
+                            break;
+                        case K.VineJump:
+                            // 1. the jump, up held, until a vine is caught (landing first: no vine there - nothing new)
+                            if (s.mode == MotorMode.Swing)
+                            {
+                                if (swingFrames == 0) catches++;
+                                if (catches > 3) return false;
+                                swingFrames++;
+                                // 2. swung one way so long, then let go with a jump
+                                i.x = p.dir2;
+                                if (swingFrames > p.delay) { i.jumpPressed = true; i.jumpHeld = true; letGoAt = f; swingFrames = 0; }
+                                break;
+                            }
+                            if (catches == 0)
+                            {
+                                if (f > jumpFrame && !s.grounded) airborneSeen = true;
+                                if (airborneSeen && s.grounded) return false;
+                                if (f < jumpFrame) i.x = p.dir;
+                                else
+                                {
+                                    if (f == jumpFrame) i.jumpPressed = true;
+                                    i.jumpHeld = f < jumpFrame + p.hold;
+                                    i.x = p.dir; i.up = true;
+                                }
+                                if (f > jumpFrame + 120) return false;
+                                break;
+                            }
+                            // 3. in the air after letting go: on the same way, up held (the next vine), until down
+                            if (s.grounded) { released = true; break; }
+                            i.x = p.dir2; i.up = true; i.jumpHeld = f < letGoAt + 12;
                             break;
                         case K.WalkGlide:
                             // walk off a ledge with JUMP held (no press): glide down

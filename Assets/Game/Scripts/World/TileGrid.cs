@@ -39,6 +39,8 @@ namespace Gloomdelve
             var g = new TileGrid(Width, Height);
             Array.Copy(tiles, g.tiles, tiles.Length);
             Array.Copy(ropes, g.ropes, ropes.Length);
+            g.vines.AddRange(vines);
+            if (vineAt != null) g.vineAt = (byte[])vineAt.Clone();
             if (basin != null)
             {
                 g.basin = (byte[])basin.Clone();
@@ -46,6 +48,44 @@ namespace Gloomdelve
             }
             return g;
         }
+
+        // ------------------------------------------------------------------ vines (Briarwood Canopy)
+        // A vine hangs straight down from a solid cell above it, so long. Hanging still, it fills the cells under its
+        // root; the motor catches it there (PlayerMotor: swinging), so the route check swings on it exactly as the
+        // player does. The vine itself is drawn by Vine (an entity) - the grid only knows where it hangs.
+
+        /// <summary>One vine: where its root is (the bottom of the cell it hangs from) and how long it hangs.</summary>
+        public struct VineDef
+        {
+            public UnityEngine.Vector2 root;
+            public float length;
+        }
+
+        readonly System.Collections.Generic.List<VineDef> vines = new System.Collections.Generic.List<VineDef>();
+        byte[] vineAt;
+        public int VineCount => vines.Count;
+        public VineDef GetVine(int i) => vines[i];
+
+        /// <summary>A vine from the bottom of cell (x, top) down so many cells (whole cells: the part the motor catches).</summary>
+        public int AddVine(int x, int top, int cells)
+        {
+            if (vines.Count >= 250 || !InBounds(x, top)) return -1;
+            if (vineAt == null) vineAt = new byte[Width * Height];
+            vines.Add(new VineDef { root = new UnityEngine.Vector2(x + 0.5f, top + 1f), length = cells });
+            for (int y = top; y > top - cells && y >= 0; y--) vineAt[y * Width + x] = (byte)vines.Count;
+            return vines.Count - 1;
+        }
+
+        /// <summary>A vine is gone (its root blown away): nothing catches it any more.</summary>
+        public void CutVine(int i)
+        {
+            if (vineAt == null || i < 0 || i >= vines.Count) return;
+            for (int k = 0; k < vineAt.Length; k++) if (vineAt[k] == i + 1) vineAt[k] = 0;
+            var v = vines[i]; v.length = 0f; vines[i] = v;
+        }
+
+        /// <summary>The vine hanging (still) through this cell, or -1.</summary>
+        public int VineAt(int x, int y) => vineAt != null && InBounds(x, y) ? vineAt[y * Width + x] - 1 : -1;
 
         // ------------------------------------------------------------------ water (Drowned Grotto)
         // A pool is a basin of cells water can stand in (from its floor up to the highest the tide brings it) and the

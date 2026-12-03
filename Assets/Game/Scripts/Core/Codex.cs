@@ -264,6 +264,23 @@ namespace Gloomdelve
                 "get out from under it (a jump will not do) - and strike the arm while it lies there, for that is the Kraken too. When it draws an arm back low, it lashes it out along the floor: jump that. " +
                 "Its ink hangs in the air and slows whoever wades through it.");
 
+            Place("Briarwood Canopy",
+                "A forest grown over the caves, so thick its crowns are a floor of their own. Here the way goes up, not down: you start at the roots and climb to the light.\n\n" +
+                "Vines hang from the branches. Jump at one holding up and you catch it; hold left or right to swing, up or down to climb, and jump to let go and fly off the swing. " +
+                "Where the way crosses a pit of thorns, a vine is the only way over. Vine Grip from Tam makes your swing stronger; Briar Gloves blunt every thorn.");
+            Info("Vine", "vine", "Not a trap: a way across. Jump at it holding up to catch it, swing with left and right, climb with up and down, jump to let go. Blow away the rock it hangs from and it falls.");
+            Info("Bramble", "bramble", "Trap. A knot of thorns on the floor that scratches whoever walks into it (1). A stroke of the blade, anything thrown or a bomb cuts it down - but it grows back a few seconds later.");
+            Info("Snapjaw", "snapjaw", "Trap. A great flower open on the floor. Step on it and it trembles, then snaps shut on whatever stands there (2). Jump clear while it trembles, or strike it first and it bites at nothing. A bomb tears it out.");
+            One("Monkey", "monkey", "It keeps its distance and lobs nuts at you (1). Come close and it runs. One stroke.");
+            One("Briar Shrike", "shrike", "A grey bird with a black mask and a hooked beak. It flits about until it sees you, then lines up beside you, hovers a moment and darts straight at you. Only the dart hurts. One stroke.");
+            One("Leaflurk", "leaflurk", "A chameleon the colour of the leaves: you can hardly see it until it sees you. Its tongue lashes out a long way at the height of your chest - duck it, or jump it. Two strokes.");
+            One("The Silverback", "silverback",
+                "An old gorilla as big as a cart, its back gone silver. When it crouches and roars it leaps high and hangs overhead - leaves fall where it will come down: run off the mark. It sits panting after the landing: strike it then. " +
+                "It hurls big fruit at you and to either side (step into a gap), charges low along the floor until it hits a wall (jump it; it stands dizzy after) and pounds its chest to call the monkeys down. Wounded, it leaps twice.");
+            One("The Thornwarden", "thornwarden",
+                "An old tree-keeper on a tangle of roots, met by those who reach the canopy late in a climb. When it raises its arms the floor cracks under you and to either side: step off the cracks before the roots burst up. " +
+                "Its arms stay in the ground after - the time to strike. It lobs snapjaw seeds, shakes pods out of the ceiling (the dust shows where) and stamps a wave along the floor: jump it.");
+
             Place("The Sunken Vault",
                 "The last hall, under all the others: bare stone, no traps, nothing alive but its keeper. The Sunstone is here - in his chest.");
             One("Eclipse King", "eclipseking",
@@ -292,7 +309,7 @@ namespace Gloomdelve
             { "Arrow Trap", "Tiles/Mossroot/trapblock+Sprites/Traps/arrowtrap_armed" }, { "Stalactite", "Sprites/Traps/stalactite" }, { "Rotten Platform", "Sprites/Traps/crumble" },
             { "Rock Dropper", "Sprites/Traps/dropper" }, { "Flame Vent", "Tiles/Emberdeep/ventblock" }, { "Crusher", "Sprites/Traps/crusher" },
             { "Saw", "Sprites/Traps/saw" }, { "Spear Plate", "Sprites/Traps/spear_2" }, { "Resonant Crystal", "Sprites/Traps/crystal_0" }, { "Light Lens", "Sprites/Traps/lens" },
-            { "Whirlpool", "Sprites/Traps/whirlpool_0" },
+            { "Whirlpool", "Sprites/Traps/whirlpool_0" }, { "Vine", "Sprites/Traps/vine" }, { "Bramble", "Sprites/Traps/bramble_0" }, { "Snapjaw", "Sprites/Traps/snapjaw_0" },
         };
 
         /// <summary>Which tiles each place is built of (the name of its tile set).</summary>
@@ -300,7 +317,7 @@ namespace Gloomdelve
         {
             { "The Mountain", "Sunfall" }, { "Mossroot Caverns", "Mossroot" }, { "Emberdeep Mines", "Emberdeep" }, { "Sunfall Cliffs", "Sunfall" },
             { "Frostdeep Hollows", "Frost" }, { "Sporegloom", "Sporegloom" }, { "Gearworks", "Gearworks" }, { "Sandsunk Tombs", "Sandsunk" },
-            { "Shardlight Geode", "Geode" }, { "Drowned Grotto", "Grotto" }, { "The Sunken Vault", "Vault" },
+            { "Shardlight Geode", "Geode" }, { "Drowned Grotto", "Grotto" }, { "Briarwood Canopy", "Briarwood" }, { "The Sunken Vault", "Vault" },
         };
     }
 }

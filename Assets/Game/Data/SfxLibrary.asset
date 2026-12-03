@@ -461,6 +461,90 @@ MonoBehaviour:
     pitchJitter: 0.06
     minInterval: 0.03
     hearRange: 0
+  - id: bramble_cut
+    clips:
+    - {fileID: 8300000, guid: c8bbea4d301edff488c173ad066c1fb3, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: bramble_grow
+    clips:
+    - {fileID: 8300000, guid: 70bc7372dbafacc418250b42fead0d21, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: snapjaw_tremble
+    clips:
+    - {fileID: 8300000, guid: 25c94e11cab4bfc4c98c489dc159306e, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: snapjaw_snap
+    clips:
+    - {fileID: 8300000, guid: be5f5df2168eeed46bb62687272a6f31, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: snapjaw_open
+    clips:
+    - {fileID: 8300000, guid: 2b0793ed391bad84aaf6049e08421598, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: shrike_call
+    clips:
+    - {fileID: 8300000, guid: b035b2f32e3454046ab07b2a51ebe38d, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: shrike_dart
+    clips:
+    - {fileID: 8300000, guid: 6a1c4b7651cef574a991e9c4455345b0, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: leaflurk_hiss
+    clips:
+    - {fileID: 8300000, guid: 67aa1c0ebc41fab4c99bd2534e2c2a8b, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: silverback_roar
+    clips:
+    - {fileID: 8300000, guid: 81282918aa9da7b4186f359aed9f3166, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: silverback_slam
+    clips:
+    - {fileID: 8300000, guid: 611af0d5e86894e4a8f3c33403fc05f7, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: silverback_pound
+    clips:
+    - {fileID: 8300000, guid: 2f69cb337a4e9cf4891ed1c71c990bfd, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: root_burst
+    clips:
+    - {fileID: 8300000, guid: c537afa3a414ac94e9f6166866dbbcde, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
   - id: dash
     clips:
     - {fileID: 8300000, guid: 1f1714e3a2ca3bc43baaa74000d00f01, type: 3}
@@ -1404,6 +1488,9 @@ MonoBehaviour:
     volume: 0.55
   - id: grotto
     clip: {fileID: 8300000, guid: 8b45cafb3e9cc5f4a990fc8d69dd307f, type: 3}
+    volume: 0.55
+  - id: briarwood
+    clip: {fileID: 8300000, guid: 391acaab4b3d6a743be51df26f966587, type: 3}
     volume: 0.55
   - id: vault
     clip: {fileID: 8300000, guid: 0dd3f3fa89d4f81499debf42bd30adc5, type: 3}

@@ -71,12 +71,29 @@ namespace Gloomdelve
             if (stage.kind == LevelKind.Final)
                 d.validation = LevelValidator.Validate(d, LevelValidator.DefaultOptions(cfg.player));
             if (stage == cfg.village) return d;       // the village sets out its own wares (VillagerHome)
+            if (stage.kind == LevelKind.Boss && stage.area != null && stage.area.openAir) OpenHall(d.grid);
             if (stage.kind == LevelKind.Boss || stage.kind == LevelKind.Rest)
             {
                 if (stage.area != null) d.grip = stage.area.groundGrip;   // an ice boss is fought on ice
                 StockShop(d, cfg, seed);
             }
             return d;
+        }
+
+        /// <summary>
+        /// An open-air area's boss hall (Briarwood Canopy) is fought under the sky like its levels: the bedrock
+        /// frame above the floor - the roof and the two side walls - goes; the floor stays. (Out of bounds still
+        /// blocks, so nobody leaves the hall.)
+        /// </summary>
+        public static void OpenHall(TileGrid g)
+        {
+            int floor = 0;
+            for (int y = 0; y < g.Height; y++)
+                for (int x = 1; x < g.Width - 1; x++)
+                    if (g.IsSolid(x, y) && !g.IsSolid(x, y + 1)) floor = Mathf.Max(floor, y);
+            for (int y = floor + 1; y < g.Height; y++)
+                for (int x = 0; x < g.Width; x++)
+                    if ((y == g.Height - 1 || x == 0 || x == g.Width - 1) && g.Get(x, y) == TileType.Bedrock) g.SetRaw(x, y, TileType.Empty);
         }
 
         /// <summary>Hand-made shop (M markers): supplies first, then random equipment; the shopkeeper guards the row.</summary>

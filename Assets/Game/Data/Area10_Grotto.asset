@@ -20,6 +20,7 @@ MonoBehaviour:
   roomsX: 11
   roomsY: 5
   outdoor: 0
+  openAir: 0
   skyRows: 7
   treeChance: 0.25
   pathUp: 0.8
@@ -89,6 +90,9 @@ MonoBehaviour:
   piranhaChance: 0.55
   jellyChance: 0.6
   whirlpoolChance: 0.35
+  vineChance: 0
+  brambleChance: 0
+  snapjawChance: 0
   perLevelDensityBonus: 0.15
   requiredGear: 
   gatesByLevel: 000000000000000000000000

@@ -121,3 +121,4 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 25ec355ec15ef784faae92c243a85f21, type: 2}
   decorChance: 0.18
   outdoor: 0
+  openAir: 0

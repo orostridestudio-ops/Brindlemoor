@@ -76,6 +76,8 @@ namespace Gloomdelve
             ("The Cantor", "boss_cantor", "cantor", "Silenced"),
             ("Deepjaw", "boss_deepjaw", "deepjaw", "Off the Hook"),
             ("The Kraken", "boss_kraken", "kraken", "Calamari"),
+            ("The Silverback", "boss_silverback", "silverback", "Top Banana"),
+            ("The Thornwarden", "boss_thornwarden", "thornwarden", "Pruned"),
             ("Eclipse King", "boss_eclipse_king", "eclipseking", "Totality"),
         };
 

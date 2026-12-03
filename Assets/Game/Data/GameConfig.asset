@@ -312,6 +312,36 @@ MonoBehaviour:
     levelNumber: 4
     handcrafted: {fileID: 4900000, guid: 96382034de739494ea817624645fe8c9, type: 3}
     lateBoss: 1
+  - displayName: 10-1
+    kind: 0
+    area: {fileID: 11400000, guid: 8f02233513e2d2348a63afbfdc419ec6, type: 2}
+    levelNumber: 1
+    handcrafted: {fileID: 0}
+    lateBoss: 0
+  - displayName: 10-2
+    kind: 0
+    area: {fileID: 11400000, guid: 8f02233513e2d2348a63afbfdc419ec6, type: 2}
+    levelNumber: 2
+    handcrafted: {fileID: 0}
+    lateBoss: 0
+  - displayName: 10-3
+    kind: 0
+    area: {fileID: 11400000, guid: 8f02233513e2d2348a63afbfdc419ec6, type: 2}
+    levelNumber: 3
+    handcrafted: {fileID: 0}
+    lateBoss: 0
+  - displayName: 10-4
+    kind: 3
+    area: {fileID: 11400000, guid: 8f02233513e2d2348a63afbfdc419ec6, type: 2}
+    levelNumber: 4
+    handcrafted: {fileID: 4900000, guid: 295b89a1d02ffa147b297793cfd04598, type: 3}
+    lateBoss: 0
+  - displayName: 
+    kind: 3
+    area: {fileID: 11400000, guid: 8f02233513e2d2348a63afbfdc419ec6, type: 2}
+    levelNumber: 4
+    handcrafted: {fileID: 4900000, guid: 256d531a8a9f34247b7cd56563e2ca20, type: 3}
+    lateBoss: 1
   areasPerRun: 4
   firstAreaFixed: 0
   tutorial:

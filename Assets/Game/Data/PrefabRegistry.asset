@@ -140,6 +140,36 @@ MonoBehaviour:
     prefab: {fileID: 4562300481244655734, guid: 744b689be09b92b438c886e2e6937fde, type: 3}
   - id: kraken
     prefab: {fileID: 1895557517471506731, guid: 4d3852d416348624cb7389539b54753e, type: 3}
+  - id: vine
+    prefab: {fileID: 785835602803383251, guid: 2d281638507c0254dab6b4b97987dda6, type: 3}
+  - id: bramble
+    prefab: {fileID: 8977852175134893964, guid: 5c359d6533022fd428ec1d4309a4f3f5, type: 3}
+  - id: sownbramble
+    prefab: {fileID: 3891613441264972115, guid: b31bcd0d57b440c46b238d0c6ab0a49c, type: 3}
+  - id: snapjaw
+    prefab: {fileID: 7497800438189061338, guid: 767ca3e55cd33ae4991db82153ce20b5, type: 3}
+  - id: sownsnapjaw
+    prefab: {fileID: 7114555161027055420, guid: 001f6981df80ec8479ebf8543fd3ddee, type: 3}
+  - id: monkey
+    prefab: {fileID: 7921552159096563673, guid: 1bed88a8bf51b8a43937c6ad69a3e352, type: 3}
+  - id: nut
+    prefab: {fileID: 8316727958149954562, guid: 8c4586ae09d83764fa4f13565d6e057e, type: 3}
+  - id: shrike
+    prefab: {fileID: 2367601509917251678, guid: 97e080d0991897040a3c650194216345, type: 3}
+  - id: leaflurk
+    prefab: {fileID: 6293654320588361792, guid: 0739399328d4f0b48b35f1769fb00af3, type: 3}
+  - id: bigfruit
+    prefab: {fileID: 5827264908713836091, guid: cf136146154ef9a4fad149843c95cc5d, type: 3}
+  - id: snapseed
+    prefab: {fileID: 8647434191557511188, guid: d81f8f00f3b7be3428a69886d1d381a4, type: 3}
+  - id: seedpod
+    prefab: {fileID: 3843867518072106536, guid: 4228310487ac2e1478e11f4a69511a2d, type: 3}
+  - id: rootspike
+    prefab: {fileID: 3088673727972619141, guid: 76078aa3ddded944493cbc4eecba9110, type: 3}
+  - id: silverback
+    prefab: {fileID: 1026764461041879479, guid: 578da10d34932b6449db8dbb49061a58, type: 3}
+  - id: thornwarden
+    prefab: {fileID: 2724360994799136726, guid: 14744060e86822b4a8a590f2255bf2f2, type: 3}
   - id: cantorgem
     prefab: {fileID: 2606241969424617879, guid: 6d30deb9f0cc13444afca8578181c3fe, type: 3}
   - id: cantor

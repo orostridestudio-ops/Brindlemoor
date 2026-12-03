@@ -246,6 +246,7 @@ namespace Gloomdelve
                 climbMult = Run != null ? 1f + Run.stats.climbBonus : 1f,          // (the Climbing Gloves)
                 grip = Mathf.Max(World.Level != null ? World.Level.grip : 1f, Run != null ? Run.stats.iceGrip : 0f),
                 swimMult = Run != null ? 1f + Run.stats.swimBonus : 1f,          // (the Flippers)
+                vineReach = Run != null ? Run.stats.vineReach : 0f,               // (the Vine Grip)
             };
             EquippedGear?.ModifyMotor(this, ref mi);
             if (choiceOf != null && motor.mode == MotorMode.Normal && motor.grounded) { mi.up = false; mi.down = false; }      // (they move the chosen row: Interactions)
@@ -1126,6 +1127,7 @@ namespace Gloomdelve
             else if (motor.mode == MotorMode.Hang) a = animHang;
             else if (motor.mode == MotorMode.PullUp) a = animClimb;
             else if (motor.mode == MotorMode.Climb) { a = animClimb; anim.speed = Mathf.Abs(vel.y) > 0.01f ? 1f : 0f; }
+            else if (motor.mode == MotorMode.Swing) { a = animClimb; anim.speed = 0f; }           // on a vine (Briarwood Canopy)
             else if (whipTimer >= 0f) a = animWhip;
             else if (throwAnimTimer > 0f) a = animThrow;
             else if (!grounded) a = vel.y > 0f ? animJump : animFall;

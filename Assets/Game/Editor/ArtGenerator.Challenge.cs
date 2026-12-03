@@ -271,6 +271,91 @@ namespace Gloomdelve.EditorTools
                 });
                 Save(p, "UI/challenge_grotto", PCenter);
             }
+            // Briarwood Canopy: an old forest in the mist - mossy trunks at the ends, sprays of pointed leaves hanging
+            // from the top edge, a long vine, ferns and a bramble at the foot
+            {
+                var p = BannerBase(C(70, 116, 104), C(30, 58, 50), C(150, 214, 112), 11);
+                Color32 lb = C(76, 132, 84), ll = C(120, 174, 102), ld = C(48, 96, 68);
+                void Leaf(float x0, float y0, float ang, float len, float wid)
+                {
+                    float ca = Mathf.Cos(ang), sa = Mathf.Sin(ang);
+                    int r = (int)len + 2;
+                    for (int y = (int)y0 - r; y <= y0 + r; y++)
+                        for (int x = (int)x0 - r; x <= x0 + r; x++)
+                        {
+                            float dx = x + 0.5f - x0, dy = y + 0.5f - y0, u = dx * ca + dy * sa, v = -dx * sa + dy * ca;
+                            if (u < 0f || u > len || y < 2 || y > BH - 3 || x < 2 || x > BW - 3) continue;
+                            float half = wid * Mathf.Sin(Mathf.PI * Mathf.Pow(u / len, 0.8f));
+                            if (Mathf.Abs(v) > half) continue;
+                            float up = v * ca;
+                            Color32 col = up > 0.25f ? ll : lb;
+                            if (Mathf.Abs(v) > half - 0.9f && up <= 0.25f) col = ld;
+                            p.Set(x, y, col);
+                        }
+                }
+                void Trunk(int x0, int w)
+                {
+                    for (int y = 2; y < BH - 2; y++)
+                        for (int k = 0; k < w; k++)
+                        {
+                            int x = x0 + k;
+                            if (x < 2 || x > BW - 3) continue;
+                            float u = (k + 0.5f) / w;
+                            Color32 col = u < 0.25f ? C(104, 132, 110) : u > 0.7f ? C(50, 72, 64) : C(74, 100, 86);
+                            if (k == w / 2 && (y / 3) % 2 == 0) col = C(44, 64, 58);                       // a furrow
+                            if (u < 0.5f && N(k, y / 2, 31) > 0.55f) col = C(86, 140, 84);                 // moss
+                            p.Set(x, y, col);
+                        }
+                }
+                BothEnds((X, right) =>
+                {
+                    // trunks
+                    if (right) { Trunk(X(12) - 8, 9); Trunk(X(64) - 5, 6); }
+                    else { Trunk(X(5), 8); Trunk(X(46), 4); }
+                    // leaf sprays from the top edge
+                    foreach (var (sx, len) in new[] { (4, 7), (18, 10), (30, 6), (42, 9), (56, 7), (72, 11), (90, 6), (104, 8) })
+                    {
+                        if (!right && sx > 44) continue;
+                        float x = X(sx), y = BH - 3, ang = -Mathf.PI / 2f + (right ? 0.25f : -0.25f);
+                        for (int k = 0; k <= len; k++)
+                        {
+                            p.Set((int)x, (int)y, C(52, 72, 56));
+                            if (k > 1 && k % 3 == 0) Leaf(x, y, ang + ((k / 3) % 2 == 0 ? 1f : -1f), 5f, 1.8f);
+                            x += Mathf.Cos(ang); y += Mathf.Sin(ang);
+                            ang += (-Mathf.PI / 2f - ang) * 0.1f;
+                        }
+                        Leaf(x, y, ang, 6f, 2f);
+                    }
+                    // a long vine
+                    {
+                        int vx = X(right ? 36 : 26);
+                        for (int i = 0; i < 20; i++) { int x = vx + ((i / 4) % 2); p.Set(x, BH - 3 - i, C(56, 96, 60)); if (i % 5 == 3) Leaf(x, BH - 3 - i, -Mathf.PI / 2f + ((i / 5) % 2 == 0 ? 0.9f : -0.9f), 4f, 1.4f); }
+                    }
+                    // ferns at the foot
+                    foreach (var fx in new[] { 14, 34, 60, 84 })
+                    {
+                        if (!right && fx > 36) continue;
+                        int bx = X(fx);
+                        foreach (var (ex, ey) in new[] { (-6, 5), (-3, 8), (3, 8), (6, 5) })
+                        {
+                            p.Line(bx, 2, bx + ex, 2 + ey, C(70, 128, 74));
+                            p.Set(bx + ex, 2 + ey, C(120, 176, 98));
+                            p.Set(bx + ex / 2, 2 + ey / 2 + 1, C(100, 160, 90));
+                        }
+                    }
+                    // a bramble with white thorns
+                    {
+                        int bx = X(right ? 46 : 20);
+                        for (int i = 0; i < 9; i++)
+                        {
+                            int x = bx + Mathf.RoundToInt(Mathf.Sin(i * 0.8f) * 2f), y = 2 + i;
+                            p.Set(x, y, C(96, 64, 44)); p.Set(x + 1, y, C(74, 48, 34));
+                            if (i % 3 == 1) p.Set(x + (i % 2 == 0 ? 2 : -1), y, C(236, 230, 204));
+                        }
+                    }
+                });
+                Save(p, "UI/challenge_briarwood", PCenter);
+            }
             // The Sunken Vault: black stone and gold - a trim of gold, and the Sunstone's light rising at the end
             {
                 var p = BannerBase(C(44, 36, 30), C(20, 16, 14), C(255, 210, 110), 10);

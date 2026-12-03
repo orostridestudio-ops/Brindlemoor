@@ -55,6 +55,7 @@ namespace Gloomdelve
             E('K', "Chủ tiệm", "Chủ tiệm (phòng tag shop).", "Special", new Color(0.95f, 0.55f, 0.75f)),
             E('S', "Món hàng", "Chỗ bày hàng (phòng tag shop).", "Special", new Color(0.95f, 0.75f, 0.85f)),
             E('R', "Chỗ ném dây", "Chỗ đứng ném dây lên vách (chướng ngại dây).", "Special", new Color(0.8f, 0.65f, 0.45f)),
+            E('J', "Dây leo", "Một sợi dây leo treo từ ô này (Briarwood Canopy; chướng ngại dây leo gate_vine). Ô ngay phía trên phải là đất / đá - đá cứng (X) với chướng ngại, kẻo bom làm rơi dây.", "Special", new Color(0.4f, 0.7f, 0.25f)),
             E('!', "Biển gợi ý", "Biển gợi ý trang bị của chướng ngại. Cần sàn bên dưới.", "Special", new Color(0.9f, 0.9f, 0.6f)),
         };
 
@@ -182,6 +183,7 @@ namespace Gloomdelve
             if (t.HasTag("gate_rope") && Count('R') == 0) Warn("Phòng gate_rope nên có 'R' (chỗ đứng ném dây) để validator biết móc dây ở đâu.");
             if (t.HasTag("gate_bomb") && Count('%') == 0) Warn("Phòng gate_bomb nên có đá vụn '%'.");
             if (t.HasTag("gate_glider") && Count('~') == 0) Warn("Phòng gate_glider nên có vực gai '~'.");
+            if (t.HasTag("gate_vine") && (Count('~') == 0 || Count('J') == 0)) Warn("Phòng gate_vine nên có vực gai '~' và dây leo 'J' phía trên.");
             foreach (var tag in t.tags)
                 if (tag.StartsWith("gate_") && !t.types.Contains(1)) Warn($"Phòng {tag} chỉ được đặt vào phòng loại 1 (trái-phải).");
 

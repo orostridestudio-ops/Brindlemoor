@@ -291,6 +291,7 @@ namespace Gloomdelve.EditorTools
             public int style;   // 0 moss/grass, 1 ember crust, 2 vault bricks
             public bool vine;   // ladders drawn as vines (outdoor)
             public bool ashlar; // walls of big dressed blocks with sand drifted on top instead of small bricks (the tombs)
+            public bool canopy; // up in the trees: living bark under moss, cut heartwood, a back wall of leaves (Briarwood)
         }
 
         static readonly Pal Moss = new Pal
@@ -399,6 +400,7 @@ namespace Gloomdelve.EditorTools
 
         static void AllTiles()
         {
+            TileSetArt("Briarwood", Briar, 167);
             TileSetArt("Grotto", Grotto, 149);
             TileSetArt("Geode", Geode, 131);
             TileSetArt("Sandsunk", Sand, 113);
@@ -496,10 +498,10 @@ namespace Gloomdelve.EditorTools
             string dir = "Tiles/" + name + "/";
             for (int v = 0; v < 2; v++)
                 for (int m = 0; m < 16; m++)
-                    Save(p.ashlar ? Ashlar(m, v, p, seed) : p.style == 2 ? Brick(m, v, p, seed) : Earth(m, v, p, seed), $"{dir}dirt_{m:00}_{v}", PCenter);
+                    Save(p.canopy ? IslandStone(m, v, p, seed) : p.ashlar ? Ashlar(m, v, p, seed) : p.style == 2 ? Brick(m, v, p, seed) : Earth(m, v, p, seed), $"{dir}dirt_{m:00}_{v}", PCenter);
             for (int m = 0; m < 16; m++) Save(Bedrock(m, p, seed), $"{dir}bedrock_{m:00}", PCenter);
             for (int m = 0; m < 16; m++) Save(Brick(m, 0, p, seed + 5), $"{dir}brick_{m:00}", PCenter);
-            for (int v = 0; v < 4; v++) Save(Background(v, p, seed), $"{dir}bg_{v}", PCenter);
+            for (int v = 0; v < 4; v++) Save(p.canopy ? Foliage(v, p, seed) : Background(v, p, seed), $"{dir}bg_{v}", PCenter);
             Save(ShopBackground(), dir + "bg_shop", PCenter);
             Save(Platform(p), dir + "platform", PCenter);
             Save(Ladder(p), dir + "ladder", PCenter);
@@ -509,8 +511,8 @@ namespace Gloomdelve.EditorTools
             Save(Rubble(p, seed), dir + "rubble", PCenter);
             Save(GoldOverlay(seed), dir + "gold_overlay", PCenter);
             Save(GemOverlay(), dir + "gem_overlay", PCenter);
-            for (int i = 0; i < 4; i++) Save(DecorFloor(p, i, seed), $"{dir}decor_floor_{i}", PCenter);
-            for (int i = 0; i < 3; i++) Save(DecorCeiling(p, i, seed), $"{dir}decor_ceiling_{i}", PCenter);
+            for (int i = 0; i < 4; i++) Save(p.canopy ? CanopyFloorDecor(p, i, seed) : DecorFloor(p, i, seed), $"{dir}decor_floor_{i}", PCenter);
+            for (int i = 0; i < 3; i++) Save(p.canopy ? CanopyCeilingDecor(p, i, seed) : DecorCeiling(p, i, seed), $"{dir}decor_ceiling_{i}", PCenter);
         }
 
         static void Edges(Px px, int mask, Pal p, Color32 deep)
@@ -1239,6 +1241,7 @@ namespace Gloomdelve.EditorTools
             SandsunkArt();
             GeodeArt();
             GrottoArt();
+            BriarwoodArt();
             LateBossArt();
             SpiritArt();
             BroodArt(pv18);

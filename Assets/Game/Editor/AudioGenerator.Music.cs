@@ -596,6 +596,19 @@ namespace Gloomdelve.EditorTools
                     Play(s, FluteI, Melody(s, 15, 0.35f, 4, 16, 27), 0.15f);
                 });
 
+            // Briarwood Canopy: climbing up into the light through the leaves. G mixolydian-ish major, bright plucked strings
+            // in a quick ostinato, a marimba in the branches, a light pad, a flute high up.
+            Song("briarwood", 112, 16, -2, Major,
+                new[] { Ch(0, Maj), Ch(-2, Maj), Ch(5, Add9), Ch(0, Maj), Ch(9, Min7), Ch(5, Maj), Ch(-2, Maj), Ch(7, Sus4) },
+                0.12f, 0.22f, 0.8f, 4200f, 0.55f, 141, s =>
+                {
+                    Arp(s, PluckI(0.6f, 1.2f), 0.5f, new[] { 0, 1, 2, 1, 0, 2, 1, 2 }, 12, 0.13f);
+                    Arp(s, MarimbaI(0.3f), 1f, new[] { 2, 0, 1, 0 }, 0, 0.08f);
+                    Hold(s, PadI(0.9f, 1.2f, 1800f), 0, 0.04f);
+                    BassLine(s, 0, -24, 0.38f);
+                    Play(s, FluteI, Melody(s, 19, 0.6f, 4, 16, 41), 0.15f);
+                });
+
             // The Sunken Vault: an old, solemn place of stone. C minor, a choir, low bells on the bars, a slow horn.
             Song("vault", 76, 16, -9, HarmonicMinor,
                 new[] { Ch(0, Min), Ch(-4, Maj), Ch(-7, Min), Ch(-5, Maj), Ch(0, Min), Ch(-4, Maj), Ch(-2, Maj), Ch(-5, Dom7) },

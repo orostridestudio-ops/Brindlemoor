@@ -507,6 +507,7 @@ namespace Gloomdelve
 
             var markers = new List<Marker>();
             var thornPits = new List<Vector2Int>();
+            var vineRoots = new List<Vector2Int>();         // 'J': a vine hangs here (Briarwood Canopy)
             var templateWater = new HashSet<Vector2Int>();
             var data = new LevelData
             {
@@ -544,6 +545,7 @@ namespace Gloomdelve
                                 case 'A': case 'f': tt = TileType.Dirt; break;
                                 case '%': tt = TileType.Rubble; break;
                                 case '~': tt = TileType.Spikes; thornPits.Add(new Vector2Int(gx, gy)); break;
+                                case 'J': tt = TileType.Empty; vineRoots.Add(new Vector2Int(gx, gy)); break;           // vine (Briarwood Canopy)
                                 case 'w': tt = TileType.Empty; templateWater.Add(new Vector2Int(gx, gy)); break;      // water (Drowned Grotto)
                                 default: if (custom.TryGetValue(ch, out var cmTile)) tt = cmTile.tile; break;
                             }
@@ -587,6 +589,39 @@ namespace Gloomdelve
             foreach (var c in thornPits)
             {
                 if (c.y - 1 > 0) g.SetRaw(c.x, c.y - 1, TileType.Bedrock);
+            }
+
+            // Open air (Briarwood Canopy): the earth between and around the rooms goes, so the rooms hang in the open
+            // as islands. A tile of earth is kept when it has open air at most two rows above it (a floor and the
+            // row under it) or right below it (an underside, which a vine or a bat can hang from);
+            // the rest - walls, filler cells, the earth between rooms - is opened. The side and top borders go too
+            // (out of bounds still blocks); the floor of the map stays. Arrow traps and vents marked in earth that
+            // went are not placed.
+            if (area.openAir)
+            {
+                var was = new bool[W, H];
+                for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) was[x, y] = g.IsSolid(x, y);
+                bool Air(int x, int y) => x >= 0 && y >= 0 && x < W && y < H && !was[x, y];
+                var opened = new HashSet<Vector2Int>();
+                for (int y = 1; y < H; y++)
+                    for (int x = 0; x < W; x++)
+                    {
+                        var t = g.Get(x, y);
+                        if (y == H - 1 || x == 0 || x == W - 1) { if (t == TileType.Bedrock) g.SetRaw(x, y, TileType.Empty); continue; }
+                        if (t != TileType.Dirt && t != TileType.GoldVein && t != TileType.GemVein) continue;
+                        if (Air(x, y + 1) || Air(x, y + 2) || Air(x, y - 1)) continue;
+                        g.SetRaw(x, y, TileType.Empty);
+                        opened.Add(new Vector2Int(x, y));
+                    }
+                // crumbs: a tile or two left on its own in the air goes as well
+                for (int y = 1; y < H - 1; y++)
+                    for (int x = 1; x < W - 1; x++)
+                    {
+                        if (g.Get(x, y) != TileType.Dirt) continue;
+                        int n = (g.IsSolid(x + 1, y) ? 1 : 0) + (g.IsSolid(x - 1, y) ? 1 : 0) + (g.IsSolid(x, y + 1) ? 1 : 0) + (g.IsSolid(x, y - 1) ? 1 : 0);
+                        if (n == 0) { g.SetRaw(x, y, TileType.Empty); opened.Add(new Vector2Int(x, y)); }
+                    }
+                markers.RemoveAll(m => opened.Contains(m.cell) && (m.ch == 'A' || m.ch == 'f'));
             }
 
             // ---------------------------------------------------------------- 5. veins
@@ -713,6 +748,7 @@ namespace Gloomdelve
                         {
                             var gearDef = cfg.FindGear(gear);
                             string hint = gearDef != null && !string.IsNullOrEmpty(gearDef.gateSign) ? gearDef.gateSign
+                                : gear == Canopy.VineGate ? "Jump at the vine with [up] held to catch it and swing. [left] / [right] swing it higher, [jump] lets go."
                                 : $"You need your {gear.ToUpperInvariant()} to get past this. Hold [gear] to change gear.";
                             spawns.Add(new SpawnPoint("sign", c, 0, 0, hint));
                         }
@@ -1008,6 +1044,9 @@ namespace Gloomdelve
             // Basins and pits fill with water, with a tide of their own; fish, jellies and whirlpools go in the larger
             // pools. The route check measures the level at low tide (WaterPools).
             WaterPools.Fill(data, area, rng, InShop, scale, templateWater);
+
+            // ---------------------------------------------------------------- 9j. Briarwood Canopy: vines, brambles, snapjaws
+            Canopy.Fill(data, area, rng, InShop, scale, vineRoots);
 
             // ---------------------------------------------------------------- 10. safety + cleanup
             SafetyPass(data, cfg, area);

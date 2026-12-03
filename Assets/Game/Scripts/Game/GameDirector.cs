@@ -27,6 +27,8 @@ namespace Gloomdelve
         [Tooltip("A villager's shop (and the elder's work on the bags), open.")] public VillageShopPanel villageShop;
         public SkyBackdrop sky;
         public CaveBackdrop caveBackdrop;
+        [Tooltip("Open-air areas (Briarwood Canopy): the old forest behind the islands.")]
+        public ForestBackdrop forestBackdrop;
 
         [Header("Debug (play Game.unity directly)")]
         [Tooltip("0 = random seed")] public int debugSeed;
@@ -119,9 +121,14 @@ namespace Gloomdelve
             }
             if (caveBackdrop != null)
             {
-                bool indoor = Stage.area == null || !Stage.area.outdoor;
+                bool indoor = Stage.area == null || (!Stage.area.outdoor && !Stage.area.openAir);
                 caveBackdrop.gameObject.SetActive(indoor);
                 if (indoor && Stage.area != null) caveBackdrop.SetTint(Stage.area.backdropTint);
+            }
+            if (forestBackdrop != null)
+            {
+                forestBackdrop.gameObject.SetActive(Stage.area != null && Stage.area.openAir);
+                forestBackdrop.Setup(Level.Height);
             }
             if (LevelLighting.Instance != null) LevelLighting.Instance.Setup(Level, Stage.area, Stage.kind == LevelKind.Boss || Stage.kind == LevelKind.Final, Stage.lateBoss);
             if (Ambience.Instance != null) Ambience.Instance.Setup(Stage.area);

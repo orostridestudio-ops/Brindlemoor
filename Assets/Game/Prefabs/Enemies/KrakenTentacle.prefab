@@ -146,6 +146,7 @@ MonoBehaviour:
   lieTime: 1.4
   pullTime: 0.3
   crushHeight: 2.6
+  raisedAngle: 75
   spriteLength: 5.5
   lashTime: 0.16
   lashHold: 0.22

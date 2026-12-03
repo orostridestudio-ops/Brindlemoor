@@ -13,7 +13,7 @@ namespace Gloomdelve.EditorTools
         const int SR = 22050;
 
         public static readonly List<string> SfxIds = new List<string>();
-        public static readonly List<string> MusicIds = new List<string> { "title", "village", "mossroot", "emberdeep", "sunfall", "frostdeep", "sporegloom", "gearworks", "sandsunk", "geode", "grotto", "vault", "boss" };
+        public static readonly List<string> MusicIds = new List<string> { "title", "village", "mossroot", "emberdeep", "sunfall", "frostdeep", "sporegloom", "gearworks", "sandsunk", "geode", "grotto", "briarwood", "vault", "boss" };
 
         // ------------------------------------------------------------------ helpers
 
@@ -182,6 +182,19 @@ namespace Gloomdelve.EditorTools
             Sfx("achievement", 0.6f, b => { Tone(b, 0, 0.18f, NoteHz(15), NoteHz(15), Tri, 0.45f); Tone(b, 0.12f, 0.45f, NoteHz(22), NoteHz(22), Tri, 0.45f); Tone(b, 0.12f, 0.45f, NoteHz(27), NoteHz(27), Sin, 0.2f); }, 0.55f);
             Sfx("pot_break", 0.22f, b => { NoiseBurst(b, 0, 0.18f, 0.8f, 0.7f, 0.3f); for (int i = 0; i < 3; i++) Tone(b, 0.02f + i * 0.04f, 0.03f, 1800 - i * 300, 1500, Tri, 0.2f); });
             Sfx("crate_break", 0.25f, b => { NoiseBurst(b, 0, 0.2f, 0.8f, 0.4f, 0.1f); Tone(b, 0, 0.12f, 160, 90, Sin, 0.5f); });
+            // Briarwood Canopy
+            Sfx("bramble_cut", 0.2f, b => { NoiseBurst(b, 0, 0.16f, 0.7f, 0.85f, 0.4f, 2f); Tone(b, 0, 0.06f, 1400, 900, Tri, 0.15f); }, 0.6f);
+            Sfx("bramble_grow", 0.4f, b => { NoiseBurst(b, 0, 0.35f, 0.25f, 0.15f, 0.5f, 0.8f); Tone(b, 0.05f, 0.3f, 200, 420, Tri, 0.15f); }, 0.5f);
+            Sfx("snapjaw_tremble", 0.38f, b => { for (int i = 0; i < 6; i++) NoiseBurst(b, i * 0.06f, 0.04f, 0.35f, 0.3f, 0.2f); Tone(b, 0, 0.36f, 180, 200, Tri, 0.15f, 0.005f, 12f, 18f); }, 0.6f);
+            Sfx("snapjaw_snap", 0.22f, b => { NoiseBurst(b, 0, 0.08f, 0.9f, 0.6f, 0.2f, 2.5f); Tone(b, 0, 0.14f, 420, 120, p => Sq(p, 0.3f), 0.4f); }, 0.75f);
+            Sfx("snapjaw_open", 0.3f, b => { NoiseBurst(b, 0, 0.25f, 0.2f, 0.2f, 0.35f, 1f); Tone(b, 0, 0.25f, 140, 260, Tri, 0.15f); }, 0.45f);
+            Sfx("shrike_call", 0.32f, b => { for (int i = 0; i < 3; i++) Tone(b, i * 0.09f, 0.06f, 2400 - i * 200, 1700 - i * 150, Tri, 0.22f, 0.004f, 20f, 30f); }, 0.4f);
+            Sfx("shrike_dart", 0.22f, b => { NoiseBurst(b, 0, 0.2f, 0.35f, 0.75f, 0.55f, 1.2f); Tone(b, 0, 0.1f, 2600, 1500, Tri, 0.18f); }, 0.5f);
+            Sfx("leaflurk_hiss", 0.35f, b => { NoiseBurst(b, 0, 0.32f, 0.5f, 0.75f, 0.55f, 1f); Tone(b, 0.02f, 0.1f, 600, 300, Tri, 0.12f); }, 0.5f);
+            Sfx("silverback_roar", 0.7f, b => { Tone(b, 0, 0.65f, 95, 70, Saw, 0.45f, 0.06f, 9f, 14f); Tone(b, 0, 0.6f, 190, 140, p => Sq(p, 0.3f), 0.15f, 0.06f, 7f, 11f); NoiseBurst(b, 0.02f, 0.6f, 0.35f, 0.25f, 0.2f, 0.6f); }, 0.75f);
+            Sfx("silverback_slam", 0.55f, b => { Tone(b, 0, 0.45f, 90, 32, Sin, 1f); NoiseBurst(b, 0, 0.35f, 0.9f, 0.2f, 0.06f, 1.8f); for (int i = 0; i < 4; i++) Tone(b, 0.04f + i * 0.04f, 0.05f, 700 - i * 120, 400, Tri, 0.1f); }, 0.85f);
+            Sfx("silverback_pound", 0.9f, b => { for (int i = 0; i < 6; i++) { Tone(b, i * 0.14f, 0.1f, 120, 70, Sin, 0.8f); NoiseBurst(b, i * 0.14f, 0.05f, 0.35f, 0.2f, 0.1f); } }, 0.75f);
+            Sfx("root_burst", 0.4f, b => { NoiseBurst(b, 0, 0.3f, 0.9f, 0.25f, 0.08f, 1.5f); Tone(b, 0, 0.25f, 110, 50, Sin, 0.6f); for (int i = 0; i < 3; i++) Tone(b, 0.03f + i * 0.05f, 0.04f, 900 - i * 150, 600, Tri, 0.12f); }, 0.7f);
 
             MoreSounds();
 

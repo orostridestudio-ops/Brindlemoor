@@ -1567,6 +1567,7 @@ namespace Gloomdelve.EditorTools
                 {
                     GrottoAchievementArt();          // (the Deepjaw's: drawn here first, so the stand-in below finds it there)
                     LateBossAchievementArt();        // (and the late bosses')
+                    BriarwoodAchievementArt();       // (and the canopy's two)
                     var ids = new List<string> { Achievements.FirstVictory, Achievements.TrueEnding };
                     foreach (var bl in Achievements.BossList) ids.Add(bl.id);
                     foreach (var id in ids)

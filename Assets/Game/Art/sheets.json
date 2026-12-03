@@ -4001,6 +4001,316 @@
                     "py": 0.5
                 }
             ]
+        },
+        {
+            "sheet": "Sprites/Bosses/rootspike_sheet",
+            "frames": [
+                {
+                    "name": "rootspike_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 16,
+                    "h": 4,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "rootspike_1",
+                    "x": 18,
+                    "y": 0,
+                    "w": 16,
+                    "h": 42,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Bosses/thornwarden_sheet",
+            "frames": [
+                {
+                    "name": "thornwarden_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 44,
+                    "h": 56,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "thornwarden_1",
+                    "x": 46,
+                    "y": 0,
+                    "w": 44,
+                    "h": 56,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "thornwarden_2",
+                    "x": 92,
+                    "y": 0,
+                    "w": 44,
+                    "h": 56,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "thornwarden_3",
+                    "x": 138,
+                    "y": 0,
+                    "w": 44,
+                    "h": 56,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "thornwarden_4",
+                    "x": 184,
+                    "y": 0,
+                    "w": 44,
+                    "h": 56,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Enemies/leaflurk_sheet",
+            "frames": [
+                {
+                    "name": "leaflurk_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 20,
+                    "h": 10,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "leaflurk_1",
+                    "x": 22,
+                    "y": 0,
+                    "w": 20,
+                    "h": 10,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "leaflurk_2",
+                    "x": 44,
+                    "y": 0,
+                    "w": 20,
+                    "h": 10,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Enemies/monkey_sheet",
+            "frames": [
+                {
+                    "name": "monkey_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 16,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "monkey_1",
+                    "x": 18,
+                    "y": 0,
+                    "w": 16,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "monkey_2",
+                    "x": 36,
+                    "y": 0,
+                    "w": 16,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Traps/bramble_sheet",
+            "frames": [
+                {
+                    "name": "bramble_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 16,
+                    "h": 13,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "bramble_1",
+                    "x": 18,
+                    "y": 0,
+                    "w": 16,
+                    "h": 13,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "bramble_2",
+                    "x": 36,
+                    "y": 0,
+                    "w": 16,
+                    "h": 13,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Traps/snapjaw_sheet",
+            "frames": [
+                {
+                    "name": "snapjaw_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 18,
+                    "h": 12,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "snapjaw_1",
+                    "x": 20,
+                    "y": 0,
+                    "w": 18,
+                    "h": 12,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "snapjaw_2",
+                    "x": 40,
+                    "y": 0,
+                    "w": 18,
+                    "h": 12,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Bosses/silverback_sheet",
+            "frames": [
+                {
+                    "name": "silverback_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 48,
+                    "h": 42,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "silverback_1",
+                    "x": 50,
+                    "y": 0,
+                    "w": 48,
+                    "h": 42,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "silverback_2",
+                    "x": 100,
+                    "y": 0,
+                    "w": 48,
+                    "h": 42,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "silverback_3",
+                    "x": 150,
+                    "y": 0,
+                    "w": 48,
+                    "h": 42,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "silverback_4",
+                    "x": 200,
+                    "y": 0,
+                    "w": 48,
+                    "h": 42,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "silverback_5",
+                    "x": 250,
+                    "y": 0,
+                    "w": 48,
+                    "h": 42,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "silverback_6",
+                    "x": 300,
+                    "y": 0,
+                    "w": 48,
+                    "h": 42,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "silverback_7",
+                    "x": 350,
+                    "y": 0,
+                    "w": 48,
+                    "h": 42,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Enemies/shrike_sheet",
+            "frames": [
+                {
+                    "name": "shrike_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 16,
+                    "h": 10,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "shrike_1",
+                    "x": 18,
+                    "y": 0,
+                    "w": 16,
+                    "h": 10,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "shrike_2",
+                    "x": 36,
+                    "y": 0,
+                    "w": 16,
+                    "h": 10,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
         }
     ]
 }
