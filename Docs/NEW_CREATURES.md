@@ -1,0 +1,143 @@
+# Quái mới theo khu (kế hoạch, chưa làm)
+
+Mục tiêu: dơi, nhện, rắn thường chỉ còn ở Mossroot (khu cơ bản). Mỗi khu khác thay chúng bằng con của riêng khu,
+**thay chứ không bỏ**: con mới nhận đúng tỉ lệ xuất hiện (weight) của con bị thay, nên số quái mỗi khu giữ như cũ.
+Con đặc biệt (dơi băng Frostdeep...) giữ nguyên. Hình con mới vẽ nháp cho duyệt trước rồi mới đưa vào game.
+Mỗi con có kịch bản chứng minh né được và đánh được.
+**Không có sát thương do chạm/quệt:** chỉ đòn đánh rõ ràng, có báo trước (lao xuống, cắn có lấy đà, bắn...) mới làm mất máu.
+
+Duyệt từng con một. Trạng thái: **đã duyệt** / chờ duyệt. Con 1-6 **đã làm** (04/12): code Scripts/Enemies (Leech, FlyingSquirrel, Hedgehog, StingerBee, HiveBeetle, Kobold), hình ArtGenerator.Critters, kịch bản "new creature ...".
+
+---
+
+## 1. Đỉa treo — Drowned Grotto — **đã duyệt** (04/12)
+
+Thay: dơi (2) + nhện (1) treo trần của Grotto → đỉa treo weight 3.
+
+- **Hình:** đỉa xanh rêu đen, bóng nhớt, dài ~nửa ô; treo lủng lẳng dưới trần túi khí, lắc nhẹ như sợi rong.
+  Bám vào người thì co tròn, phồng đỏ dần. Dạng no: tròn căng, đỏ sẫm, nằm im.
+- **Treo:** yên dưới trần. Người chơi vào cột ngay dưới (~1 ô rộng) thì rung 0,4 s báo trước rồi rơi thẳng xuống
+  (bước sang bên là tránh).
+- **Rơi trúng đầu:** mất 1 máu ngay và đỉa dính vào người. Dính đủ 5 s thì mất thêm 1 máu nữa, rồi tự rơi ra,
+  chuyển sang **dạng no**: chỉ nằm im, không làm gì nữa.
+- **Gỡ sớm (trước 5 s, khỏi mất máu thứ hai):** lặn hẳn xuống nước 1 s, hoặc nhảy liền 3 lần, hoặc bị một đòn bất kỳ
+  trúng người.
+- **Rơi hụt:** chạm đất rồi **bò đi tuần dưới sàn** (qua lại giữa hai mép/tường), không leo lại lên trần nữa.
+  Bò ngang qua người chơi thì không gây gì (không có sát thương do chạm), nhưng nó vẫn nguy hiểm:
+- **Bật cắn (khi đang bò):** người chơi ở cùng hàng, trong ~3 ô phía trước, thì nó co mình lại 0,4 s (báo trước) rồi
+  bật vọt về phía người chơi một đường thấp. Trúng thì như rơi trúng đầu: mất 1 máu, dính vào người (5 s mất thêm 1,
+  rồi rơi ra nằm im dạng no; gỡ sớm bằng lặn / nhảy 3 lần / trúng đòn). Hụt (người nhảy qua hay lùi ra) thì đáp
+  xuống, nằm giãy 1 s (chém dễ) rồi bò tuần tiếp; nghỉ ~1,5 s mới bật được lần nữa.
+- **Máu:** 1 — một nhát roi/kiếm, hay ném đá trúng (kể cả lúc đang treo) là chết.
+- **Hợp khu:** canh đúng các túi khí người chơi phải ngoi lên thở; cách gỡ tự nhiên nhất là lặn — dùng cơ chế của khu.
+- **Kịch bản:** đứng cạnh thì rơi hụt rồi bò tuần; bò qua người không mất máu; co mình rồi bật cắn trúng thì dính,
+  nhảy qua thì hụt; rơi trúng mất 1 máu; dính 5 s mất thêm 1 rồi rơi ra nằm im (no);
+  lặn 1 s / nhảy 3 lần gỡ được trước 5 s; một nhát là chết.
+
+---
+
+## 2. Sóc bay — Briarwood Canopy — **đã duyệt** (04/12)
+
+Thay: nhện (1) + dơi (0,5) treo trần của Briarwood → sóc bay weight 1,5.
+
+- **Hình:** sóc nâu đỏ, bụng kem, đuôi xù to, lớp da nối chân trước - chân sau. Bám: treo ngược dưới trần/cành,
+  đuôi rủ. Lượn: dang da thành hình vuông như cánh diều. Dưới đất: chạy bốn chân, đuôi dựng.
+- **Lượn (một lần duy nhất):** người chơi phía dưới chéo, cách 3-7 ô ngang, thì rít 0,5 s báo trước rồi lao theo
+  một đường chéo thẳng nhắm chỗ người chơi đứng lúc rít; không đổi hướng giữa chừng (chạy tiếp / nhảy là né).
+  Đâm trúng: mất 1 máu. Trần hoặc cành chắn đường chéo thì không lượn.
+- **Sau cú lượn (trúng hay hụt):** đáp đất và **ở lại dưới đất**, không leo lên lượn lại. Từ đó là quái đất, cắn
+  **như con rắn**: đi tuần qua lại (quay đầu ở tường/mép), người chơi tới gần thì ngả người lấy đà (~0,35 s,
+  kêu chí chí) rồi chồm cắn; chỉ cú chồm mới mất máu (1), chạm/quệt không sao; cắn xong nghỉ ~0,9 s.
+- **Máu:** 1 — một nhát là chết, kể cả lúc đang lượn.
+- **Hợp khu:** tán rừng nhiều cành và khoảng cao; phải để mắt cả phía trên chéo hai bên.
+- **Kịch bản:** rít báo trước rồi mới lượn; chạy tiếp thì lượn hụt; sau khi đáp nó ở dưới đất (không leo lại);
+  đi xuyên qua không mất máu; lấy đà rồi chồm cắn trúng mất 1, lùi ra thì hụt; một nhát là chết.
+
+---
+
+## 3. Nhím rừng — Briarwood Canopy — **đã duyệt** (04/12)
+
+Thay: rắn (0,5) của Briarwood → nhím rừng weight 0,5. (Tắc kè hoa bỏ: trùng leaflurk đã có.)
+
+- **Hình:** nhím nâu đất, lưng gai sọc kem, mõm nhọn, chân ngắn; xù lên thì lưng thành quả cầu gai.
+- **Đi tuần:** lạch bạch qua lại, quay đầu ở tường/mép; đi ngang qua người chơi không gây gì.
+- **Xù gai bắn (đòn duy nhất):** người chơi trong ~3 ô cùng tầng thì dừng, khom xù gai 0,5 s (gai rung, "xì"),
+  rồi bắn 3 gai hình quạt về phía người chơi (1 ngang, 2 chếch lên), bay ~5 ô, trúng mất 1 máu. Cúi né gai ngang;
+  nhảy qua hay lùi xa né cả loạt. Bắn xong nghỉ ~2 s.
+- **Lúc đang xù:** đòn từ phía trước bật ra (không ăn); sau khi bắn xẹp gai đứng thở 1 s (dễ chém); đánh từ sau
+  lưng hay bom thì lúc nào cũng ăn.
+- **Máu:** 2 nhát. **Chỉ chém hoặc bắn/ném mới giết được.** Giẫm lên đầu nó: **người chơi mất 1 máu** (lưng
+  toàn gai - ngoại lệ có chủ ý của quy tắc "không sát thương do chạm", người chơi tự nhảy vào gai); **không bị bật ra**.
+- **Hợp khu:** rừng gai; là quái bắn tầm xa dưới đất duy nhất của khu (khác leaflurk lưỡi gần, khỉ, sóc bay).
+- **Kịch bản:** luôn có 0,5 s xù gai trước khi bắn; cúi né gai ngang; xa ≥5 ô không trúng; xù gai thì chém trước
+  bị bật; sau khi bắn 2 nhát là chết; đi ngang qua không mất máu; giẫm lên đầu mất 1 máu (không bị bật ra), nhím không sao.
+
+---
+
+## 4. Ong xạ thủ — Waxhive — **đã duyệt** (04/12, ý của người dùng)
+
+Thay: dơi (1) + nhện (1) treo trần của Waxhive → ong xạ thủ weight 2. (Tổ ong vò vẽ và chim ăn ong bỏ.)
+
+- **Hình:** ong thân dài, bụng sọc cam-nâu thon nhọn, kim to lộ ra ở đuôi; khi mệt thì cánh rủ, ngồi bệt dưới đất.
+- **Bay:** lơ lửng ở khoảng cách 4-6 ô quanh người chơi, giữ tầm, không lao vào người.
+- **Bắn kim từ đuôi (đòn duy nhất):** chổng đuôi nhắm người chơi, bụng phát sáng/rung 0,5 s (báo trước), rồi bắn
+  một kim thẳng theo hướng đã nhắm lúc báo (không đuổi theo). Trúng mất 1 máu. Bắn **2 phát** (cách nhau ~1 s,
+  mỗi phát có báo trước riêng).
+- **Mệt:** bắn xong 2 phát thì hạ cánh xuống đất ngồi thở ~2 s (không đánh, dễ chém), rồi bay lên lại và lặp lại.
+- **Máu:** 1 — một nhát / một phát ném là chết, kể cả đang bay.
+- **Không sát thương do chạm.**
+- **Hợp khu:** khác ong thợ (lao ngang), ong lính (đâm thẳng xuống): đây là ong bắn tầm xa, có nhịp nghỉ rõ ràng.
+- **Kịch bản:** luôn có 0,5 s báo trước mỗi phát; bước khỏi đường kim thì hụt; đúng 2 phát rồi hạ cánh ~2 s;
+  chém lúc nó ngồi là chết; sau đó bay lên bắn tiếp; chạm vào không mất máu.
+
+---
+
+## 5. Bọ tổ — Waxhive — **đã duyệt** (04/12)
+
+Thay: nhện (0,4) đi dưới đất của Waxhive → bọ tổ weight 0,4. (Bọ sáp bỏ: vệt sáp trùng vũng mật của Full Comb.)
+
+- **Sửa 04/12:** chuyển xuống **dưới đất** (ở vách mật người đang leo không chém được nó); giữ hình đầu tiên.
+- **Hình:** bọ cánh cứng nhỏ nâu đen bóng, hai càng kẹp to, ló râu ra khỏi lỗ; nấp dưới **sàn sáp**.
+- **Ẩn:** vùi trong sàn, râu ngọ nguậy là dấu hiệu; đứng cạnh nó không sao.
+- **Cắn (đòn duy nhất):** người chơi **dẫm lên** nó thì nó trồi lên giơ càng 0,5 s (báo trước) rồi cắn, không quay
+  đầu. Trúng: mất 1 máu. Né: bước ra khỏi nó.
+- **Sau khi cắn:** nằm ngoài thở 1,5 s - lúc này 1 nhát chém là chết - rồi chui lại xuống sàn.
+- **Số lượng (sửa 04/12):** ngoài phần thay nhện trong bảng quái còn thêm con vùi sẵn dưới sàn (`hiveBeetleChance`), khoảng 3-4 con một màn; quái khác giữ nguyên số.
+- **Máu:** 1 — chém được lúc ra ngoài; lúc ẩn chỉ bom tới.
+- **Không sát thương do chạm.**
+- **Kịch bản:** đứng cạnh không sao; dẫm lên thì 0,5 s giơ càng rồi cắn mất 1; bước ra thì né; ra ngoài thì 1 nhát chết.
+
+---
+
+## 6. Yêu tinh mỏ — Emberdeep Mines — **đã duyệt** (04/12)
+
+Thay: dơi (1) treo trần của Emberdeep → yêu tinh mỏ weight 1. (Dơi lửa để dành cho khu dung nham; giun khoan bỏ.)
+
+- **Hình:** yêu tinh nhỏ (~nửa người chơi), da xám tro, tai nhọn dài, mắt vàng sáng; đội đèn mỏ cũ quá cỡ, đeo
+  túi vải đầy quặng; bám ngược dưới xà/gờ trần.
+- **Bám trần:** đu dọc trần theo người chơi, giữ khoảng cách 3-6 ô; đèn lắc lư là dấu hiệu trong tối.
+- **Ném quặng (đòn duy nhất):** giơ tay quá đầu 0,5 s (báo trước) rồi ném vòng cung tới chỗ người chơi đứng lúc
+  giơ tay; trúng mất 1 máu; chạy tiếp / lùi là né. Nghỉ ~1,5 s giữa hai lần ném.
+- **Quặng hụt:** vỡ tan trên sàn, không để lại gì (sửa 04/12).
+- **Hết quặng:** túi 3 cục; hết thì chạy dọc trần tới vách đất đào lấy thêm (~2 s, lạch cạch, đứng yên - dễ đánh).
+- **Máu:** 1 — một nhát chém hay một cục ném trúng; bị đánh rơi khỏi trần là chết.
+- **Không sát thương do chạm.**
+- **Kịch bản:** luôn có 0,5 s giơ tay; chạy tiếp thì né; quặng hụt vỡ, không để lại gì; 3 cục rồi đi
+  đào; chạm không mất máu.
+
+---
+
+## Chờ duyệt (thứ tự)
+
+(Trước mỗi ý tưởng: đối chiếu các quái/bẫy đã có của khu để không trùng.)
+
+7. Tượng gargoyle — Sunken Vault (thay dơi)
+8. Giáp sĩ gỉ — Sunken Vault (thay rắn)
+9. Thằn lằn vách — Sunfall Cliffs (thay dơi)
+10. Dê núi — Sunfall Cliffs (thay rắn)
+11. Hồn ma lăng mộ — Sandsunk Tombs (thay dơi)
+12. Túi nấm treo — Sporegloom (thay dơi + nhện trần)
+13. Ốc nấm — Sporegloom (thay rắn)
+14. Móc cẩu — Gearworks (thay dơi)
+15. Dơi pha lê — Shardlight Geode (thay dơi)
+16. Cú tuyết — Frostdeep Hollows (thay nhện)

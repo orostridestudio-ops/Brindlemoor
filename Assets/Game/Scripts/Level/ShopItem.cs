@@ -15,9 +15,18 @@ namespace Gloomdelve
         bool shownFree, shelfChecked;
 
         bool villageWare;
+        /// <summary>Out of a chest, not on a shelf: free, and no tag over it (a tag reads as a price).</summary>
+        public bool Gift { get; private set; }
         int priceOverride;
         bool Free => !villageWare && (keeper == null || keeper.Dead || keeper.angry);
         int Price => priceOverride > 0 ? priceOverride : offer.price;
+
+        /// <summary>Marks it as a chest's gift: taken for nothing, with no tag over it.</summary>
+        public void SetGift()
+        {
+            Gift = true;
+            RefreshTag();
+        }
 
         /// <summary>A ware set out by a villager in Brindlemoor: never free, and the price is in embers, not gold.</summary>
         public void SetVillageWare(int price)
@@ -96,6 +105,7 @@ namespace Gloomdelve
         {
             if (priceTag == null || offer == null) return;
             shownFree = Free;
+            priceTag.gameObject.SetActive(!Gift);
             if (Free) priceTag.Set("FREE", new Color(1f, 0.4f, 0.4f));
             else if (villageWare) priceTag.Set(Price + " EMBER", new Color(1f, 0.6f, 0.3f));
             else priceTag.Set("$" + Price, new Color(1f, 0.85f, 0.35f));

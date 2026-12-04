@@ -37,13 +37,11 @@ MonoBehaviour:
     weight: 2
   - id: soldierbee
     weight: 1.2
-  - id: spider
+  - id: hivebeetle
     weight: 0.4
   ceilingEnemies:
-  - id: bat
-    weight: 1
-  - id: spider
-    weight: 1
+  - id: stingerbee
+    weight: 2
   groundEnemyChance: 0.45
   ceilingEnemyChance: 0.3
   extraEnemiesPerRoom: 0.25
@@ -102,6 +100,7 @@ MonoBehaviour:
   honeyWallChance: 0.25
   honeyPuddleChance: 0.03
   dripcombChance: 0.03
+  hiveBeetleChance: 0.015
   gustVentChance: 0
   snowdriftChance: 0
   foxInDriftChance: 0

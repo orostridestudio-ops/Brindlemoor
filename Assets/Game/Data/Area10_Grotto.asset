@@ -36,10 +36,8 @@ MonoBehaviour:
   - id: crab
     weight: 1
   ceilingEnemies:
-  - id: bat
-    weight: 2
-  - id: spider
-    weight: 1
+  - id: leech
+    weight: 3
   groundEnemyChance: 0.45
   ceilingEnemyChance: 0.4
   extraEnemiesPerRoom: 0.25
@@ -96,6 +94,7 @@ MonoBehaviour:
   honeyWallChance: 0
   honeyPuddleChance: 0
   dripcombChance: 0
+  hiveBeetleChance: 0
   gustVentChance: 0
   snowdriftChance: 0
   foxInDriftChance: 0

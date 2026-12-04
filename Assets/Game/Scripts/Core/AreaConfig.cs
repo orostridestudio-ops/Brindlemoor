@@ -138,6 +138,8 @@ namespace Gloomdelve
         [Range(0, 0.3f)] public float honeyPuddleChance = 0f;
         [Tooltip("Chance of a dripcomb on each ceiling spot with a drop under it (it lets a glob of honey fall on whoever passes under). 0 = none.")]
         [Range(0, 0.3f)] public float dripcombChance = 0f;
+        [Tooltip("Chance of a hive beetle dug into each plain floor spot - on top of the ones the ground-enemy table brings, so the other enemies keep their numbers. 0 = none.")]
+        [Range(0, 0.1f)] public float hiveBeetleChance = 0f;
 
         [Header("Frostdeep Hollows")]
         [Tooltip("Chance of a gust vent in each cell of wall with plain floor running four cells or more in front of it (it blows whoever is there away from the wall, on a beat). 0 = none.")]

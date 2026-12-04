@@ -37,13 +37,11 @@ MonoBehaviour:
     weight: 2
   - id: leaflurk
     weight: 1.5
-  - id: snake
+  - id: hedgehog
     weight: 0.5
   ceilingEnemies:
-  - id: spider
-    weight: 1
-  - id: bat
-    weight: 0.5
+  - id: flyingsquirrel
+    weight: 1.5
   groundEnemyChance: 0.45
   ceilingEnemyChance: 0.3
   extraEnemiesPerRoom: 0.25
@@ -102,6 +100,7 @@ MonoBehaviour:
   honeyWallChance: 0
   honeyPuddleChance: 0
   dripcombChance: 0
+  hiveBeetleChance: 0
   gustVentChance: 0
   snowdriftChance: 0
   foxInDriftChance: 0

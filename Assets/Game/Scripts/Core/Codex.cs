@@ -146,6 +146,7 @@ namespace Gloomdelve
             Info("Tripwire Charge", "tripcharge", "Trap. Blasting powder in the wall and a wire along the floor. Touch the wire and the fuse burns back to the charge - the spark shows how long you have - then it blows. Jump the wire, cut it with the blade, or trip it from afar with something thrown.");
             One("Miner", "miner", "A miner with a lamp on his helmet and a pick, gone strange down here. Once he has seen you he comes on, and he digs through earth to get at you. The pick goes up before it comes down. His helmet turns a stomp: use the blade.");
             One("Mine Rat", "minerat", "Fat, quick and never alone. Rats scurry about their floor and run at you when you come near, rearing before they bite. One blow kills one.");
+            One("Kobold", "kobold", "It hangs upside down under the roof with a lamp too big for it and a sack of ore, and keeps its distance. Up goes a lump - then it lobs it where you stood; a miss breaks up on the floor. Three to a sack; then it stops to dig more. One blow.");
             Info("Flame Vent", "flamevent", "Trap. It sputters as a warning, then throws a column of flame two tiles high. It burns everything - creatures too - and lights a bomb left near it.");
             Info("Crusher", "crusher", "Trap. A block in the roof that drops when something passes under it, then winches slowly back up. Go while it is climbing.");
             One("Brute", "brute", "Slow until it sees you on its level; then it charges. Jump it: it runs into the wall and stands dazed. It takes more than one stroke.");
@@ -277,6 +278,7 @@ namespace Gloomdelve
             One("Piranha", "piranha", "It cares nothing for you on the bank. Come into its water and it sees you: a shiver, then a dart, and only the dart bites. One stroke. The ebbing tide leaves it flopping on the rock.");
             One("Jellyfish", "jelly", "It drifts, and it stings whoever touches it. One stroke bursts it - but strike it from the water and the shock comes up your blade. Strike from the bank, or throw something.");
             One("Crab", "crab", "On the bank and on the bottom of the pools alike. It raises its claws, then rushes you sideways. Its shell turns a stomp: use the blade, twice.");
+            One("Leech", "leech", "It hangs in the pockets of air like a strand of weed. Pass under it: a shiver, and it drops. On you it drinks - a bite, and another if it is still there five breaths later. Dive, jump, or take a knock to shake it off. Missed, it crawls the floor and springs. One blow.");
             One("Deepjaw", "deepjaw",
                 "A great anglerfish with a lantern on its brow, in a flooded pit. Under the water nothing reaches it. Its lantern breaks the surface where it will leap - through where you stand - and a leap that ends on a bank leaves it stranded and flapping: strike then. " +
                 "It charges the water (be out of it), spits, calls up its jellyfish, and raises the water over the banks to hunt you in it: the ledges high on the walls stay dry.");
@@ -296,6 +298,8 @@ namespace Gloomdelve
             One("Monkey", "monkey", "It keeps its distance and lobs nuts at you (1). Come close and it runs. One stroke.");
             One("Briar Shrike", "shrike", "A grey bird with a black mask and a hooked beak. It flits about until it sees you, then lines up beside you, hovers a moment and darts straight at you. Only the dart hurts. One stroke.");
             One("Leaflurk", "leaflurk", "A chameleon the colour of the leaves: you can hardly see it until it sees you. Its tongue lashes out a long way at the height of your chest - duck it, or jump it. Two strokes.");
+            One("Flying Squirrel", "flyingsquirrel", "It hangs under the boughs. A screech - then it glides down the line to where you stood, once, and never steers. After that it stays on the ground and bites like a snake, rearing first. One blow.");
+            One("Hedgehog", "hedgehog", "It waddles its floor. Come near and it bristles - a blade glances off its front then - and fires three spines in a fan. Duck the low one. Then it sags for breath. Its back hurts the foot that lands on it. Two strokes.");
             One("The Monkey King", "monkeyking",
                 "The canopy's monkey grown big and lordly: a gold circlet, a cape of leaves. When he crouches he springs up into the canopy and hangs there by his tail - leaves fall where he will drop: run off the mark. He sits dazed after the landing: strike him then. " +
                 "From up there he also hurls big fruit at you, one after another (keep moving); on the floor he bounds at you three times (move once he is in the air), and he hoots the monkeys down. Wounded, he dives twice.");
@@ -313,6 +317,8 @@ namespace Gloomdelve
             Info("Full Comb", "dripcomb", "Trap. A cell of comb under the ceiling, full of honey. Pass under it and it swells, then a glob drops (1) and leaves a puddle. It fills again. Anything thrown, the blade or a bomb breaks it.");
             One("Worker Bee", "bee", "It flits about until it sees you, then lines up beside you, hovers a moment and darts straight at you. Only the dart hurts. One stroke.");
             One("Honey Grub", "honeygrub", "A fat larva gorged on honey. When it sees you on its floor it curls into a ball and rolls at you, fast, until it hits a wall: jump it. It lies dizzy after. Two strokes; it bursts into a puddle of honey.");
+            One("Stinger Bee", "stingerbee", "It keeps its distance. The tail curls forward and glows - then the sting flies straight where it aimed. Two stings and it is spent: it sits on the floor for breath. One blow.");
+            One("Hive Beetle", "hivebeetle", "Only its feelers show, poking out of the wax floor. Step onto it and it heaves up with its claws raised, then bites - step off. After the bite it sits out for breath: one blow then. In its hole only a blast reaches it.");
             One("Soldier Bee", "soldierbee", "A bee twice the size of a worker, hanging over its patch of the hive. Pass under it and it shivers, then plunges straight down sting first - step out from under it. Its sting sticks in the floor a moment: strike it then. Two strokes.");
             One("The Hive Queen", "hivequeen",
                 "The mother of the hive, hanging over her hall out of reach. When she draws up and shivers she stoops at you: run off the spot. Her sting sticks in the floor - the time to strike. " +

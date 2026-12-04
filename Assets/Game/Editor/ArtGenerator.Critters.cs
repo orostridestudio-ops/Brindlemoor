@@ -1,0 +1,367 @@
+using UnityEngine;
+using static Gloomdelve.EditorTools.Px;
+
+namespace Gloomdelve.EditorTools
+{
+    /// <summary>
+    /// The creatures that take the plain bat, spider and snake's places in the areas (Docs/NEW_CREATURES.md): the
+    /// hanging leech (Drowned Grotto), the flying squirrel and the hedgehog (Briarwood), the stinger bee and the hive
+    /// beetle (Waxhive), the mine kobold (Emberdeep). First versions only: every file is the user's from then on.
+    /// Creatures face right in the art. (y = 0 is the bottom row.)
+    /// </summary>
+    public static partial class ArtGenerator
+    {
+        static readonly Color32 CrOl = C(20, 16, 18),
+            LcD = C(34, 52, 34), LcM = C(62, 88, 50), LcL = C(116, 146, 78), LcRed = C(150, 48, 40), LcRedL = C(206, 84, 66), LcRedD = C(98, 28, 30),
+            SqFur = C(170, 86, 48), SqFurD = C(112, 52, 30), SqFurL = C(214, 132, 80), SqBelly = C(238, 216, 172), SqSkin = C(196, 120, 80),
+            HhSpine = C(104, 80, 58), HhSpineD = C(70, 52, 40), HhTip = C(222, 204, 166), HhFace = C(204, 164, 122), HhFaceD = C(156, 116, 84),
+            BeD = C(52, 34, 26), BeBody = C(178, 104, 40), BeBand = C(92, 56, 32), BeGlow = C(255, 220, 120), BeWing = C(214, 232, 255, 170), BeWingL = C(240, 248, 255, 200),
+            HbShell = C(48, 36, 30), HbShellL = C(112, 86, 62), HbClaw = C(86, 60, 42), HbClawL = C(140, 104, 72), HbHole = C(70, 40, 16),
+            KbSkin = C(142, 142, 130), KbSkinD = C(94, 96, 88), KbEye = C(255, 214, 70), KbCloth = C(84, 72, 96), KbSack = C(152, 120, 78), KbSackD = C(104, 80, 50),
+            KbHelm = C(132, 104, 56), KbHelmD = C(88, 66, 34), KbLamp = C(255, 236, 160), KbOre = C(104, 100, 108), KbOreL = C(152, 148, 156), KbOreG = C(236, 180, 70);
+
+        /// <summary>Turns a picture a quarter round to the left: what stood against a wall on its left now stands on
+        /// the floor, what pointed right points up.</summary>
+        static Px RotateLeft(Px src)
+        {
+            var p = new Px(src.h, src.w);
+            for (int y = 0; y < src.h; y++) for (int x = 0; x < src.w; x++) p.Set(src.h - 1 - y, x, src.Get(x, y));
+            return p;
+        }
+
+        /// <summary>Turns a picture upside down (a creature hanging from the ceiling).</summary>
+        static Px FlipY(Px src)
+        {
+            var p = new Px(src.w, src.h);
+            for (int y = 0; y < src.h; y++) for (int x = 0; x < src.w; x++) p.Set(x, src.h - 1 - y, src.Get(x, y));
+            return p;
+        }
+
+        // ------------------------------------------------------------------------------------------------ the leech
+        /// <summary>The hanging leech (10 x 14): hangs from the top row; 0 / 1 swaying.</summary>
+        static Px LeechHangPx(int f)
+        {
+            var p = new Px(10, 14);
+            for (int k = 0; k <= 10; k++)
+            {
+                float t = k / 10f;
+                float x = 5f + (f == 1 ? 1.2f : -0.6f) * t * t;          // the lower end swings
+                float r = 1.0f + 0.9f * Mathf.Sin(t * Mathf.PI * 0.9f);
+                p.Disc(x, 12.5f - k * 1.0f, r, k % 3 == 1 ? LcM : LcD);
+            }
+            p.Set(5, 12, LcL); p.Set(5, 9, LcL); p.Set(6, 6, LcL);
+            p.Set(f == 1 ? 6 : 5, 3, LcRed);                                   // the red stripe down its belly
+            p.Set(f == 1 ? 6 : 4, 2, LcRedL);                                  // its mouth
+            p.Outline(CrOl);
+            return p;
+        }
+
+        /// <summary>The leech crawling (14 x 6): 0 stretched, 1 humped (an inchworm's step); 2 coiled to spring.</summary>
+        static Px LeechCrawlPx(int f)
+        {
+            var p = new Px(14, 7);
+            if (f == 2)
+            {
+                p.Ellipse(7f, 2.6f, 3.4f, 2.4f, LcD);
+                p.Ellipse(7f, 3.2f, 2.4f, 1.4f, LcM);
+                p.Set(10, 2, LcRedL); p.Set(6, 4, LcL);
+            }
+            else
+            {
+                for (int k = 0; k <= 10; k++)
+                {
+                    float x = 2f + k * (f == 0 ? 1.0f : 0.8f) + (f == 1 ? 1f : 0f);
+                    float hump = f == 1 ? Mathf.Sin(k / 10f * Mathf.PI) * 2.2f : 0f;
+                    p.Disc(x, 1.4f + hump, 1.2f, k % 3 == 1 ? LcM : LcD);
+                }
+                p.Set(f == 0 ? 12 : 11, 1, LcRedL);
+                p.Set(f == 0 ? 6 : 7, f == 0 ? 2 : 4, LcL);
+            }
+            p.Outline(CrOl);
+            return p;
+        }
+
+        /// <summary>The leech on the player (8 x 8): 0 latched (curled, reddening), 1 full (fat, dark red, lying still).</summary>
+        static Px LeechBallPx(int f)
+        {
+            var p = new Px(10, 8);
+            if (f == 0)
+            {
+                p.Ellipse(5f, 3.4f, 3.2f, 2.8f, LcD);
+                p.Ellipse(5f, 3.6f, 2.2f, 1.8f, LcRed);
+                p.Set(4, 5, LcL); p.Set(6, 2, LcRedL);
+            }
+            else
+            {
+                p.Ellipse(5f, 2.8f, 4.2f, 2.6f, LcRedD);
+                p.Ellipse(5f, 3.2f, 3.2f, 1.8f, LcRed);
+                p.Set(3, 4, LcRedL); p.Set(4, 4, LcRedL); p.Set(8, 2, LcD);
+            }
+            p.Outline(CrOl);
+            return p;
+        }
+
+        // ------------------------------------------------------------------------------------------ the flying squirrel
+        /// <summary>The flying squirrel (20 x 14 - room in front for the bite), standing: 0 / 1 running, 2 rearing
+        /// (the tell), 3 biting (head thrust forward, mouth open).</summary>
+        static Px SquirrelPx(int f)
+        {
+            var p = new Px(20, 14);
+            int rise = f == 2 ? 2 : 0, lunge = f == 3 ? 2 : 0, bl = lunge / 2;
+            // the tail: a big plume curling up behind
+            p.Disc(4.6f, 3.6f, 1.5f, SqFur); p.Disc(3.4f, 5.8f, 1.9f, SqFur); p.Disc(3.6f, 8.4f, 1.8f, SqFurL); p.Disc(5f, 9.8f, 1.1f, SqFurL);
+            p.Set(3, 6, SqFurL); p.Set(4, 8, SqFurD);
+            // legs
+            int a = f == 0 ? 1 : 0, b = f == 1 ? 1 : 0;
+            p.Rect(6 + a, 0, 2, 2, SqFurD); p.Rect(10 - b + bl, 0, 2, 2 + rise, SqFurD);
+            // body, belly, head (on the bite the head goes forward, the body half as far)
+            p.Ellipse(9f + bl, 3.6f + rise * 0.5f, 3.8f, 2.4f + rise * 0.3f, SqFur);
+            p.Ellipse(10f + bl, 2.8f + rise * 0.5f, 2.6f, 1.2f, SqBelly);
+            p.Disc(13.2f + lunge, 5.8f + rise, 2.4f, SqFur);
+            p.Disc(14.2f + lunge, 5.0f + rise, 1.2f, SqBelly);
+            p.Set(12 + lunge, 8 + rise, SqFurD); p.Set(12 + lunge, 9 + rise, SqFur);            // the ear
+            p.Set(14 + lunge, 6 + rise, CrOl);                                                   // the eye
+            if (f == 3)
+            {
+                // the snout: the upper jaw out front, the lower one dropped open, teeth between
+                p.Line(15 + lunge, 6, 16 + lunge, 6, SqFur); p.Set(17 + lunge, 6, CrOl);         // upper jaw, the nose
+                p.Set(16 + lunge, 5, C(250, 246, 230));                                          // the upper tooth
+                p.Set(15 + lunge, 4, SqFur); p.Set(16 + lunge, 3, SqBelly);                      // the lower jaw, dropped
+                p.Set(16 + lunge, 4, C(250, 246, 230));                                          // the lower tooth
+            }
+            else p.Set(16 + lunge, 5 + rise, CrOl);                                              // the nose
+            if (f == 2) { p.Set(15, 4 + rise, SqSkin); p.Set(16, 4 + rise, SqSkin); }            // paws up
+            p.Outline(CrOl);
+            return p;
+        }
+
+        /// <summary>The flying squirrel hanging under the ceiling (its standing picture, upside down).</summary>
+        static Px SquirrelHangPx() => FlipY(SquirrelPx(0));
+
+        /// <summary>The flying squirrel gliding (20 x 12): the skin between its legs spread square like a kite, with
+        /// a cell of room all round so the outline closes.</summary>
+        static Px SquirrelGlidePx()
+        {
+            var p = new Px(20, 12);
+            p.Rect(4, 3, 11, 6, SqFurL);                                         // the spread skin
+            for (int x = 4; x < 15; x++) { p.Set(x, 3, SqFur); p.Set(x, 8, SqFur); }
+            p.Ellipse(9.5f, 6f, 4f, 2f, SqFur);                                  // the body down the middle
+            p.Ellipse(10f, 5.4f, 2.6f, 0.9f, SqBelly);
+            p.Set(3, 9, SqFurD); p.Set(15, 9, SqFurD); p.Set(3, 2, SqFurD); p.Set(15, 2, SqFurD);    // the four paws at its corners
+            p.Disc(15.6f, 6f, 2f, SqFur); p.Set(15, 8, SqFurD);                  // the head, an ear
+            p.Set(16, 7, CrOl); p.Set(17, 6, SqFur); p.Set(18, 6, CrOl);         // the eye, the snout, the nose
+            p.Ellipse(2.4f, 6f, 1.6f, 1.2f, SqFur); p.Set(1, 6, SqFurL);         // the tail behind
+            p.Outline(CrOl);
+            return p;
+        }
+
+        // ------------------------------------------------------------------------------------------------ the hedgehog
+        /// <summary>The hedgehog (16 x 11): 0 / 1 walking, 2 bristling (the tell), 3 just fired (front spines gone).</summary>
+        static Px HedgehogPx(int f)
+        {
+            var p = new Px(18, 13);
+            bool bristle = f >= 2;
+            float cx = 8f, cy = 2.2f, rx = bristle ? 6.4f : 5.6f, ry = bristle ? 5.6f : 4.4f;
+            // the spines: short strokes out from the body, cream tips
+            int n = bristle ? 13 : 9;
+            for (int i = 0; i <= n; i++)
+            {
+                float ang = Mathf.Lerp(0.05f, Mathf.PI * 0.95f, i / (float)n);
+                if (f == 3 && ang < 0.9f) continue;                              // the front ones are flying off
+                float len = bristle ? 2.6f : 1.4f;
+                int x0 = Mathf.RoundToInt(cx + Mathf.Cos(ang) * (rx - 1)), y0 = Mathf.RoundToInt(cy + Mathf.Sin(ang) * (ry - 1));
+                int x1 = Mathf.RoundToInt(cx + Mathf.Cos(ang) * (rx + len)), y1 = Mathf.RoundToInt(cy + Mathf.Sin(ang) * (ry + len));
+                p.Line(x0, y0, x1, y1, HhSpineD);
+                p.Set(x1, y1, HhTip);
+            }
+            p.Ellipse(cx, cy, rx, ry, HhSpine);
+            for (int i = 0; i < 6; i++) p.Set(4 + i * 2, 3 + (i % 2) * 2, HhTip);                // stripes in the coat
+            // legs, face
+            if (!bristle) { int a = f == 0 ? 1 : 0; p.Rect(5 + a, 0, 2, 1, HhFaceD); p.Rect(10 - a, 0, 2, 1, HhFaceD); }
+            p.Ellipse(13.4f, 2.2f, 2.6f, 2f, HhFace);
+            p.Line(14, 1, 16, 1, HhFace); p.Set(17, 1, CrOl);                                    // the snout and nose
+            p.Set(14, 3, CrOl);                                                                  // the eye
+            p.Outline(CrOl);
+            return p;
+        }
+
+        /// <summary>A hedgehog's spine in flight (7 x 3), pointing right.</summary>
+        static Px QuillPx()
+        {
+            var p = new Px(7, 3);
+            p.Line(0, 1, 4, 1, HhSpineD); p.Set(5, 1, HhTip);
+            p.Outline(CrOl);
+            return p;
+        }
+
+        // ---------------------------------------------------------------------------------------------- the stinger bee
+        /// <summary>The stinger bee (16 x 14): 0 / 1 flying (wings), 2 aiming (its tail curled forward, the tip
+        /// glowing - the tell), 3 tired (sat on the ground, wings down).</summary>
+        static Px StingerBeePx(int f)
+        {
+            var p = new Px(18, 14);
+            int y = f == 3 ? -3 : 0;
+            // wings
+            if (f == 3) { p.Ellipse(6f, 5f + y + 1, 3.6f, 1.2f, BeWing); }
+            else if (f == 1) { p.Ellipse(8f, 11f, 3f, 1.6f, BeWing); p.Ellipse(10f, 10.6f, 2.4f, 1.4f, BeWingL); }
+            else { p.Ellipse(7f, 12f, 2.4f, 1.8f, BeWing); p.Ellipse(9.6f, 12f, 2f, 1.8f, BeWingL); }
+            if (f == 2)
+            {
+                // the abdomen bent under the body, its sting forward
+                p.Ellipse(8f, 4.2f, 3.6f, 2.4f, BeBody);
+                p.Line(6, 3, 6, 5, BeBand); p.Line(9, 2, 9, 5, BeBand);
+                p.Line(11, 3, 13, 2, BeD); p.Set(14, 2, BeGlow); p.Set(13, 1, BeGlow);
+            }
+            else
+            {
+                p.Ellipse(4.6f, 7f + y, 4f, 2.6f, BeBody);
+                p.Line(3, 5 + y, 3, 9 + y, BeBand); p.Line(6, 5 + y, 6, 9 + y, BeBand);
+                p.Line(0, 6 + y, 1, 6 + y, BeD);                                                 // the sting
+            }
+            p.Disc(10f, 8f + y, 2.4f, BeBand);                                                   // thorax
+            p.Disc(13.2f, 8.4f + y, 2f, BeD);                                                    // head
+            p.Set(14, 9 + y, f == 3 ? BeBand : BeGlow);                                          // the eye (half shut when tired)
+            p.Line(13, 10 + y, 15, 12 + y, BeD);                                                 // feeler
+            if (f == 3) { p.Rect(8, 0, 1, 2, BeD); p.Rect(11, 0, 1, 2, BeD); }                   // legs on the ground
+            else { p.Set(9, 5 + y, BeD); p.Set(11, 5 + y, BeD); }
+            p.Outline(CrOl);
+            return p;
+        }
+
+        /// <summary>A sting in flight (7 x 3), pointing right.</summary>
+        static Px StingPx()
+        {
+            var p = new Px(7, 3);
+            p.Line(0, 1, 3, 1, BeD); p.Line(4, 1, 5, 1, BeGlow);
+            p.Outline(CrOl);
+            return p;
+        }
+
+        // ---------------------------------------------------------------------------------------------- the hive beetle
+        /// <summary>The hive beetle in its hole (14 x 10): 0 hidden (the hole, two feelers twitching out), 1 the other
+        /// twitch, 2 out with its claws raised (the tell), 3 pinching.</summary>
+        static Px HiveBeetlePx(int f)
+        {
+            var p = new Px(14, 10);
+            p.Ellipse(0.5f, 5f, 2f, 3.4f, HbHole);                               // the mouth of its hole
+            if (f <= 1)
+            {
+                p.Line(2, 5, 5, f == 0 ? 8 : 7, HbShellL); p.Line(2, 4, 5, f == 0 ? 3 : 2, HbShellL);
+                return BeetleFramed(p);
+            }
+            int reach = f == 3 ? 3 : 0;
+            p.Ellipse(3.4f, 5f, 3.8f, 3.4f, HbShell);                            // its shell, half out of the hole
+            p.Set(2, 7, HbShellL); p.Set(3, 8, HbShellL); p.Set(4, 7, HbShellL); p.Line(1, 5, 6, 5, CrOl);
+            p.Disc(7.4f, 5f, 1.9f, HbShell); p.Set(8, 6, KbEye);                 // head, an eye
+            if (f == 2)
+            {
+                // claws raised and open
+                p.Line(8, 7, 10, 9, HbClaw); p.Line(9, 7, 11, 9, HbClaw); p.Line(10, 9, 13, 9, HbClawL); p.Line(11, 9, 12, 7, HbClawL);
+                p.Line(8, 3, 10, 1, HbClaw); p.Line(9, 3, 11, 1, HbClaw); p.Line(10, 1, 13, 1, HbClawL); p.Line(11, 1, 12, 3, HbClawL);
+            }
+            else
+            {
+                // snapped shut, thrust forward
+                p.Line(8, 6, 9 + reach, 6, HbClaw); p.Line(8, 7, 9 + reach, 7, HbClaw); p.Line(8, 4, 9 + reach, 4, HbClaw); p.Line(8, 3, 9 + reach, 3, HbClaw);
+                p.Line(10 + reach, 6, 10 + reach, 4, HbClawL); p.Set(11 + reach > 13 ? 13 : 11 + reach, 5, HbClawL);
+            }
+            return BeetleFramed(p);
+        }
+
+        /// <summary>The beetle with a cell of room round it (the claws reach the edges of its 14 x 10), then outlined:
+        /// no edge cuts its outline once it is turned to stand on the floor.</summary>
+        static Px BeetleFramed(Px src)
+        {
+            var p = new Px(src.w + 1, src.h + 2);
+            for (int y = 0; y < src.h; y++) for (int x = 0; x < src.w; x++) p.Set(x, y + 1, src.Get(x, y));
+            p.Outline(CrOl);
+            return p;
+        }
+
+        // --------------------------------------------------------------------------------------------- the mine kobold
+        /// <summary>The kobold standing (14 x 16) - drawn upright, hung upside down by KoboldPx: 0 / 1 holding on,
+        /// 2 an ore lump raised behind its head (the tell), 3 throwing, 4 digging ore out of the rock.</summary>
+        static Px KoboldUprightPx(int f)
+        {
+            var p = new Px(14, 16);
+            // legs, feet (the feet hold the ceiling once it is turned over)
+            p.Rect(5, 0, 1, 3, KbSkinD); p.Rect(8, 0, 1, 3, KbSkinD); p.Rect(4, 0, 2, 1, KbSkinD); p.Rect(8, 0, 2, 1, KbSkinD);
+            // the sack on its back, the body
+            p.Ellipse(3.4f, 6f, 2.4f, 2.6f, KbSack); p.Set(3, 7, KbSackD); p.Set(2, 5, KbSackD);
+            p.Rect(5, 3, 4, 5, KbCloth);
+            // the head: ash grey, long ears out to the sides, yellow eyes
+            p.Disc(7f, 10f, 2.6f, KbSkin);
+            p.Line(3, 11, 4, 10, KbSkin); p.Line(10, 10, 12, 12, KbSkin); p.Set(12, 12, KbSkinD);
+            p.Set(8, 10, KbEye); p.Set(6, 10, KbEye);
+            p.Set(9, 8, KbSkinD);
+            // the helmet, too big, the lamp on its front
+            p.Ellipse(7f, 12.6f, 3.6f, 1.6f, KbHelm); p.Line(3, 12, 11, 12, KbHelmD);
+            p.Rect(9, 13, 2, 2, KbLamp);
+            // arms
+            switch (f)
+            {
+                case 2: p.Line(5, 7, 4, 12, KbSkin); p.Disc(4f, 13.4f, 1.4f, KbOre); p.Set(4, 14, KbOreG); break;     // the lump raised
+                case 3: p.Line(9, 7, 12, 8, KbSkin); p.Set(13, 8, KbSkinD); break;                                    // flung forward
+                case 4: p.Line(9, 6, 12, 7, KbSkin); p.Line(9, 5, 12, 4, KbSkin); p.Set(13, 6, KbOreL); break;        // both hands at the rock
+                default: p.Line(9, 6, 10, 4 + f, KbSkin); p.Line(5, 6, 4, 4 + (1 - f), KbSkin); break;
+            }
+            p.Outline(CrOl);
+            return p;
+        }
+
+        /// <summary>The kobold as it is seen: hanging under the ceiling, upside down.</summary>
+        static Px KoboldPx(int f) => FlipY(KoboldUprightPx(f));
+
+        /// <summary>A lump of ore (7 x 6): grey rock, a fleck or two of gold.</summary>
+        static Px OreLumpPx()
+        {
+            var p = new Px(7, 6);
+            p.Ellipse(3.2f, 2.6f, 2.6f, 2.2f, KbOre);
+            p.Set(2, 3, KbOreL); p.Set(3, 4, KbOreL); p.Set(4, 2, KbOreG); p.Set(2, 1, KbOreG);
+            p.Outline(CrOl);
+            return p;
+        }
+
+        // ------------------------------------------------------------------------------------------------------- saving
+        static void CritterArt(Vector2 pv)
+        {
+            for (int f = 0; f < 2; f++) Save(LeechHangPx(f), $"Sprites/Enemies/leech_hang_{f}", new Vector2(0.5f, 1f - 0.5f / (14f / 16f)));      // (its top at the roof: body 0.5 tall)
+            for (int f = 0; f < 3; f++) Save(LeechCrawlPx(f), $"Sprites/Enemies/leech_crawl_{f}", pv);
+            for (int f = 0; f < 2; f++) Save(LeechBallPx(f), $"Sprites/Enemies/leech_ball_{f}", pv);
+            for (int f = 0; f < 4; f++) Save(SquirrelPx(f), $"Sprites/Enemies/squirrel_{f}", new Vector2(9f / 20f, pv.y));   // (the body where it stood when 18 wide)
+            Save(SquirrelHangPx(), "Sprites/Enemies/squirrel_hang", new Vector2(9f / 20f, 1f - 0.55f / (14f / 16f)));
+            Save(SquirrelGlidePx(), "Sprites/Enemies/squirrel_glide", pv);
+            for (int f = 0; f < 4; f++) Save(HedgehogPx(f), $"Sprites/Enemies/hedgehog_{f}", pv);
+            Save(QuillPx(), "Sprites/Enemies/quill", PCenter);
+            for (int f = 0; f < 4; f++) Save(StingerBeePx(f), $"Sprites/Enemies/stingerbee_{f}", pv);
+            Save(StingPx(), "Sprites/Enemies/sting", PCenter);
+            for (int f = 0; f < 4; f++) Save(RotateLeft(HiveBeetlePx(f)), $"Sprites/Enemies/hivebeetle_{f}", pv);          // (its hole in the floor, claws up)
+            for (int f = 0; f < 5; f++) Save(KoboldPx(f), $"Sprites/Enemies/kobold_{f}", new Vector2(0.5f, 0.1f));          // (its feet at the roof: body 0.9 tall)
+            Save(OreLumpPx(), "Sprites/Items/orelump", PCenter);
+        }
+
+        /// <summary>For review only: -executeMethod Gloomdelve.EditorTools.ArtGenerator.PreviewCritters -previewOut dir.</summary>
+        public static void PreviewCritters()
+        {
+            var args = System.Environment.GetCommandLineArgs();
+            int i = System.Array.IndexOf(args, "-previewOut");
+            string dir = i >= 0 && i + 1 < args.Length ? args[i + 1] : "Temp/CritterPreview";
+            System.IO.Directory.CreateDirectory(dir);
+            string P(string n) => System.IO.Path.Combine(dir, n + ".png");
+            for (int f = 0; f < 2; f++) AutoShade(LeechHangPx(f)).Save(P($"a_leech_hang_{f}"));
+            for (int f = 0; f < 3; f++) AutoShade(LeechCrawlPx(f)).Save(P($"a_leech_crawl_{f}"));
+            for (int f = 0; f < 2; f++) AutoShade(LeechBallPx(f)).Save(P($"a_leech_ball_{f}"));
+            AutoShade(SquirrelHangPx()).Save(P("b_squirrel_hang"));
+            AutoShade(SquirrelGlidePx()).Save(P("b_squirrel_glide"));
+            for (int f = 0; f < 4; f++) AutoShade(SquirrelPx(f)).Save(P($"b_squirrel_{f}"));
+            for (int f = 0; f < 4; f++) AutoShade(HedgehogPx(f)).Save(P($"c_hedgehog_{f}"));
+            QuillPx().Save(P("c_quill"));
+            for (int f = 0; f < 4; f++) AutoShade(StingerBeePx(f)).Save(P($"d_stingerbee_{f}"));
+            StingPx().Save(P("d_sting"));
+            for (int f = 0; f < 4; f++) AutoShade(RotateLeft(HiveBeetlePx(f))).Save(P($"e_hivebeetle_{f}"));
+            for (int f = 0; f < 5; f++) AutoShade(KoboldPx(f)).Save(P($"f_kobold_{f}"));
+            OreLumpPx().Save(P("f_orelump"));
+            UnityEditor.EditorApplication.Exit(0);
+        }
+    }
+}

@@ -98,6 +98,7 @@ MonoBehaviour:
   honeyWallChance: 0
   honeyPuddleChance: 0
   dripcombChance: 0
+  hiveBeetleChance: 0
   gustVentChance: 0
   snowdriftChance: 0
   foxInDriftChance: 0

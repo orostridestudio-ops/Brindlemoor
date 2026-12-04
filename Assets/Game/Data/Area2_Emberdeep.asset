@@ -40,7 +40,7 @@ MonoBehaviour:
   - id: minerat
     weight: 1.5
   ceilingEnemies:
-  - id: bat
+  - id: kobold
     weight: 1
   groundEnemyChance: 0.5
   ceilingEnemyChance: 0.45
@@ -98,6 +98,7 @@ MonoBehaviour:
   honeyWallChance: 0
   honeyPuddleChance: 0
   dripcombChance: 0
+  hiveBeetleChance: 0
   gustVentChance: 0
   snowdriftChance: 0
   foxInDriftChance: 0

@@ -64,6 +64,24 @@ MonoBehaviour:
     prefab: {fileID: 9063490775243082206, guid: e266202ee7125854faa1d9e13426cdd1, type: 3}
   - id: miner
     prefab: {fileID: 7203640180569247491, guid: 6ee407bd672237145886ebbe4ea688f0, type: 3}
+  - id: leech
+    prefab: {fileID: 3151529204742591839, guid: bbec7417730253b4dad31fcef2c16e86, type: 3}
+  - id: flyingsquirrel
+    prefab: {fileID: 2732798847870075486, guid: 2bb158fdc78aec241acb797d9225f8dc, type: 3}
+  - id: hedgehog
+    prefab: {fileID: 527299635524411633, guid: c57af6515ea69654082e41e5de013cc4, type: 3}
+  - id: quill
+    prefab: {fileID: 7238363197503325763, guid: f729faed2abd32d4d9fb97e2a64dbd4e, type: 3}
+  - id: stingerbee
+    prefab: {fileID: 1752443015692321437, guid: 14f3dcb3cf8b4c04ead365cf04c37fa5, type: 3}
+  - id: sting
+    prefab: {fileID: 307516561935265202, guid: 1c1b1ed6b9fea134da0f1e714ad47fef, type: 3}
+  - id: hivebeetle
+    prefab: {fileID: 7466961625836859759, guid: 2e1e3fb382d71ee4cb758fb6a1b4e1c8, type: 3}
+  - id: kobold
+    prefab: {fileID: 2324113203436226532, guid: 1adae56390f91b447b16e98b542faeae, type: 3}
+  - id: oreshot
+    prefab: {fileID: 190116562903455471, guid: ae8fbf622f181fb4bb7c8242c6ae0b3d, type: 3}
   - id: minerat
     prefab: {fileID: 1973846440796929340, guid: dd9ad4def9307b6428156141f19be82a, type: 3}
   - id: tinker

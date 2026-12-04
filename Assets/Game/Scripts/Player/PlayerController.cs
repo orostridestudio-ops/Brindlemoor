@@ -75,8 +75,8 @@ namespace Gloomdelve
 
         // ---- breath (Drowned Grotto): it runs out with the head under water and comes back at once above it;
         // without any, the water hurts every few seconds. A Diving Helm (stats.breathBonus) makes it last longer.
-        /// <summary>Seconds of breath with nothing worn.</summary>
-        public const float BreathTime = 10f;
+        /// <summary>Seconds of breath with nothing worn: one bubble of the five every 3 s.</summary>
+        public const float BreathTime = 15f;
         /// <summary>Seconds between two hurts once the breath is gone.</summary>
         public const float DrownEvery = 1.6f;
         float breath = -1f, drownT;

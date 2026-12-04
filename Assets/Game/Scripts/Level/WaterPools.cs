@@ -98,7 +98,7 @@ namespace Gloomdelve
             d.spawns.Add(new SpawnPoint(ViewId, d.entrance));
 
             // what lives in the air (bats, spiders on their threads) is not set under the water: only in pockets of air
-            d.spawns.RemoveAll(sp => (sp.id == "bat" || sp.id == "spider" || sp.id == "emberbat" || sp.id == "frostbat" || sp.id == "moth") && g.IsWater(sp.cell.x, sp.cell.y));
+            d.spawns.RemoveAll(sp => (sp.id == "bat" || sp.id == "spider" || sp.id == "emberbat" || sp.id == "frostbat" || sp.id == "moth" || sp.id == "leech") && g.IsWater(sp.cell.x, sp.cell.y));
 
             // ---- what lives in the water
             for (int i = 0; i < g.PoolCount; i++)

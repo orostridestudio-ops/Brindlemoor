@@ -5192,6 +5192,298 @@
                     "py": 0.0
                 }
             ]
+        },
+        {
+            "sheet": "Sprites/Enemies/hedgehog_sheet",
+            "frames": [
+                {
+                    "name": "hedgehog_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 18,
+                    "h": 13,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "hedgehog_1",
+                    "x": 20,
+                    "y": 0,
+                    "w": 18,
+                    "h": 13,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "hedgehog_2",
+                    "x": 40,
+                    "y": 0,
+                    "w": 18,
+                    "h": 13,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "hedgehog_3",
+                    "x": 60,
+                    "y": 0,
+                    "w": 18,
+                    "h": 13,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Enemies/kobold_sheet",
+            "frames": [
+                {
+                    "name": "kobold_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 14,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.10000000149011612
+                },
+                {
+                    "name": "kobold_1",
+                    "x": 16,
+                    "y": 0,
+                    "w": 14,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.10000000149011612
+                },
+                {
+                    "name": "kobold_2",
+                    "x": 32,
+                    "y": 0,
+                    "w": 14,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.10000000149011612
+                },
+                {
+                    "name": "kobold_3",
+                    "x": 48,
+                    "y": 0,
+                    "w": 14,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.10000000149011612
+                },
+                {
+                    "name": "kobold_4",
+                    "x": 64,
+                    "y": 0,
+                    "w": 14,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.10000000149011612
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Enemies/leech_ball_sheet",
+            "frames": [
+                {
+                    "name": "leech_ball_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 10,
+                    "h": 8,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "leech_ball_1",
+                    "x": 12,
+                    "y": 0,
+                    "w": 10,
+                    "h": 8,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Enemies/leech_crawl_sheet",
+            "frames": [
+                {
+                    "name": "leech_crawl_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 14,
+                    "h": 7,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "leech_crawl_1",
+                    "x": 16,
+                    "y": 0,
+                    "w": 14,
+                    "h": 7,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "leech_crawl_2",
+                    "x": 32,
+                    "y": 0,
+                    "w": 14,
+                    "h": 7,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Enemies/leech_hang_sheet",
+            "frames": [
+                {
+                    "name": "leech_hang_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 10,
+                    "h": 14,
+                    "px": 0.5,
+                    "py": 0.4285714030265808
+                },
+                {
+                    "name": "leech_hang_1",
+                    "x": 12,
+                    "y": 0,
+                    "w": 10,
+                    "h": 14,
+                    "px": 0.5,
+                    "py": 0.4285714030265808
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Enemies/stingerbee_sheet",
+            "frames": [
+                {
+                    "name": "stingerbee_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 18,
+                    "h": 14,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "stingerbee_1",
+                    "x": 20,
+                    "y": 0,
+                    "w": 18,
+                    "h": 14,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "stingerbee_2",
+                    "x": 40,
+                    "y": 0,
+                    "w": 18,
+                    "h": 14,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "stingerbee_3",
+                    "x": 60,
+                    "y": 0,
+                    "w": 18,
+                    "h": 14,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Enemies/squirrel_sheet",
+            "frames": [
+                {
+                    "name": "squirrel_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 20,
+                    "h": 14,
+                    "px": 0.44999998807907107,
+                    "py": 0.0
+                },
+                {
+                    "name": "squirrel_1",
+                    "x": 22,
+                    "y": 0,
+                    "w": 20,
+                    "h": 14,
+                    "px": 0.44999998807907107,
+                    "py": 0.0
+                },
+                {
+                    "name": "squirrel_2",
+                    "x": 44,
+                    "y": 0,
+                    "w": 20,
+                    "h": 14,
+                    "px": 0.44999998807907107,
+                    "py": 0.0
+                },
+                {
+                    "name": "squirrel_3",
+                    "x": 66,
+                    "y": 0,
+                    "w": 20,
+                    "h": 14,
+                    "px": 0.44999998807907107,
+                    "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Enemies/hivebeetle_sheet",
+            "frames": [
+                {
+                    "name": "hivebeetle_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 12,
+                    "h": 15,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "hivebeetle_1",
+                    "x": 14,
+                    "y": 0,
+                    "w": 12,
+                    "h": 15,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "hivebeetle_2",
+                    "x": 28,
+                    "y": 0,
+                    "w": 12,
+                    "h": 15,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "hivebeetle_3",
+                    "x": 42,
+                    "y": 0,
+                    "w": 12,
+                    "h": 15,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
         }
     ]
 }

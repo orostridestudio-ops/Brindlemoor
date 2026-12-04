@@ -19,7 +19,7 @@ namespace Gloomdelve
         public static void Fill(LevelData d, AreaConfig area, Rng rng, System.Func<int, int, bool> inShop, float scale, List<Vector2Int> templateHoney)
         {
             // (no draws from rng in other areas: their levels stay what they were)
-            if (templateHoney.Count == 0 && area.honeyWallChance <= 0f && area.honeyPuddleChance <= 0f && area.dripcombChance <= 0f) return;
+            if (templateHoney.Count == 0 && area.honeyWallChance <= 0f && area.honeyPuddleChance <= 0f && area.dripcombChance <= 0f && area.hiveBeetleChance <= 0f) return;
             var g = d.grid;
             var taken = new HashSet<Vector2Int>();
             foreach (var sp in d.spawns) taken.Add(sp.cell);
@@ -73,6 +73,24 @@ namespace Gloomdelve
                         drips.Add(here); taken.Add(here);
                         d.spawns.Add(new SpawnPoint("dripcomb", here));
                     }
+
+            // ---- more hive beetles dug into plain floor, apart, away from the doors (added to the enemy table's: the
+            // other enemies keep their numbers)
+            if (area.hiveBeetleChance > 0f)
+            {
+                var beetles = new List<Vector2Int>();
+                foreach (var sp in d.spawns) if (sp.id == "hivebeetle") beetles.Add(sp.cell);
+                for (int y = 2; y < g.Height - 3; y++)
+                    for (int x = 2; x < g.Width - 2; x++)
+                    {
+                        var here = new Vector2Int(x, y);
+                        if (!g.IsEmpty(x, y) || !g.IsEmpty(x, y + 1) || !g.IsSolid(x, y - 1) || g.IsSpike(x, y) || g.IsPlatformTop(x, y - 1)) continue;
+                        if (taken.Contains(here) || inShop(x, y) || NearADoor(x, y, 3)) continue;
+                        if (!Apart(beetles, here, 8) || !rng.Chance(area.hiveBeetleChance * Mathf.Min(scale, 1.6f))) continue;
+                        beetles.Add(here); taken.Add(here);
+                        d.spawns.Add(new SpawnPoint("hivebeetle", here));
+                    }
+            }
 
             // ---- honey puddles on plain floor
             if (area.honeyPuddleChance <= 0f) return;

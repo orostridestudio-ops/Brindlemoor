@@ -1249,6 +1249,7 @@ namespace Gloomdelve.EditorTools
             GearworksArt(pv18);
             GearworksMachinesArt(new Vector2(0.5f, 0f));
             EmberdeepMineArt(new Vector2(0.5f, 0f));
+            CritterArt(new Vector2(0.5f, 0f));
             SandsunkArt();
             GeodeArt();
             GrottoArt();

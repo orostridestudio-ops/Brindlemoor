@@ -195,7 +195,7 @@ namespace Gloomdelve
             for (int i = 0; i < picks.Count; i++)
             {
                 var cell = new Vector2Int(cx + side * (i + 1) * 2, cy);
-                World.Spawn(prefab, new Vector2(cell.x + 0.5f, cy), new SpawnPoint("shopitem", cell, 0, i, picks[i]));
+                (World.Spawn(prefab, new Vector2(cell.x + 0.5f, cy), new SpawnPoint("shopitem", cell, 0, i, picks[i])) as ShopItem)?.SetGift();
             }
         }
 
@@ -236,7 +236,7 @@ namespace Gloomdelve
             {
                 int x = cx + dx;
                 if (!g.IsEmpty(x, cy) || !(g.IsSolid(x, cy - 1) || g.IsPlatformTop(x, cy - 1))) continue;
-                World.Spawn(prefab, new Vector2(x + 0.5f, cy), new SpawnPoint("shopitem", new Vector2Int(x, cy), 0, 0, gear));
+                (World.Spawn(prefab, new Vector2(x + 0.5f, cy), new SpawnPoint("shopitem", new Vector2Int(x, cy), 0, 0, gear)) as ShopItem)?.SetGift();
                 lastLootGear = gear;
                 if (run != null) run.lootMisses = 0;          // found: back to the base chance
                 Fx.Sparks(new Vector2(x + 0.5f, cy + 0.5f), new Color(1f, 0.9f, 0.4f), 10, 4f);

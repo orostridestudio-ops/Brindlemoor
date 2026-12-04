@@ -312,6 +312,19 @@ namespace Gloomdelve
                 run = c => WinchLiftCase(c) },
             new Scenario { name = "emberdeep: a miner that has seen the player digs through earth to reach them, and its pick hurts; its helmet turns a stomp; three blows of the blade kill it", map = m => { Set(m, 3, 1, 'S'); for (int y = 1; y <= 2; y++) Set(m, 12, y, '#'); }, width = 26,
                 run = c => MinerCase(c) },
+            // ---- the creatures that took the plain bat's, spider's and snake's places (04/12, Docs/NEW_CREATURES.md)
+            new Scenario { name = "new creature leech: it shakes then drops on the head (1) and hangs on, 5 s later 1 more and it lets go full; three jumps shake one off; a missed one crawls and springs; one blow kills it", map = m => { Set(m, 3, 1, 'S'); }, width = 30,
+                run = c => LeechCase(c) },
+            new Scenario { name = "new creature flying squirrel: it screeches then glides once (1); after that it stays on the ground and bites like a snake; running on dodges the glide; one blow kills it", map = m => { Set(m, 3, 1, 'S'); }, width = 30,
+                run = c => SquirrelCase(c) },
+            new Scenario { name = "new creature hedgehog: it bristles then fires three spines (1); out of reach nothing; a blade from in front glances off while it bristles; landing on it hurts the player and not it; blows kill it", map = m => { Set(m, 3, 1, 'S'); }, width = 30,
+                run = c => HedgehogCase(c) },
+            new Scenario { name = "new creature stinger bee: it aims (the glow) then stings (1), twice, then sits spent on the floor where one blow kills it", map = m => { Set(m, 3, 1, 'S'); }, width = 30,
+                run = c => StingerBeeCase(c) },
+            new Scenario { name = "new creature hive beetle: hidden in the floor a blade does not reach it; stepping onto it, it heaves up with its claws raised then bites (1); stepping off on the tell dodges it; out after the bite, one blow kills it", map = m => { Set(m, 3, 1, 'S'); }, width = 30,
+                run = c => HiveBeetleCase(c) },
+            new Scenario { name = "new creature kobold: it raises a lump of ore then lobs it at the player (1); a miss breaks up and is gone; three to a sack then it digs; one blow kills it", map = m => { Set(m, 3, 1, 'S'); for (int x = 20; x <= 23; x++) Set(m, x, 2, '#'); }, width = 30,
+                run = c => KoboldCase(c) },
             new Scenario { name = "emberdeep: mine rats run at the player and bite; one blow kills each", map = m => { Set(m, 3, 1, 'S'); }, width = 26,
                 run = c => MineRatCase(c) },
             new Scenario { name = "emberdeep: the miner's pick is used, not worn - one blow breaks a cell of any rock (in front, above, below), 1 damage; the hammer breaks rock too", map = m => { Set(m, 3, 1, 'S'); }, width = 26,
@@ -2785,6 +2798,7 @@ namespace Gloomdelve
             bool free = true;
             foreach (var si in items) { var pr = si.GetPrompt(c.p); if (pr == null || !pr.Contains("free")) free = false; }
             c.Expect(free, "all three are free to take");
+            c.Expect(items.TrueForAll(si => si.Gift && si.priceTag != null && !si.priceTag.gameObject.activeSelf), "and none has a tag over it (not wares with a price)");
             int gold = c.run.gold;
             if (items.Count > 0) items[0].Interact(c.p);
             yield return c.Frames(3);
@@ -6389,6 +6403,245 @@ namespace Gloomdelve
             c.Expect(mn.Dead && blows == 3, $"three blows of the blade kill it (it took {blows})");
         }
 
+        // ================================================================== the new creatures (04/12)
+
+        /// <summary>Waits up to n frames for a condition; done(true) when it came.</summary>
+        static IEnumerator Until(Ctx c, System.Func<bool> cond, int n, System.Action<bool> done)
+        {
+            bool got = cond();
+            for (int i = 0; i < n && !got; i++) { yield return new WaitForFixedUpdate(); got = cond(); }
+            done(got);
+        }
+
+        static IEnumerator LeechCase(Ctx c)
+        {
+            c.run.health = c.run.maxHealth = 20;
+            bool ok = false, shook = false;
+            // ---- under it: a shake, then the drop on the head - 1, and it hangs on
+            var l1 = c.Spawn<Leech>("leech", 12, 8);
+            c.Expect(l1 != null, "a leech under the roof");
+            if (l1 == null) yield break;
+            c.Teleport(12.5f, 1f); c.Bot(Seq((600, F())));
+            yield return Until(c, () => { shook |= l1.Now == Leech.State.Shake; return l1.Now == Leech.State.Latched; }, 150, r => ok = r);
+            c.Expect(ok && shook && c.run.health == 19, $"it shook, then dropped on the head: 1 harm and it hangs on (state {l1.Now}, health {c.run.health})");
+            ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "creature_leech_on.png"));
+            // ---- left on for 5 s: 1 more, then it lets go full and lies still
+            yield return Until(c, () => l1.Now == Leech.State.Full, 360, r => ok = r);
+            c.Expect(ok && c.run.health == 18, $"five seconds on: 1 more harm, then it lets go full (state {l1.Now}, health {c.run.health})");
+            yield return c.Frames(90);
+            c.Expect(l1.Now == Leech.State.Full && !l1.Dead, $"full, it lies there for good (state {l1.Now})");
+            // ---- three jumps shake one off before its second bite
+            var l2 = c.Spawn<Leech>("leech", 6, 8);
+            c.Teleport(6.5f, 1f); c.Bot(Seq((600, F())));
+            yield return Until(c, () => l2.Now == Leech.State.Latched, 150, r => ok = r);
+            int hp = c.run.health;
+            yield return c.Frames(40);          // (the bite stuns for a moment: jumps after that)
+            c.Bot(Seq((1, F(jp: true, jh: true)), (50, F()), (1, F(jp: true, jh: true)), (50, F()), (1, F(jp: true, jh: true)), (50, F())));
+            yield return c.Frames(150);
+            c.Expect(ok && l2.Now != Leech.State.Latched && l2.Now != Leech.State.Full && c.run.health >= hp, $"three jumps shake it off with no second bite (state {l2.Now}, jumps {l2.Jumps}, health {hp} -> {c.run.health})");
+            // ---- a miss: step out from under it while it shakes; it lands and crawls
+            var l3 = c.Spawn<Leech>("leech", 20, 8);
+            c.Teleport(20.5f, 1f); c.Bot(Seq((600, F())));
+            yield return Until(c, () => l3.Now == Leech.State.Shake, 120, r => ok = r);
+            hp = c.run.health;
+            c.Bot(Seq((14, F(x: 1)), (600, F())));
+            yield return Until(c, () => l3.Now == Leech.State.Crawl, 200, r => ok = r);
+            c.Expect(ok && c.run.health == hp, $"stepped out from under it, it misses, lands and crawls (state {l3.Now}, health {hp} -> {c.run.health})");
+            // ---- crawling, with the player ahead on its floor: it coils, then springs - the same bite
+            bool coiled = false;
+            c.Teleport(l3.pos.x + 2f * l3.facing, 1f); c.Bot(Seq((600, F())));
+            yield return Until(c, () => { coiled |= l3.Now == Leech.State.Coil; return l3.Now == Leech.State.Latched; }, 300, r => ok = r);
+            c.Expect(ok && coiled && c.run.health == hp - 1, $"ahead of it on its floor: it coils, springs and bites (coiled {coiled}, state {l3.Now}, health {hp} -> {c.run.health})");
+            // ---- one blow kills it (the full one)
+            c.run.health = 20;
+            bool killed = false;
+            for (int k = 0; k < 3 && !killed; k++) { c.Teleport(l1.pos.x - 0.9f, 1f); yield return Strike(c, 1); killed = l1.Dead; }
+            c.Expect(killed, "one blow kills a leech");
+        }
+
+        static IEnumerator SquirrelCase(Ctx c)
+        {
+            c.run.health = c.run.maxHealth = 20;
+            bool ok = false, screeched = false;
+            // ---- below it, off to the side, standing still: a screech, then the glide - 1
+            var s1 = c.Spawn<FlyingSquirrel>("flyingsquirrel", 8, 8);
+            c.Expect(s1 != null, "a flying squirrel under the roof");
+            if (s1 == null) yield break;
+            c.Teleport(13.5f, 1f); c.Bot(Seq((600, F())));
+            yield return Until(c, () => { screeched |= s1.Now == FlyingSquirrel.State.Screech; return s1.Now == FlyingSquirrel.State.Ground; }, 240, r => ok = r);
+            c.Expect(ok && screeched && c.run.health == 19, $"it screeched, glided and struck (state {s1.Now}, health {c.run.health})");
+            // ---- landed, it stays on the ground
+            yield return c.Frames(180);
+            c.Expect(s1.Now == FlyingSquirrel.State.Ground && s1.pos.y < 2f, $"after the glide it stays on the ground (state {s1.Now}, y {s1.pos.y:0.0})");
+            // ---- on the ground it bites like a snake
+            c.run.health = 20;
+            c.Teleport(s1.pos.x + 0.9f, 1f); c.Bot(Seq((600, F())));
+            yield return Until(c, () => c.run.health < 20, 200, r => ok = r);
+            c.Expect(ok, $"near it on the ground it rears and bites (health {c.run.health})");
+            // ---- one blow kills it
+            c.run.health = 20;
+            bool killed = false;
+            for (int k = 0; k < 4 && !killed; k++) { c.Teleport(s1.pos.x - 0.9f, 1f); yield return Strike(c, 1); killed = s1.Dead; }
+            c.Expect(killed, "one blow kills a flying squirrel");
+            // ---- a second one: running on as it screeches, the glide misses
+            var s2 = c.Spawn<FlyingSquirrel>("flyingsquirrel", 20, 8);
+            c.run.health = 20;
+            c.Teleport(25.5f, 1f); c.Bot(Seq((600, F())));
+            yield return Until(c, () => s2.Now == FlyingSquirrel.State.Screech, 200, r => ok = r);
+            c.Bot(Seq((40, F(x: -1)), (600, F())));
+            yield return Until(c, () => s2.Now == FlyingSquirrel.State.Ground, 200, r => ok = r);
+            c.Expect(ok && c.run.health == 20, $"running on as it screeches, the glide misses (state {s2.Now}, health {c.run.health})");
+        }
+
+        static IEnumerator HedgehogCase(Ctx c)
+        {
+            c.run.health = c.run.maxHealth = 20;
+            bool ok = false;
+            var h = c.Spawn<Hedgehog>("hedgehog", 14, 1, 0, null, -1);
+            c.Expect(h != null, "a hedgehog on the floor");
+            if (h == null) yield break;
+            // ---- out of reach: nothing
+            c.Teleport(6.5f, 1f); c.Bot(Seq((900, F())));
+            yield return c.Frames(40);
+            h.pos = new Vector2(14.5f, 1f);
+            yield return c.Frames(60);
+            c.Expect(h.Volleys == 0 && c.run.health == 20, $"far off, it does not fire (volleys {h.Volleys})");
+            // ---- near: it bristles, then fires; standing there the level spine hits
+            c.Teleport(h.pos.x - 2.4f, 1f);
+            bool bristled = false;
+            yield return Until(c, () => { bristled |= h.Bristling; return h.Volleys > 0; }, 150, r => ok = r);
+            yield return c.Frames(20);
+            c.Expect(ok && bristled && c.run.health < 20, $"near it, it bristles then fires its spines (bristled {bristled}, volleys {h.Volleys}, health {c.run.health})");
+            ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "creature_hedgehog.png"));
+            // ---- bristling, a blade from in front glances off
+            yield return Until(c, () => h.Now == Hedgehog.State.Walk, 200, r => ok = r);
+            c.run.health = 20; c.p.godMode = true;
+            // (it walks on while it gets its breath back: the player keeps beside it until it bristles)
+            yield return Until(c, () => { if (!h.Bristling && c.world.Frame % 10 == 0) c.Teleport(h.pos.x + 1.5f, 1f); return h.Bristling; }, 300, r => ok = r);
+            int hpH = h.health;
+            c.p.facing = h.pos.x > c.p.pos.x ? 1 : -1;
+            c.Bot(Seq((1, F(atk: true)), (10, F())));
+            yield return c.Frames(10);
+            c.Expect(ok && h.health == hpH, $"while it bristles, a blade from in front glances off (bristled {ok}, state {h.Now}, at {h.pos.x:0.0} player {c.p.pos.x:0.0}, health {hpH} -> {h.health})");
+            // ---- landing on its back hurts the player (1), not it
+            yield return Until(c, () => h.Now == Hedgehog.State.Walk, 200, r => ok = r);
+            c.p.godMode = false;
+            c.run.health = 20;
+            int before = h.health;
+            c.Teleport(h.pos.x, 3.5f); c.Bot(Seq((60, F())));
+            yield return c.Frames(40);
+            c.Expect(c.run.health == 19 && h.health == before, $"landing on its back hurts the player (1) and not it (player {c.run.health}, hedgehog {before} -> {h.health})");
+            // ---- blows when it is not bristling kill it
+            c.p.godMode = true;
+            bool killed = false;
+            for (int k = 0; k < 10 && !killed; k++)
+            {
+                yield return Until(c, () => !h.Bristling, 120, r => ok = r);
+                c.Teleport(h.pos.x - 0.9f, 1f);
+                c.p.facing = 1;
+                c.Bot(Seq((1, F(atk: true)), (24, F())));
+                yield return c.Frames(26);
+                killed = h.Dead;
+            }
+            c.p.godMode = false;
+            c.Expect(killed, "blows when it is not bristling kill it (two)");
+        }
+
+        static IEnumerator StingerBeeCase(Ctx c)
+        {
+            c.run.health = c.run.maxHealth = 20;
+            bool ok = false, aimed = false;
+            var b = c.Spawn<StingerBee>("stingerbee", 13, 6);
+            c.Expect(b != null, "a stinger bee");
+            if (b == null) yield break;
+            c.Teleport(6.5f, 1f); c.Bot(Seq((900, F())));
+            yield return Until(c, () => { aimed |= b.Now == StingerBee.State.Aim; return b.Shots >= 1; }, 300, r => ok = r);
+            yield return c.Frames(40);
+            c.Expect(ok && aimed && c.run.health < 20, $"it aims (the glow), then stings (aimed {aimed}, shots {b.Shots}, health {c.run.health})");
+            ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "creature_stingerbee.png"));
+            yield return Until(c, () => b.Now == StingerBee.State.Tired, 300, r => ok = r);
+            c.Expect(ok && b.Shots == 2, $"after two stings it sits spent on the floor (state {b.Now}, shots {b.Shots})");
+            c.run.health = 20; c.p.godMode = true;
+            c.Teleport(b.pos.x - 0.9f, 1f);
+            c.p.facing = 1;
+            c.Bot(Seq((1, F(atk: true)), (24, F())));
+            yield return c.Frames(26);
+            c.p.godMode = false;
+            c.Expect(b.Dead, $"spent, one blow kills it (state {b.Now})");
+        }
+
+        static IEnumerator HiveBeetleCase(Ctx c)
+        {
+            c.run.health = c.run.maxHealth = 20;
+            bool ok = false, raised = false;
+            var hb = c.Spawn<HiveBeetle>("hivebeetle", 14, 1);
+            c.Expect(hb != null, "a hive beetle in the floor");
+            if (hb == null) yield break;
+            // ---- hidden, a blade does not reach it; walking near it (not onto it) does nothing
+            hb.TakeDamage(new DamageInfo(1, DamageType.Whip, c.p, Vector2.zero, "test"));
+            c.Expect(!hb.Dead && hb.health == hb.maxHealth && !hb.Out, "in its hole a blade does not reach it");
+            c.Teleport(12.6f, 1f); c.Bot(Seq((60, F())));
+            yield return c.Frames(60);
+            c.Expect(!hb.Out, "standing beside it (not on it) it stays hidden");
+            // ---- stepping onto it: claws up, then the bite
+            c.Teleport(14.5f, 1f); c.Bot(Seq((400, F())));
+            yield return Until(c, () => { raised |= hb.Now == HiveBeetle.State.Raise; return c.run.health < 20; }, 120, r => ok = r);
+            c.Expect(ok && raised, $"stepping onto it: it heaves up with its claws raised, then bites (health {c.run.health})");
+            ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "creature_hivebeetle.png"));
+            // ---- stepping off on the tell dodges it
+            c.Teleport(9.5f, 1f); c.Bot(Seq((400, F())));
+            yield return Until(c, () => hb.Now == HiveBeetle.State.Hidden, 200, r => ok = r);
+            yield return c.Frames(60);
+            int hp = c.run.health; raised = false;
+            c.Teleport(14.5f, 1f); c.Bot(Seq((400, F())));
+            yield return Until(c, () => { if (!raised && hb.Now == HiveBeetle.State.Raise) { raised = true; c.Bot(Seq((25, F(x: -1)), (400, F()))); } return hb.Now == HiveBeetle.State.Rest; }, 200, r => ok = r);
+            c.Expect(ok && raised && c.run.health == hp, $"stepping off as it raises its claws, the bite misses (state reached {ok}, raised {raised}, health {hp} -> {c.run.health})");
+            // ---- out after the bite, one blow kills it
+            c.p.godMode = true;
+            c.Teleport(hb.pos.x - 1.0f, 1f); c.p.facing = 1;
+            c.Bot(Seq((2, F()), (1, F(atk: true)), (30, F()), (1, F(atk: true)), (30, F())));
+            yield return c.Frames(64);
+            c.p.godMode = false;
+            c.Expect(hb.Dead, $"out after its bite, one blow kills it (state {hb.Now}, beetle at {hb.pos.x:0.0}, player at {c.p.pos.x:0.0})");
+        }
+
+        static IEnumerator KoboldCase(Ctx c)
+        {
+            c.run.health = c.run.maxHealth = 20;
+            bool ok = false, raised = false;
+            var k = c.Spawn<Kobold>("kobold", 12, 8);
+            c.Expect(k != null, "a kobold under the roof");
+            if (k == null) yield break;
+            // ---- standing still: up goes the lump, then it lands on the player
+            c.Teleport(7.5f, 1f); c.Bot(Seq((900, F())));
+            yield return Until(c, () => { raised |= k.Now == Kobold.State.Raise; return c.run.health < 20; }, 240, r => ok = r);
+            c.Expect(ok && raised, $"it raises a lump of ore, then lobs it at the player (health {c.run.health})");
+            ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "creature_kobold.png"));
+            // ---- running off as it raises one: the lump misses and breaks up - nothing is left on the floor
+            yield return c.Frames(60);
+            int hp = c.run.health;
+            c.Teleport(7.5f, 1f);
+            yield return Until(c, () => k.Now == Kobold.State.Raise, 240, r => ok = r);
+            c.Bot(Seq((20, F(x: -1)), (900, F())));
+            yield return c.Frames(80);
+            int lumps = 0;
+            foreach (var e in c.world.Entities) if (e is Item && !e.Dead && e.displayName == "a lump of ore") lumps++;
+            c.Expect(c.run.health == hp && lumps == 0, $"running off, the lump misses and breaks up: nothing lies on the floor (health {hp} -> {c.run.health}, lumps left {lumps})");
+            // ---- three to a sack, then it digs
+            c.Teleport(8.5f, 1f); c.p.godMode = true;
+            yield return Until(c, () => k.Now == Kobold.State.Dig, 400, r => ok = r);
+            c.Expect(ok && k.Throws == 3, $"three lumps, then it digs for more (throws {k.Throws}, state {k.Now})");
+            c.p.godMode = false;
+            // ---- one blow kills one (hanging low under a ledge of rock)
+            var low = c.Spawn<Kobold>("kobold", 21, 1);
+            c.p.godMode = true;
+            c.Teleport(20.0f, 1f); c.p.facing = 1;
+            c.Bot(Seq((1, F(atk: true)), (24, F())));
+            yield return c.Frames(26);
+            c.p.godMode = false;
+            c.Expect((object)low != null && low.Dead, $"one blow kills a kobold (dead {((object)low != null && low.Dead)})");
+        }
+
         static IEnumerator MineRatCase(Ctx c)
         {
             c.run.health = c.run.maxHealth = 10;
@@ -9975,6 +10228,7 @@ namespace Gloomdelve
             yield return c.Frames(4);
             prompt = gear != null ? gear.GetPrompt(c.p) : null;
             c.Expect(prompt != null && prompt.Contains("free"), $"and it is free to take: \"{prompt}\"");
+            c.Expect(gear != null && gear.Gift && gear.priceTag != null && !gear.priceTag.gameObject.activeSelf, "no tag over it (out of a chest it is not a ware with a price)");
             c.Expect(chest.GetPrompt(c.p) == null, "an opened chest asks nothing more");
             // a chest without equipment counts a miss for the next one
             var second = c.Spawn<Chest>("lootchest", 18, 1);

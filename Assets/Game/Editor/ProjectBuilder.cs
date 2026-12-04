@@ -824,7 +824,7 @@ namespace Gloomdelve.EditorTools
             // (tuned in code, not in the inspector: these are set again on every build)
             ember.requiredGear = "bomb"; ember.gatesByLevel = new[] { 1, 1, 2 };
             ember.groundEnemies = new[] { new WeightedId("miner", 2f), new WeightedId("brute", 1f), new WeightedId("minerat", 1.5f) };
-            ember.ceilingEnemies = new[] { new WeightedId("bat", 1f) };
+            ember.ceilingEnemies = new[] { new WeightedId("kobold", 1f) };     // (04/12: the kobold takes the plain bat's place)
             ember.flameVents = true; ember.crushers = true; ember.flameVentShare = 0.5f;
             ember.timberChance = 0.9f; ember.gasPocketChance = 0.05f; ember.oreCartChance = 0.25f; ember.tripwireChance = 0.3f; ember.ratPackChance = 0.7f;
             ember.shopFeatured = new[] { "firecloak", "minerspick" };
@@ -1088,7 +1088,7 @@ namespace Gloomdelve.EditorTools
             }
             // (tuned in code, not in the inspector: these are set again on every build)
             grotto.groundEnemies = new[] { new WeightedId("crab", 1f) };          // (under water: only what lives there)
-            grotto.ceilingEnemies = new[] { new WeightedId("bat", 2f), new WeightedId("spider", 1f) };
+            grotto.ceilingEnemies = new[] { new WeightedId("leech", 3f) };     // (04/12: the leech takes the bat's and spider's places)
             grotto.groundEnemyChance = 0.45f; grotto.ceilingEnemyChance = 0.4f; grotto.extraEnemiesPerRoom = 0.25f;
             grotto.spikeDensity = 0.02f; grotto.arrowTrapDensity = 0.012f; grotto.ceilingHazardChance = 0.4f;
             // the grotto runs sideways and every room is flooded but for a band of air under its ceiling: the way on
@@ -1126,8 +1126,9 @@ namespace Gloomdelve.EditorTools
                 briar.branchDensity = 0.22f; briar.layoutVersion = 4;
             }
             // (tuned in code, not in the inspector: these are set again on every build)
-            briar.groundEnemies = new[] { new WeightedId("monkey", 2f), new WeightedId("leaflurk", 1.5f), new WeightedId("snake", 0.5f) };
-            briar.ceilingEnemies = new[] { new WeightedId("spider", 1f), new WeightedId("bat", 0.5f) };
+            // (04/12: the hedgehog takes the snake's place, the flying squirrel the spider's and bat's)
+            briar.groundEnemies = new[] { new WeightedId("monkey", 2f), new WeightedId("leaflurk", 1.5f), new WeightedId("hedgehog", 0.5f) };
+            briar.ceilingEnemies = new[] { new WeightedId("flyingsquirrel", 1.5f) };
             briar.airEnemies = new[] { new WeightedId("shrike", 1f) };
             briar.airEnemiesPerLevel = 3f;
             briar.groundEnemyChance = 0.45f; briar.ceilingEnemyChance = 0.3f; briar.extraEnemiesPerRoom = 0.25f;
@@ -1164,13 +1165,14 @@ namespace Gloomdelve.EditorTools
                 hive.branchDensity = 0.22f; hive.layoutVersion = 4;
             }
             // (tuned in code, not in the inspector: these are set again on every build)
-            hive.groundEnemies = new[] { new WeightedId("honeygrub", 2f), new WeightedId("soldierbee", 1.2f), new WeightedId("spider", 0.4f) };
-            hive.ceilingEnemies = new[] { new WeightedId("bat", 1f), new WeightedId("spider", 1f) };
+            // (04/12: the hive beetle takes the spider's place - Hive.Fill sets it in a honey wall - and the stinger bee the bat's and spider's)
+            hive.groundEnemies = new[] { new WeightedId("honeygrub", 2f), new WeightedId("soldierbee", 1.2f), new WeightedId("hivebeetle", 0.4f) };
+            hive.ceilingEnemies = new[] { new WeightedId("stingerbee", 2f) };
             hive.airEnemies = new[] { new WeightedId("bee", 1f) };
             hive.airEnemiesPerLevel = 3f;
             hive.groundEnemyChance = 0.45f; hive.ceilingEnemyChance = 0.3f; hive.extraEnemiesPerRoom = 0.25f;
             hive.spikeDensity = 0.02f; hive.arrowTrapDensity = 0.012f; hive.ceilingHazardChance = 0.3f;
-            hive.honeyWallChance = 0.25f; hive.honeyPuddleChance = 0.03f; hive.dripcombChance = 0.03f;
+            hive.honeyWallChance = 0.25f; hive.honeyPuddleChance = 0.03f; hive.dripcombChance = 0.03f; hive.hiveBeetleChance = 0.015f;
             // warm and close: amber light through the wax, torches burning low
             hive.ambientColor = new Color(1f, 0.84f, 0.62f); hive.ambientIntensity = 0.4f;
             hive.torchColor = new Color(1f, 0.72f, 0.3f); hive.torchChance = 0.5f;
@@ -1726,6 +1728,14 @@ namespace Gloomdelve.EditorTools
             return r;
         }
 
+        /// <summary>A creature's numbered pictures: Sprites/Enemies/{prefix}0 .. {prefix}(n-1).</summary>
+        static Sprite[] Frames(string prefix, int n)
+        {
+            var a = new Sprite[n];
+            for (int i = 0; i < n; i++) a[i] = ArtGenerator.S("Sprites/Enemies/" + prefix + i);
+            return a;
+        }
+
         static T Make<T>(string id, string folder, string display, Vector2 size, Sprite sprite, SpriteAnim anim, int order, Action<T, GameObject, SpriteRenderer> setup = null)
             where T : Entity
         {
@@ -1983,6 +1993,33 @@ namespace Gloomdelve.EditorTools
                     e.maxHealth = 3; e.contactDamage = 1; e.goldDrop = 100; e.bloodColor = new Color(0.6f, 0.12f, 0.12f);
                     e.frames = new Sprite[5]; for (int i = 0; i < 5; i++) e.frames[i] = ArtGenerator.S("Sprites/Enemies/miner_" + i);
                 }));
+            // ---- the creatures that took the plain bat's, spider's and snake's places (04/12, Docs/NEW_CREATURES.md)
+            Reg("leech", Make<Leech>("Leech", "Enemies", "leech", new Vector2(0.45f, 0.5f), ArtGenerator.S("Sprites/Enemies/leech_hang_0"), null, 14,
+                (e, go, sr) =>
+                {
+                    e.maxHealth = 1; e.goldDrop = 0; e.goldChance = 0f; e.bloodColor = new Color(0.45f, 0.1f, 0.1f);
+                    e.hangFrames = Frames("leech_hang_", 2); e.crawlFrames = Frames("leech_crawl_", 3); e.ballFrames = Frames("leech_ball_", 2);
+                }));
+            Reg("flyingsquirrel", Make<FlyingSquirrel>("FlyingSquirrel", "Enemies", "flying squirrel", new Vector2(0.6f, 0.55f), ArtGenerator.S("Sprites/Enemies/squirrel_hang"), null, 14,
+                (e, go, sr) =>
+                {
+                    e.maxHealth = 1; e.goldDrop = 50; e.bloodColor = new Color(0.6f, 0.15f, 0.12f);
+                    e.hangSprite = ArtGenerator.S("Sprites/Enemies/squirrel_hang"); e.glideSprite = ArtGenerator.S("Sprites/Enemies/squirrel_glide"); e.groundFrames = Frames("squirrel_", 4);
+                }));
+            Reg("hedgehog", Make<Hedgehog>("Hedgehog", "Enemies", "hedgehog", new Vector2(0.8f, 0.55f), ArtGenerator.S("Sprites/Enemies/hedgehog_0"), null, 14,
+                (e, go, sr) => { e.maxHealth = 2; e.goldDrop = 100; e.bloodColor = new Color(0.6f, 0.15f, 0.12f); e.frames = Frames("hedgehog_", 4); }));
+            Reg("quill", Make<BossShot>("Quill", "Enemies", "a spine", new Vector2(0.3f, 0.2f), ArtGenerator.S("Sprites/Enemies/quill"), null, 32,
+                (e, go, sr) => { e.flipWithFacing = false; e.faceVelocity = true; e.lifetime = 0.6f; e.burstColor = new Color(0.85f, 0.78f, 0.6f); }));
+            Reg("stingerbee", Make<StingerBee>("StingerBee", "Enemies", "stinger bee", new Vector2(0.7f, 0.6f), ArtGenerator.S("Sprites/Enemies/stingerbee_0"), null, 14,
+                (e, go, sr) => { e.maxHealth = 1; e.goldDrop = 50; e.bloodColor = new Color(0.95f, 0.75f, 0.3f); e.frames = Frames("stingerbee_", 4); }));
+            Reg("sting", Make<BossShot>("Sting", "Enemies", "a sting", new Vector2(0.3f, 0.2f), ArtGenerator.S("Sprites/Enemies/sting"), null, 32,
+                (e, go, sr) => { e.flipWithFacing = false; e.faceVelocity = true; e.lifetime = 0.9f; e.burstColor = new Color(1f, 0.85f, 0.4f); }));
+            Reg("hivebeetle", Make<HiveBeetle>("HiveBeetle", "Enemies", "hive beetle", new Vector2(0.8f, 0.62f), ArtGenerator.S("Sprites/Enemies/hivebeetle_0"), null, 14,
+                (e, go, sr) => { e.maxHealth = 1; e.goldDrop = 50; e.bloodColor = new Color(0.55f, 0.4f, 0.2f); e.frames = Frames("hivebeetle_", 4); }));
+            Reg("kobold", Make<Kobold>("Kobold", "Enemies", "kobold", new Vector2(0.6f, 0.9f), ArtGenerator.S("Sprites/Enemies/kobold_0"), null, 14,
+                (e, go, sr) => { e.maxHealth = 1; e.goldDrop = 100; e.bloodColor = new Color(0.5f, 0.5f, 0.45f); e.frames = Frames("kobold_", 5); }));
+            Reg("oreshot", Make<BossShot>("OreShot", "Enemies", "a lump of ore", new Vector2(0.4f, 0.35f), ArtGenerator.S("Sprites/Items/orelump"), null, 16,
+                (e, go, sr) => { e.flipWithFacing = false; e.fall = 30f; e.lifetime = 3f; e.burstColor = new Color(0.6f, 0.58f, 0.62f); }));
             Reg("minerat", Make<MineRat>("MineRat", "Enemies", "mine rat", new Vector2(0.6f, 0.4f), ArtGenerator.S("Sprites/Enemies/minerat_0"), null, 14,
                 (e, go, sr) =>
                 {
