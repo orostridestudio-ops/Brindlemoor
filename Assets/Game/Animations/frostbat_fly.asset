@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: frostbat_fly
   m_EditorClassIdentifier: Assembly-CSharp::Gloomdelve.SpriteAnim
   frames:
-  - {fileID: -859860246, guid: 025e398c743925e43b0ae79f3a72ac5a, type: 3}
-  - {fileID: 614499762, guid: 025e398c743925e43b0ae79f3a72ac5a, type: 3}
+  - {fileID: 1231001299, guid: 025e398c743925e43b0ae79f3a72ac5a, type: 3}
+  - {fileID: 1402348699, guid: 025e398c743925e43b0ae79f3a72ac5a, type: 3}
   fps: 10
   loop: 1

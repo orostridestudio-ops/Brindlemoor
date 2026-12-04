@@ -2184,6 +2184,14 @@ namespace Gloomdelve.EditorTools
             Save(t1, d + "tree_1", new Vector2(0.5f, 1f / 48f));
         }
 
+        /// <summary>The same picture with an empty column added at each side (room for an outline).</summary>
+        static Px WiderBy2(Px src)
+        {
+            var p = new Px(src.w + 2, src.h);
+            for (int y = 0; y < src.h; y++) for (int x = 0; x < src.w; x++) p.Set(x + 1, y, src.Get(x, y));
+            return p;
+        }
+
         static void BatArt(string prefix, Color32 body, Color32 wing, Color32 eye, Vector2 pv)
         {
             for (int f = 0; f < 3; f++)
@@ -2207,6 +2215,7 @@ namespace Gloomdelve.EditorTools
                     p.Set(7, 5, body); p.Set(11, 5, body);
                     p.Set(8, 7, eye); p.Set(10, 7, eye);
                 }
+                p = WiderBy2(p);                       // (the wing tips reach the edges of 18: a cell each side for the outline)
                 p.Outline(C(24, 14, 26));
                 Save(p, $"{prefix}_{f}", pv);
             }

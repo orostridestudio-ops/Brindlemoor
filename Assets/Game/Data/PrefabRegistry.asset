@@ -86,6 +86,10 @@ MonoBehaviour:
     prefab: {fileID: 1973846440796929340, guid: dd9ad4def9307b6428156141f19be82a, type: 3}
   - id: tinker
     prefab: {fileID: 5957158085495830225, guid: 1094f62d87dba494c831ab16bea2b3a7, type: 3}
+  - id: gearbat
+    prefab: {fileID: 3947740528662375433, guid: 7d76c890afb37d440b766fc0af346d19, type: 3}
+  - id: gearwreck
+    prefab: {fileID: 948604529324922894, guid: 1047dd777bf1a3e4784b1af984778101, type: 3}
   - id: frostbat
     prefab: {fileID: 7311848835817986893, guid: 58bf73c9a8a71f04aa0c67c3bb5ecea1, type: 3}
   - id: snowball

@@ -128,7 +128,7 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 18
+        width: 20
         height: 18
       alignment: 9
       pivot: {x: 0.5, y: 0.055555556}
@@ -138,8 +138,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: c6d34acb5f9a7434fb73395dc1ca8f15
-      internalID: -527428770
+      spriteID: 71efe3ec915aadc49bf0caef4de8c332
+      internalID: -40147389
       vertices: []
       indices: 
       edges: []
@@ -148,9 +148,9 @@ TextureImporter:
       name: emberbat_1
       rect:
         serializedVersion: 2
-        x: 20
+        x: 22
         y: 0
-        width: 18
+        width: 20
         height: 18
       alignment: 9
       pivot: {x: 0.5, y: 0.055555556}
@@ -160,8 +160,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 7a4ffd207a50a314da7db655afa56523
-      internalID: 2028700023
+      spriteID: eb0c7e63883f65c4dacab2a39262c48a
+      internalID: 443371286
       vertices: []
       indices: 
       edges: []
@@ -170,9 +170,9 @@ TextureImporter:
       name: emberbat_2
       rect:
         serializedVersion: 2
-        x: 40
+        x: 44
         y: 0
-        width: 18
+        width: 20
         height: 18
       alignment: 9
       pivot: {x: 0.5, y: 0.055555556}
@@ -182,8 +182,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 517247f91e7ba12448920db650b26947
-      internalID: 1632517025
+      spriteID: 57c4d648403d18c40b54eb822b4a0984
+      internalID: 886721023
       vertices: []
       indices: 
       edges: []
@@ -192,7 +192,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 3c0b1637303841c4382b27d555892492
+    spriteID: dea5fb0879d282d498d919e700bc69a1
     internalID: 0
     vertices: []
     indices: 
@@ -202,9 +202,9 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      emberbat_0: -527428770
-      emberbat_1: 2028700023
-      emberbat_2: 1632517025
+      emberbat_0: -40147389
+      emberbat_1: 443371286
+      emberbat_2: 886721023
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -224,6 +224,7 @@ namespace Gloomdelve
             One("Sentry", "sentry", "A wind-up guard behind a shield: nothing gets through from the front. It turns slowly - jump over it and strike its back, stomp it, or lead it into a saw.");
             One("Scrap Beetle", "beetle", "It eats metal. A lit bomb nearby is a meal: it swallows the bomb, glows red and runs at you with the fuse still burning. Mind where you put a bomb down.");
             One("Drone", "drone", "A turret that hangs under the roof. When its eye turns red it has seen you: one slow bolt comes at where you stood. Walk on, or cut the bolt with your blade.");
+            One("Clockwork Bat", "gearbat", "A bat of brass and iron plates, wound by a key in its back. It hunts as a bat does: up to you, a moment hanging back, then the swoop. Struck down, its wreck ticks and sparks - two seconds, then it blows up. Run, or throw it.");
             One("Cogwyrm", "gearwyrm",
                 "A centipede of gears on a track round the hall. Only the head can be hurt; every segment is a saw. It runs the floor (jump against it, or dash through), spits bolts, " +
                 "rolls up into a wheel nothing can hurt (run under it while it is high) - and dives head first into the floor, where it sticks. That is when you strike. " +

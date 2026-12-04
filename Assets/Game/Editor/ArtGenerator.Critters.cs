@@ -322,6 +322,63 @@ namespace Gloomdelve.EditorTools
             return p;
         }
 
+        // ---------------------------------------------------------------------------------------------- the clockwork bat
+        static readonly Color32 GbBrass = C(186, 146, 70), GbBrassD = C(122, 90, 40), GbBrassL = C(236, 204, 120),
+            GbIron = C(116, 122, 132), GbIronD = C(72, 76, 86), GbEye = C(255, 84, 60), GbEyeOff = C(96, 40, 36), GbOl = C(22, 18, 20);
+
+        /// <summary>The clockwork bat of the Gearworks (20 x 18, as a bat): 0 / 1 flying (iron wing plates on brass
+        /// struts), 2 hanging folded. A brass body with rivets, a key turning in its back, red lamp eyes.</summary>
+        static Px GearBatPx(int f)
+        {
+            var p = new Px(18, 18);
+            if (f < 2)
+            {
+                int wy = f == 0 ? 8 : 4;
+                // wings: iron plates, a brass strut along the top edge
+                p.Rect(1, wy, 6, 2, GbIron); p.Rect(0, wy + (f == 0 ? 2 : -1), 3, 2, GbIron);
+                p.Rect(11, wy, 6, 2, GbIron); p.Rect(15, wy + (f == 0 ? 2 : -1), 3, 2, GbIron);
+                p.Line(1, wy + 1, 6, wy + 1, GbBrassD); p.Line(11, wy + 1, 16, wy + 1, GbBrassD);
+                p.Set(3, wy, GbIronD); p.Set(14, wy, GbIronD);                                     // rivets
+                p.Ellipse(9, 6.5f, 2.8f, 3.2f, GbBrass);
+                p.Set(8, 8, GbBrassL); p.Set(9, 9, GbBrassL);                                     // shine on the brass
+                p.Line(7, 5, 11, 5, GbBrassD);                                                    // a seam
+                p.Set(7, 10, GbIron); p.Set(11, 10, GbIron);                                      // ears: iron
+                p.Set(9, 11, GbIronD); p.Set(9, 12, GbIronD); p.Set(8, 12, GbIron); p.Set(10, 12, GbIron);   // the winding key
+                p.Set(8, 7, GbEye); p.Set(10, 7, GbEye);
+                p.Set(9, 4, C(230, 230, 230));                                                    // a tooth
+            }
+            else
+            {
+                p.Ellipse(9, 9f, 2.6f, 4f, GbBrass);
+                p.Rect(6, 7, 1, 5, GbIron); p.Rect(12, 7, 1, 5, GbIron);
+                p.Set(8, 15, GbIronD); p.Set(10, 15, GbIronD); p.Set(8, 14, GbBrassD); p.Set(10, 14, GbBrassD);
+                p.Line(7, 10, 11, 10, GbBrassD); p.Set(8, 11, GbBrassL);
+                p.Set(7, 5, GbIron); p.Set(11, 5, GbIron);
+                p.Set(8, 7, GbEye); p.Set(10, 7, GbEye);
+            }
+            p = WiderBy2(p);                           // (as the bat: room at the sides for the outline)
+            p.Outline(GbOl);
+            return p;
+        }
+
+        /// <summary>What is left of a clockwork bat (16 x 16, an item): the dented body on its side, wings bent;
+        /// 0 still, 1 / 2 its eye blinking and sparks at the seam (about to go off).</summary>
+        static Px GearWreckPx(int f)
+        {
+            var p = new Px(16, 16);
+            p.Line(1, 1, 5, 3, GbIron); p.Line(1, 2, 5, 4, GbIron); p.Set(2, 1, GbIronD);         // a bent wing
+            p.Line(11, 4, 15, 2, GbIron); p.Line(11, 3, 14, 1, GbIron);                          // the other
+            p.Ellipse(8f, 3.4f, 3.6f, 2.8f, GbBrass);
+            p.Line(5, 3, 11, 3, GbBrassD); p.Set(6, 5, GbBrassL); p.Set(7, 5, GbBrassL);
+            p.Set(9, 1, GbBrassD); p.Set(10, 2, GbIronD);                                        // a dent
+            p.Set(8, 6, GbIronD); p.Set(8, 7, GbIronD); p.Set(7, 7, GbIron); p.Set(9, 7, GbIron);  // the key, bent up
+            p.Set(10, 4, f == 0 ? GbEyeOff : GbEye);
+            if (f == 1) { p.Set(5, 6, C(255, 230, 120)); p.Set(4, 7, C(255, 190, 70)); }
+            if (f == 2) { p.Set(11, 6, C(255, 230, 120)); p.Set(12, 7, C(255, 190, 70)); p.Set(10, 4, C(255, 200, 180)); }
+            p.Outline(GbOl);
+            return p;
+        }
+
         // ------------------------------------------------------------------------------------------------------- saving
         static void CritterArt(Vector2 pv)
         {
@@ -338,6 +395,8 @@ namespace Gloomdelve.EditorTools
             for (int f = 0; f < 4; f++) Save(RotateLeft(HiveBeetlePx(f)), $"Sprites/Enemies/hivebeetle_{f}", pv);          // (its hole in the floor, claws up)
             for (int f = 0; f < 5; f++) Save(KoboldPx(f), $"Sprites/Enemies/kobold_{f}", new Vector2(0.5f, 0.1f));          // (its feet at the roof: body 0.9 tall)
             Save(OreLumpPx(), "Sprites/Items/orelump", PCenter);
+            for (int f = 0; f < 3; f++) Save(GearBatPx(f), $"Sprites/Enemies/gearbat_{f}", new Vector2(0.5f, 1f / 18f));     // (as the bat)
+            for (int f = 0; f < 3; f++) Save(GearWreckPx(f), $"Sprites/Items/gearwreck_{f}", new Vector2(0.5f, 1f / 16f));  // (as an item)
         }
 
         /// <summary>For review only: -executeMethod Gloomdelve.EditorTools.ArtGenerator.PreviewCritters -previewOut dir.</summary>
@@ -361,6 +420,8 @@ namespace Gloomdelve.EditorTools
             for (int f = 0; f < 4; f++) AutoShade(RotateLeft(HiveBeetlePx(f))).Save(P($"e_hivebeetle_{f}"));
             for (int f = 0; f < 5; f++) AutoShade(KoboldPx(f)).Save(P($"f_kobold_{f}"));
             OreLumpPx().Save(P("f_orelump"));
+            for (int f = 0; f < 3; f++) AutoShade(GearBatPx(f)).Save(P($"g_gearbat_{f}"));
+            for (int f = 0; f < 3; f++) AutoShade(GearWreckPx(f)).Save(P($"g_gearwreck_{f}"));
             UnityEditor.EditorApplication.Exit(0);
         }
     }

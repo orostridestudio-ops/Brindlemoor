@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: emberbat_fly
   m_EditorClassIdentifier: Assembly-CSharp::Gloomdelve.SpriteAnim
   frames:
-  - {fileID: -527428770, guid: 5057f489aa1723e44a807c217239f10e, type: 3}
-  - {fileID: 2028700023, guid: 5057f489aa1723e44a807c217239f10e, type: 3}
+  - {fileID: -40147389, guid: 5057f489aa1723e44a807c217239f10e, type: 3}
+  - {fileID: 443371286, guid: 5057f489aa1723e44a807c217239f10e, type: 3}
   fps: 12
   loop: 1

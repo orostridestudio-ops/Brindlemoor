@@ -127,17 +127,28 @@ Thay: dơi (1) treo trần của Emberdeep → yêu tinh mỏ weight 1. (Dơi l�
 
 ---
 
+## 7. Dơi máy — Gearworks — **đã duyệt, đã làm** (04/12, ý của bạn)
+
+Thay: dơi (1) treo trần của Gearworks → dơi máy weight 1 (drone 2 giữ nguyên).
+
+- **Hình:** dơi thân đồng thau, cánh là tấm sắt trên khung đồng, chìa vặn dây cót sau lưng, mắt đèn đỏ.
+- **Đánh:** y như dơi thường (ngủ trên trần, thấy thì bay tới, lùi lại một nhịp rồi lao; chỉ cú lao mất 1).
+- **Chết:** rơi thành xác máy tích tắc, nháy mắt, toé lửa 2 s rồi nổ như bom (bán kính 1,6; người đứng gần mất 2).
+  Xác là bom đang cháy ngòi: nhặt ném được, nổ dây chuyền được, bọ ăn sắt nuốt được.
+- **Kịch bản:** lao cắn mất 1; chết thì 1,7 s đầu chỉ tích tắc, tới 2 s thì nổ làm người đứng cạnh mất máu.
+
+Kèm theo: viền của dơi thường, dơi lửa, dơi băng, dơi máy khép kín (khung 18 → 20 px, đầu cánh chạm mép làm mất viền).
+
+---
+
 ## Chờ duyệt (thứ tự)
 
 (Trước mỗi ý tưởng: đối chiếu các quái/bẫy đã có của khu để không trùng.)
 
-7. Tượng gargoyle — Sunken Vault (thay dơi)
-8. Giáp sĩ gỉ — Sunken Vault (thay rắn)
 9. Thằn lằn vách — Sunfall Cliffs (thay dơi)
 10. Dê núi — Sunfall Cliffs (thay rắn)
 11. Hồn ma lăng mộ — Sandsunk Tombs (thay dơi)
 12. Túi nấm treo — Sporegloom (thay dơi + nhện trần)
 13. Ốc nấm — Sporegloom (thay rắn)
-14. Móc cẩu — Gearworks (thay dơi)
 15. Dơi pha lê — Shardlight Geode (thay dơi)
 16. Cú tuyết — Frostdeep Hollows (thay nhện)

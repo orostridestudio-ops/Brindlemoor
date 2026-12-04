@@ -378,6 +378,7 @@ namespace Gloomdelve.EditorTools
             Anim("brute_walk", F(e + "brute_0", e + "brute_1"), 4f); Anim("brute_charge", F(e + "brute_2"), 1); Anim("brute_dazed", F(e + "brute_3"), 1);
             Anim("wraith_float", ArtGenerator.Frames(e + "wraith", 2), 3f);
             Anim("frostbat_hang", F(e + "frostbat_2"), 1); Anim("frostbat_fly", F(e + "frostbat_0", e + "frostbat_1"), 10f);
+            Anim("gearbat_hang", F(e + "gearbat_2"), 1); Anim("gearbat_fly", F(e + "gearbat_0", e + "gearbat_1"), 10f);
             Anim("penguin_idle", F(e + "penguin_0"), 1); Anim("penguin_windup", F(e + "penguin_1"), 1); Anim("penguin_slide", F(e + "penguin_2"), 1);
             Anim("yeti_idle", F(e + "yeti_0"), 1); Anim("yeti_throw", F(e + "yeti_1"), 1);
             Anim("eggsac_pulse", F(e + "eggsac_0", e + "eggsac_1"), 3f);
@@ -446,6 +447,8 @@ namespace Gloomdelve.EditorTools
             Anim("keeper_angry", ArtGenerator.Frames("Sprites/Shopkeeper/angry", 2), 6f);
             Anim("bomb_idle", F("Sprites/Items/bomb_0"), 1);
             Anim("bomb_lit", F("Sprites/Items/bomb_1", "Sprites/Items/bomb_2"), 8f);
+            Anim("gearwreck_idle", F("Sprites/Items/gearwreck_0"), 1);
+            Anim("gearwreck_lit", F("Sprites/Items/gearwreck_1", "Sprites/Items/gearwreck_2"), 8f);
             Anim("flame", ArtGenerator.Frames("Sprites/Traps/flame", 3), 14f);
             Anim("explosion", ArtGenerator.Frames("Center/explosion", 6), 18f, false);
             // boss counter-attack effects (played once over the boss's head)
@@ -991,6 +994,7 @@ namespace Gloomdelve.EditorTools
             gear.requiredGear = Works.PowerGate; gear.gatesByLevel = new[] { 1, 1, 2 };
             gear.crushers = false;
             gear.groundEnemies = new[] { new WeightedId("sentry", 2f), new WeightedId("beetle", 2f), new WeightedId("tinker", 1.5f) };
+            gear.ceilingEnemies = new[] { new WeightedId("drone", 2f), new WeightedId("gearbat", 1f) };     // (04/12: the clockwork bat takes the plain bat's place, same weight)
             gear.arcCoilChance = 0.12f; gear.coilSwitchChance = 0.35f;
             gear.shopFeatured = new[] { "heavyboots", "magnetcharm", "sparkwrench" };
             EditorUtility.SetDirty(gear);
@@ -2032,6 +2036,10 @@ namespace Gloomdelve.EditorTools
                     e.maxHealth = 1; e.contactDamage = 1; e.goldDrop = 50; e.bloodColor = new Color(0.75f, 0.7f, 0.55f);
                     e.frames = new Sprite[4]; for (int i = 0; i < 4; i++) e.frames[i] = ArtGenerator.S("Sprites/Enemies/tinker_" + i);
                 }));
+            Reg("gearbat", Make<GearBat>("GearBat", "Enemies", "clockwork bat", new Vector2(0.6f, 0.5f), ArtGenerator.S("Sprites/Enemies/gearbat_2"), anims["gearbat_hang"], 14,
+                (e, go, sr) => { e.animHang = anims["gearbat_hang"]; e.animFly = anims["gearbat_fly"]; e.bloodColor = new Color(0.75f, 0.6f, 0.3f); }));
+            Reg("gearwreck", Make<Bomb>("GearWreck", "Items", "a clockwork bat's wreck", new Vector2(0.5f, 0.4f), ArtGenerator.S("Sprites/Items/gearwreck_0"), anims["gearwreck_idle"], 12,
+                (e, g, s) => { e.animLit = anims["gearwreck_lit"]; e.fuse = 2f; e.radius = 1.6f; e.bounce = 0.3f; e.damageSpeed = 8f; e.flipWithFacing = false; }));
             Reg("frostbat", Make<FrostBat>("FrostBat", "Enemies", "frost bat", new Vector2(0.6f, 0.5f), ArtGenerator.S("Sprites/Enemies/frostbat_2"), anims["frostbat_hang"], 14,
                 (e, go, sr) => { e.animHang = anims["frostbat_hang"]; e.animFly = anims["frostbat_fly"]; e.speed = 3.9f; e.bloodColor = new Color(0.7f, 0.88f, 1f); }));
             Reg("snowball", Make<Snowball>("Snowball", "Enemies", "snowball", new Vector2(0.3f, 0.3f), ArtGenerator.S(I("snowball")), null, 16,

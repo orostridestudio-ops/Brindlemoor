@@ -128,7 +128,7 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 18
+        width: 20
         height: 18
       alignment: 9
       pivot: {x: 0.5, y: 0.055555556}
@@ -138,8 +138,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 7f1655c2d77722b4faab55a577272011
-      internalID: -859860246
+      spriteID: 1dea43c5ac2757643bfcadd2b2671bef
+      internalID: 1231001299
       vertices: []
       indices: 
       edges: []
@@ -148,9 +148,9 @@ TextureImporter:
       name: frostbat_1
       rect:
         serializedVersion: 2
-        x: 20
+        x: 22
         y: 0
-        width: 18
+        width: 20
         height: 18
       alignment: 9
       pivot: {x: 0.5, y: 0.055555556}
@@ -160,8 +160,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: e89d42a5c579cdb418b8e7ac5b0f0682
-      internalID: 614499762
+      spriteID: 1990bf5ad52b80944b60a1abf3f8645d
+      internalID: 1402348699
       vertices: []
       indices: 
       edges: []
@@ -170,9 +170,9 @@ TextureImporter:
       name: frostbat_2
       rect:
         serializedVersion: 2
-        x: 40
+        x: 44
         y: 0
-        width: 18
+        width: 20
         height: 18
       alignment: 9
       pivot: {x: 0.5, y: 0.055555556}
@@ -182,8 +182,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 04a47c0493b8db54182eba10f6bb30d9
-      internalID: -328518213
+      spriteID: 86da142cf5a2feb45b83c1eaf364d5b3
+      internalID: 533695417
       vertices: []
       indices: 
       edges: []
@@ -192,7 +192,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 60776e28af86d0240858b881a6bbdd7b
+    spriteID: 32bcbeba0d282d740b39119c3472d428
     internalID: 0
     vertices: []
     indices: 
@@ -202,9 +202,9 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      frostbat_0: -859860246
-      frostbat_1: 614499762
-      frostbat_2: -328518213
+      frostbat_0: 1231001299
+      frostbat_1: 1402348699
+      frostbat_2: 533695417
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

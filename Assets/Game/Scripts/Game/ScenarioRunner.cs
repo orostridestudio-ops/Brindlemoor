@@ -325,6 +325,8 @@ namespace Gloomdelve
                 run = c => HiveBeetleCase(c) },
             new Scenario { name = "new creature kobold: it raises a lump of ore then lobs it at the player (1); a miss breaks up and is gone; three to a sack then it digs; one blow kills it", map = m => { Set(m, 3, 1, 'S'); for (int x = 20; x <= 23; x++) Set(m, x, 2, '#'); }, width = 30,
                 run = c => KoboldCase(c) },
+            new Scenario { name = "new creature clockwork bat: it swoops as a bat does (1); struck down, its wreck ticks for 2 s and then blows up (the player standing by is hurt)", map = m => { Set(m, 3, 1, 'S'); }, width = 30,
+                run = c => GearBatCase(c) },
             new Scenario { name = "emberdeep: mine rats run at the player and bite; one blow kills each", map = m => { Set(m, 3, 1, 'S'); }, width = 26,
                 run = c => MineRatCase(c) },
             new Scenario { name = "emberdeep: the miner's pick is used, not worn - one blow breaks a cell of any rock (in front, above, below), 1 damage; the hammer breaks rock too", map = m => { Set(m, 3, 1, 'S'); }, width = 26,
@@ -6603,6 +6605,35 @@ namespace Gloomdelve
             yield return c.Frames(64);
             c.p.godMode = false;
             c.Expect(hb.Dead, $"out after its bite, one blow kills it (state {hb.Now}, beetle at {hb.pos.x:0.0}, player at {c.p.pos.x:0.0})");
+        }
+
+        static IEnumerator GearBatCase(Ctx c)
+        {
+            c.run.health = c.run.maxHealth = 20;
+            bool ok = false;
+            var gb = c.Spawn<GearBat>("gearbat", 12, 6);
+            c.Expect(gb != null, "a clockwork bat under the roof");
+            if (gb == null) yield break;
+            // ---- it swoops like a bat
+            c.Teleport(10.5f, 1f); c.Bot(Seq((900, F())));
+            yield return Until(c, () => c.run.health < 20, 400, r => ok = r);
+            c.Expect(ok, $"it wakes, flies up and swoops (health {c.run.health})");
+            ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "creature_gearbat.png"));
+            // ---- struck down: the wreck ticks 2 s, then blows up and hurts whoever stands by
+            int hp = c.run.health;
+            var at = gb.Center;
+            gb.TakeDamage(new DamageInfo(5, DamageType.Whip, c.p, Vector2.zero, "test"));
+            yield return c.Frames(2);
+            Bomb wreck = null;
+            foreach (var e in c.world.Entities) if (e is Bomb b && !b.Dead && b.IsLit && b.displayName.Contains("clockwork")) wreck = b;
+            c.Expect(gb.Dead && wreck != null, $"struck down, it falls as a ticking wreck (dead {gb.Dead}, wreck {wreck != null})");
+            if (wreck == null) yield break;
+            yield return c.Frames(10);
+            c.Teleport(wreck.pos.x + 0.6f, 1f);
+            yield return c.Frames(90);
+            c.Expect(!wreck.Dead && c.run.health == hp, $"for the first 1.7 s it only ticks (alive {!wreck.Dead}, health {c.run.health})");
+            yield return c.Frames(40);
+            c.Expect(wreck.Dead && c.run.health < hp, $"then, 2 s after it fell, it blows up and hurts the player standing by (health {hp} -> {c.run.health})");
         }
 
         static IEnumerator KoboldCase(Ctx c)

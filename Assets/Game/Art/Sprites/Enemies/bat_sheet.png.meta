@@ -128,7 +128,7 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 18
+        width: 20
         height: 18
       alignment: 9
       pivot: {x: 0.5, y: 0.055555556}
@@ -138,8 +138,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 31a347e3a01587948be38dc6f92ae682
-      internalID: -1042687502
+      spriteID: 70297019766b5e44daf78d4006b3ecae
+      internalID: 1701639757
       vertices: []
       indices: 
       edges: []
@@ -148,9 +148,9 @@ TextureImporter:
       name: bat_1
       rect:
         serializedVersion: 2
-        x: 20
+        x: 22
         y: 0
-        width: 18
+        width: 20
         height: 18
       alignment: 9
       pivot: {x: 0.5, y: 0.055555556}
@@ -160,8 +160,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 6ad0e4d4da2e9f346a01d6b681d8292f
-      internalID: -1761921963
+      spriteID: 9f36ca6bf297f214bb23983e199b5b17
+      internalID: -1308444428
       vertices: []
       indices: 
       edges: []
@@ -170,9 +170,9 @@ TextureImporter:
       name: bat_2
       rect:
         serializedVersion: 2
-        x: 40
+        x: 44
         y: 0
-        width: 18
+        width: 20
         height: 18
       alignment: 9
       pivot: {x: 0.5, y: 0.055555556}
@@ -182,8 +182,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 56a170df17c324240861eb7035f854a7
-      internalID: -1098300029
+      spriteID: 20d75cd43686bc840b2641de13aea662
+      internalID: -4729952
       vertices: []
       indices: 
       edges: []
@@ -192,7 +192,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: f88f9f61d56bfa844b9a9d9ac458636a
+    spriteID: 18998a01081387c4ab46a0b301b1a70a
     internalID: 0
     vertices: []
     indices: 
@@ -202,9 +202,9 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      bat_0: -1042687502
-      bat_1: -1761921963
-      bat_2: -1098300029
+      bat_0: 1701639757
+      bat_1: -1308444428
+      bat_2: -4729952
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
