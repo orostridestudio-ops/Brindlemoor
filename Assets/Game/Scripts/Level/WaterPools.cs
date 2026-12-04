@@ -48,6 +48,9 @@ namespace Gloomdelve
                 bool Plain(int x, int y)
                 {
                     if (!g.IsEmpty(x, y) || !g.IsEmpty(x, y + 1) || !g.IsEmpty(x, y + 2) || !g.IsSolid(x, y - 1) || g.IsSpike(x - 1, y) || g.IsSpike(x + 1, y)) return false;
+                    // not under water already there (a room's pool on this floor): a pit under it would be a second
+                    // water right below the first - two water lines, and the upper one hanging over air at low tide
+                    if (g.PoolAt(x, y) >= 0 || g.PoolAt(x, y + 1) >= 0 || g.PoolAt(x, y + 2) >= 0) return false;
                     return !NearDoor(x, y) && !inShop(x, y) && !taken.Contains(new Vector2Int(x, y));
                 }
                 for (int y = 5; y < H - 3; y++)
@@ -326,6 +329,9 @@ namespace Gloomdelve
                     for (int x = kv.Value.a; x <= kv.Value.b; x++)
                         if (!g.IsSolid(x, kv.Key) && g.PoolAt(x, kv.Key) < 0) { var c = new Vector2Int(x, kv.Key); cells.Add(c); mine.Add(c); }
                 if (cells.Count == 0) continue;
+                // not on top of water already there (a flooded row of rooms): the room's pool would be a second water
+                // right over the first - two water lines - and fill the pocket of air left there to breathe
+                if (cells.Exists(c => !g.IsSolid(c.x, c.y - 1) && g.PoolAt(c.x, c.y - 1) >= 0)) continue;
                 // the tide: rows above the water, as long as rock walls them in and they stand on rock or water
                 int extra = 0, want = rng.Range(0, Mathf.Max(0, area.tideRows) + 1);
                 var (pa, pb) = rows[top];

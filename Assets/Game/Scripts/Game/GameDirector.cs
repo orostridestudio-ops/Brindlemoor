@@ -661,7 +661,7 @@ namespace Gloomdelve
             if (Run == null || Run.inVillage || !Villagers.HasKey(Villagers.KeyLetter) || world == null) return null;
             foreach (var e in world.Entities)
                 if (e is Captive cg && !cg.Dead && cg.Who != null && !cg.Freed)
-                    return $"Oswin's letter: {cg.Who.name} {cg.Who.role} is held somewhere in this level." + (MapScreen.Carried ? " Your map marks the cage." : "");
+                    return $"Oswin's letter: {cg.Who.name} {cg.Who.role} is held somewhere in this level. Your map marks the cage.";
             return null;
         }
 

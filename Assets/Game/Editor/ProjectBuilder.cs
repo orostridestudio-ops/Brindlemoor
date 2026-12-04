@@ -614,7 +614,7 @@ namespace Gloomdelve.EditorTools
             if (shop.Find(MapScreen.ItemId) == null)
                 shop.offers.Add(new ShopOffer { id = MapScreen.ItemId, displayName = "Map", price = 500, resource = MapScreen.ItemId, amount = 1,
                     description = "yours for good. Hold the map button to unfold it: it draws each level as you walk it" });
-            // (a key item since it was first written: the words on the stall say so)
+            // (no longer sold since 04/12 - every save has the map; the offer stays for its name and picture in the bag)
             { var mo = shop.Find(MapScreen.ItemId); if (mo != null) mo.description = "yours for good. Hold the map button to unfold it: it draws each level as you walk it"; }
             if (shop.Find("pebblepouch") == null)
                 shop.offers.Add(new ShopOffer { id = "pebblepouch", displayName = "Pebble Pouch", price = 450, isUpgrade = true, slot = "charm",

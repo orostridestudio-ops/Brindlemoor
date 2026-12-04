@@ -345,7 +345,7 @@ namespace Gloomdelve
                 run = c => QuestCase(c) },
             new Scenario { name = "story: the old signs are copied and read, the hammer's three parts make the hammer, and it strikes for three", map = m => { Set(m, 3, 1, 'S'); },
                 run = c => StoryCase(c) },
-            new Scenario { name = "map: with the Mapmaker's map in the bag the level is drawn as it is walked, and the sheet is up only while its button is held", map = m => { Set(m, 3, 1, 'S'); },
+            new Scenario { name = "map: every save has the map from the start (Oswin no longer sells it); the level is drawn as it is walked, and the sheet is up only while its button is held", map = m => { Set(m, 3, 1, 'S'); },
                 run = c => MapCase(c) },
             new Scenario { name = "new wares: soft soles, hobnail boots, an iron cap, a spyglass, flares and the lost letter each do what the stall says", map = m => { Set(m, 3, 1, 'S'); },
                 run = c => NewWaresCase(c) },
@@ -898,7 +898,7 @@ namespace Gloomdelve
         {
             var hud = c.dir.hud;
             var spirit = TutorialSpirit.Spawn(c.dir.spiritFrames, c.dir.spiritMaterial, c.p.pos);
-            spirit.AddLesson(new Vector2(3.5f, 1f), "{walk} Hi! Walk with [move]. || {jump} Press [jump] to jump.");
+            spirit.AddLesson(new Vector2(3.5f, 1f), "{walk} Hi, Brann! I am Glim, a snow spirit. I will teach you to climb. First, walk with [move]. || {jump} Press [jump] to jump.");
             spirit.AddLesson(new Vector2(10.5f, 1f), "{hang} Jump at the wall and keep holding [right]. || {up:2.9} Now press [up] to climb on top.");
             spirit.AddLesson(new Vector2(14.5f, 4f), "{pickup} Press [down] + [whip] to pick up the rock. || {throw} Press [whip] to throw it.");
             c.Bot(Seq((6000, F())));
@@ -915,7 +915,19 @@ namespace Gloomdelve
                 c.Expect(typing && early == 0 && late >= 1, $"the key's picture shows as the writing reaches it, not before (while writing {early}, written {late})");
             }
             yield return c.Frames(20);
-            c.Expect(spirit.Goal == "walk" && hud.QuestStepShown != null && hud.QuestStepShown.Contains("Walk"), $"after the greeting, the first step waits and shows in the corner ('{hud.QuestStepShown}')");
+            c.Expect(spirit.Goal == "walk" && hud.QuestStepShown != null && hud.QuestStepShown.Contains("walk with"), $"after the greeting, the first step waits and shows in the corner ('{hud.QuestStepShown}')");
+            {
+                // the key buttons in the step stand inside the corner's frame (it grows when the tokens become buttons)
+                var frame = new Vector3[4]; hud.questRoot.GetWorldCorners(frame);
+                var at = new Vector3[4]; int keys = 0; float lowest = float.MaxValue;
+                foreach (var img in hud.questStep.GetComponentsInChildren<UnityEngine.UI.Image>())
+                {
+                    img.rectTransform.GetWorldCorners(at); keys++;
+                    lowest = Mathf.Min(lowest, at[0].y);
+                }
+                c.Expect(keys >= 1 && lowest >= frame[0].y + 4f, $"the step's key buttons stand inside the corner's frame ({keys} buttons, lowest at {lowest:0}, frame bottom {frame[0].y:0})");
+                ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "tutorial_lesson_corner.png"));
+            }
             yield return c.Frames(60);
             c.Expect(spirit.Goal == "walk" && spirit.StepsDone == 0, "standing still, the step is not done: Glim waits");
             // the button does not put a step away or skip it: the words stay as they are until it is done
@@ -8991,20 +9003,14 @@ namespace Gloomdelve
             if (map == null) yield break;
             Villagers.testRescued = new HashSet<string>();       // the test keeps its own state: the save file is not touched
             Villagers.ResetTestState();
-            // without the map in the bag: nothing is drawn, and the button does nothing
+            // a fresh save, nothing bought: the map is had all the same, and Oswin's stall does not offer it
+            var oswin = Villagers.All[Villagers.IndexOf("mapper")];
+            c.Expect(System.Array.IndexOf(oswin.wares, MapScreen.ItemId) < 0, "the Mapmaker's stall no longer sells the map");
+            // where the player has been is on the sheet, the far end of the level is not
             c.Teleport(4.5f, 1f);
             yield return c.Frames(6);
-            map.forceHeld = true;
-            yield return new WaitForSecondsRealtime(0.15f);
-            c.Expect(!MapScreen.Carried && !map.IsOpen && !map.Seen(4, 1), "with no map in the bag the button unfolds nothing, and nothing is put down");
-            map.forceHeld = false;
-            // with it: where the player has been is on the sheet, the far end of the level is not
-            // (bought at the Mapmaker's it is a key item: kept with the save, nothing counted in the run)
-            ShopItem.Apply(c.run, c.dir.config.shop.Find(MapScreen.ItemId));
-            c.Expect(Villagers.HasKey(MapScreen.ItemId) && c.run.GetResource(MapScreen.ItemId) == 0, "the map bought is a key item, kept for good - not a thing of the run");
-            yield return c.Frames(6);
             int far = c.world.Grid.Width - 3;
-            c.Expect(MapScreen.Carried && map.Seen(4, 1) && map.Seen(8, 2) && !map.Seen(far, 1) && !map.IsOpen, $"with the map carried the level around the player is put down - not the far end (x {far}) - and the sheet stays folded");
+            c.Expect(map.Seen(4, 1) && map.Seen(8, 2) && !map.Seen(far, 1) && !map.IsOpen, $"with the map carried the level around the player is put down - not the far end (x {far}) - and the sheet stays folded");
             c.Teleport(20.5f, 1f);
             yield return c.Frames(6);
             c.Expect(map.Seen(20, 1) && map.Seen(4, 1), "walked further, more is put down - and what was drawn stays drawn");
@@ -10096,8 +10102,7 @@ namespace Gloomdelve
             yield return c.Frames(3);
             string note = c.dir.LetterNote();
             c.Expect(cage != null && !cage.Dead && note != null && note.Contains(cage.Who.name), $"with a villager held here the letter names them: \"{note}\"");
-            ShopItem.Apply(run, shop.Find(MapScreen.ItemId));
-            var map = c.dir.GetComponent<MapScreen>();
+            var map = c.dir.GetComponent<MapScreen>();       // (every save has the map)
             if (map != null)
             {
                 map.forceHeld = true;

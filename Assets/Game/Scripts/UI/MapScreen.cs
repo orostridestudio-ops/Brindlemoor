@@ -4,15 +4,15 @@ using UnityEngine.UI;
 namespace Gloomdelve
 {
     /// <summary>
-    /// The map Oswin the Mapmaker sells: a key item - bought once, kept with the save for good, like the Ember
-    /// Pouch. With it in the bag the level draws itself as it is walked: whatever has come within a few steps of the player is put down,
+    /// The map: a key item every save has from the start (04/12 - it used to be bought from Oswin the Mapmaker), like
+    /// the Ember Pouch. The level draws itself as it is walked: whatever has come within a few steps of the player is put down,
     /// the rest of the sheet stays dark. Holding the map button (M / L1) unfolds it over the game - which goes on
     /// underneath - and letting go folds it away again.
     /// Lives on the GameDirector's object, made when a level starts (Attach): every level begins with a dark sheet.
     /// </summary>
     public class MapScreen : MonoBehaviour
     {
-        /// <summary>The shop offer, and the key item the save keeps once it is bought.</summary>
+        /// <summary>The map's id: its entry in the shop data (name and picture for the bag), no longer sold.</summary>
         public const string ItemId = "map";
         /// <summary>How far around the player the level is put down on the sheet, in tiles.</summary>
         public const float Reach = 6.5f;
@@ -30,7 +30,6 @@ namespace Gloomdelve
         float nextDraw;
 
         public bool IsOpen => root != null && root.activeSelf;
-        public static bool Carried => Villagers.HasKey(ItemId);
         public bool Seen(int x, int y) => seen != null && x >= 0 && y >= 0 && x < w && y < h && seen[y * w + x];
         /// <summary>Tests: the sheet as last drawn marks a held villager's cage at this cell (Oswin's lost letter).</summary>
         public bool MarksCage(int x, int y)
@@ -53,7 +52,7 @@ namespace Gloomdelve
             if (dir == null || dir.Level == null || dir.world == null || dir.world.Grid == null) return;
             var run = RunSession.Current;
             var p = dir.Player;
-            bool carried = Carried && run != null && !run.inVillage;
+            bool carried = run != null && !run.inVillage;
             if (seen == null || w != dir.Level.Width || h != dir.Level.Height)
             {
                 w = dir.Level.Width; h = dir.Level.Height;

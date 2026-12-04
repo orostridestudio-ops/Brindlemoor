@@ -121,6 +121,20 @@ namespace Gloomdelve.EditorTools
                             }
                         foreach (var sp in d.spawns) if (sp.id == "gustvent") gustVents++;
                     }
+                    // one water to a place: no pool stands right on top of another (each would draw a surface of its own -
+                    // two water lines - and the upper one would hang over air when the lower one's tide is out)
+                    if (d.grid.PoolCount > 1)
+                    {
+                        int stacked = 0; string firstAt = null;
+                        for (int ty = 1; ty < d.Height; ty++)
+                            for (int tx = 0; tx < d.Width; tx++)
+                            {
+                                int up = d.grid.PoolAt(tx, ty), down = d.grid.PoolAt(tx, ty - 1);
+                                if (up < 0 || down < 0 || up == down || d.grid.IsSolid(tx, ty) || d.grid.IsSolid(tx, ty - 1)) continue;
+                                stacked++; if (firstAt == null) { var pu = d.grid.GetPool(up); var pd = d.grid.GetPool(down); firstAt = $"{tx},{ty} upper {pu.xMin}-{pu.xMax}x{pu.yMin}-{pu.yMax} low {pu.low:0.0} high {pu.high:0.0}, lower {pd.xMin}-{pd.xMax}x{pd.yMin}-{pd.yMax} low {pd.low:0.0} high {pd.high:0.0}"; }
+                            }
+                        if (stacked > 0) issues.Add($"a pool stands on another pool ({stacked} cells, first at {firstAt}): two water lines");
+                    }
                     // every vine can be caught: open air over it, and the player catches it (real motor) from somewhere near it
                     var vineIssues = VineIssues(d, cfg.player.motor);
                     vinesFlagged += vineIssues.Count;
@@ -649,15 +663,13 @@ namespace Gloomdelve.EditorTools
                     {
                         var oswin = Villagers.All[Villagers.IndexOf("mapper")];
                         var maps = Villagers.WaresOf(oswin, cfg.shop, 777);
-                        var sheetOfMap = maps.Find(o => o.id == MapScreen.ItemId);
                         var letter = maps.Find(o => o.id == Villagers.KeyLetter);
-                        Check("map: the Mapmaker sells a spyglass, the map and his lost letter (the compass is open from the start); a description is shown with a capital letter",
-                            maps.Count == 3 && !maps.Exists(o => o.id == "compass") && maps.Exists(o => o.id == "spyglass" && o.isUpgrade && o.icon != null)
+                        Check("map: the Mapmaker sells a spyglass and his lost letter (the compass is open from the start, and every save has the map); a description is shown with a capital letter",
+                            maps.Count == 2 && !maps.Exists(o => o.id == MapScreen.ItemId) && !maps.Exists(o => o.id == "compass") && maps.Exists(o => o.id == "spyglass" && o.isUpgrade && o.icon != null)
                             && letter != null && letter.icon != null && !letter.isUpgrade && Villagers.PaidInEmbers(letter) && Villagers.EmberPrice(letter, oswin) == 3
-                            && sheetOfMap != null && sheetOfMap.icon != null && !sheetOfMap.isUpgrade && Villagers.EmberPrice(sheetOfMap, oswin) == 2
                             && UIUtil.Cap("points to the exit") == "Points to the exit" && UIUtil.Cap("+3 bombs") == "+3 bombs" && UIUtil.Cap("Bombs.") == "Bombs." && UIUtil.Cap("[jump] up") == "[jump] up" && UIUtil.Cap("") == "");
-                        Check("money: a boss leaves one ember and five sparks; the map and the blueprints are paid in embers, paper in sparks",
-                            Villagers.EmbersPerBoss == 1 && Villagers.SparksPerBoss == 5 && Villagers.PaidInEmbers(sheetOfMap) && Villagers.PaidInEmbers(cfg.shop.Find("spyglass")) && !Villagers.PaidInEmbers(cfg.shop.Find("compass"))
+                        Check("money: a boss leaves one ember and five sparks; the blueprints are paid in embers, paper in sparks",
+                            Villagers.EmbersPerBoss == 1 && Villagers.SparksPerBoss == 5 && Villagers.PaidInEmbers(cfg.shop.Find("spyglass")) && !Villagers.PaidInEmbers(cfg.shop.Find("compass"))
                             && !Villagers.PaidInEmbers(cfg.shop.Find(Story.Paper)) && cfg.prefabs.Get("spark") is Pickup sparkPrefab && sparkPrefab.resource == "spark");
                         var pip = Villagers.All[Villagers.IndexOf("peddler")];
                         var stall = Villagers.WaresOf(pip, cfg.shop, 777);

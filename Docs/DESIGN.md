@@ -184,7 +184,7 @@ Lúc nó hở (bị kẹt ở dạng vỏ, mở ngực ở dạng lõi), đòn c
 | Soft-Sole Boots | $600 | feet | Rơi 12 ô mới mất máu thay vì 9 (`fallBonus`) |
 | Spyglass | $500 | charm | Giữ ↑/↓ nhìn xa gấp đôi (`lookBonus`) |
 | Sheet of Paper | ($250) | – | Chỉ Pip ở làng bán; dùng để chép chữ trên cột đá |
-| Map | ($500) | – | Chỉ Oswin ở làng bán; key item giữ mãi (mục 9) |
+| Map | – | – | Có sẵn từ đầu ở mọi save (từ 04/12, trước đây Oswin bán); key item giữ mãi (mục 9) |
 | Lost Letter | ($750) | – | Chỉ Oswin ở làng bán; key item giữ mãi. Vào màn có lồng dân làng thì có câu báo; bản đồ đánh dấu lồng bằng chấm hồng nhấp nháy |
 | Flares | ($400) | – | Chỉ Bera ở làng bán; 3 cây Flare kèm đồ dùng |
 
@@ -194,7 +194,7 @@ Giá trong ngoặc là giá gốc để quy đổi sang tiền ở làng (mục 
 Ba loại tiền (`Villagers.cs`):
 - **Vàng:** nhặt trên núi (cục nhỏ 10, cục lớn 30, ngọc 100, tượng vàng 400 phải mang ra cửa hoặc bán cho chủ shop; khoảng 1500 mỗi màn). Chỉ tiêu ở shop trên núi, mất khi hết lượt.
 - **Spark:** mỗi boss rơi 5. Không giới hạn, lưu ngay khi nhặt, không bao giờ mất. Dùng mua **đồ tiêu hao cho một lượt** ở tiệm của Pip.
-- **Ember:** mỗi boss rơi 1, vào **Ember Pouch** (ban đầu chứa 5; nhặt khi túi đầy thì phần dư mất). Lưu ngay, không bao giờ mất. Dùng cho **những thứ lâu dài**: trưởng làng nới túi (1 / 2 / 3 ember), Map và Lost Letter của Oswin, và **bản thiết kế**.
+- **Ember:** mỗi boss rơi 1, vào **Ember Pouch** (ban đầu chứa 5; nhặt khi túi đầy thì phần dư mất). Lưu ngay, không bao giờ mất. Dùng cho **những thứ lâu dài**: trưởng làng nới túi (1 / 2 / 3 ember), Lost Letter của Oswin, và **bản thiết kế**.
 - Chưa có Ember Pouch thì không nhặt được cả spark lẫn ember. Spark/ember boss đã rơi mà không nhặt thì mất.
 - Giá ở làng = `max(1, round(giá vàng trên núi / 250))`. Giá và số tiền trong túi luôn ghi bằng số kèm hình đồng tiền, không ghi chữ.
 
@@ -207,7 +207,7 @@ Ba loại tiền (`Villagers.cs`):
 | Lò rèn | Hilde the Smith | Bản thiết kế: Tempered Blade 4, Blast Powder 3, Hobnail Boots 3, Magnet Charm 2 ember |
 | Xưởng dây | Tam the Ropemaker | Bản thiết kế: Spring Boots 4, Grappling Hook 3, Climbing Gloves 2, Ice Cleats 2, Sand Striders 2 ember |
 | Nhà thuốc | Maren the Healer | Bản thiết kế: Hearth Wisp 4, Mending Charm 3, Antidote Vial 2, Dampener 2 ember |
-| Phòng bản đồ | Oswin the Mapmaker | Bản thiết kế: Spyglass 2 ember; **Map 2 ember**, **Lost Letter 3 ember** (mua trực tiếp) |
+| Phòng bản đồ | Oswin the Mapmaker | Bản thiết kế: Spyglass 2 ember; **Lost Letter 3 ember** (mua trực tiếp). Map không bán nữa: có sẵn từ đầu |
 | Tiệm lặt vặt | Pip the Peddler | Đồ tiêu hao, bằng spark: Bomb Bag (+3) 1, Rope Pile (+3) 1, Pebble Sack (+5) 1, **Sheet of Paper** 1. Lamp Oil, Flares, Heart Draught: chưa mở thì Pip bán **bản thiết kế** (1 / 2 / 2 ember); mua xong thì chính dòng đó bán món đồ bằng spark (1 / 2 / 2) và món đó lên kệ núi. Bom, dây, đá, Flare, giấy vào kho, không mất khi chết; Lamp Oil và Heart Draught có tác dụng ngay, chỉ trong lượt đó. Tiệm nằm ngay cạnh nhà Brann (`HandcraftedLevel.StreetOrder`) |
 | Nhà đèn | Bera the Lamplighter | Bản thiết kế: Lantern 2, Fire Cloak 3, Diving Helm 2 ember |
 | Hội trường | Trưởng làng **Aldous** | Nhiệm vụ; nới túi (Upgrade); chưa cứu đủ thì nói còn bao nhiêu người lạc |
@@ -284,7 +284,7 @@ Mọi thực thể kế thừa `Entity` và chạy trong `World.FixedUpdate`. Qu
   - Challenge: Resume, **Fight Again**, **Boss List** (mở ngay trong bảng tạm dừng, chọn boss khác mà không rời game; Back về trận), Settings, Main Menu.
 - **Nút back của tay cầm** (B/○, A trên Switch) làm việc của Esc: đóng túi đồ, Field Guide, shop làng và bảng con trong menu tạm dừng; từ menu tạm dừng thì quay lại game; dùng được cả ở menu chính và bảng đổi phím.
 - **Field Guide** (`Codex`, `CodexScreen`): key item, cuốn sách trong rương cuối màn hướng dẫn. Mở từ túi đồ (KEY ITEMS > Read); không có phím riêng. Game dừng khi mở; ↑/↓ lật trang (giữ để lật liên tục), ←/→ nhảy giữa các nơi; nút tạm dừng, nút túi đồ hoặc nút back để đóng. Có 11 trang nơi chốn, 35 trang sinh vật, 20 trang thông tin (bẫy, nước, thần chết…). Trang nơi chốn và thông tin luôn đọc được; trang sinh vật trống cho tới khi giết được một con (đếm theo save, `killCounts`).
-- **Map** (`MapScreen`): khi có Map trong túi, vùng quanh người chơi (6,5 ô) được vẽ lên tờ bản đồ khi đi qua; mỗi màn bắt đầu bằng tờ giấy tối. Giữ M / L1 thì bản đồ mở đè lên game (game vẫn chạy), thả ra thì gập lại. Không dùng được ở làng, khi tạm dừng, trong túi đồ, Field Guide, vòng chọn đồ hay khi đang hiện thẻ. Mỗi loại ô có màu riêng (khoảng trống, đá, bedrock, gỗ/thang, chông, mạch vàng); lối vào luôn được đánh dấu, lối ra chỉ khi đã thấy; người chơi là một chấm nhấp nháy.
+- **Map** (`MapScreen`): có sẵn từ đầu ở mọi save; vùng quanh người chơi (6,5 ô) được vẽ lên tờ bản đồ khi đi qua; mỗi màn bắt đầu bằng tờ giấy tối. Giữ M / L1 thì bản đồ mở đè lên game (game vẫn chạy), thả ra thì gập lại. Không dùng được ở làng, khi tạm dừng, trong túi đồ, Field Guide, vòng chọn đồ hay khi đang hiện thẻ. Mỗi loại ô có màu riêng (khoảng trống, đá, bedrock, gỗ/thang, chông, mạch vàng); lối vào luôn được đánh dấu, lối ra chỉ khi đã thấy; người chơi là một chấm nhấp nháy.
 - **Màn kết quả:** chết ("YOU DIED", nguyên nhân, chặng tới được, vàng, thời gian, số quái, số màn, seed; NEW RUN / BACK TO VILLAGE); thắng (một nút CONFIRM); đập vỡ đá ("THE WINTER IS OVER", sang credits); Challenge ("BOSS DEFEATED", thời gian, máu đã mất, kỷ lục, flawless; FIGHT AGAIN / BOSS LIST); hướng dẫn ("TUTORIAL COMPLETE", nhắc tới Field Guide; TO THE VILLAGE).
 - Chữ UI là TextMesh Pro (EB Garamond). Token như `[jump]`, `[use]`, `[gear]`, `[flawless]` trong bất kỳ chữ UI nào được thay bằng hình nút theo thiết bị đang dùng (`GlyphText`, `Data/InputGlyphs.asset`).
 

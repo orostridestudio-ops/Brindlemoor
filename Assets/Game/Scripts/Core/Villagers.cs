@@ -93,7 +93,7 @@ namespace Gloomdelve
                 wares = new[] { "wisp", "mendingcharm", "antidote", "dampener" } },
             new VillagerDef { id = "mapper", name = "Oswin", role = "the Mapmaker", place = "The map room is open again",
                 cagedLine = "I drew the way in. I never drew the way out.", homeLine = "I know that mountain. Let my needle show you the way.",
-                wares = new[] { "spyglass", MapScreen.ItemId, KeyLetter } },
+                wares = new[] { "spyglass", KeyLetter } },        // (the map is had from the start: MapScreen)
             new VillagerDef { id = "peddler", name = "Pip", role = "the Peddler", place = "The market stall is back",
                 cagedLine = "Everything I own for an open door!", homeLine = "Oil, flares, a draught for the heart, paper. All you need for one climb!",
                 wares = new[] { "bombs", "ropes", "pebbles", "lampoil", FlareGear.OfferId, "vigor", Story.Paper }, blueprints = false },       // every consumable for a climb, in sparks (and paper for the old signs - Story)
@@ -273,7 +273,7 @@ namespace Gloomdelve
         }
 
         /// <summary>What lasts is paid for in embers; what is for one climb, in sparks.</summary>
-        public static bool PaidInEmbers(ShopOffer o) => o != null && (o.id == MapScreen.ItemId || o.id == KeyLetter || Blueprints.IsBlueprintWare(o.id) && Blueprints.VillageWares.Contains(o.id));
+        public static bool PaidInEmbers(ShopOffer o) => o != null && (o.id == KeyLetter || Blueprints.IsBlueprintWare(o.id) && Blueprints.VillageWares.Contains(o.id));
 
         /// <summary>What a villager asks for a ware, in sparks (in embers for what lasts): about one for every 250 gold it would cost on the
         /// mountain, one less at the Peddler's (never under one).</summary>

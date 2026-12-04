@@ -228,6 +228,7 @@ namespace Gloomdelve
         public RectTransform questRoot;
         public TMPro.TMP_Text questTitle, questStep;
         float questA;
+        string questMeasured;       // the step text (as drawn) the frame was last sized for
 
         /// <summary>The quest the screen is showing, and what it says to do (tests).</summary>
         public string QuestShown => questRoot != null && questRoot.gameObject.activeSelf && questTitle != null ? questTitle.text : null;
@@ -247,14 +248,18 @@ namespace Gloomdelve
                 string title = lessonStep != null ? TutorialSpirit.SpiritName + "'s lesson" : q.title;
                 string step = lessonStep ?? QuestLog.StepText(q);
                 if (questTitle.text != title) questTitle.text = title;
-                if (GlyphText.Raw(questStep) != step)
+                if (GlyphText.Raw(questStep) != step) GlyphText.Write(questStep, step);
+                // a step that takes two lines (or three) to say: the frame grows down to hold them. Measured again
+                // whenever the text as drawn changes - a step written while the corner was put away keeps its
+                // tokens until the corner shows, and the buttons they become are wider and wrap the line further
+                if (questStep.text != questMeasured)
                 {
-                    GlyphText.Write(questStep, step);
-                    // a step that takes two lines (or three) to say: the frame grows down to hold them
+                    questMeasured = questStep.text;
                     var stepAt = questStep.rectTransform;
-                    float lines = questStep.GetPreferredValues(questStep.text, stepAt.sizeDelta.x, 0f).y;      // (as drawn: the buttons in it, not their tokens)
-                    stepAt.sizeDelta = new Vector2(stepAt.sizeDelta.x, Mathf.Max(48f, lines + 4f));
-                    questRoot.sizeDelta = new Vector2(questRoot.sizeDelta.x, Mathf.Max(104f, -stepAt.anchoredPosition.y + lines + 22f));
+                    float lines = questStep.GetPreferredValues(questStep.text, stepAt.sizeDelta.x, 0f).y;
+                    float caps = questStep.text.IndexOf("<mspace", System.StringComparison.Ordinal) >= 0 ? questStep.fontSize * 0.2f : 0f;   // a button stands a little below the line
+                    stepAt.sizeDelta = new Vector2(stepAt.sizeDelta.x, Mathf.Max(48f, lines + caps + 4f));
+                    questRoot.sizeDelta = new Vector2(questRoot.sizeDelta.x, Mathf.Max(104f, -stepAt.anchoredPosition.y + lines + caps + 22f));
                 }
                 // in the village the clock's corner is put away: the quest moves up into its place
                 var run = RunSession.Current;

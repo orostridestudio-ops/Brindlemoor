@@ -263,8 +263,7 @@ namespace Gloomdelve
                         name = "Ember Pouch",
                         desc = $"The Elder's gift. It holds {Villagers.Embers} of {Villagers.PouchCapacity} embers, which pay for what lasts, and {Villagers.Sparks} sparks, which the villagers take for their wares. It is never lost.",
                     });
-                // the Mapmaker's map: bought once, kept for good; it is unfolded with a button of its own
-                if (MapScreen.Carried)
+                // the map: every save has it from the start; it is unfolded with a button of its own
                 {
                     var sheet = director != null && director.config != null && director.config.shop != null ? director.config.shop.Find(MapScreen.ItemId) : null;
                     entries.Add(new Entry
