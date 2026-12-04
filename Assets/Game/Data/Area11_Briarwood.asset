@@ -106,6 +106,8 @@ MonoBehaviour:
   snowdriftChance: 0
   foxInDriftChance: 0
   iceBlockChance: 0
+  arcCoilChance: 0
+  coilSwitchChance: 0
   perLevelDensityBonus: 0.15
   requiredGear: vine
   gatesByLevel: 010000000100000002000000

@@ -18,6 +18,8 @@ namespace Gloomdelve
         Rubble = 11,     // cracked rubble: blocks the way, cleared by bombs (bomb puzzle gates)
         ThinIce = 12,    // a sheet of ice over a drop (Frostdeep): solid, but whatever stands on it too long breaks it (ThinIce)
         IceBlock = 13,   // a block of ice at rest (Frostdeep): solid; a blow sends it sliding (IceBlock)
+        PowerDoor = 14,  // a shut iron door (Gearworks): solid, unbreakable; a switch opens it a few seconds (PowerDoor)
+        CartDeck = 15,   // the deck of a rail cart (Gearworks): solid, unbreakable; moves along its rail (RailCart)
     }
 
     /// <summary>Pure data tile grid. (0,0) is bottom-left; y goes up. Out of bounds counts as bedrock.</summary>
@@ -46,6 +48,7 @@ namespace Gloomdelve
             if (vineAt != null) g.vineAt = (byte[])vineAt.Clone();
             if (honey != null) g.honey = (bool[])honey.Clone();
             if (snow != null) g.snow = (bool[])snow.Clone();
+            g.rails.AddRange(rails);
             if (basin != null)
             {
                 g.basin = (byte[])basin.Clone();
@@ -86,6 +89,48 @@ namespace Gloomdelve
 
         /// <summary>A snowdrift lies in this cell.</summary>
         public bool IsSnow(int x, int y) => snow != null && InBounds(x, y) && snow[y * Width + x];
+
+        // ------------------------------------------------------------------ rails (Gearworks)
+        // A rail runs level across a pit, in the row of the floor at its two ends: a cart (RailCart, 'CartWidth' cells
+        // of TileType.CartDeck) rides it from end to end. The grid knows where each rail runs and where its cart is
+        // (its deck cells); the route check rides the cart the way the player does (LevelValidator: K.Ride).
+
+        /// <summary>One rail: its row and the first and last cell it runs over.</summary>
+        public struct RailDef
+        {
+            public int row, x0, x1;
+            public int Length => x1 - x0 + 1;
+        }
+
+        /// <summary>How many cells wide a cart's deck is.</summary>
+        public const int CartWidth = 3;
+
+        readonly System.Collections.Generic.List<RailDef> rails = new System.Collections.Generic.List<RailDef>();
+        public int RailCount => rails.Count;
+        public RailDef GetRail(int i) => rails[i];
+        public bool HasRails => rails.Count > 0;
+
+        /// <summary>A rail along row 'row' over cells x0..x1 (longer than a cart).</summary>
+        public int AddRail(int row, int x0, int x1)
+        {
+            if (!InBounds(x0, row) || !InBounds(x1, row) || x1 - x0 + 1 <= CartWidth) return -1;
+            rails.Add(new RailDef { row = row, x0 = x0, x1 = x1 });
+            return rails.Count - 1;
+        }
+
+        /// <summary>The rail whose end is the cell 'side' (-1 left, +1 right) of this cell of ground, or -1: the ledge
+        /// cell right next to where the rail starts.</summary>
+        public int RailBeside(int x, int row, int side)
+        {
+            for (int i = 0; i < rails.Count; i++)
+            {
+                var r = rails[i];
+                if (r.row != row) continue;
+                if (side > 0 && r.x0 == x + 1) return i;
+                if (side < 0 && r.x1 == x - 1) return i;
+            }
+            return -1;
+        }
 
         // ------------------------------------------------------------------ vines (Briarwood Canopy)
         // A vine is stretched level across a gap, from one rock (or a stake on a ledge) to another: it fills the cells
@@ -277,7 +322,7 @@ namespace Gloomdelve
         public static bool IsSolidType(TileType t) =>
             t == TileType.Dirt || t == TileType.Bedrock || t == TileType.ArrowTrap || t == TileType.GoldVein ||
             t == TileType.GemVein || t == TileType.VentBlock || t == TileType.Brick || t == TileType.Rubble ||
-            t == TileType.ThinIce || t == TileType.IceBlock;
+            t == TileType.ThinIce || t == TileType.IceBlock || t == TileType.PowerDoor || t == TileType.CartDeck;
 
         /// <summary>The grid has thin ice somewhere (the route check then tries a run across it).</summary>
         public bool HasThinIce { get; private set; }
@@ -303,7 +348,7 @@ namespace Gloomdelve
         {
             if (!InBounds(x, y)) return false;
             var t = Get(x, y);
-            return t != TileType.Empty && t != TileType.Bedrock;
+            return t != TileType.Empty && t != TileType.Bedrock && t != TileType.PowerDoor && t != TileType.CartDeck;
         }
 
         public void AddRope(int x, int y, int delta)

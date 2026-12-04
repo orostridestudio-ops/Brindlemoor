@@ -915,6 +915,26 @@ namespace Gloomdelve
             pos = motor.pos;
         }
 
+        /// <summary>Carried by what it stands on (a rail cart): moved along with it, the test bot too (it rides the cart
+        /// the route check rode). Stops at walls.</summary>
+        public void Ride(float dx)
+        {
+            if (IsDead || dx == 0f) return;
+            float edge = motor.pos.x + Mathf.Sign(dx) * HalfW + dx;
+            int cx = Mathf.FloorToInt(edge);
+            var g = World.Grid;
+            if (g.IsSolid(cx, Mathf.FloorToInt(motor.pos.y + 0.1f)) || g.IsSolid(cx, Mathf.FloorToInt(motor.pos.y + cfg.motor.height - 0.1f))) return;
+            motor.pos.x += dx;
+            pos = motor.pos;
+        }
+
+        /// <summary>Put somewhere else at once, keeping its speed (pushed out of a shutting door).</summary>
+        public void Teleport(Vector2 at)
+        {
+            motor.pos = at;
+            pos = prevPos = at;
+        }
+
         /// <summary>Dizzy for a while: left and right are swapped. No damage. A spore mask (stats.sporeResist) prevents it.</summary>
         public void Confuse(float seconds)
         {

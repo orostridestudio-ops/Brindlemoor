@@ -10,7 +10,9 @@
 #         T treasure   E ground enemy   B ceiling enemy   I item (rock/pot/crate)   D door   O idol altar
 #         K shopkeeper   S shop item   % cracked rubble (bomb gate)   R rope spot (stand here to rope a cliff)
 #         ! gear hint sign   ~ thorn pit cell (glider / vine gate; bedrock is put under it)
-#         J a vine hangs from here (Briarwood Canopy); the cell above it must be rock
+#         J a vine is stretched level along this row (Briarwood Canopy): out both ways to the first ledge (a stake
+#           on it) or rock; the row over it must be open air, and one end reached (a ledge 2-4 under it, or a rock
+#           with an open top) - else no vine
 # Tags surface / under: outdoor rooms. In outdoor areas the top room row only uses 'surface' templates (open sky).
 # Tags gate_rope / gate_bomb: path rooms that can only be crossed with that gear (AreaConfig.requiredGear).
 #   Gate walls use bedrock (X) so the other gear cannot cheat them; the validator rejects any level whose
@@ -587,6 +589,62 @@ XX~~~~~~XX
 .!......E.
 ##iiiiii##
 XX~~~~~~XX
+
+# Power gate (Gearworks): an iron door ('d', three cells) in a bedrock wall, a switch ('k') on each side of it. Strike
+# the switch and the door rises for a few seconds: run through before it drops. One switch is far from the door.
+[gate_power_a] types=1 tags=gate_power weight=2
+XXXXXXXXXX
+X......X.X
+X......X.X
+X......X.X
+.......d..
+.......d..
+k!.....d.k
+XXXXXXXXXX
+
+# ... the run to the door is over a belt (it may run against you).
+[gate_power_b] types=1 tags=gate_power weight=2
+XXXXXXXXXX
+X..B...X.X
+X......X.X
+X......X.X
+.......d..
+.......d..
+k!.<<<<d.k
+XXXXXXXXXX
+
+# Gearworks: a rail cart ('_', the rail; the cart waits at the end nearer you) over a pit of spikes too wide to jump.
+[g7_railpit] types=1 areas=7 weight=2
+##########
+#..B..B..#
+#........#
+..........
+..........
+..........
+#________#
+X~~~~~~~~X
+
+[g7_railshort] types=1 areas=7 weight=2
+##########
+#????????#
+#.B....B.#
+..........
+..........
+.I......T.
+##_____###
+XX~~~~~XXX
+
+# Gearworks side vault: a low passage with a fast belt running out of it (no walking against it). Climb the ladder,
+# strike the switch: the belt turns round and carries you in to the gold; drop out through the hole at its end.
+[g7_beltvault] types=0,1 areas=7 weight=2
+##########
+##########
+#.T<<<<k.#
+#.XXXXXXH#
+........H.
+........H.
+.E..I...H.
+##########
 
 # Frostdeep Hollows: a frozen pond, its ice thin over a pit of spikes (narrow enough to jump, or run across it).
 [f1_thinpond] types=1 areas=5 weight=2
@@ -1455,8 +1513,8 @@ A...H....#
 [b1_swing] types=1,0 areas=11 weight=5
 ##########
 #???##???#
-#...J....#
-..........
+#........#
+....J.....
 ..........
 .E........
 .##^^^^##.
@@ -1465,7 +1523,7 @@ A...H....#
 [b1_canopy_hall] types=1,0 areas=11 weight=4
 ##########
 #??####??#
-#..J..J..#
+#........#
 ..........
 ...=..=...
 ..........
@@ -1484,7 +1542,7 @@ A...H....#
 
 [b2_hollow] types=2 areas=11 weight=3
 ##########
-#?##J##?##
+#?##.##?##
 #........#
 ..........
 ..........
@@ -1494,7 +1552,7 @@ A...H....#
 
 [b0_nest] types=0 areas=11 weight=3
 ##########
-###J##J###
+###.##.###
 #........#
 ..........
 ..........

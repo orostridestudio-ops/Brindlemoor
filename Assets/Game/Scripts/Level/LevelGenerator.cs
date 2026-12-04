@@ -510,6 +510,9 @@ namespace Gloomdelve
             var vineMarks = new List<Vector2Int>();         // 'J': a vine is stretched along this row (Briarwood Canopy)
             var honeyCells = new List<Vector2Int>();        // 'Y': wax coated in honey (Waxhive)
             var templateWater = new HashSet<Vector2Int>();
+            var doorCells = new List<Vector2Int>();         // 'd': a cell of an iron door (Gearworks)
+            var railCells = new List<Vector2Int>();         // '_': a cell of a cart rail over a pit (Gearworks)
+            var switchMarks = new List<Vector2Int>();       // 'k': a switch on the floor (Gearworks)
             var data = new LevelData
             {
                 name = req.name, kind = LevelKind.Area, seed = req.seed, grid = g, grip = area.groundGrip,
@@ -550,6 +553,9 @@ namespace Gloomdelve
                                 case 'y': tt = TileType.Dirt; honeyCells.Add(new Vector2Int(gx, gy)); break;           // honey wall (Waxhive)
                                 case 'w': tt = TileType.Empty; templateWater.Add(new Vector2Int(gx, gy)); break;      // water (Drowned Grotto)
                                 case 'i': tt = TileType.ThinIce; break;                                                // thin ice (Frostdeep)
+                                case 'd': tt = TileType.PowerDoor; doorCells.Add(new Vector2Int(gx, gy)); break;       // iron door (Gearworks)
+                                case '_': tt = TileType.Empty; railCells.Add(new Vector2Int(gx, gy)); break;          // cart rail (Gearworks)
+                                case 'k': tt = TileType.Empty; switchMarks.Add(new Vector2Int(gx, gy)); break;        // switch (Gearworks)
                                 default: if (custom.TryGetValue(ch, out var cmTile)) tt = cmTile.tile; break;
                             }
                             g.SetRaw(gx, gy, tt);
@@ -754,6 +760,7 @@ namespace Gloomdelve
                                 : gear == Canopy.VineGate ? "Jump at the vine with [up] held to catch it and swing. [left] / [right] swing it higher, [jump] lets go."
                                 : gear == Hive.HoneyGate ? "Jump against the honey holding towards it and you stick. [up] / [down] climb, [jump] leaps off."
                                 : gear == Floe.IceGate ? "Thin ice over spikes: it holds only while you keep running. Don't stop!"
+                                : gear == Works.PowerGate ? "Strike the switch and the iron door opens - for a few seconds. Run!"
                                 : $"You need your {gear.ToUpperInvariant()} to get past this. Hold [gear] to change gear.";
                             spawns.Add(new SpawnPoint("sign", c, 0, 0, hint));
                         }
@@ -1056,6 +1063,8 @@ namespace Gloomdelve
             Hive.Fill(data, area, rng, InShop, scale, honeyCells);
             // ---------------------------------------------------------------- 9l. Frostdeep: thin ice, gust vents, ice blocks, snowdrifts
             Floe.Fill(data, area, rng, InShop, scale);
+            // ---------------------------------------------------------------- 9m. Gearworks: iron doors, cart rails, switches, arc coils
+            Works.Fill(data, area, rng, InShop, scale, doorCells, railCells, switchMarks);
 
             // ---------------------------------------------------------------- 10. safety + cleanup
             SafetyPass(data, cfg, area);

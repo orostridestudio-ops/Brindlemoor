@@ -143,6 +143,7 @@ MonoBehaviour:
   artFacesLeft: 0
   speed: 3
   forceDir: 1
+  fastSpeed: 6.6
   frames:
   - {fileID: -155018665, guid: 6d9190e77d0c63f4d8ff897b75274744, type: 3}
   - {fileID: 813010120, guid: 6d9190e77d0c63f4d8ff897b75274744, type: 3}

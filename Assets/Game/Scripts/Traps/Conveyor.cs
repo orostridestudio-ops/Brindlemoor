@@ -15,7 +15,9 @@ namespace Gloomdelve
     {
         [Tooltip("Tiles per second. The player runs at about 6.4.")] public float speed = 3f;
         [Tooltip("0 = take the direction from the spawn point; -1 / 1 = always run that way (the '>' marker).")] public int forceDir = 0;
+        [Tooltip("Tiles per second of a fast belt (SpawnPoint.param 1: the belt into a Gearworks side vault, which a switch turns round). Faster than a run: no walking against it.")] public float fastSpeed = 6.6f;
         public Sprite[] frames;
+        [System.NonSerialized] float laidSpeed = -1f;
 
         [System.NonSerialized] public int dir = 1;
         /// <summary>Stopped (the Foreman's lever cuts the power while its presses come down): carries nothing.</summary>
@@ -27,6 +29,8 @@ namespace Gloomdelve
         {
             base.Configure(sp);
             dir = forceDir != 0 ? forceDir : (sp.dir != 0 ? sp.dir : 1);
+            if (laidSpeed < 0f) laidSpeed = speed;
+            speed = sp.param == 1 ? fastSpeed : laidSpeed;
         }
 
         /// <summary>Runs the other way from now on (the Foreman's lever).</summary>

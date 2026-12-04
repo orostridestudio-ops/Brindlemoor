@@ -4817,6 +4817,125 @@
                     "py": 0.0
                 }
             ]
+        },
+        {
+            "sheet": "Sprites/Enemies/tinker_sheet",
+            "frames": [
+                {
+                    "name": "tinker_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 16,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "tinker_1",
+                    "x": 18,
+                    "y": 0,
+                    "w": 16,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "tinker_2",
+                    "x": 36,
+                    "y": 0,
+                    "w": 16,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "tinker_3",
+                    "x": 54,
+                    "y": 0,
+                    "w": 16,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Traps/coilarc_sheet",
+            "frames": [
+                {
+                    "name": "coilarc_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 16,
+                    "h": 8,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "coilarc_1",
+                    "x": 18,
+                    "y": 0,
+                    "w": 16,
+                    "h": 8,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "coilarc_2",
+                    "x": 36,
+                    "y": 0,
+                    "w": 16,
+                    "h": 8,
+                    "px": 0.5,
+                    "py": 0.5
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Traps/coilpost_sheet",
+            "frames": [
+                {
+                    "name": "coilpost_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 12,
+                    "h": 20,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "coilpost_1",
+                    "x": 14,
+                    "y": 0,
+                    "w": 12,
+                    "h": 20,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Traps/switch_sheet",
+            "frames": [
+                {
+                    "name": "switch_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 12,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "switch_1",
+                    "x": 14,
+                    "y": 0,
+                    "w": 12,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
         }
     ]
 }

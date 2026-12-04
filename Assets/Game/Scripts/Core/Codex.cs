@@ -201,7 +201,15 @@ namespace Gloomdelve
 
             Place("Gearworks",
                 "Everything here turns. Belts in the floor carry you, the creatures and whatever lies on them: a jump starts where the belt has taken you. Heavy boots ignore them.\n\n" +
-                "Saws run their rails for ever and cut creatures as gladly as you. They cannot be broken, only jumped.");
+                "Saws run their rails for ever and cut creatures as gladly as you. They cannot be broken, only jumped.\n\n" +
+                "The machines here obey switches. Strike one - blade, stone, arrow or blast - and an iron door opens for a few seconds, a coil goes dead, a belt turns round. " +
+                "The Spark Wrench keeps the doors open longer, rides the carts faster and takes the sting out of the coils.");
+            Info("Iron Door", "powerdoor", "A door of iron in a wall of bedrock; no bomb breaks it. Strike its switch and it rises - for a few seconds. It ticks as it waits and shakes before it drops: be through by then. It never crushes: it pushes you out.");
+            Info("Switch", "powerswitch", "A lever on a post, wired to the machine nearest it. Strike it and the lever flips: a door opens, a coil goes dead, a belt runs the other way. A thrown stone works from afar.");
+            Info("Rail Cart", "railcart", "A flat iron cart on a rail across a pit too wide to jump. Step on and it rolls you to the far end; left empty, it rolls back to the side you are on.");
+            Info("Arc Coil", "arccoil", "Trap. Two iron posts; sparks crackle between them, then lightning runs low over the floor from one to the other. Get out from between them when the sparks crackle, and cross while it rests. It burns creatures too. A switch beside one kills it a while.");
+            Info("Fast Belt", "conveyor", "A belt into a side vault, faster than you can run: no walking in against it. Strike its switch and it turns round and carries you in - mind the way out.");
+            One("Tinker", "tinker", "A little clockwork mender with a wrench. It cannot bear a machine out of order: switch off a coil or turn a belt and it hurries to set it back. Up close it swings the wrench. One blow breaks it.");
             Info("Conveyor", "conveyor", "A belt in the floor. It carries whatever stands on it - you, creatures, a bomb. It does no harm by itself; it changes where your jump starts. Heavy boots ignore it.");
             Info("Saw", "sawblade", "Trap. It runs its rail back and forth for ever and cannot be broken: jump it. It cuts creatures as gladly as you, so a sentry can be led into it.");
             One("Sentry", "sentry", "A wind-up guard behind a shield: nothing gets through from the front. It turns slowly - jump over it and strike its back, stomp it, or lead it into a saw.");
@@ -335,6 +343,7 @@ namespace Gloomdelve
             { "Saw", "Sprites/Traps/saw" }, { "Spear Plate", "Sprites/Traps/spear_2" }, { "Resonant Crystal", "Sprites/Traps/crystal_0" }, { "Light Lens", "Sprites/Traps/lens" },
             { "Whirlpool", "Sprites/Traps/whirlpool_0" }, { "Vine", "Sprites/Traps/vinerope" }, { "Bramble", "Sprites/Traps/bramble_0" }, { "Snapjaw", "Sprites/Traps/snapjaw_0" },
             { "Thin Ice", "Sprites/Traps/thinice_0" }, { "Block of Ice", "Sprites/Traps/iceblock" }, { "Snowdrift", "Sprites/Traps/snowdrift" }, { "Gust Vent", "Sprites/Traps/gustvent_1" },
+            { "Iron Door", "Sprites/Traps/powerdoor" }, { "Switch", "Sprites/Traps/switch_1" }, { "Rail Cart", "Sprites/Traps/railcart" }, { "Arc Coil", "Sprites/Traps/coilpost_1" }, { "Fast Belt", "Sprites/Props/conveyor_0" },
             { "Honey Wall", "Sprites/Traps/honeycoat_2" }, { "Honey Puddle", "Sprites/Traps/honeypuddle" }, { "Full Comb", "Sprites/Traps/dripcomb_0" },
         };
 

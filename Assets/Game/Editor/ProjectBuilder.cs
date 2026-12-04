@@ -676,6 +676,10 @@ namespace Gloomdelve.EditorTools
             if (shop.Find("icepick") == null)
                 shop.offers.Add(new ShopOffer { id = "icepick", displayName = "Ice Pick", price = 550, isUpgrade = true, slot = "hand",
                     description = "thin ice bears you twice as long, a blow sends an ice block faster, and no gust moves you while on your feet", modifiers = new StatModifiers { icePick = 1f } });
+            // Gearworks: the third piece, for its machines
+            if (shop.Find("sparkwrench") == null)
+                shop.offers.Add(new ShopOffer { id = "sparkwrench", displayName = "Spark Wrench", price = 600, isUpgrade = true, slot = "hand",
+                    description = "iron doors stay open longer, rail carts carry you faster, arc coils only throw you, and Tinkers leave your switches alone", modifiers = new StatModifiers { sparkWrench = 1f } });
             // the villagers' new wares (25/11): Hilde's boots and cap, Tam's soft soles, Oswin's spyglass and letter, Bera's flares
             // shot for the slingshot: one of the three consumables every mountain shelf may carry from the start (Blueprints)
             if (shop.Find("pebbles") == null)
@@ -735,7 +739,7 @@ namespace Gloomdelve.EditorTools
             icons["flippers"] = "Sprites/Items/flippers"; icons["divinghelm"] = "Sprites/Items/divinghelm";
             icons["briargloves"] = "Sprites/Items/briargloves"; icons["vinegrip"] = "Sprites/Items/vinegrip";
             icons["beekeeperveil"] = "Sprites/Items/beekeeperveil"; icons["combhooks"] = "Sprites/Items/combhooks";
-            icons["icepick"] = "Sprites/Items/icepick";
+            icons["icepick"] = "Sprites/Items/icepick"; icons["sparkwrench"] = "Sprites/Items/sparkwrench";
             icons["pebblepouch"] = "Sprites/Items/pebblepouch";
             icons[Story.Paper] = "Sprites/Items/paper";
             icons[MapScreen.ItemId] = "Sprites/Items/map";
@@ -754,7 +758,7 @@ namespace Gloomdelve.EditorTools
                 ["iceboots"] = 2, ["lantern"] = 2, ["magnetcharm"] = 2, ["sandstriders"] = 2, ["dampener"] = 2,
                 ["lampoil"] = 1, [FlareGear.OfferId] = 2, ["vigor"] = 2, ["wisp"] = 4,
                 ["mendingcharm"] = 3, ["antidote"] = 2, ["grapplinghook"] = 3, ["climbgloves"] = 2, ["firecloak"] = 3,
-                ["divinghelm"] = 2, ["vinegrip"] = 2, ["combhooks"] = 2, ["icepick"] = 2,
+                ["divinghelm"] = 2, ["vinegrip"] = 2, ["combhooks"] = 2, ["icepick"] = 2, ["sparkwrench"] = 2,
             };
             foreach (var o in shop.offers) if (o.blueprintPrice <= 0 && plans.TryGetValue(o.id, out var bp)) o.blueprintPrice = bp;
             EditorUtility.SetDirty(shop);
@@ -957,6 +961,15 @@ namespace Gloomdelve.EditorTools
             }
             if (gear.sawChance <= 0f) gear.sawChance = 0.45f;        // its own trap: saw blades on rails
             gear.tiles = ts["Gearworks"];
+            // Gearworks made over (04/12): machines the player works. An iron door a switch opens a few seconds is its gate
+            // (strike and run), rail carts over pits too wide to jump, side vaults behind a fast belt a switch turns round,
+            // arc coils (some with a switch), Tinkers that set the machines back; no crushers (Emberdeep has them).
+            // (tuned in code, not in the inspector: these are set again on every build)
+            gear.requiredGear = Works.PowerGate; gear.gatesByLevel = new[] { 1, 1, 2 };
+            gear.crushers = false;
+            gear.groundEnemies = new[] { new WeightedId("sentry", 2f), new WeightedId("beetle", 2f), new WeightedId("tinker", 1.5f) };
+            gear.arcCoilChance = 0.12f; gear.coilSwitchChance = 0.35f;
+            gear.shopFeatured = new[] { "heavyboots", "magnetcharm", "sparkwrench" };
             EditorUtility.SetDirty(gear);
 
             // Sandsunk Tombs: a buried tomb. Pools of quicksand in the long floors, spear plates, arrow traps in the
@@ -1887,6 +1900,27 @@ namespace Gloomdelve.EditorTools
                 (e, go, sr) => { e.flipWithFacing = false; }));
             Reg("gustvent", Make<GustVent>("GustVent", "Traps", "a gust vent", new Vector2(1f, 1f), ArtGenerator.S("Sprites/Traps/gustvent_0"), null, 2,
                 (e, go, sr) => { e.frames = new[] { ArtGenerator.S("Sprites/Traps/gustvent_0"), ArtGenerator.S("Sprites/Traps/gustvent_1") }; }));
+            // Gearworks' machines: the iron door (drawn behind the rock: it rises into it), its switch, the rail cart, the
+            // arc coil, and the Tinker that sets them back
+            Reg("powerdoor", Make<PowerDoor>("PowerDoor", "Traps", "an iron door", new Vector2(1f, 3f), ArtGenerator.S("Sprites/Traps/powerdoor"), null, -5,
+                (e, go, sr) => { e.flipWithFacing = false; }));
+            Reg("powerswitch", Make<PowerSwitch>("PowerSwitch", "Traps", "a switch", new Vector2(0.7f, 0.9f), ArtGenerator.S("Sprites/Traps/switch_0"), null, 6,
+                (e, go, sr) => { e.flipWithFacing = false; e.frames = new[] { ArtGenerator.S("Sprites/Traps/switch_0"), ArtGenerator.S("Sprites/Traps/switch_1") }; }));
+            Reg("railcart", Make<RailCart>("RailCart", "Traps", "a rail cart", new Vector2(3f, 1f), ArtGenerator.S("Sprites/Traps/railcart"), null, 3,
+                (e, go, sr) => { e.flipWithFacing = false; e.railSprite = ArtGenerator.S("Sprites/Traps/cartrail"); }));
+            Reg("arccoil", Make<ArcCoil>("ArcCoil", "Traps", "an arc coil", new Vector2(0.6f, 1.2f), ArtGenerator.S("Sprites/Traps/coilpost_0"), null, 5,
+                (e, go, sr) =>
+                {
+                    e.flipWithFacing = false;
+                    e.postFrames = new[] { ArtGenerator.S("Sprites/Traps/coilpost_0"), ArtGenerator.S("Sprites/Traps/coilpost_1") };
+                    e.arcFrames = new Sprite[3]; for (int i = 0; i < 3; i++) e.arcFrames[i] = ArtGenerator.S("Sprites/Traps/coilarc_" + i);
+                }));
+            Reg("tinker", Make<Tinker>("Tinker", "Enemies", "tinker", new Vector2(0.6f, 0.65f), ArtGenerator.S("Sprites/Enemies/tinker_0"), null, 14,
+                (e, go, sr) =>
+                {
+                    e.maxHealth = 1; e.contactDamage = 1; e.goldDrop = 50; e.bloodColor = new Color(0.75f, 0.7f, 0.55f);
+                    e.frames = new Sprite[4]; for (int i = 0; i < 4; i++) e.frames[i] = ArtGenerator.S("Sprites/Enemies/tinker_" + i);
+                }));
             Reg("frostbat", Make<FrostBat>("FrostBat", "Enemies", "frost bat", new Vector2(0.6f, 0.5f), ArtGenerator.S("Sprites/Enemies/frostbat_2"), anims["frostbat_hang"], 14,
                 (e, go, sr) => { e.animHang = anims["frostbat_hang"]; e.animFly = anims["frostbat_fly"]; e.speed = 3.9f; e.bloodColor = new Color(0.7f, 0.88f, 1f); }));
             Reg("snowball", Make<Snowball>("Snowball", "Enemies", "snowball", new Vector2(0.3f, 0.3f), ArtGenerator.S(I("snowball")), null, 16,

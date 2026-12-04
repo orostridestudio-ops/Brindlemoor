@@ -69,7 +69,7 @@ namespace Gloomdelve.EditorTools
             var retrySeeds = new List<string>();
             var templateUse = new Dictionary<string, int>();
 
-            int gustVents = 0;
+            int gustVents = 0, vinesChecked = 0, vinesFlagged = 0, vineMaps = 0;
             for (int seed = firstSeed; seed < firstSeed + seeds; seed++)
             {
                 for (int si = 0; si < cfg.stages.Length; si++)
@@ -95,14 +95,25 @@ namespace Gloomdelve.EditorTools
                     {
                         var kept = new HashSet<Vector2Int>();
                         foreach (var sp in d.spawns) if (sp.id == "thinice" || sp.id == "iceblock") kept.Add(sp.cell);
+                        // (an iron door keeps the column of cells over its spawn, a cart the deck to the right of its spawn)
+                        foreach (var sp in d.spawns)
+                        {
+                            if (sp.id == "powerdoor") for (int k = 0; k < Mathf.Max(1, sp.param); k++) kept.Add(new Vector2Int(sp.cell.x, sp.cell.y + k));
+                            if (sp.id == "railcart") for (int k = 0; k < TileGrid.CartWidth; k++) kept.Add(new Vector2Int(sp.cell.x + k, sp.cell.y));
+                        }
                         for (int ty = 0; ty < d.Height; ty++)
                             for (int tx = 0; tx < d.Width; tx++)
                             {
                                 var tt = d.grid.Get(tx, ty);
-                                if ((tt == TileType.ThinIce || tt == TileType.IceBlock) && !kept.Contains(new Vector2Int(tx, ty))) issues.Add($"{tt} at {tx},{ty} has nothing to draw it");
+                                if ((tt == TileType.ThinIce || tt == TileType.IceBlock || tt == TileType.PowerDoor || tt == TileType.CartDeck) && !kept.Contains(new Vector2Int(tx, ty))) issues.Add($"{tt} at {tx},{ty} has nothing to draw it");
                             }
                         foreach (var sp in d.spawns) if (sp.id == "gustvent") gustVents++;
                     }
+                    // every vine can be caught: open air over it, and the player catches it (real motor) from somewhere near it
+                    var vineIssues = VineIssues(d, cfg.player.motor);
+                    vinesFlagged += vineIssues.Count;
+                    for (int vi = 0; vi < d.grid.VineCount; vi++) if (!d.grid.GetVine(vi).cut) vinesChecked++;
+                    foreach (var vi in vineIssues) { issues.Add(vi); if (vineMaps < 6) { vineMaps++; maps.AppendLine($"== VINE seed {seed} {st.displayName}: {vi}"); maps.AppendLine(VineAscii(d, vi)); } }
                     if (issues.Count > 0) { safetyIssues += issues.Count; foreach (var i in issues) sb.AppendLine($"SAFETY seed {seed} {st.displayName}: {i}"); }
                     if (d.hasShop) shops++;
                     float sc = st.area.shopChanceByLevel != null && st.levelNumber - 1 < st.area.shopChanceByLevel.Length ? st.area.shopChanceByLevel[st.levelNumber - 1] : 0f;
@@ -171,6 +182,7 @@ namespace Gloomdelve.EditorTools
             sb.AppendLine($"Shops placed                : {shops} (levels with guaranteed shop: {shopsExpected})");
             sb.AppendLine($"Idol rooms                  : {idols}");
             sb.AppendLine($"Gust vents placed           : {gustVents}");
+            sb.AppendLine($"Vines checked (catchable)   : {vinesChecked}, flagged {vinesFlagged} (rock right over it, or no spot near it catches it)");
             sb.AppendLine($"Levels with a caged villager: {captives}");
             sb.AppendLine($"Runs without a caged villager: {runsWithoutCage} of {seeds}");
             sb.AppendLine($"Holes in the path's floors  : {dropsTrue / (float)Math.Max(1, levels):0.0} lead on per level, {dropsFalse / (float)Math.Max(1, levels):0.0} are dead ends");
@@ -195,6 +207,73 @@ namespace Gloomdelve.EditorTools
             bool ok = fails == 0 && safetyIssues == 0 && runsWithoutCage == 0 && finalOk && fplan != null && tutOk;
             Debug.Log($"[Tests] Seed sweep {(ok ? "PASSED" : "FAILED")}: {levels} levels, {fails} fails, {safetyIssues} safety issues, {retries} re-rolls, final {finalOk}");
             return ok;
+        }
+
+        /// <summary>
+        /// Vines nobody can catch: rock in the row right over the vine, or no spot near it (standing on any floor
+        /// around it, then a jump or a walk off - up held, every way) from which the real PlayerMotor ends up on it.
+        /// </summary>
+        public static List<string> VineIssues(LevelData d, MotorStats st)
+        {
+            var list = new List<string>();
+            var g = d.grid;
+            for (int v = 0; v < g.VineCount; v++)
+            {
+                var vd = g.GetVine(v);
+                if (vd.cut) continue;
+                int x0 = Mathf.FloorToInt(vd.x0), x1 = Mathf.CeilToInt(vd.x1) - 1;
+                var over = new List<int>();
+                for (int x = x0; x <= x1; x++) if (!g.IsEmpty(x, vd.row + 1)) over.Add(x);
+                if (over.Count > 0) list.Add($"vine {v} row {vd.row} x {x0}..{x1}: rock over it at x {string.Join(",", over)}");
+                if (!VineCatchable(g, v, st, d.grip)) list.Add($"vine {v} row {vd.row} x {x0}..{x1}: cannot be caught from anywhere near it");
+            }
+            return list;
+        }
+
+        static bool VineCatchable(TileGrid g, int v, MotorStats st, float grip)
+        {
+            var vd = g.GetVine(v);
+            int x0 = Mathf.FloorToInt(vd.x0), x1 = Mathf.CeilToInt(vd.x1) - 1;
+            for (int fy = vd.row - 5; fy <= vd.row + 4; fy++)
+                for (int x = x0 - 3; x <= x1 + 3; x++)
+                {
+                    if (!g.InBounds(x, fy) || !g.IsEmpty(x, fy) || !(g.IsSolid(x, fy - 1) || g.IsPlatformTop(x, fy - 1))) continue;
+                    for (int dir = -1; dir <= 1; dir++)
+                        for (int jump = 0; jump <= 1; jump++)
+                        {
+                            if (jump == 0 && dir == 0) continue;
+                            var s = MotorState.At(new Vector2(x + 0.5f, fy));
+                            bool air = false;
+                            for (int f = 0; f < 150; f++)
+                            {
+                                var i = new MotorInput { x = dir, up = true, jumpPressed = jump == 1 && f == 0, jumpHeld = jump == 1 && f < 30, speedMult = 1f, jumpMult = 1f, grip = grip };
+                                PlayerMotor.Step(ref s, i, g, st, GameConst.Dt);
+                                if (s.mode == MotorMode.Vine) { if (s.vine == v) return true; break; }
+                                if (s.mode != MotorMode.Normal) break;
+                                if (!s.grounded) air = true; else if (air) break;
+                            }
+                        }
+                }
+            return false;
+        }
+
+        static string VineAscii(LevelData d, string issue)
+        {
+            var g = d.grid;
+            var m = System.Text.RegularExpressions.Regex.Match(issue, @"row (\d+) x (\d+)\.\.(\d+)");
+            int row = int.Parse(m.Groups[1].Value), a = int.Parse(m.Groups[2].Value), b = int.Parse(m.Groups[3].Value);
+            var sb = new StringBuilder();
+            for (int y = row + 4; y >= row - 6; y--)
+            {
+                sb.Append($"{y,3} ");
+                for (int x = a - 5; x <= b + 5; x++)
+                {
+                    char c = !g.InBounds(x, y) ? ' ' : g.VineAt(x, y) >= 0 ? 'J' : g.IsSolid(x, y) ? '#' : g.IsSpike(x, y) ? '^' : g.IsPlatformTop(x, y) ? '=' : g.IsEmpty(x, y) ? '.' : '?';
+                    sb.Append(c);
+                }
+                sb.AppendLine();
+            }
+            return sb.ToString();
         }
 
         static List<string> SafetyIssues(LevelData d, GameConfig cfg)
@@ -591,7 +670,7 @@ namespace Gloomdelve.EditorTools
                     {
                         // what is open from the start and what wants a blueprint: of each area's pair the lesser piece is open
                         string[] open = { "compass", "ironcap", "softsoles", "pebblepouch", "warmcoat", "sporemask", "heavyboots", "wardscarab", "truthlens", "flippers", "briargloves", "beekeeperveil" };
-                        string[] plans = { "ironwhip", "blastpowder", "springboots", "hobnailboots", "spyglass", "iceboots", "lantern", "magnetcharm", "sandstriders", "dampener", "lampoil", FlareGear.OfferId, "vigor", "wisp", "mendingcharm", "antidote", "grapplinghook", "climbgloves", "firecloak", "divinghelm", "vinegrip", "combhooks", "icepick" };
+                        string[] plans = { "ironwhip", "blastpowder", "springboots", "hobnailboots", "spyglass", "iceboots", "lantern", "magnetcharm", "sandstriders", "dampener", "lampoil", FlareGear.OfferId, "vigor", "wisp", "mendingcharm", "antidote", "grapplinghook", "climbgloves", "firecloak", "divinghelm", "vinegrip", "combhooks", "icepick", "sparkwrench" };
                         bool ok = true; string why = "";
                         foreach (var id in open) if (Blueprints.VillageWares.Contains(id)) { ok = false; why += id + " has a stall; "; }
                         foreach (var id in plans)

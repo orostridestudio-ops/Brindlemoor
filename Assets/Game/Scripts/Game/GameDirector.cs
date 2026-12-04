@@ -304,6 +304,9 @@ namespace Gloomdelve
             for (int y = 0; y < g.Height; y++)
                 for (int x = 0; x < g.Width; x++)
                     if (g.Get(x, y) == TileType.Rubble) world.DestroyTile(x, y, false);
+            // iron doors (Gearworks): the plan strikes no switch - the doors stand open for it
+            if (Level.gateGear == Works.PowerGate)
+                foreach (var e in world.EntitiesAndNew) if (e is PowerDoor pd) pd.HoldOpen();
             var prefab = config.prefabs.Get("rope") as RopeProjectile;
             foreach (var s in Level.ropeSpots)
             {

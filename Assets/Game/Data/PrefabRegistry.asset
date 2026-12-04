@@ -40,6 +40,16 @@ MonoBehaviour:
     prefab: {fileID: 8429204282008795623, guid: 4d9114582352fca4598f4768e2dfd305, type: 3}
   - id: gustvent
     prefab: {fileID: 7867638612845924308, guid: c1a6ff77b2e44b44a9fb0da2130ad2e3, type: 3}
+  - id: powerdoor
+    prefab: {fileID: 5575652669589599444, guid: 02feea238f3dd7c48b49dfbb1129db05, type: 3}
+  - id: powerswitch
+    prefab: {fileID: 1863397422480605169, guid: 87b1cdd06cea19149a1a57588721502d, type: 3}
+  - id: railcart
+    prefab: {fileID: 2529354725910197402, guid: 305e7d6680f71c344b2788f017271cf0, type: 3}
+  - id: arccoil
+    prefab: {fileID: 8079608516381388705, guid: b543bd675e8a0624b86cae29030f4da8, type: 3}
+  - id: tinker
+    prefab: {fileID: 5957158085495830225, guid: 1094f62d87dba494c831ab16bea2b3a7, type: 3}
   - id: frostbat
     prefab: {fileID: 7311848835817986893, guid: 58bf73c9a8a71f04aa0c67c3bb5ecea1, type: 3}
   - id: snowball

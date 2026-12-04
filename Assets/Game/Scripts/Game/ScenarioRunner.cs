@@ -291,6 +291,15 @@ namespace Gloomdelve
             new Scenario { name = "frostdeep: a snow fox hides in a drift until the player comes near, crouches, springs and bites for 1; jumped over, it runs into the wall dazed and two blows kill it", map = m => { Set(m, 3, 1, 'S'); for (int y = 1; y <= 4; y++) Set(m, 19, y, '#'); }, width = 32,
                 run = c => SnowFoxCase(c) },
 
+            new Scenario { name = "gearworks: an iron door stays shut until its switch is struck; then it rises, the player runs through in time, it shuts on its own (never crushing), no bomb breaks it, and the spark wrench keeps it open longer", map = m => { Set(m, 3, 1, 'S'); for (int y = 4; y <= 8; y++) Set(m, 14, y, 'X'); }, width = 26,
+                run = c => PowerDoorCase(c) },
+            new Scenario { name = "gearworks: a rail cart waits at the near end, carries the player over a pit too wide to jump (the route check's ride, replayed by key input), and rolls back empty to the side the player is on", map = CartMap, width = 26,
+                run = c => RailCartCase(c) },
+            new Scenario { name = "gearworks: a fast belt into a vault cannot be walked against; its switch turns it round and it carries the player in; a tinker runs to set it back (one blow breaks it); the spark wrench locks it; heavy boots walk against it", map = m => { Set(m, 3, 1, 'S'); }, width = 30,
+                run = c => BeltSwitchCase(c) },
+            new Scenario { name = "gearworks: an arc coil crackles then strikes the floor between its posts for 1 (creatures too); run out on the crackle or cross while it rests; its switch kills it a while; the spark wrench only throws", map = m => { Set(m, 3, 1, 'S'); }, width = 26,
+                run = c => ArcCoilCase(c) },
+
             new Scenario { name = "recall charm: use it to return to where the level began; it needs a rest between uses", map = m => { Set(m, 3, 1, 'S'); },
                 run = c => RecallCase(c) },
 
@@ -5821,6 +5830,281 @@ namespace Gloomdelve
             }
             b.Despawn();
             ClearFight(c);
+        }
+
+        // ================================================================== Gearworks
+        /// <summary>Frames from now until the door's cells are iron again (or 'max').</summary>
+        static IEnumerator DoorShutAfter(PowerDoor door, int max, int[] result)
+        {
+            result[0] = -1;
+            for (int i = 0; i < max; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                if (door.World.Grid.Get(door.Cell.x, door.Cell.y) == TileType.PowerDoor) { result[0] = i; yield break; }
+            }
+        }
+
+        static IEnumerator PowerDoorCase(Ctx c)
+        {
+            c.run.health = c.run.maxHealth = 10;
+            var g = c.world.Grid;
+            var door = c.Spawn<PowerDoor>("powerdoor", 14, 1, 3);
+            var sw = c.Spawn<PowerSwitch>("powerswitch", 7, 1, 0, "14,1");
+            c.Expect(door != null && sw != null && g.Get(14, 1) == TileType.PowerDoor && g.Get(14, 3) == TileType.PowerDoor && g.Get(14, 4) == TileType.Bedrock,
+                "an iron door three cells tall in a bedrock wall, its switch on the floor");
+            if (door == null || sw == null) yield break;
+
+            // ---- shut: the way is closed, and no bomb opens it
+            c.Teleport(10.5f, 1f);
+            c.Bot(Seq((90, F(x: 1))));
+            yield return c.Frames(90);
+            c.Expect(c.p.pos.x < 14f, $"shut, it stops the player (at x {c.p.pos.x:0.0})");
+            c.Expect(!c.world.DestroyTile(14, 2) && g.Get(14, 2) == TileType.PowerDoor, "a blast does not break it");
+
+            // ---- strike the switch, run: through before it drops (key input only)
+            int h0 = c.run.health;
+            c.Teleport(6.0f, 1f);
+            c.Bot(Seq((3, F(x: 1)), (10, F())));
+            yield return c.Frames(13);
+            c.Bot(Seq((1, F(atk: true)), (200, F(x: 1))));
+            int openAt = -1, passedAt = -1;
+            for (int i = 0; i < 200 && passedAt < 0; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                if (openAt < 0 && door.IsOpen) openAt = i;
+                if (c.p.pos.x > 15.6f) passedAt = i;
+                if (i == 25) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "gear_door_open.png"));
+            }
+            c.Expect(openAt >= 0 && openAt < 15 && sw.Lever, $"struck, the lever flips and the door rises (open after {openAt} frames)");
+            c.Expect(passedAt > 0 && c.run.health == h0, $"running at once, the player is through in time ({passedAt} frames after the strike, health {h0} -> {c.run.health})");
+
+            // ---- it shuts by itself: 0.4 s up, 3 s open, 0.6 s of shaking
+            var res = new int[1];
+            yield return DoorShutAfter(door, 400, res);
+            int whole = res[0] + passedAt;
+            float want = (door.riseTime + door.openTime + door.shakeTime) / Time.fixedDeltaTime;
+            c.Expect(res[0] >= 0 && Mathf.Abs(whole - want) <= 8, $"it drops on its own about {want * Time.fixedDeltaTime:0.0} s after the strike (after {whole} frames)");
+
+            // ---- standing in the doorway when it drops: pushed out, not crushed
+            c.Bot(Seq((10, F())));
+            yield return c.Frames(40);
+            sw.Flip(true);
+            yield return c.Frames(30);
+            c.Teleport(14.4f, 1f);
+            c.Bot(Seq((400, F())));
+            yield return DoorShutAfter(door, 400, res);
+            yield return c.Frames(10);
+            int px = Mathf.FloorToInt(c.p.pos.x);
+            c.Expect(res[0] >= 0 && px != 14 && !g.IsSolid(px, Mathf.FloorToInt(c.p.pos.y + 0.1f)) && !c.p.IsDead && c.run.health == h0,
+                $"whoever stands in the doorway is pushed out to their side, unhurt (player at {c.p.pos.x:0.00},{c.p.pos.y:0.00}, health {c.run.health})");
+
+            // ---- the spark wrench: open longer
+            c.run.AddUpgrade(c.world.config.shop.Find("sparkwrench"));
+            yield return c.Frames(20);
+            sw.Flip(true);
+            yield return DoorShutAfter(door, 600, res);
+            float wantW = (door.riseTime + door.wrenchOpenTime + door.shakeTime) / Time.fixedDeltaTime;
+            c.Expect(res[0] >= 0 && Mathf.Abs(res[0] - wantW) <= 8, $"with the spark wrench it stays open about {wantW * Time.fixedDeltaTime:0.0} s (shut after {res[0]} frames)");
+            c.run.RemoveUpgrade("sparkwrench");
+        }
+
+        /// <summary>A floor two cells deep (rows 1-2) with a pit at x 10-17 (spikes at its bottom, the rail at row 2).</summary>
+        static void CartMap(char[,] m)
+        {
+            int w = m.GetLength(0);
+            for (int x = 1; x < w - 1; x++) for (int y = 1; y <= 2; y++) Set(m, x, y, (x >= 10 && x <= 17) ? (y == 1 ? '^' : '.') : '#');
+            Set(m, 3, 3, 'S'); Set(m, w - 2, 3, 'G');
+        }
+
+        static IEnumerator RailCartCase(Ctx c)
+        {
+            c.run.health = c.run.maxHealth = 10;
+            var g = c.world.Grid;
+            int ri = g.AddRail(2, 10, 17);
+            var cart = c.Spawn<RailCart>("railcart", 10, 2, ri);
+            c.Expect(ri >= 0 && cart != null && g.Get(10, 2) == TileType.CartDeck && g.Get(12, 2) == TileType.CartDeck && g.Get(13, 2) == TileType.Empty,
+                "a rail over the pit, the cart's deck three cells at its left end");
+            if (cart == null) yield break;
+            c.Teleport(6.5f, 3f);
+            c.Bot(Seq((30, F())));
+            yield return c.Frames(30);
+            c.Expect(cart.AtEnd == -1 && !cart.Moving, "with the player on the left, it waits at the left end");
+
+            // ---- the route check rides it (no cart in its grid), and the same keys ride it in the game
+            var plan = g.Clone(); Works.TakeCarts(plan);
+            var o = LevelValidator.DefaultOptions(c.world.config.player); o.grip = 1f;
+            var path = LevelValidator.FindPath(plan, MotorState.At(new Vector2(6.5f, 3f)), o, s => LevelValidator.IsAtCell(s, new Vector2Int(20, 3)), out _);
+            c.Expect(path != null, $"the route check finds the way over the pit on the cart ({(path != null ? path.Count : 0)} frames)");
+            if (path == null) yield break;
+            int h0 = c.run.health;
+            var keys = LevelValidator.ToFrames(path);
+            keys.AddRange(Seq((40, F())));
+            c.Bot(keys);
+            bool rode = false;
+            for (int i = 0; i < keys.Count; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                if (cart.Moving && c.p.pos.x > 10f && c.p.pos.x < 18f && c.p.grounded) rode = true;
+                if (i == path.Count / 2) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "gear_cart_ride.png"));
+            }
+            c.Expect(rode && Mathf.Abs(c.p.pos.x - 20.5f) < 0.6f && Mathf.Abs(c.p.pos.y - 3f) < 0.05f && c.run.health == h0,
+                $"the player rides it over and walks off on the far side (at {c.p.pos.x:0.00},{c.p.pos.y:0.00}, rode {rode}, health {h0} -> {c.run.health})");
+            c.Expect(cart.AtEnd == 1, "it stays at the far end while the player is on that side");
+
+            // ---- left empty, it rolls back to the side the player goes to
+            c.Teleport(5.5f, 3f);
+            c.Bot(Seq((300, F())));
+            int backAt = -1;
+            for (int i = 0; i < 300 && backAt < 0; i++) { yield return new WaitForFixedUpdate(); if (cart.AtEnd == -1) backAt = i; }
+            c.Expect(backAt > 60 && backAt < 230, $"empty, it rolls back to the player's side after its wait (there after {backAt} frames)");
+        }
+
+        static IEnumerator BeltSwitchCase(Ctx c)
+        {
+            c.run.health = c.run.maxHealth = 10;
+            var belts = new List<Conveyor>();
+            for (int x = 8; x <= 12; x++) { var b = c.Spawn<Conveyor>("conveyor", x, 1, 1, null, 1); if (b != null) belts.Add(b); }
+            var sw = c.Spawn<PowerSwitch>("powerswitch", 14, 1, 0, "8,1");
+            c.Expect(belts.Count == 5 && sw != null && belts[0].speed > c.world.config.player.motor.runSpeed, $"a fast belt (5 cells, {(belts.Count > 0 ? belts[0].speed : 0f):0.0} cells a second) running out to its switch");
+            if (belts.Count < 5 || sw == null) yield break;
+
+            // ---- against it: no way in
+            c.Teleport(16.5f, 1f);
+            c.Bot(Seq((150, F(x: -1))));
+            float least = 99f;
+            for (int i = 0; i < 150; i++) { yield return new WaitForFixedUpdate(); least = Mathf.Min(least, c.p.pos.x); }
+            c.Expect(least > 11f, $"walking against it gets nowhere (got to x {least:0.0})");
+
+            // ---- strike the switch (key input): it turns round and carries the player in
+            c.Teleport(15.3f, 1f);
+            c.Bot(Seq((2, F(x: -1)), (10, F()), (1, F(atk: true)), (20, F())));
+            yield return c.Frames(33);
+            c.Expect(belts[0].dir == -1 && belts[4].dir == -1 && sw.WantsTinker, "struck, the whole belt runs the other way");
+            c.Bot(Seq((100, F(x: -1))));
+            int inAt = -1;
+            for (int i = 0; i < 100 && inAt < 0; i++) { yield return new WaitForFixedUpdate(); if (c.p.pos.x < 7.6f) inAt = i; }
+            c.Expect(inAt > 0, $"and carries the player in ({inAt} frames)");
+
+            // ---- a tinker cannot bear it: it runs to the switch and sets the belt back
+            c.Teleport(3.5f, 1f);
+            c.Bot(Seq((400, F())));
+            var tk = c.Spawn<Tinker>("tinker", 20, 1, 0, null, -1);
+            int fixedAt = -1;
+            for (int i = 0; i < 400 && fixedAt < 0; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                if (belts[0].dir == 1) fixedAt = i;
+                if (i == 60) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "gear_tinker.png"));
+            }
+            c.Expect(tk != null && fixedAt > 0 && !sw.WantsTinker, $"a tinker hurries to the switch and strikes it: the belt runs out again (after {fixedAt} frames)");
+            if (tk != null)
+            {
+                c.Teleport(tk.pos.x - 1.1f, 1f);
+                c.Bot(Seq((2, F(x: 1)), (1, F(atk: true)), (20, F())));
+                yield return c.Frames(23);
+                c.Expect(tk.Dead, "one blow breaks it");
+            }
+
+            // ---- the spark wrench: what its wearer switched, a tinker leaves alone
+            c.run.AddUpgrade(c.world.config.shop.Find("sparkwrench"));
+            c.Teleport(3.5f, 1f);
+            sw.Flip(true);
+            var tk2 = c.Spawn<Tinker>("tinker", 20, 1, 0, null, -1);
+            yield return c.Frames(250);
+            c.Expect(belts[0].dir == -1 && tk2 != null && tk2.Goal == null, "with the spark wrench, the tinker leaves the switch alone");
+            c.run.RemoveUpgrade("sparkwrench");
+            if (tk2 != null) tk2.Despawn();
+            sw.Flip(true);
+            yield return c.Frames(20);
+
+            // ---- heavy boots: the belt does not move the wearer
+            c.run.AddUpgrade(c.world.config.shop.Find("heavyboots"));
+            c.Teleport(16.5f, 1f);
+            c.Bot(Seq((120, F(x: -1))));
+            yield return c.Frames(120);
+            c.Expect(belts[0].dir == 1 && c.p.pos.x < 8f, $"with heavy boots the player walks in against it (at x {c.p.pos.x:0.0})");
+            c.run.RemoveUpgrade("heavyboots");
+        }
+
+        static IEnumerator ArcCoilCase(Ctx c)
+        {
+            c.run.health = c.run.maxHealth = 10;
+            var coil = c.Spawn<ArcCoil>("arccoil", 8, 1, 5);
+            c.Expect(coil != null, "an arc coil: posts at x 8 and 13");
+            if (coil == null) yield break;
+            coil.Hold();
+
+            // ---- standing in it: struck for 1 and thrown
+            c.Teleport(11f, 1f);
+            c.Bot(Seq((100, F())));
+            yield return c.Frames(10);
+            int h0 = c.run.health;
+            coil.FireNow();
+            bool told = false;
+            for (int i = 0; i < 60; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                if (coil.Telling) told = true;
+                if (coil.Arcing && i < 40) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "gear_coil_arc.png"));
+            }
+            c.Expect(told && c.run.health == h0 - 1, $"it crackles first, then the arc strikes for 1 (health {h0} -> {c.run.health})");
+            coil.Hold();
+            yield return c.Frames(90);
+
+            // ---- on the crackle, run out of it: unhurt
+            c.run.health = 10;
+            c.Teleport(11.5f, 1f);
+            c.Bot(Seq((10, F())));
+            yield return c.Frames(10);
+            coil.FireNow();
+            c.Bot(Seq((5, F()), (60, F(x: 1))));
+            yield return c.Frames(80);
+            c.Expect(c.run.health == 10 && c.p.pos.x > 14f, $"running out on the crackle, the arc misses (at x {c.p.pos.x:0.0}, health {c.run.health})");
+
+            // ---- cross while it rests: unhurt
+            c.Teleport(6.5f, 1f);
+            c.Bot(Seq((10, F())));
+            coil.FireNow();
+            bool arced = false;
+            for (int i = 0; i < 100; i++) { yield return new WaitForFixedUpdate(); if (coil.Arcing) arced = true; else if (arced) break; }
+            c.Bot(Seq((80, F(x: 1))));
+            yield return c.Frames(80);
+            c.Expect(c.run.health == 10 && c.p.pos.x > 14f, $"crossing as soon as the arc dies, the player is over unhurt (at x {c.p.pos.x:0.0}, health {c.run.health})");
+
+            // ---- it burns creatures too
+            coil.Hold();
+            c.Teleport(20.5f, 1f);
+            var tk = c.Spawn<Tinker>("tinker", 10, 1, 0, null, 1);
+            coil.FireNow();
+            yield return c.Frames(60);
+            c.Expect(tk == null || tk.Dead, "a tinker in it is burnt to scrap");
+
+            // ---- its switch kills it a while
+            coil.Hold();
+            var sw = c.Spawn<PowerSwitch>("powerswitch", 6, 1, 0, "8,1");
+            if (sw != null) sw.Flip(true);
+            c.Expect(coil.Off, "struck, its switch kills it");
+            c.Teleport(11f, 1f);
+            bool any = false;
+            for (int i = 0; i < 250; i++) { yield return new WaitForFixedUpdate(); if (coil.Arcing) any = true; }
+            c.Expect(!any && c.run.health == 10, "dead, it does not strike (standing in it 5 s)");
+            int backAt = -1;
+            for (int i = 0; i < 200 && backAt < 0; i++) { yield return new WaitForFixedUpdate(); if (!coil.Off) backAt = i; }
+            c.Expect(backAt >= 0, $"after {coil.offTime:0} s it comes back on");
+            coil.Hold();
+            c.Teleport(20.5f, 1f);
+            yield return c.Frames(80);
+
+            // ---- the spark wrench: it throws, it does not hurt
+            c.run.AddUpgrade(c.world.config.shop.Find("sparkwrench"));
+            c.Teleport(11f, 1f);
+            c.Bot(Seq((100, F())));
+            yield return c.Frames(10);
+            float x0 = c.p.pos.x;
+            coil.FireNow();
+            yield return c.Frames(60);
+            c.Expect(c.run.health == 10 && Mathf.Abs(c.p.pos.x - x0) > 0.3f, $"with the spark wrench it only throws the player (moved {c.p.pos.x - x0:0.0}, health {c.run.health})");
+            c.run.RemoveUpgrade("sparkwrench");
         }
 
         // ================================================================== Frostdeep Hollows

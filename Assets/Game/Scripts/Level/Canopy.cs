@@ -62,7 +62,8 @@ namespace Gloomdelve
             }
 
             // a vine along 'row' through (x, row): out both ways over the drop to the first ledge (tied to a stake on its
-            // edge) or rock (tied to it) - no vine when either way runs into something else, a door or a shop
+            // edge) or rock (tied to it) - no vine when either way runs into something else, a door or a shop, or
+            // when it could not be caught (rock right over it, or neither end reached from what it is tied to)
             bool Span(int x, int row, out RectInt v, out int gap)
             {
                 v = default; gap = 0;
@@ -86,6 +87,12 @@ namespace Gloomdelve
                 }
                 if (Ledge(x, row) == -1) gap++;
                 if (NearADoor(x0, row - 2, 1) || NearADoor(x1, row - 2, 1)) return false;
+                // it can be caught: open air all along over it (nothing pressed on it from above), and one end the
+                // player gets to - a stake on a ledge right under it (a jump up into it), or a rock with its top
+                // open (stand on it, walk off onto the vine)
+                for (int cx = x0; cx <= x1; cx++) if (!g.IsEmpty(cx, row + 1)) return false;
+                bool Reached(Vector2Int tie) => tie.y < row || g.IsEmpty(tie.x, row + 1);
+                if (!Reached(tl) && !Reached(tr)) return false;
                 v = new RectInt(x0, row, x1 - x0 + 1, 1);
                 ties[v] = (tl, tr);
                 return true;

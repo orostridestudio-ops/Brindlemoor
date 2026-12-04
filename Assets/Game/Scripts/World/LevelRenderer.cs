@@ -155,18 +155,26 @@ namespace Gloomdelve
         int Mask(int x, int y)
         {
             int m = 0;
-            if (!grid.IsSolid(x, y + 1)) m |= 1;
-            if (!grid.IsSolid(x + 1, y)) m |= 2;
-            if (!grid.IsSolid(x, y - 1)) m |= 4;
-            if (!grid.IsSolid(x - 1, y)) m |= 8;
+            if (!Joins(x, y + 1)) m |= 1;
+            if (!Joins(x + 1, y)) m |= 2;
+            if (!Joins(x, y - 1)) m |= 4;
+            if (!Joins(x - 1, y)) m |= 8;
             return m;
+        }
+
+        /// <summary>Rock joins rock: an iron door or a cart's deck is a machine in front of it, so the rock beside one
+        /// keeps its edge (it shows when the door opens or the cart rolls away).</summary>
+        bool Joins(int x, int y)
+        {
+            var t = grid.Get(x, y);
+            return TileGrid.IsSolidType(t) && t != TileType.PowerDoor && t != TileType.CartDeck;
         }
 
         /// <summary>Which sides of a cell are open, for the shade inside a hollow: a sheet of thin ice is thin and
         /// lets the light through - it casts no shade of its own (the dirt's edges still meet it as a solid).</summary>
         int ShadeMask(int x, int y)
         {
-            bool Shades(int cx, int cy) => grid.IsSolid(cx, cy) && grid.Get(cx, cy) != TileType.ThinIce;
+            bool Shades(int cx, int cy) => grid.IsSolid(cx, cy) && grid.Get(cx, cy) != TileType.ThinIce && grid.Get(cx, cy) != TileType.CartDeck;
             int m = 0;
             if (!Shades(x, y + 1)) m |= 1;
             if (!Shades(x + 1, y)) m |= 2;

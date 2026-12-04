@@ -1247,6 +1247,7 @@ namespace Gloomdelve.EditorTools
             FrostEnemyArt(pv18);
             SporeArt(pv18);
             GearworksArt(pv18);
+            GearworksMachinesArt(new Vector2(0.5f, 0f));
             SandsunkArt();
             GeodeArt();
             GrottoArt();

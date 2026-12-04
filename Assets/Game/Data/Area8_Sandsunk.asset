@@ -102,6 +102,8 @@ MonoBehaviour:
   snowdriftChance: 0
   foxInDriftChance: 0
   iceBlockChance: 0
+  arcCoilChance: 0
+  coilSwitchChance: 0
   perLevelDensityBonus: 0.15
   requiredGear: 
   gatesByLevel: 000000000000000000000000

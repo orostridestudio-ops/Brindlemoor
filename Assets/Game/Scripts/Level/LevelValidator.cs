@@ -27,7 +27,7 @@ namespace Gloomdelve
     /// </summary>
     public static class LevelValidator
     {
-        enum K : byte { Walk, WalkRelease, Jump, CrawlHang, Drop, ClimbUp, ClimbDown, ClimbJump, HangUp, HangJump, HangDrop, WalkGlide, VineJump, ClingUp, ClingDown, ClingJump, ClingDrop, Run }
+        enum K : byte { Walk, WalkRelease, Jump, CrawlHang, Drop, ClimbUp, ClimbDown, ClimbJump, HangUp, HangJump, HangDrop, WalkGlide, VineJump, ClingUp, ClingDown, ClingJump, ClingDrop, Run, Ride }
 
         struct Pattern
         {
@@ -68,6 +68,8 @@ namespace Gloomdelve
             }
             // over thin ice (Frostdeep): run on without stopping until there is firm ground underfoot again
             foreach (int d in new[] { -1, 1 }) g.Add(new Pattern(K.Run, d));
+            // onto a rail cart (Gearworks), ride it over the pit and walk off at the far end
+            foreach (int d in new[] { -1, 1 }) g.Add(new Pattern(K.Ride, d));
             g.Add(new Pattern(K.Drop));
             g.Add(new Pattern(K.ClimbUp));
             g.Add(new Pattern(K.ClimbDown));
@@ -173,8 +175,11 @@ namespace Gloomdelve
         /// </summary>
         public static TileGrid GearGrid(LevelData d, Options o)
         {
-            if (d.gateCount <= 0) return d.grid;
+            if (d.gateCount <= 0 && !d.grid.HasRails) return d.grid;
             var g = d.grid.Clone();
+            Works.TakeCarts(g);                     // (the carts are ridden: K.Ride)
+            if (d.gateCount <= 0) return g;
+            if (d.gateGear == Works.PowerGate) Works.OpenDoors(g);        // (strike the switch, the door opens)
             for (int y = 0; y < g.Height; y++)
                 for (int x = 0; x < g.Width; x++)
                     if (g.Get(x, y) == TileType.Rubble) g.SetRaw(x, y, TileType.Empty);
@@ -202,6 +207,7 @@ namespace Gloomdelve
             baseOptions.grip = d.grip;
             var noGear = baseOptions;
             var noGearGrid = d.gateGear == Floe.IceGate ? Floe.WithoutThinIce(d.grid) : d.grid;       // (an ice gate without its ice)
+            if (noGearGrid.HasRails) { if (noGearGrid == d.grid) noGearGrid = d.grid.Clone(); Works.TakeCarts(noGearGrid); }        // (doors stay shut)
             noGear.glide = false;
             noGear.noVines = d.gateGear == "vine";
             noGear.noHoney = d.gateGear == "honey";
@@ -420,6 +426,13 @@ namespace Gloomdelve
                     for (int k = 0; k <= 3; k++) if (g.Get(cx + p.dir * k, row) == TileType.ThinIce) return true;
                     return false;
                 }
+                case K.Ride:
+                {
+                    // only on the ledge beside the end of a rail (or a cell back from it)
+                    if (!g.HasRails || s.mode != MotorMode.Normal || !s.grounded) return false;
+                    int row = Mathf.FloorToInt(s.pos.y - 0.02f);
+                    return g.RailBeside(cx, row, p.dir) >= 0 || g.RailBeside(cx + p.dir, row, p.dir) >= 0;
+                }
                 case K.Drop:
                 {
                     int row = Mathf.FloorToInt(s.pos.y - 0.02f);
@@ -440,6 +453,67 @@ namespace Gloomdelve
             return true;
         }
 
+        /// <summary>
+        /// A ride on a rail cart (RailCart, same numbers): walk on to the middle of its deck (it waits at this end - an
+        /// empty cart always rolls to the end nearer the player), stand while it rolls to the far end, walk off there.
+        /// The grid has no carts in it (Works.TakeCarts): the walk on is made with the cart at the near end, the walk off
+        /// with it at the far end (Works.WithCartAt).
+        /// </summary>
+        static bool SimulateRide(TileGrid g, MotorState s, int dir, Options o, out MotorState end, List<MotorInput> record)
+        {
+            end = s;
+            int row = Mathf.FloorToInt(s.pos.y - 0.02f), cx = Mathf.FloorToInt(s.pos.x);
+            int ri = g.RailBeside(cx, row, dir);
+            if (ri < 0) ri = g.RailBeside(cx + dir, row, dir);
+            if (ri < 0) return false;
+            var r = g.GetRail(ri);
+            var near = Works.WithCartAt(g, ri, -dir);
+            var far = Works.WithCartAt(g, ri, dir);
+            float deckL = dir > 0 ? r.x0 : r.x1 + 1 - TileGrid.CartWidth;
+            float middle = deckL + TileGrid.CartWidth * 0.5f;
+            var neutral = new MotorInput { speedMult = o.speedMult, jumpMult = o.jumpMult, glide = o.glide, grip = o.grip, noVines = o.noVines, noHoney = o.noHoney };
+            bool Bad(in MotorState st) => st.hitSpikes || st.pos.y < row + 0.9f || (st.landed && st.fallDistance >= o.fallLimit);
+
+            // on to the deck, to its middle
+            int f = 0, boarded = -1;
+            bool released = false;
+            for (; ; f++)
+            {
+                if (f > 120) return false;
+                var i = neutral;
+                if (!released && dir * (s.pos.x - middle) < -0.35f) i.x = dir; else released = true;
+                record?.Add(i);
+                PlayerMotor.Step(ref s, i, near, o.stats, GameConst.Dt);
+                if (Bad(s)) return false;
+                if (boarded < 0 && s.grounded && s.pos.x >= deckL - 0.05f && s.pos.x <= deckL + TileGrid.CartWidth + 0.05f) boarded = f;
+                if (released && IsRest(s)) break;
+            }
+            if (boarded < 0 || s.pos.x < deckL || s.pos.x > deckL + TileGrid.CartWidth) return false;
+            // stand while it rolls (it sets off 'BoardDelay' after someone steps on; a few frames to spare)
+            float shift = r.Length - TileGrid.CartWidth;
+            int arrive = boarded + Mathf.CeilToInt((RailCart.BoardDelay + shift / RailCart.Speed) / GameConst.Dt) + 8;
+            for (; f < arrive; f++) record?.Add(neutral);
+            s.pos.x += dir * shift;
+            // and off at the far end, on to firm ground
+            released = false;
+            for (int k = 0; ; k++)
+            {
+                if (k > 120) return false;
+                var i = neutral;
+                int fx = Mathf.FloorToInt(s.pos.x);
+                bool off = dir > 0 ? fx > r.x1 : fx < r.x0;
+                if (!released && !(off && s.grounded && Mathf.Abs(s.pos.x - (fx + 0.5f)) < 0.3f)) i.x = dir; else released = true;
+                record?.Add(i);
+                PlayerMotor.Step(ref s, i, far, o.stats, GameConst.Dt);
+                if (Bad(s)) return false;
+                if (released && IsRest(s)) break;
+            }
+            int ex = Mathf.FloorToInt(s.pos.x);
+            if (dir > 0 ? ex <= r.x1 : ex >= r.x0) return false;
+            end = s;
+            return true;
+        }
+
         static bool IsRest(in MotorState s)
         {
             switch (s.mode)
@@ -454,6 +528,7 @@ namespace Gloomdelve
 
         static bool Simulate(TileGrid g, MotorState s, Pattern p, Options o, out MotorState end, List<MotorInput> record)
         {
+            if (p.kind == K.Ride) return SimulateRide(g, s, p.dir, o, out end, record);
             end = s;
             int startCX = Mathf.FloorToInt(s.pos.x);
             int startProbe = Mathf.FloorToInt(s.pos.y + 0.3f);

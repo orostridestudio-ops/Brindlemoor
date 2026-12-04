@@ -149,6 +149,12 @@ namespace Gloomdelve
         [Tooltip("Chance of a block of ice on each plain floor spot with room about it (a blow of the blade sends it sliding). 0 = none.")]
         [Range(0, 0.3f)] public float iceBlockChance = 0f;
 
+        [Header("Gearworks")]
+        [Tooltip("Chance of an arc coil on each long plain floor (two posts 4-6 cells apart; lightning runs between them on a beat). 0 = none.")]
+        [Range(0, 1f)] public float arcCoilChance = 0f;
+        [Tooltip("Chance that an arc coil has a switch beside it that kills it a while.")]
+        [Range(0, 1f)] public float coilSwitchChance = 0f;
+
         [Header("Difficulty scaling per level (added per level beyond the first)")]
         public float perLevelDensityBonus = 0.15f;
 

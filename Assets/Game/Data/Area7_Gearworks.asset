@@ -37,6 +37,8 @@ MonoBehaviour:
     weight: 2
   - id: beetle
     weight: 2
+  - id: tinker
+    weight: 1.5
   ceilingEnemies:
   - id: drone
     weight: 2
@@ -66,7 +68,7 @@ MonoBehaviour:
   spikes: 1
   arrowTraps: 1
   stalactites: 0
-  crushers: 1
+  crushers: 0
   flameVents: 0
   spikeDensity: 0.025
   arrowTrapDensity: 0.012
@@ -102,9 +104,11 @@ MonoBehaviour:
   snowdriftChance: 0
   foxInDriftChance: 0
   iceBlockChance: 0
+  arcCoilChance: 0.12
+  coilSwitchChance: 0.35
   perLevelDensityBonus: 0.15
-  requiredGear: 
-  gatesByLevel: 000000000000000000000000
+  requiredGear: power
+  gatesByLevel: 010000000100000002000000
   grantGear: 
   ambientColor: {r: 1, g: 0.86, b: 0.68, a: 1}
   ambientIntensity: 0.6
@@ -123,3 +127,4 @@ MonoBehaviour:
   shopFeatured:
   - heavyboots
   - magnetcharm
+  - sparkwrench
