@@ -314,7 +314,7 @@ namespace Gloomdelve
                 run = c => MinerCase(c) },
             new Scenario { name = "emberdeep: mine rats run at the player and bite; one blow kills each", map = m => { Set(m, 3, 1, 'S'); }, width = 26,
                 run = c => MineRatCase(c) },
-            new Scenario { name = "emberdeep: the blade does nothing to rubble, but with the miner's pick three blows break a cell of it", map = m => { Set(m, 3, 1, 'S'); for (int y = 1; y <= 3; y++) Set(m, 12, y, '%'); }, width = 26,
+            new Scenario { name = "emberdeep: the miner's pick is used, not worn - one blow breaks a cell of any rock (in front, above, below), 1 damage; the hammer breaks rock too", map = m => { Set(m, 3, 1, 'S'); }, width = 26,
                 run = c => MinersPickCase(c) },
 
             new Scenario { name = "recall charm: use it to return to where the level began; it needs a rest between uses", map = m => { Set(m, 3, 1, 'S'); },
@@ -6414,16 +6414,73 @@ namespace Gloomdelve
         {
             c.run.health = c.run.maxHealth = 10;
             var g = c.world.Grid;
-            int Rubble() { int n = 0; for (int y = 1; y <= 3; y++) if (g.Get(12, y) == TileType.Rubble) n++; return n; }
-            for (int k = 0; k < 4; k++) { c.Teleport(11.0f, 1f); yield return Strike(c, 1); }
-            c.Expect(Rubble() == 3, $"four blows of the bare blade leave the rubble whole ({Rubble()} cells)");
-            c.run.AddUpgrade(c.world.config.shop.Find("minerspick"));
-            for (int k = 0; k < 2; k++) { c.Teleport(11.0f, 1f); yield return Strike(c, 1); }
-            c.Expect(Rubble() == 3, "two blows with the miner's pick: it holds");
-            c.Teleport(11.0f, 1f);
-            yield return Strike(c, 1);
-            c.Expect(Rubble() == 2, $"the third blow breaks a cell of it ({Rubble()} cells left)");
-            c.run.RemoveUpgrade("minerspick");
+            var shop = c.world.config.shop;
+            // bought: in the gear wheel, not in the bag's WEAR tab
+            ShopItem.Apply(c.run, shop.Find(PickGear.Id));
+            c.Expect(c.run.gear.Contains(PickGear.Id) && !c.run.IsWorn(PickGear.Id), $"bought, the pick is gear in the wheel, not something worn (gear {string.Join(",", c.run.gear)})");
+            c.run.Equip(PickGear.Id);
+            IEnumerator Swing(bool up = false, bool down = false, int rest = 30, string shot = null)
+            {
+                c.p.facing = 1;
+                c.Bot(Seq((2, F()), (1, F(use: true, up: up, down: down)), (rest, F(up: up, down: down))));
+                if (shot != null) { yield return c.Frames(6); ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, shot)); yield return c.Frames(rest - 3); }
+                else yield return c.Frames(rest + 3);
+            }
+            // in front: the cell before the body - one cell a blow
+            g.Set(12, 1, TileType.Rubble); g.Set(12, 2, TileType.Dirt);
+            c.Teleport(11.2f, 1f);
+            yield return Swing(shot: "pick_swing.png");
+            c.Expect(g.Get(12, 1) == TileType.Empty && g.Get(12, 2) == TileType.Dirt, $"one blow: the rubble in front breaks, the dirt over it holds ({g.Get(12, 1)}, {g.Get(12, 2)})");
+            g.Set(12, 2, TileType.Empty);
+            foreach (var t in new[] { TileType.Brick, TileType.GoldVein, TileType.GemVein, TileType.ArrowTrap })
+            {
+                g.Set(12, 1, t);
+                c.Teleport(11.2f, 1f);
+                yield return Swing();
+                c.Expect(g.Get(12, 1) == TileType.Empty, $"{t} breaks in one blow ({g.Get(12, 1)})");
+            }
+            g.Set(12, 1, TileType.Bedrock);
+            c.Teleport(11.2f, 1f);
+            yield return Swing();
+            c.Expect(g.Get(12, 1) == TileType.Bedrock, "bedrock holds");
+            g.Set(12, 1, TileType.Empty);
+            // up: the cell over the head
+            g.Set(8, 2, TileType.Dirt);
+            c.Teleport(8.5f, 1f);
+            yield return Swing(up: true);
+            c.Expect(g.Get(8, 2) == TileType.Empty, $"UP + use: the cell over the head ({g.Get(8, 2)})");
+            // down: the cell under the feet, standing on a ledge
+            g.Set(6, 3, TileType.Dirt);
+            c.Teleport(6.5f, 4f);
+            yield return c.Frames(5);
+            yield return Swing(down: true, rest: 40);
+            c.Expect(g.Get(6, 3) == TileType.Empty && c.p.pos.y < 3.5f, $"DOWN + use: the ledge under the feet breaks and the player drops ({g.Get(6, 3)}, y {c.p.pos.y:0.0})");
+            // a creature in front: 1 damage
+            var miner = c.Spawn<Miner>("miner", 13, 1);
+            c.Expect(miner != null, "a miner to strike");
+            if (miner != null)
+            {
+                // (it walks and digs: put it back in front for each blow until one lands; the first that lands takes 1)
+                int hp0 = miner.health, hp = hp0;
+                for (int k = 0; k < 4 && hp == hp0 && !miner.Dead; k++)
+                {
+                    c.Teleport(12.3f, 1f);
+                    miner.pos = new Vector2(13.0f, 1f); miner.vel = Vector2.zero;
+                    yield return Swing(rest: 24);
+                    hp = miner.health;
+                }
+                c.Expect(hp == hp0 - 1 || (hp0 == 1 && miner.Dead), $"the pick takes 1 health from a creature in front ({hp0} -> {hp})");
+                miner.Despawn();
+            }
+            // the hammer breaks rock too: the cells at the feet and the head in front, in one blow
+            if (!c.run.gear.Contains(Story.HammerGear)) c.run.gear.Add(Story.HammerGear);
+            c.run.Equip(Story.HammerGear);
+            g.Set(16, 1, TileType.Rubble); g.Set(16, 2, TileType.Brick);
+            c.Teleport(15.2f, 1f);
+            yield return Swing(rest: 40);
+            c.Expect(g.Get(16, 1) == TileType.Empty && g.Get(16, 2) == TileType.Empty, $"the hammer breaks the rock in front, the cell before the body and the one over it ({g.Get(16, 1)}, {g.Get(16, 2)})");
+            c.run.RemoveUpgrade(PickGear.Id);
+            c.Expect(!c.run.gear.Contains(PickGear.Id), "given back, the pick leaves the wheel");
         }
 
         // ================================================================== Frostdeep Hollows

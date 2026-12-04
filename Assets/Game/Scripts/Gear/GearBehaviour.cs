@@ -54,6 +54,7 @@ namespace Gloomdelve
             Register("slingshot", new SlingshotGear());
             Register(Story.HammerGear, new HammerGear());
             Register(FlareGear.Id, new FlareGear());
+            Register(PickGear.Id, new PickGear());
             // New gear: add a Register line here.
         }
 

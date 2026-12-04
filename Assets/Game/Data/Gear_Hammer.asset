@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Gloomdelve.EquipmentDef
   id: hammer
   displayName: Stonebreaker
-  description: '[use] : bring it down in front of you - 3 damage, never used up.
-    Nothing else breaks the Sunstone.'
+  description: '[use] : bring it down in front of you - 3 damage, and the rock in
+    front breaks. Never used up. Nothing else breaks the Sunstone.'
   icon: {fileID: 21300000, guid: b3eaeb2b9ef18a54093276f11259ac55, type: 3}
   inHand: {fileID: 21300000, guid: 5a236e3ca90694148b66f818bfc4da32, type: 3}
   terrainHint: Heavy and slow, and it hits hard. The old signs say what else it is

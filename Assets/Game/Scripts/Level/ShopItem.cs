@@ -172,7 +172,7 @@ namespace Gloomdelve
             // bought or taken: a card the first time (what it is), a line at the left edge after that
             var gd = GameDirector.Instance;
             if (gd != null && gd.hud != null) gd.hud.Gain(offer.id, offer.displayName, offer.icon, 1, offer.description);
-            if (gd != null && offer.isUpgrade && !run.IsWorn(offer.id))
+            if (gd != null && offer.IsWearable && !run.IsWorn(offer.id))
                 gd.ShowMessage($"{offer.displayName} is in your bag ({InventoryScreen.SlotLabel(offer.slot).ToLowerInvariant()} slot is taken). Press [inventory] to wear it.");
             Despawn();
         }

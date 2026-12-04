@@ -541,12 +541,9 @@ namespace Gloomdelve
         {
             whipTimer = 0f;
             whipHits.Clear();
-            whipBitRock = false;
             whipCooldown = cfg.whipDuration + cfg.whipCooldown;
             Sfx.Play("whip", pos);
         }
-
-        bool whipBitRock;
 
         void TickWhip(float dt)
         {
@@ -574,11 +571,6 @@ namespace Gloomdelve
                 e.OnWhipped(this, dmg, facing);
                 Fx.Sparks(e.Center, new Color(1f, 0.9f, 0.6f), 3, 3f);
             }
-            // the Miner's Pick: the front of the swing bites into rubble (one cell a swing)
-            if (whipTimer >= cfg.whipBackEnd && !whipBitRock && Run != null && Run.stats.minersPick > 0f)
-                for (int y = Mathf.FloorToInt(hit.yMin); y <= Mathf.FloorToInt(hit.yMax - 0.01f) && !whipBitRock; y++)
-                    for (int x = Mathf.FloorToInt(hit.xMin); x <= Mathf.FloorToInt(hit.xMax - 0.01f) && !whipBitRock; x++)
-                        if (World.Grid.Get(x, y) == TileType.Rubble) { whipBitRock = true; Mine.StrikeRubble(World, x, y); }
         }
 
         /// <summary>The "Use gear" button: uses whatever is equipped in the gear wheel (see GearBehaviour).</summary>

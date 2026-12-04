@@ -216,7 +216,7 @@ namespace Gloomdelve
                 foreach (var id in run.upgrades)
                 {
                     var o = run.Owned(id);
-                    if (o == null) continue;
+                    if (o == null || !string.IsNullOrEmpty(o.gear)) continue;      // (a piece that is used shows on the ITEMS tab, with the gear)
                     bool w = run.IsWorn(id), fixedOn = string.IsNullOrEmpty(o.slot);
                     string uid = id;
                     entries.Add(new Entry

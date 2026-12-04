@@ -203,36 +203,5 @@ namespace Gloomdelve
                 for (int x = 0; x < g.Width; x++)
                     if (g.Get(x, y) == TileType.GasPocket) g.SetRaw(x, y, TileType.Empty);
         }
-
-        // ------------------------------------------------------------------ the Miner's Pick
-
-        [System.ThreadStatic] static Dictionary<int, int> wear;
-        [System.ThreadStatic] static TileGrid wearGrid;
-
-        /// <summary>A blow of the blade by whoever carries the Miner's Pick on a cell of rubble: 'Blows' of them and it
-        /// breaks. True when it broke.</summary>
-        public static bool StrikeRubble(World w, int x, int y)
-        {
-            if (w == null || w.Grid.Get(x, y) != TileType.Rubble) return false;
-            if (wearGrid != w.Grid || wear == null) { wearGrid = w.Grid; wear = new Dictionary<int, int>(); }
-            int key = y * w.Grid.Width + x;
-            wear.TryGetValue(key, out int n);
-            n++;
-            var at = new Vector2(x + 0.5f, y + 0.5f);
-            if (n >= PickBlows)
-            {
-                wear.Remove(key);
-                w.DestroyTile(x, y);
-                Sfx.Play("crack", at, 0.9f, 0.9f);
-                return true;
-            }
-            wear[key] = n;
-            Fx.Debris(at, new Color(0.5f, 0.42f, 0.4f), 3);
-            Sfx.Play("clang", at, 0.5f, 1.4f);
-            return false;
-        }
-
-        /// <summary>Blows of the blade a cell of rubble takes from whoever carries the Miner's Pick.</summary>
-        public const int PickBlows = 3;
     }
 }

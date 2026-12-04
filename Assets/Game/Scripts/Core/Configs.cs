@@ -97,7 +97,6 @@ namespace Gloomdelve
         [Tooltip("Above 0: honey puddles and silk do not slow the wearer, and a glob of honey does no harm (the Beekeeper's Veil).")] public float honeyGuard;
         [Tooltip("Above 0: a gust cannot push the wearer while on their feet (the Ice Pick).")] public float icePick;
         [Tooltip("Above 0: a Tinker leaves alone what the wearer switched (the Spark Wrench).")] public float sparkWrench;
-        [Tooltip("Above 0: a cell of rubble breaks under three blows of the blade (the Miner's Pick).")] public float minersPick;
         [Tooltip("Added to the honey wall climbing speed (fraction), and a little to the leap off one (the Comb Hooks).")] public float honeyClimb;
 
         public void Add(StatModifiers o)
@@ -109,15 +108,15 @@ namespace Gloomdelve
             stompBonus += o.stompBonus; headGuard += o.headGuard; fallBonus += o.fallBonus; lookBonus += o.lookBonus; revive = Mathf.Max(revive, o.revive);
             mend += o.mend; venomGuard += o.venomGuard; ropeBonus += o.ropeBonus; climbBonus += o.climbBonus; fireGuard += o.fireGuard;
             swimBonus += o.swimBonus; breathBonus += o.breathBonus;
-            thornGuard += o.thornGuard; vineReach += o.vineReach; honeyGuard += o.honeyGuard; honeyClimb += o.honeyClimb; icePick += o.icePick; sparkWrench += o.sparkWrench; minersPick += o.minersPick;
+            thornGuard += o.thornGuard; vineReach += o.vineReach; honeyGuard += o.honeyGuard; honeyClimb += o.honeyClimb; icePick += o.icePick; sparkWrench += o.sparkWrench;
         }
 
         public void Clear()
         {
-            jumpBonus = 0f; whipDamageBonus = 0; whipRangeBonus = 0f; blastRadiusBonus = 0f; iceGrip = 0f; coldResist = 0f; sporeResist = 0f; lightBonus = 0f; beltGrip = 0f; shieldPierce = 0f; sandGrip = 0f; goldWard = 0f; shardWard = 0f; mimicSight = 0f; pebbleBonus = 0; stompBonus = 0; headGuard = 0f; fallBonus = 0f; lookBonus = 0f; revive = 0; mend = 0; venomGuard = 0f; ropeBonus = 0; climbBonus = 0f; fireGuard = 0f; swimBonus = 0f; breathBonus = 0f; thornGuard = 0f; vineReach = 0f; honeyGuard = 0f; honeyClimb = 0f; icePick = 0f; sparkWrench = 0f; minersPick = 0f;
+            jumpBonus = 0f; whipDamageBonus = 0; whipRangeBonus = 0f; blastRadiusBonus = 0f; iceGrip = 0f; coldResist = 0f; sporeResist = 0f; lightBonus = 0f; beltGrip = 0f; shieldPierce = 0f; sandGrip = 0f; goldWard = 0f; shardWard = 0f; mimicSight = 0f; pebbleBonus = 0; stompBonus = 0; headGuard = 0f; fallBonus = 0f; lookBonus = 0f; revive = 0; mend = 0; venomGuard = 0f; ropeBonus = 0; climbBonus = 0f; fireGuard = 0f; swimBonus = 0f; breathBonus = 0f; thornGuard = 0f; vineReach = 0f; honeyGuard = 0f; honeyClimb = 0f; icePick = 0f; sparkWrench = 0f;
         }
 
-        public bool IsZero => jumpBonus == 0f && whipDamageBonus == 0 && whipRangeBonus == 0f && blastRadiusBonus == 0f && iceGrip == 0f && coldResist == 0f && sporeResist == 0f && lightBonus == 0f && beltGrip == 0f && shieldPierce == 0f && sandGrip == 0f && goldWard == 0f && shardWard == 0f && mimicSight == 0f && pebbleBonus == 0 && stompBonus == 0 && headGuard == 0f && fallBonus == 0f && lookBonus == 0f && revive == 0 && mend == 0 && venomGuard == 0f && ropeBonus == 0 && climbBonus == 0f && fireGuard == 0f && swimBonus == 0f && breathBonus == 0f && thornGuard == 0f && vineReach == 0f && honeyGuard == 0f && honeyClimb == 0f && icePick == 0f && sparkWrench == 0f && minersPick == 0f;
+        public bool IsZero => jumpBonus == 0f && whipDamageBonus == 0 && whipRangeBonus == 0f && blastRadiusBonus == 0f && iceGrip == 0f && coldResist == 0f && sporeResist == 0f && lightBonus == 0f && beltGrip == 0f && shieldPierce == 0f && sandGrip == 0f && goldWard == 0f && shardWard == 0f && mimicSight == 0f && pebbleBonus == 0 && stompBonus == 0 && headGuard == 0f && fallBonus == 0f && lookBonus == 0f && revive == 0 && mend == 0 && venomGuard == 0f && ropeBonus == 0 && climbBonus == 0f && fireGuard == 0f && swimBonus == 0f && breathBonus == 0f && thornGuard == 0f && vineReach == 0f && honeyGuard == 0f && honeyClimb == 0f && icePick == 0f && sparkWrench == 0f;
     }
 
     /// <summary>
@@ -138,6 +137,10 @@ namespace Gloomdelve
         public string slot;
         [Tooltip("Passive bonuses while this upgrade is worn (upgrades only).")]
         public StatModifiers modifiers = new StatModifiers();
+        [Tooltip("A piece used with the use button rather than worn: the gear (EquipmentDef id) owning it puts in the gear wheel for the climb, never used up (the Miner's Pick). Leave 'slot' empty. Empty = an ordinary piece.")]
+        public string gear;
+        /// <summary>A piece that is worn (in a slot of the body), not used from the gear wheel.</summary>
+        public bool IsWearable => isUpgrade && string.IsNullOrEmpty(gear);
         public Sprite icon;
         [TextArea] public string description;
         [Tooltip("What its blueprint costs at a villager's stall, in embers (Blueprints). 0 = worked out from the gold price (about one ember for 250 gold).")]

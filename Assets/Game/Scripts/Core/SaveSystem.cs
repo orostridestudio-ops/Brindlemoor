@@ -366,8 +366,9 @@ namespace Gloomdelve
         }
 
         /// <summary>What save files are brought up to now. 1: whether a save is past the tutorial is kept in it
-        /// (tutorialDone) and nothing else - before, it was worked out from what the save had.</summary>
-        public const int SaveVersion = 1;
+        /// (tutorialDone) and nothing else - before, it was worked out from what the save had. 2: the Miner's Pick is
+        /// used, not worn - a run that owns it has it in its gear.</summary>
+        public const int SaveVersion = 2;
 
         /// <summary>A save that has not been played yet.</summary>
         static GameRecords NewSave() => new GameRecords { version = SaveVersion };
@@ -395,6 +396,12 @@ namespace Gloomdelve
                 bool gateTutorial = r.quests != null && r.quests.Exists(q => q.id == GameDirector.FirstRunQuest && !q.done);
                 bool climbed = (r.keyItems != null && r.keyItems.Exists(k => k != Villagers.KeyPouch)) || (r.rescued != null && r.rescued.Count > 0) || (r.bosses != null && r.bosses.Count > 0);
                 if (!gateTutorial && climbed) r.tutorialDone = true;
+            }
+            if (r.version < 2 && r.run != null && r.run.upgrades != null && r.run.upgrades.Contains(PickGear.Id))
+            {
+                r.run.worn?.Remove(PickGear.Id);
+                if (r.run.gear == null) r.run.gear = new System.Collections.Generic.List<string>();
+                if (!r.run.gear.Contains(PickGear.Id)) r.run.gear.Add(PickGear.Id);
             }
             r.version = SaveVersion;
             return true;

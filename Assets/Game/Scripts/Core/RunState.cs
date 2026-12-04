@@ -139,7 +139,8 @@ namespace Gloomdelve
             if (o == null || string.IsNullOrEmpty(o.id) || upgrades.Contains(o.id)) return;
             upgrades.Add(o.id);
             owned[o.id] = o;
-            if (string.IsNullOrEmpty(o.slot) || WornInSlot(o.slot) < SlotCapacity(o.slot)) worn.Add(o.id);
+            if (!string.IsNullOrEmpty(o.gear)) { if (!gear.Contains(o.gear)) gear.Add(o.gear); }      // used, not worn: into the gear wheel
+            else if (string.IsNullOrEmpty(o.slot) || WornInSlot(o.slot) < SlotCapacity(o.slot)) worn.Add(o.id);
             RecomputeStats();
         }
 
@@ -161,6 +162,14 @@ namespace Gloomdelve
         /// <summary>Removes an owned upgrade completely (tests, curses...).</summary>
         public void RemoveUpgrade(string id)
         {
+            if (owned.TryGetValue(id, out var o) && !string.IsNullOrEmpty(o.gear))
+            {
+                string inHand = EquippedId;
+                gear.Remove(o.gear);
+                int i = gear.IndexOf(inHand);
+                equipped = i >= 0 ? i : 0;
+                previousEquipped = -1;
+            }
             upgrades.Remove(id); worn.Remove(id); owned.Remove(id);
             RecomputeStats();
         }
@@ -169,7 +178,7 @@ namespace Gloomdelve
         public bool Wear(string id)
         {
             var o = Owned(id);
-            if (o == null || worn.Contains(id)) return false;
+            if (o == null || worn.Contains(id) || !o.IsWearable) return false;
             if (!string.IsNullOrEmpty(o.slot))
                 while (WornInSlot(o.slot) >= SlotCapacity(o.slot))
                     worn.Remove(worn.Find(w => Owned(w) != null && Owned(w).slot == o.slot));

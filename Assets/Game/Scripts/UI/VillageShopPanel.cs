@@ -357,8 +357,9 @@ namespace Gloomdelve
             ItemLog.FirstTime(e.offer.id);            // (what it is was read here: no card for it later)
             QuestLog.Notify(QuestTrigger.Obtain, e.offer.id, 1);
             Sfx.PlayUI("buy");
-            Say(e.offer.isUpgrade && !run.IsWorn(e.offer.id)
+            Say(e.offer.IsWearable && !run.IsWorn(e.offer.id)
                 ? $"{e.offer.displayName} is in your bag (its slot is taken): wear it from the bag."
+                : !string.IsNullOrEmpty(e.offer.gear) ? $"{e.offer.displayName}: yours for this climb, in your gear wheel."
                 : e.offer.id == MapScreen.ItemId ? $"{e.offer.displayName}: yours for good. Hold the map button to unfold it."
                 : e.offer.id == Villagers.KeyLetter ? $"{e.offer.displayName}: yours for good. It tells you where a villager is held."
                 : $"{e.offer.displayName}: yours for this climb.", true);

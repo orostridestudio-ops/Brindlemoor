@@ -350,6 +350,26 @@ namespace Gloomdelve.EditorTools
             return p;
         }
 
+        /// <summary>The Miner's Pick as it is in the hand (PickGear, swung by HammerSwing): standing on the foot of its
+        /// haft, the two-pointed head across the top, points bent down - drawn upright like the hammer's.</summary>
+        static Px MinersPickLongPx()
+        {
+            // (04/12: smaller - the haft 10, the head 10 across, about two thirds of the player's height)
+            var p = new Px(14, 16);
+            var band = C(64, 60, 70);
+            for (int y = 1; y <= 10; y++) { p.Set(6, y, y % 4 == 2 ? MnWoodL : MnWood); p.Set(7, y, MnWoodD); }
+            p.Set(6, 1, MnWoodD);                                                                   // the butt
+            foreach (int y in new[] { 3, 5 }) { p.Set(6, y, band); p.Set(7, y, band); }           // the grip's binding
+            p.Set(6, 11, band); p.Set(7, 11, band);                                                 // the eye of the head
+            foreach (int x in new[] { 2, 3, 10, 11 }) p.Set(x, 11, MnIronD);
+            for (int x = 2; x <= 11; x++) p.Set(x, 12, MnIron);
+            for (int x = 4; x <= 9; x++) p.Set(x, 13, MnIronL);
+            p.Set(3, 12, MnIronL); p.Set(10, 12, MnIronL);
+            p.Set(2, 10, C(196, 192, 200)); p.Set(11, 10, C(196, 192, 200));                       // the two points, bent down
+            p.Outline(MnOl);
+            return p;
+        }
+
         static void EmberdeepMineArt(Vector2 pv)
         {
             for (int f = 0; f < 2; f++) Save(TimberPostPx(f), $"Sprites/Traps/timberpost_{f}", new Vector2(0.5f, 0f));
@@ -369,6 +389,7 @@ namespace Gloomdelve.EditorTools
             for (int f = 0; f < 3; f++) Save(MineRatPx(f), $"Sprites/Enemies/minerat_{f}", pv);
             Save(MineTorchPx(), "Sprites/Items/minetorch", PItem);
             Save(MinersPickPx(), "Sprites/Items/minerspick", PItem);
+            Save(MinersPickLongPx(), "Sprites/Items/minerspick_long", new Vector2(0.5f, 1f / 16f));
         }
 
         /// <summary>For review only: -executeMethod Gloomdelve.EditorTools.ArtGenerator.PreviewEmberdeep -previewOut dir

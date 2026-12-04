@@ -6,7 +6,9 @@ namespace Gloomdelve
     /// <summary>
     /// The hammer the old signs speak of (Story): whole once its three parts are in the bag. In hand, the use
     /// button swings it: it is raised over the shoulder and brought down in front of the player, and where it
-    /// lands it does three damage to whatever stands there. Never used up.
+    /// lands it does three damage to whatever stands there, and breaks the rock in front - the cell before the body
+    /// and the one over it
+    /// (PickGear.BreakWall: what nothing breaks stays). Never used up.
     /// It is also the one thing that breaks the Sunstone: struck where it lies once its keeper has fallen (or
     /// while it is carried), the stone breaks, and the game ends as it really ends (GameDirector.BreakSunstone).
     /// </summary>
@@ -26,7 +28,7 @@ namespace Gloomdelve
             p.PlayThrowAnim(0.3f);
             Sfx.Play("heavy_swing", p.pos, 0.9f, 0.6f);
             var def = p.World.config != null ? p.World.config.FindGear(Story.HammerGear) : null;
-            HammerSwing.Begin(p, def != null ? (def.inHand != null ? def.inHand : def.icon) : null);
+            HammerSwing.Begin(p, def != null ? (def.inHand != null ? def.inHand : def.icon) : null, WindUp, Strike);
         }
 
         /// <summary>The hammer lands: everything in front of the player takes the blow, and the Sunstone, if it is there, breaks.</summary>
@@ -49,6 +51,10 @@ namespace Gloomdelve
                 Fx.Sparks(e.Center, new Color(1f, 0.85f, 0.5f), 6, 4f);
             }
             var front = new Vector2(p.pos.x + facing * 1.05f, p.pos.y + 0.05f);
+            // the rock in front breaks: the cell before the body and the one over it
+            int wx = PickGear.FrontColumn(p, facing), row = PickGear.BodyRow(p);
+            PickGear.BreakWall(p.World, wx, row);
+            PickGear.BreakWall(p.World, wx, row + 1);
             Fx.Dust(front, 8);
             Fx.Sparks(front, new Color(0.7f, 0.95f, 1f), 8, 5f);
             LevelLighting.Flash(front, new Color(0.7f, 0.95f, 1f), 3.2f, 1.4f, 0.22f);
@@ -60,9 +66,9 @@ namespace Gloomdelve
     }
 
     /// <summary>
-    /// The hammer seen in the hand for the length of one blow: held by the end of its haft at the player's hand,
-    /// raised back over the shoulder, brought down in front, and left there a moment. The blow itself
-    /// (HammerGear.Strike) falls when it lands.
+    /// A hammer or pick seen in the hand for the length of one blow: held by the end of its haft at the player's hand,
+    /// raised back over the shoulder, brought down in front, and left there a moment. The blow itself (the gear's
+    /// strike) falls when it lands.
     /// </summary>
     public class HammerSwing : MonoBehaviour
     {
@@ -70,13 +76,16 @@ namespace Gloomdelve
         float t;
         bool struck;
         int facing;
+        float windUp;
+        System.Action<PlayerController, int> strike;
         const float Stay = 0.16f;
 
-        public static void Begin(PlayerController p, Sprite hammer)
+        public static void Begin(PlayerController p, Sprite hammer, float windUp, System.Action<PlayerController, int> strike)
         {
             var go = new GameObject("HammerSwing");
             var sw = go.AddComponent<HammerSwing>();
             sw.p = p;
+            sw.windUp = windUp; sw.strike = strike;
             sw.facing = p.facing >= 0 ? 1 : -1;
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = hammer;
@@ -100,10 +109,10 @@ namespace Gloomdelve
         {
             if (p == null || p.IsDead) { Destroy(gameObject); return; }
             t += Time.deltaTime;
-            float k = Mathf.Clamp01(t / HammerGear.WindUp);
+            float k = Mathf.Clamp01(t / Mathf.Max(0.01f, windUp));
             Place(k * k);
-            if (!struck && t >= HammerGear.WindUp) { struck = true; HammerGear.Strike(p, facing); }
-            if (t >= HammerGear.WindUp + Stay) Destroy(gameObject);
+            if (!struck && t >= windUp) { struck = true; strike?.Invoke(p, facing); }
+            if (t >= windUp + Stay) Destroy(gameObject);
         }
     }
 }

@@ -681,10 +681,14 @@ namespace Gloomdelve.EditorTools
                 shop.offers.Add(new ShopOffer { id = "sparkwrench", displayName = "Spark Wrench", price = 600, isUpgrade = true, slot = "hand",
                     description = "Tinkers leave your switches alone", modifiers = new StatModifiers { sparkWrench = 1f } });
             // (04/12) one use each: the Ice Pick holds you against the gusts, the Spark Wrench keeps your switches as you set them
-            // Emberdeep Mines: the third piece, for its rubble walls
-            if (shop.Find("minerspick") == null)
-                shop.offers.Add(new ShopOffer { id = "minerspick", displayName = "Miner's Pick", price = 600, isUpgrade = true, slot = "hand",
-                    description = "three blows of the blade break a cell of rubble", modifiers = new StatModifiers { minersPick = 1f } });
+            // Emberdeep Mines: the third piece - a pick for the use button (04/12: used, not worn), any rock in one blow
+            if (shop.Find(PickGear.Id) == null)
+                shop.offers.Add(new ShopOffer { id = PickGear.Id, displayName = "Miner's Pick", price = 600, isUpgrade = true });
+            {
+                var pick = shop.Find(PickGear.Id);
+                pick.slot = ""; pick.gear = PickGear.Id; pick.modifiers = new StatModifiers();
+                pick.description = "used, not worn: one blow breaks a cell of any rock in front, above or below; 1 damage";
+            }
             shop.Find("icepick").description = "no gust moves you while on your feet";
             shop.Find("sparkwrench").description = "Tinkers leave your switches alone";
             // the villagers' new wares (25/11): Hilde's boots and cap, Tam's soft soles, Oswin's spyglass and letter, Bera's flares
@@ -1377,10 +1381,10 @@ namespace Gloomdelve.EditorTools
             if (newHammer)
             {
                 gHammer.id = Story.HammerGear; gHammer.displayName = Story.HammerName;
-                gHammer.description = InputTokens("Use: bring it down in front of you - 3 damage, never used up. Nothing else breaks the Sunstone.");
                 gHammer.terrainHint = "Heavy and slow, and it hits hard. The old signs say what else it is for.";
                 gHammer.ammoLabel = "";
             }
+            gHammer.description = InputTokens("Use: bring it down in front of you - 3 damage, and the rock in front breaks. Never used up. Nothing else breaks the Sunstone.");
             gHammer.icon = ArtGenerator.S("Sprites/Items/hammer");
             gHammer.inHand = ArtGenerator.S("Sprites/Items/hammer_long");
             EditorUtility.SetDirty(gHammer);
@@ -1395,8 +1399,20 @@ namespace Gloomdelve.EditorTools
             }
             gFlare.icon = ArtGenerator.S("Sprites/Items/flarepack");       // (the bundle: the lying flare is too small a picture for the HUD)
             EditorUtility.SetDirty(gFlare);
+            // the Miner's Pick: a blueprint at Hilde's, bought for a climb (ShopOffer.gear puts it in the wheel)
+            var gPick = LoadOrCreate<EquipmentDef>(G + "Data/Gear_MinersPick.asset", out bool newPick);
+            if (newPick || string.IsNullOrEmpty(gPick.id))
+            {
+                gPick.id = PickGear.Id; gPick.displayName = "Miner's Pick";
+                gPick.description = InputTokens("Use: swing it at the rock in front - one cell of any rock breaks, 1 damage to a creature.  UP + use: the cell above.  DOWN + use: the cell under your feet.  Never used up.");
+                gPick.terrainHint = "Rubble, dirt, brick, a vein of gold: one blow a cell. Only bedrock and iron hold.";
+                gPick.ammoLabel = "";
+            }
+            gPick.icon = ArtGenerator.S("Sprites/Items/minerspick");
+            gPick.inHand = ArtGenerator.S("Sprites/Items/minerspick_long");     // (upright, like the hammer's: HammerSwing turns it from the foot of its haft)
+            EditorUtility.SetDirty(gPick);
             // Built-in gear first; equipment a designer added to the list by hand is kept.
-            var gearList = new List<EquipmentDef> { gBomb, gRope, gGlide, gRecall, gSling, gHammer, gFlare };
+            var gearList = new List<EquipmentDef> { gBomb, gRope, gGlide, gRecall, gSling, gHammer, gFlare, gPick };
             if (cfg.equipment != null) foreach (var extra in cfg.equipment) if (extra != null && !gearList.Contains(extra)) gearList.Add(extra);
             cfg.equipment = gearList.ToArray();
             cfg.roomTemplates = AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/RoomTemplates.txt");
