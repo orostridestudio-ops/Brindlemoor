@@ -182,6 +182,7 @@ namespace Gloomdelve
             Info("Gust Vent", "gustvent", "Trap. A hole in the rock that blows a freezing wind on a beat. Snow whirls at its mouth first; then it pushes whoever stands in front of it along the floor. Harmless itself - it is the ice and what lies beyond that hurt. The Ice Pick holds you on your feet.");
             One("Snow Fox", "snowfox", "It lies hidden in a snowdrift, only its ears showing. Come near and it crouches, then springs at you (1). Jump it: it skids on and runs into the wall, dazed. Two strokes.");
             One("Penguin", "penguin", "Stands still until it sees you on its level; then it slides on its belly in a straight line - off ledges too - until a wall stops it. Jump it, or stomp it.");
+            One("Walrus Hunter", "walrus", "A walrus on two feet in a parka, a bone blowpipe between its tusks. It keeps its distance and shuffles back if you come close. Cheeks puffed, pipe up - then an ice dart flies straight at where you stood. Step out of the line. Two strokes, or a stomp and a stroke.");
             One("Yeti", "yeti", "Holds its ground and lobs snowballs. They do no harm by themselves: they shove you and freeze you - next to a drop, that is harm enough.");
             One("Frost Bat", "frostbat", "A bat of the frozen caves. Killed, it freezes solid and drops as a chunk of ice you can pick up and throw.");
             One("Yeti King", "yetiking",
@@ -259,6 +260,7 @@ namespace Gloomdelve
             Info("Light Lens", "lightlens", "Trap. A lens in the roof gathers light on a beat - a thin line to the floor shows where - then lets it fall as a column that burns whoever stands in it. It cannot be jumped: wait for the dark.");
             One("Shardling", "shardling", "A crab grown over with crystal. It tucks in, then rushes; only the rush hurts. Its back is all points - it cannot be stomped - and broken, it comes apart into smaller ones.");
             One("Mimic", "mimic_gem", "It lies there looking like a gem, a pot or a crate. Reach for it and it shudders, then snaps. A truth lens shows a mimic red.");
+            One("Bell Snail", "bellsnail", "It creeps along the roof, its shell a bell of crystal. Below it, near, it stops: the bell glows and a faint ring shows how far its note will go. Then the note - step out of the ring. Every crystal inside it rings too, and bursts. One blow, or anything thrown.");
             One("Glint", "glint", "A bat of living prism. It keeps its distance and shoots light: a thin line reaches for you, locks, and a moment later burns. Step out of the line once it has locked.");
             One("The Facet", "facet",
                 "A colossus too big for its hall: only its fists come down, and their shell turns every stroke. What breaks a shell is crystal - a shard from the clusters in the floor. " +

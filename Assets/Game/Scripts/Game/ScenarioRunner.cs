@@ -327,6 +327,10 @@ namespace Gloomdelve
                 run = c => KoboldCase(c) },
             new Scenario { name = "new creature clockwork bat: it swoops as a bat does (1); struck down, its wreck ticks for 2 s and then blows up (the player standing by is hurt)", map = m => { Set(m, 3, 1, 'S'); }, width = 30,
                 run = c => GearBatCase(c) },
+            new Scenario { name = "new creature bell snail: under a low roof it rings - a 0.8 s glow and ring first - and the note costs 1 inside the ring; stepping out dodges it; a crystal inside the ring bursts; one blow kills it", map = m => { Set(m, 3, 1, 'S'); for (int x = 9; x <= 17; x++) Set(m, x, 4, '#'); }, width = 30,
+                run = c => BellSnailCase(c) },
+            new Scenario { name = "new creature walrus hunter: it puffs its cheeks (the tell) then blows an ice dart at the player (1); stepping out of the line dodges it; too near, it shuffles back; two blows kill it", map = m => { Set(m, 3, 1, 'S'); }, width = 30,
+                run = c => WalrusCase(c) },
             new Scenario { name = "emberdeep: mine rats run at the player and bite; one blow kills each", map = m => { Set(m, 3, 1, 'S'); }, width = 26,
                 run = c => MineRatCase(c) },
             new Scenario { name = "emberdeep: the miner's pick is used, not worn - one blow breaks a cell of any rock (in front, above, below), 1 damage; the hammer breaks rock too", map = m => { Set(m, 3, 1, 'S'); }, width = 26,
@@ -3761,7 +3765,15 @@ namespace Gloomdelve
             c.Expect(mimic.Dormant && !mimic.Attacking && !mimic.Revealed, "left alone it lies still, to all appearance a gem");
             c.run.AddUpgrade(shop.Find("truthlens"));
             c.Expect(c.run.IsWorn("truthlens") && mimic.Revealed, "a Truth Lens shows it for what it is");
+            yield return c.Frames(10);
+            var lensMark = GameObject.Find("TruthLensMark");
+            var mimicSr = mimic.GetComponentInChildren<SpriteRenderer>();
+            c.Expect(lensMark != null && lensMark.GetComponent<SpriteRenderer>().enabled && lensMark.transform.position.y > mimic.pos.y + mimic.size.y && mimicSr != null && mimicSr.color.g < 0.65f,
+                $"to the lens wearer it throbs red and the lens floats over it (mark {lensMark != null}, red {(mimicSr != null ? mimicSr.color.ToString() : "-")})");
+            ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "geode_mimic_lens.png"));
             c.run.RemoveUpgrade("truthlens");
+            yield return c.Frames(2);
+            c.Expect(lensMark == null || !lensMark.GetComponent<SpriteRenderer>().enabled, "the lens off: no mark over it");
             c.Teleport(15.6f, 1f);
             bool sprang = false;
             for (int i = 0; i < 200 && !sprang; i++)
@@ -6605,6 +6617,83 @@ namespace Gloomdelve
             yield return c.Frames(64);
             c.p.godMode = false;
             c.Expect(hb.Dead, $"out after its bite, one blow kills it (state {hb.Now}, beetle at {hb.pos.x:0.0}, player at {c.p.pos.x:0.0})");
+        }
+
+        static IEnumerator WalrusCase(Ctx c)
+        {
+            c.run.health = c.run.maxHealth = 20;
+            bool ok = false, aimed = false;
+            var w = c.Spawn<Walrus>("walrus", 18, 1);
+            c.Expect(w != null, "a walrus hunter on the floor");
+            if (w == null) yield break;
+            // ---- standing in its line: the tell, then the dart
+            c.Teleport(12.5f, 1f); c.Bot(Seq((900, F())));
+            int aimFrames = 0;
+            yield return Until(c, () => { if (w.Now == Walrus.State.Aim) { aimed = true; aimFrames++; } return c.run.health < 20; }, 300, r => ok = r);
+            c.Expect(ok && aimed && aimFrames >= 30, $"it puffs its cheeks first ({aimFrames} frames), then the dart hits (health {c.run.health})");
+            ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "creature_walrus.png"));
+            // ---- jumping as the dart comes: it flies under
+            yield return c.Frames(30);
+            int hp = c.run.health, darts = w.Darts; bool jumped = false;
+            c.Teleport(12.5f, 1f); c.Bot(Seq((900, F())));
+            yield return Until(c, () => w.Darts > darts, 300, r => ok = r);
+            yield return Until(c, () =>
+            {
+                foreach (var e in c.world.Entities)
+                    if (!e.Dead && e is BossShot d && Mathf.Abs(d.pos.x - c.p.pos.x) < 2.2f && !jumped) { jumped = true; c.Bot(Seq((1, F(jp: true, jh: true)), (30, F(jh: true)), (900, F()))); }
+                return jumped;
+            }, 120, r => ok &= r);
+            yield return c.Frames(60);
+            c.Expect(ok && jumped && c.run.health == hp, $"jumping as the dart comes, it flies under, the dart misses (health {hp} -> {c.run.health})");
+            // ---- too near, it shuffles back
+            float x0 = w.pos.x;
+            c.p.godMode = true;
+            c.Teleport(x0 - 1.5f, 1f); c.Bot(Seq((90, F())));
+            yield return c.Frames(90);
+            c.Expect(w.pos.x > x0 + 0.3f, $"come close, it shuffles back ({x0:0.0} -> {w.pos.x:0.0})");
+            // ---- two blows kill it
+            w.TakeDamage(new DamageInfo(1, DamageType.Whip, c.p, Vector2.zero, "test"));
+            yield return c.Frames(40);
+            w.TakeDamage(new DamageInfo(1, DamageType.Whip, c.p, Vector2.zero, "test"));
+            yield return c.Frames(2);
+            c.p.godMode = false;
+            c.Expect(w.Dead, "two blows kill it");
+        }
+
+        static IEnumerator BellSnailCase(Ctx c)
+        {
+            c.run.health = c.run.maxHealth = 20;
+            bool ok = false, hummed = false;
+            var bs = c.Spawn<BellSnail>("bellsnail", 13, 3);
+            c.Expect(bs != null, "a bell snail under the roof");
+            if (bs == null) yield break;
+            // ---- standing under it: the glow and ring, then the note
+            c.Teleport(13.5f, 1f); c.Bot(Seq((900, F())));
+            int humFrames = 0;
+            yield return Until(c, () => { if (bs.Now == BellSnail.State.Hum) { hummed = true; humFrames++; } return c.run.health < 20; }, 300, r => ok = r);
+            c.Expect(ok && hummed && humFrames >= 40, $"under it: it rings for a while first (the tell, {humFrames} frames), then the note costs 1 (health {c.run.health})");
+            ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "creature_bellsnail.png"));
+            // ---- stepping out of the ring on the tell dodges it
+            yield return Until(c, () => bs.Now == BellSnail.State.Creep, 300, r => ok = r);
+            int hp = c.run.health; hummed = false;
+            c.Teleport(bs.pos.x, 1f); c.Bot(Seq((900, F())));
+            yield return Until(c, () => { if (!hummed && bs.Now == BellSnail.State.Hum) { hummed = true; c.Bot(Seq((40, F(x: -1)), (900, F()))); } return bs.Now == BellSnail.State.Rest; }, 300, r => ok = r);
+            c.Expect(ok && hummed && c.run.health == hp, $"stepping out of the ring as it glows, the note misses (health {hp} -> {c.run.health}, player at {c.p.pos.x:0.0}, snail at {bs.pos.x:0.0})");
+            // ---- a crystal inside the ring bursts with the note
+            c.p.godMode = true;
+            yield return Until(c, () => bs.Now == BellSnail.State.Creep, 300, r => ok = r);
+            var cr = c.Spawn<ResonantCrystal>("crystal", Mathf.FloorToInt(bs.pos.x) + 1, 1);
+            c.Teleport(bs.pos.x - 0.5f, 1f); c.Bot(Seq((900, F())));
+            int rings = bs.Rings;
+            yield return Until(c, () => bs.Rings > rings, 300, r => ok = r);
+            yield return c.Frames(60);
+            c.Expect(ok && cr != null && cr.Bursts > 0, $"a crystal inside the ring rings and bursts with the note (bursts {(cr != null ? cr.Bursts : -1)})");
+            // ---- one blow kills it
+            yield return c.Frames(30);
+            bs.TakeDamage(new DamageInfo(1, DamageType.Whip, c.p, Vector2.zero, "test"));
+            yield return c.Frames(2);
+            c.p.godMode = false;
+            c.Expect(bs.Dead, "one blow kills it");
         }
 
         static IEnumerator GearBatCase(Ctx c)

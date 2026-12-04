@@ -10,7 +10,8 @@ namespace Gloomdelve
     /// open - that leap is its attack - and after that it will not leave them alone: it comes on in hops, leaping
     /// whenever it has the chance. Killed, it pays well.
     /// A blow wakes it as well as a visitor, so the careful hand strikes a thing before taking it.
-    /// A Truth Lens (StatModifiers.mimicSight) shows the wearer which things are not what they seem: a red cast.
+    /// A Truth Lens (StatModifiers.mimicSight) shows the wearer which things are not what they seem: the thing throbs
+    /// red, and a small red-eyed mark floats over it, bobbing - plain even in the dark (the mark is unlit).
     /// </summary>
     public class Mimic : Enemy
     {
@@ -24,6 +25,9 @@ namespace Gloomdelve
         public float sightRange = 7f;
         public SpriteAnim animDormant;
         public SpriteAnim animAwake;
+        [Tooltip("Shown floating over it to a Truth Lens wearer (Center/truthmark: a small eye).")] public Sprite lensMark;
+        [Tooltip("Draws the lens mark: an unlit one, so it shows in the dark.")] public Material markMaterial;
+        SpriteRenderer mark;
 
         enum State { Dormant, Tell, Awake }
         State state;
@@ -113,13 +117,35 @@ namespace Gloomdelve
         protected override void LateUpdate()
         {
             base.LateUpdate();
-            // (only when it changes: the hurt flash uses the colour too)
-            bool r = Revealed;
-            if (sr == null || r == shownRevealed) return;
+            bool r = Revealed && !Dead;
+            if (r && mark == null && lensMark != null)
+            {
+                var go = new GameObject("TruthLensMark");
+                mark = go.AddComponent<SpriteRenderer>();
+                mark.sprite = lensMark;
+                if (markMaterial != null) mark.sharedMaterial = markMaterial;
+                if (sr != null) { mark.sortingLayerID = sr.sortingLayerID; mark.sortingOrder = sr.sortingOrder + 30; }
+            }
+            if (mark != null)
+            {
+                mark.enabled = r;
+                if (r) mark.transform.position = new Vector3(Center.x, pos.y + size.y + 0.55f + Mathf.Sin(Time.time * 4f) * 0.08f, 0f);
+            }
+            // the red throb (a dormant mimic is never mid-flash: struck, it is awake and no longer revealed)
+            if (sr == null) return;
+            if (r) sr.color = RevealColor;
+            else if (shownRevealed) sr.color = Color.white;
             shownRevealed = r;
-            sr.color = r ? new Color(1f, 0.55f, 0.55f) : Color.white;
         }
         bool shownRevealed;
-        protected override Color RestColor => Revealed ? new Color(1f, 0.55f, 0.55f) : Color.white;
+        /// <summary>Throbbing between a strong red and a lighter one, twice a second.</summary>
+        static Color RevealColor => Color.Lerp(new Color(1f, 0.25f, 0.25f), new Color(1f, 0.6f, 0.6f), 0.5f + 0.5f * Mathf.Sin(Time.time * 12f));
+        protected override Color RestColor => Revealed ? RevealColor : Color.white;
+
+        protected override void OnDespawn()
+        {
+            base.OnDespawn();
+            if (mark != null) Destroy(mark.gameObject);
+        }
     }
 }

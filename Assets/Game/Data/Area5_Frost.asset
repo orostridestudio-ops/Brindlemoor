@@ -39,13 +39,13 @@ MonoBehaviour:
     weight: 1
   - id: snowfox
     weight: 1
+  - id: walrus
+    weight: 0.4
   ceilingEnemies:
   - id: frostbat
     weight: 2
-  - id: spider
-    weight: 1
-  groundEnemyChance: 0.45
-  ceilingEnemyChance: 0.4
+  groundEnemyChance: 0.495
+  ceilingEnemyChance: 0.27
   extraEnemiesPerRoom: 0.25
   airEnemies: []
   airEnemiesPerLevel: 0

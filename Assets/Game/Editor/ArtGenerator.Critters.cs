@@ -379,6 +379,130 @@ namespace Gloomdelve.EditorTools
             return p;
         }
 
+        // --------------------------------------------------------------------------------------------------- the bell snail
+        static readonly Color32 BsBody = C(176, 172, 184), BsBodyD = C(120, 116, 132), BsShell = C(150, 128, 228, 235), BsShellL = C(214, 200, 255, 240),
+            BsShellD = C(92, 74, 170, 235), BsGlow = C(250, 244, 255), BsOl = C(30, 22, 46);
+
+        /// <summary>The bell snail standing (16 x 12, drawn upright: it hangs from the roof turned over): 0 / 1
+        /// creeping, 2 ringing (the bell lit, shaken a pixel, sound lines), 3 resting (the bell dim).</summary>
+        static Px BellSnailUprightPx(int f)
+        {
+            var p = new Px(16, 12);
+            int sx = f == 2 ? 1 : 0;
+            // the foot along the ground, the head and its two feelers out front
+            p.Rect(2, 0, 11, 2, BsBody); p.Rect(3, 0, 9, 1, BsBodyD);
+            if (f == 1) p.Set(1, 0, BsBody); else p.Set(13, 0, BsBody);
+            p.Rect(11, 1, 3, 3, BsBody);
+            p.Line(12, 4, 12, 6, BsBodyD); p.Line(14, 4, 15, 6, BsBodyD); p.Set(12, 7, BsBody); p.Set(15, 7, BsBody);
+            p.Set(13, 2, BsOl);                                                       // the eye
+            // the bell: a crystal dome with a flared rim and a knob on top
+            Color32 shell = f == 3 ? BsShellD : BsShell, shine = f == 2 ? BsGlow : (f == 3 ? BsShell : BsShellL);
+            p.Ellipse(6.5f + sx, 5.6f, 3.6f, 3.8f, shell);
+            p.Rect(2 + sx, 2, 10, 1, shell);                                          // the rim
+            p.Set(6 + sx, 9, shell); p.Set(7 + sx, 9, shell); p.Set(6 + sx, 10, shell);   // the knob
+            p.Line(5 + sx, 4, 5 + sx, 7, shine); p.Set(6 + sx, 8, shine);              // light in the crystal
+            if (f == 2) { p.Set(8 + sx, 5, BsGlow); p.Set(7 + sx, 6, BsGlow); }
+            p.Outline(BsOl);
+            if (f == 2) { p.Set(0, 6, BsShellL); p.Set(0, 8, BsShellL); p.Set(1, 10, BsShellL); }   // sound lines (outside the outline)
+            return p;
+        }
+
+        /// <summary>The bell snail hanging from the roof (its standing picture upside down).</summary>
+        static Px BellSnailPx(int f) => FlipY(BellSnailUprightPx(f));
+
+        /// <summary>The bell snail's note (96 x 96 = its reach of 3 cells each way, white - tinted in the game): 0 the
+        /// warning, a dashed ring at the edge of its reach with small bell-ticks; 1 a wave of sound, a solid ring
+        /// with a soft inner edge (it is drawn growing out from the snail, three in a row).</summary>
+        static Px SoundRingPx(int f)
+        {
+            var p = new Px(96, 96);
+            Color32 w = C(255, 255, 255), soft = C(255, 255, 255, 110);
+            for (int y = 0; y < 96; y++)
+                for (int x = 0; x < 96; x++)
+                {
+                    float dx = x + 0.5f - 48f, dy = y + 0.5f - 48f, r = Mathf.Sqrt(dx * dx + dy * dy);
+                    if (f == 0)
+                    {
+                        // dashes: 16 of them round the ring, a tick pointing in at every second one
+                        float a = (Mathf.Atan2(dy, dx) / (2f * Mathf.PI) + 1f) * 16f;
+                        bool on = (a % 1f) < 0.55f;
+                        if (on && r > 45.5f && r <= 47.5f) p.Set(x, y, w);
+                        else if (on && ((int)a % 2 == 0) && (a % 1f) > 0.2f && (a % 1f) < 0.35f && r > 42f && r <= 45.5f) p.Set(x, y, soft);
+                    }
+                    else
+                    {
+                        if (r > 44.5f && r <= 47.5f) p.Set(x, y, w);
+                        else if (r > 41.5f && r <= 44.5f) p.Set(x, y, soft);
+                    }
+                }
+            return p;
+        }
+
+        /// <summary>The Truth Lens's mark over a mimic (9 x 7): a small open eye, its iris red - "this one is looking
+        /// back".</summary>
+        static Px TruthMarkPx()
+        {
+            var p = new Px(9, 7);
+            Color32 white = C(250, 244, 236), red = C(230, 40, 40), dark = C(120, 10, 16), ol = C(30, 12, 16);
+            p.Rect(2, 2, 5, 3, white); p.Set(1, 3, white); p.Set(7, 3, white);        // the almond of the eye
+            p.Rect(3, 2, 3, 3, red); p.Set(4, 3, dark);                               // the iris, the pupil
+            p.Set(3, 4, C(255, 160, 150));                                            // a glint
+            p.Outline(ol);
+            return p;
+        }
+
+        // ------------------------------------------------------------------------------------------- the walrus hunter
+        static readonly Color32 WaSkin = C(150, 110, 92), WaSkinD = C(108, 76, 64), WaFur = C(232, 236, 240), WaFurD = C(176, 186, 198),
+            WaParka = C(70, 98, 132), WaParkaD = C(48, 66, 92), WaTusk = C(246, 236, 206), WaMous = C(214, 206, 196), WaBone = C(222, 210, 178),
+            WaBoot = C(74, 56, 44), WaOl = C(26, 20, 24);
+
+        /// <summary>The walrus hunter (18 x 18 drawn, 20 x 20 with its outline, facing right): a stout walrus on two feet in a blue parka with a white fur
+        /// hood, a bushy moustache, two long tusks, a bone blowpipe. 0 / 1 standing (breathing), 2 aiming (the pipe
+        /// up at its lips, cheeks puffed), 3 blowing (cheeks in, a puff at the pipe's end).</summary>
+        static Px WalrusPx(int f)
+        {
+            var p = new Px(18, 18);
+            int br = f == 1 ? 1 : 0;
+            // boots, the parka (a round body), the fur trim along its hem
+            p.Rect(5, 0, 3, 2, WaBoot); p.Rect(10, 0, 3, 2, WaBoot);
+            p.Ellipse(9f, 5.5f, 5.2f, 4.6f + br * 0.3f, WaParka);
+            p.Line(5, 6, 6, 3, WaParkaD); p.Line(4, 2, 14, 2, WaFur);
+            p.Rect(13, 4, 2, 3, WaParkaD);                                            // an arm, front
+            // the hood: white fur round the face
+            p.Disc(10f, 12f + br * 0.2f, 4.6f, WaFur);
+            p.Disc(10.5f, 11.6f, 3.4f, WaSkin);                                       // the face
+            p.Set(9, 14, WaFurD); p.Set(12, 15, WaFurD); p.Set(7, 13, WaFurD);
+            p.Set(11, 13, WaOl); p.Set(13, 13, WaOl);                                 // the eyes
+            p.Set(11, 14, WaSkinD); p.Set(13, 14, WaSkinD);                           // heavy brows
+            int puff = f == 2 ? 1 : 0;
+            // the moustache: a bushy pad over the tusks (puffed out when it aims)
+            p.Ellipse(12.2f, 10.8f, 2.4f + puff * 0.6f, 1.3f + puff * 0.3f, WaMous);
+            p.Set(11, 10, WaFurD); p.Set(13, 10, WaFurD);
+            // the tusks
+            p.Line(11, 9, 11, 6, WaTusk); p.Line(13, 9, 13, 6, WaTusk);
+            // the blowpipe: down in its hand, or up at its lips
+            if (f >= 2)
+            {
+                p.Line(14, 11, 17, 11, WaBone); p.Set(14, 12, WaBone);
+                if (f == 3) { p.Set(17, 12, WaFur); p.Set(17, 10, WaFur); }
+            }
+            else p.Line(15, 2, 15, 7, WaBone);
+            var q = Padded(p, 1);                                                     // a free pixel round it, so the outline is whole
+            q.Outline(WaOl);
+            return q;
+        }
+
+        /// <summary>An ice dart in flight (8 x 3, 10 x 5 outlined), pointing right: a bone shaft, an ice point, a tuft.</summary>
+        static Px IceDartPx()
+        {
+            var p = new Px(8, 3);
+            p.Line(1, 1, 5, 1, WaBone); p.Set(6, 1, C(200, 236, 255)); p.Set(7, 1, C(240, 252, 255));
+            p.Set(0, 0, WaFur); p.Set(0, 2, WaFur); p.Set(1, 0, WaFurD); p.Set(1, 2, WaFurD);
+            var q = Padded(p, 1);
+            q.Outline(WaOl);
+            return q;
+        }
+
         // ------------------------------------------------------------------------------------------------------- saving
         static void CritterArt(Vector2 pv)
         {
@@ -397,6 +521,12 @@ namespace Gloomdelve.EditorTools
             Save(OreLumpPx(), "Sprites/Items/orelump", PCenter);
             for (int f = 0; f < 3; f++) Save(GearBatPx(f), $"Sprites/Enemies/gearbat_{f}", new Vector2(0.5f, 1f / 18f));     // (as the bat)
             for (int f = 0; f < 3; f++) Save(GearWreckPx(f), $"Sprites/Items/gearwreck_{f}", new Vector2(0.5f, 1f / 16f));  // (as an item)
+            Save(SoundRingPx(0), "Center/soundwarn", PCenter);
+            Save(TruthMarkPx(), "Center/truthmark", PCenter);
+            for (int f = 0; f < 4; f++) { var w = WalrusPx(f); Save(w, $"Sprites/Enemies/walrus_{f}", PBottom(w, 1)); }
+            Save(IceDartPx(), "Sprites/Enemies/icedart", PCenter);
+            Save(SoundRingPx(1), "Center/soundwave", PCenter);
+            for (int f = 0; f < 4; f++) Save(BellSnailPx(f), $"Sprites/Enemies/bellsnail_{f}", new Vector2(0.5f, 1f - 0.6f / (12f / 16f)));   // (its foot at the roof: body 0.6 tall)
         }
 
         /// <summary>For review only: -executeMethod Gloomdelve.EditorTools.ArtGenerator.PreviewCritters -previewOut dir.</summary>
@@ -422,6 +552,11 @@ namespace Gloomdelve.EditorTools
             OreLumpPx().Save(P("f_orelump"));
             for (int f = 0; f < 3; f++) AutoShade(GearBatPx(f)).Save(P($"g_gearbat_{f}"));
             for (int f = 0; f < 3; f++) AutoShade(GearWreckPx(f)).Save(P($"g_gearwreck_{f}"));
+            for (int f = 0; f < 4; f++) AutoShade(BellSnailPx(f)).Save(P($"h_bellsnail_{f}"));
+            for (int f = 0; f < 2; f++) SoundRingPx(f).Save(P($"h_soundring_{f}"));
+            TruthMarkPx().Save(P("i_truthmark"));
+            for (int f = 0; f < 4; f++) AutoShade(WalrusPx(f)).Save(P($"j_walrus_{f}"));
+            IceDartPx().Save(P("j_icedart"));
             UnityEditor.EditorApplication.Exit(0);
         }
     }

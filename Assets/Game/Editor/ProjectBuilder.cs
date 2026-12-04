@@ -898,8 +898,12 @@ namespace Gloomdelve.EditorTools
             // ice, blocks of ice to strike sliding, snowdrifts that take a fall (a fox hiding in some); fewer arrow traps.
             // (tuned in code, not in the inspector: these are set again on every build)
             frost.requiredGear = Floe.IceGate; frost.gatesByLevel = new[] { 1, 1, 2 };
-            frost.groundEnemies = new[] { new WeightedId("penguin", 2f), new WeightedId("yeti", 1f), new WeightedId("snowfox", 1f) };
-            frost.ceilingEnemies = new[] { new WeightedId("frostbat", 2f), new WeightedId("spider", 1f) };
+            // (05/12: the walrus hunter takes the plain spider's place. The spider was a third of the ceiling spawns: the
+            // ceiling chance drops by that third (the frost bats keep their number) and the same number goes to the
+            // ground - its chance up, the walrus at a weight that leaves penguins, yetis and foxes as many as before)
+            frost.groundEnemies = new[] { new WeightedId("penguin", 2f), new WeightedId("yeti", 1f), new WeightedId("snowfox", 1f), new WeightedId("walrus", 0.4f) };
+            frost.ceilingEnemies = new[] { new WeightedId("frostbat", 2f) };
+            frost.groundEnemyChance = 0.495f; frost.ceilingEnemyChance = 0.27f;
             frost.arrowTrapDensity = 0.006f;
             frost.gustVentChance = 0.05f; frost.snowdriftChance = 0.035f; frost.foxInDriftChance = 0.45f; frost.iceBlockChance = 0.02f;
             frost.shopFeatured = new[] { "iceboots", "warmcoat", "icepick" };
@@ -1064,7 +1068,7 @@ namespace Gloomdelve.EditorTools
             var geodeGround = new List<WeightedId> { new WeightedId("shardling", 2f) };
             foreach (var mk in ArtGenerator.MimicDisguises) geodeGround.Add(new WeightedId("mimic_" + mk.key, 0.4f));
             geode.groundEnemies = geodeGround.ToArray();
-            geode.ceilingEnemies = new[] { new WeightedId("glint", 2f), new WeightedId("bat", 1f) };
+            geode.ceilingEnemies = new[] { new WeightedId("glint", 2f), new WeightedId("bellsnail", 1f) };     // (04/12: the bell snail takes the plain bat's place, same weight)
             geode.crystalChance = 0.05f; geode.lensChance = 0.035f;
             geode.ambientColor = new Color(0.78f, 0.86f, 1f); geode.ambientIntensity = 0.46f;
             geode.torchColor = new Color(0.6f, 0.9f, 1f); geode.torchChance = 0.03f;
@@ -1928,6 +1932,10 @@ namespace Gloomdelve.EditorTools
             // frozen caves
             Reg("penguin", Make<Penguin>("Penguin", "Enemies", "penguin", new Vector2(0.65f, 0.6f), ArtGenerator.S("Sprites/Enemies/penguin_0"), anims["penguin_idle"], 14,
                 (e, go, sr) => { e.contactDamage = 2; e.animIdle = anims["penguin_idle"]; e.animWindup = anims["penguin_windup"]; e.animSlide = anims["penguin_slide"]; e.bloodColor = new Color(0.8f, 0.9f, 1f); }));
+            Reg("walrus", Make<Walrus>("Walrus", "Enemies", "walrus hunter", new Vector2(0.85f, 1.0f), ArtGenerator.S("Sprites/Enemies/walrus_0"), null, 14,
+                (e, go, sr) => { e.maxHealth = 2; e.goldDrop = 120; e.frames = Frames("walrus_", 4); e.bloodColor = new Color(0.7f, 0.2f, 0.2f); }));
+            Reg("icedart", Make<BossShot>("IceDart", "Enemies", "an ice dart", new Vector2(0.4f, 0.15f), ArtGenerator.S("Sprites/Enemies/icedart"), null, 32,
+                (e, go, sr) => { e.flipWithFacing = false; e.faceVelocity = true; e.lifetime = 1.5f; e.burstColor = new Color(0.8f, 0.95f, 1f); }));
             Reg("yeti", Make<Yeti>("Yeti", "Enemies", "yeti", new Vector2(0.8f, 1.0f), ArtGenerator.S("Sprites/Enemies/yeti_0"), anims["yeti_idle"], 14,
                 (e, go, sr) => { e.maxHealth = 2; e.goldDrop = 100; e.animIdle = anims["yeti_idle"]; e.animThrow = anims["yeti_throw"]; e.bloodColor = new Color(0.85f, 0.92f, 1f); }));
             Reg("snowfox", Make<SnowFox>("SnowFox", "Enemies", "snow fox", new Vector2(0.7f, 0.55f), ArtGenerator.S("Sprites/Enemies/snowfox_1"), null, 14,
@@ -2057,6 +2065,8 @@ namespace Gloomdelve.EditorTools
                 (e, go, sr) => { e.maxHealth = 2; e.goldDrop = 100; e.stompable = false; e.animWalk = anims["shardling_walk"]; e.animRush = anims["shardling_rush"]; e.bloodColor = new Color(0.6f, 0.9f, 1f); }));
             Reg("shardlet", Make<Shardling>("Shardlet", "Enemies", "shardlet", new Vector2(0.5f, 0.38f), ArtGenerator.S("Sprites/Enemies/shardlet_0"), anims["shardlet_walk"], 14,
                 (e, go, sr) => { e.maxHealth = 1; e.goldDrop = 0; e.heartDropChance = 0f; e.stompable = false; e.splitId = ""; e.speed = 2.2f; e.rushSpeed = 9f; e.rushWindup = 0.3f; e.rushRange = 3.5f; e.animWalk = anims["shardlet_walk"]; e.animRush = anims["shardlet_walk"]; e.bloodColor = new Color(0.6f, 0.9f, 1f); }));
+            Reg("bellsnail", Make<BellSnail>("BellSnail", "Enemies", "bell snail", new Vector2(0.7f, 0.6f), ArtGenerator.S("Sprites/Enemies/bellsnail_0"), null, 14,
+                (e, go, sr) => { e.maxHealth = 1; e.goldDrop = 60; e.ringMaterial = unlitMat; e.warnSprite = ArtGenerator.S("Center/soundwarn"); e.waveSprite = ArtGenerator.S("Center/soundwave"); e.frames = Frames("bellsnail_", 4); e.bloodColor = new Color(0.8f, 0.75f, 0.9f); }));
             Reg("glint", Make<Glint>("Glint", "Enemies", "glint", new Vector2(0.6f, 0.55f), ArtGenerator.S("Sprites/Enemies/glint_2"), anims["glint_hang"], 14,
                 (e, go, sr) => { e.goldDrop = 100; e.beamMaterial = unlitMat; e.animHang = anims["glint_hang"]; e.animFly = anims["glint_fly"]; e.bloodColor = new Color(0.85f, 0.7f, 1f); }));
             // the mimic, once for every thing it can pose as: the picture, the size, the glow and the place in the draw order of the real thing
@@ -2072,7 +2082,7 @@ namespace Gloomdelve.EditorTools
                 if (glows.TryGetValue(ml.like, out var mg)) glows[pid] = mg;
                 SpriteAnim dormant = anims["mimic_" + mk.key + "_dormant"], awake = anims["mimic_" + mk.key + "_awake"];
                 var mp = Make<Mimic>(pid, "Enemies", "mimic", ml.size, ArtGenerator.S(mk.sprite), dormant, ml.order,
-                    (e, go, sr) => { e.maxHealth = 2; e.goldDrop = 150; e.goldChance = 1f; e.heartDropChance = 0f; e.flipWithFacing = false; e.animDormant = dormant; e.animAwake = awake; e.bloodColor = new Color(0.4f, 0.9f, 0.6f); });
+                    (e, go, sr) => { e.maxHealth = 2; e.goldDrop = 150; e.goldChance = 1f; e.heartDropChance = 0f; e.flipWithFacing = false; e.animDormant = dormant; e.animAwake = awake; e.bloodColor = new Color(0.4f, 0.9f, 0.6f); e.lensMark = ArtGenerator.S("Center/truthmark"); e.markMaterial = unlitMat; });
                 Reg("mimic_" + mk.key, mp);
                 if (mk.key == "gem") Reg("mimic", mp);
             }

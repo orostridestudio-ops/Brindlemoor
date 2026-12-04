@@ -141,6 +141,35 @@ Kèm theo: viền của dơi thường, dơi lửa, dơi băng, dơi máy khép 
 
 ---
 
+## 8. Ốc chuông — Shardlight Geode — **đã duyệt, đã làm** (04/12)
+
+Thay: dơi (1) treo trần của Geode → ốc chuông weight 1 (glint 2 giữ nguyên; "dơi pha lê" bỏ vì trùng glint).
+
+- **Hình:** ốc nhỏ bám ngược dưới trần, vỏ là chuông pha lê tím lam, thân xám nhạt, hai râu.
+- **Bò:** chậm dọc trần theo người chơi (~1 ô/s).
+- **Ngân (đòn duy nhất):** người chơi ở phía dưới, trong ~4 ô thì dừng, vỏ sáng, hiện vòng tròn mờ bán kính 3
+  trong 0,8 s (báo trước) rồi ngân: trong vòng mất 1. Né: bước ra khỏi vòng.
+- **Pha lê:** mọi pha lê cộng hưởng trong vòng cũng ngân rồi vỡ, mảnh cắt cả người lẫn quái.
+- **Sau khi ngân:** nghỉ 2,5 s. **Máu:** 1. **Không sát thương do chạm.**
+- **Kịch bản:** 0,8 s báo trước; trong vòng mất 1; bước ra thì né; pha lê trong vòng vỡ; một nhát chết.
+
+---
+
+## 9. Hải mã thợ săn — Frostdeep Hollows — **đã duyệt, đã làm** (05/12, ý của bạn)
+
+Thay: nhện (1) treo trần của Frostdeep. Nhện là 1/3 suất quái trần: suất trần giảm đúng 1/3 (dơi băng giữ số),
+cùng số đó chuyển xuống đất cho hải mã (cánh cụt, yêu tuyết, cáo tuyết giữ số). Cú tuyết bỏ.
+
+- **Hình (của riêng game):** hải mã đứng hai chân, áo parka xanh mũ lông trắng, ria rậm, hai nanh dài, ống thổi
+  bằng xương.
+- **Giữ khoảng cách:** người chơi tới gần dưới 2,5 ô thì lùi chậm (không lùi xuống hố).
+- **Thổi phi tiêu (đòn duy nhất):** phồng má, giơ ống thổi 0,6 s (báo trước) rồi thổi phi tiêu băng bay thẳng tới
+  chỗ người chơi đứng lúc giơ; trúng mất 1. Né: bước/nhảy ra khỏi đường bay. Nghỉ 1,8 s giữa hai phát.
+- **Máu:** 2 (dẫm được). **Không sát thương do chạm.**
+- **Kịch bản:** 0,6 s báo trước; đứng trong đường bay mất 1; nhảy lên thì né; tới gần thì lùi; 2 nhát chết.
+
+---
+
 ## Chờ duyệt (thứ tự)
 
 (Trước mỗi ý tưởng: đối chiếu các quái/bẫy đã có của khu để không trùng.)
@@ -150,5 +179,3 @@ Kèm theo: viền của dơi thường, dơi lửa, dơi băng, dơi máy khép 
 11. Hồn ma lăng mộ — Sandsunk Tombs (thay dơi)
 12. Túi nấm treo — Sporegloom (thay dơi + nhện trần)
 13. Ốc nấm — Sporegloom (thay rắn)
-15. Dơi pha lê — Shardlight Geode (thay dơi)
-16. Cú tuyết — Frostdeep Hollows (thay nhện)

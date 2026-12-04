@@ -176,6 +176,8 @@ MonoBehaviour:
   sightRange: 7
   animDormant: {fileID: 11400000, guid: e8c1c1b8f0df9e542a6b4339eb0d3519, type: 2}
   animAwake: {fileID: 11400000, guid: f2ed454d394a49641a7ae19ff37e2cf4, type: 2}
+  lensMark: {fileID: 21300000, guid: d43a812c7f39f29408ab0910213ce519, type: 3}
+  markMaterial: {fileID: 2100000, guid: 71f4b9bdde8354942977b450a30471f2, type: 2}
 --- !u!114 &7145760361619954650
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -44,7 +44,7 @@ MonoBehaviour:
   ceilingEnemies:
   - id: glint
     weight: 2
-  - id: bat
+  - id: bellsnail
     weight: 1
   groundEnemyChance: 0.45
   ceilingEnemyChance: 0.4
