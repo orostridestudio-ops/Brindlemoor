@@ -6,8 +6,7 @@ namespace Gloomdelve
     /// <summary>
     /// Gearworks: a flat iron cart on a rail across a pit (TileGrid.RailDef). Its deck is part of the grid
     /// (TileType.CartDeck, TileGrid.CartWidth cells, plus the next cell while it is between two): stand on it, walk on it.
-    /// Step on and after 'boardDelay' it rolls to the far end of its rail at 'speed' (faster for whoever carries the
-    /// Spark Wrench), carrying whoever stands on it; there it stops. Left empty, after 'waitTime' it rolls back to the end
+    /// Step on and after 'boardDelay' it rolls to the far end of its rail at 'speed', carrying whoever stands on it; there it stops. Left empty, after 'waitTime' it rolls back to the end
     /// nearer the player, so it is always waiting where the player comes to it. The route check rides it just so
     /// (LevelValidator: K.Ride, the same numbers). Nothing breaks it.
     /// Spawn point: any cell of its rail (the generator gives the end it starts at); param = rail index in the grid.
@@ -15,7 +14,6 @@ namespace Gloomdelve
     public class RailCart : Entity, ITileBound
     {
         [Tooltip("Cells a second.")] public float speed = 2.5f;
-        [Tooltip("Speed for whoever carries the Spark Wrench.")] public float wrenchSpeed = 3.75f;
         [Tooltip("Seconds after someone steps on before it rolls.")] public float boardDelay = 0.3f;
         [Tooltip("Seconds it waits at an end, empty, before it rolls back towards the player.")] public float waitTime = 1.5f;
         public Sprite railSprite;
@@ -151,7 +149,7 @@ namespace Gloomdelve
                 if (wait >= waitTime) Roll(want);
                 return;
             }
-            float v = (RunSession.Current != null && RunSession.Current.stats.sparkWrench > 0f && playerOn ? wrenchSpeed : speed) * dt;
+            float v = speed * dt;
             float target = moving > 0 ? LeftMost : def.x0;
             float nx = Mathf.MoveTowards(x, target, v);
             float dx = nx - x;

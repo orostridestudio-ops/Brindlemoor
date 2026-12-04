@@ -513,6 +513,10 @@ namespace Gloomdelve
             var doorCells = new List<Vector2Int>();         // 'd': a cell of an iron door (Gearworks)
             var railCells = new List<Vector2Int>();         // '_': a cell of a cart rail over a pit (Gearworks)
             var switchMarks = new List<Vector2Int>();       // 'k': a switch on the floor (Gearworks)
+            var gasMarks = new List<Vector2Int>();          // 'g': a gas pocket in the rock (Emberdeep)
+            var torchMarks = new List<Vector2Int>();        // 't': a mine torch in its bracket (Emberdeep)
+            var liftMarks = new List<Vector2Int>();         // 'L': the deck of a winch lift at the foot of its shaft (Emberdeep)
+            var liftTops = new List<Vector2Int>();          // 'l': the row a winch lift stops at on top (Emberdeep)
             var data = new LevelData
             {
                 name = req.name, kind = LevelKind.Area, seed = req.seed, grid = g, grip = area.groundGrip,
@@ -556,6 +560,10 @@ namespace Gloomdelve
                                 case 'd': tt = TileType.PowerDoor; doorCells.Add(new Vector2Int(gx, gy)); break;       // iron door (Gearworks)
                                 case '_': tt = TileType.Empty; railCells.Add(new Vector2Int(gx, gy)); break;          // cart rail (Gearworks)
                                 case 'k': tt = TileType.Empty; switchMarks.Add(new Vector2Int(gx, gy)); break;        // switch (Gearworks)
+                                case 'g': tt = TileType.GasPocket; gasMarks.Add(new Vector2Int(gx, gy)); break;       // gas pocket (Emberdeep)
+                                case 't': tt = TileType.Empty; torchMarks.Add(new Vector2Int(gx, gy)); break;         // mine torch (Emberdeep)
+                                case 'L': tt = TileType.CartDeck; liftMarks.Add(new Vector2Int(gx, gy)); break;       // winch lift deck (Emberdeep)
+                                case 'l': tt = TileType.Empty; liftTops.Add(new Vector2Int(gx, gy)); break;           // winch lift top (Emberdeep)
                                 default: if (custom.TryGetValue(ch, out var cmTile)) tt = cmTile.tile; break;
                             }
                             g.SetRaw(gx, gy, tt);
@@ -666,7 +674,7 @@ namespace Gloomdelve
                         if (area.arrowTraps && rng.Chance(p)) g.SetRaw(c.x, c.y, TileType.ArrowTrap);
                         break;
                     case 'f':
-                        if (area.flameVents && rng.Chance(p)) g.SetRaw(c.x, c.y, TileType.VentBlock);
+                        if (area.flameVents && rng.Chance(p * area.flameVentShare)) g.SetRaw(c.x, c.y, TileType.VentBlock);
                         else if (area.spikes && rng.Chance(0.3f) && g.IsEmpty(c.x, c.y + 1)) g.SetRaw(c.x, c.y + 1, TileType.Spikes);
                         break;
                     case 'v':
@@ -751,19 +759,6 @@ namespace Gloomdelve
                         break;
                     case 'R':
                         data.ropeSpots.Add(c);
-                        break;
-                    case '!':
-                        if (gear != null && g.IsEmpty(c.x, c.y) && g.IsSolid(c.x, c.y - 1))
-                        {
-                            var gearDef = cfg.FindGear(gear);
-                            string hint = gearDef != null && !string.IsNullOrEmpty(gearDef.gateSign) ? gearDef.gateSign
-                                : gear == Canopy.VineGate ? "Jump at the vine with [up] held to catch it and swing. [left] / [right] swing it higher, [jump] lets go."
-                                : gear == Hive.HoneyGate ? "Jump against the honey holding towards it and you stick. [up] / [down] climb, [jump] leaps off."
-                                : gear == Floe.IceGate ? "Thin ice over spikes: it holds only while you keep running. Don't stop!"
-                                : gear == Works.PowerGate ? "Strike the switch and the iron door opens - for a few seconds. Run!"
-                                : $"You need your {gear.ToUpperInvariant()} to get past this. Hold [gear] to change gear.";
-                            spawns.Add(new SpawnPoint("sign", c, 0, 0, hint));
-                        }
                         break;
                     case 'Q':
                         spawns.Add(new SpawnPoint("songcrystal", c));
@@ -1065,6 +1060,8 @@ namespace Gloomdelve
             Floe.Fill(data, area, rng, InShop, scale);
             // ---------------------------------------------------------------- 9m. Gearworks: iron doors, cart rails, switches, arc coils
             Works.Fill(data, area, rng, InShop, scale, doorCells, railCells, switchMarks);
+            // ---------------------------------------------------------------- 9n. Emberdeep: timber props, gas pockets, torches, ore carts, lifts, tripwires
+            Mine.Fill(data, area, rng, InShop, scale, gasMarks, torchMarks, liftMarks, liftTops);
 
             // ---------------------------------------------------------------- 10. safety + cleanup
             SafetyPass(data, cfg, area);

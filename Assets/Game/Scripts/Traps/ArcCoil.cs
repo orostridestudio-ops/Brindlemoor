@@ -8,7 +8,7 @@ namespace Gloomdelve
     /// them ('tellTime', the warning), then an arc of lightning runs from post to post low over the floor ('arcTime'):
     /// whoever it touches loses 'damage' and is thrown back - creatures too, so one can be led into it. Then it rests.
     /// Run out from between the posts on the crackle, or cross while it rests. A switch wired to it (PowerSwitch) kills it for 'offTime'; a Tinker
-    /// comes to switch it back on. Whoever carries the Spark Wrench is only thrown, not hurt. A bomb wrecks it.
+    /// comes to switch it back on. A bomb wrecks it.
     /// Spawn point: the cell of its left post; param is how many cells to the right the other post stands.
     /// </summary>
     public class ArcCoil : Entity, IPowered
@@ -123,8 +123,7 @@ namespace Gloomdelve
                     if (p.IsDead) continue;
                     struck.Add(e);
                     var knock = new Vector2(away * 4f, 7f);
-                    if (RunSession.Current != null && RunSession.Current.stats.sparkWrench > 0f) p.Shove(knock * 0.8f, 0.15f);     // (the Spark Wrench takes the current)
-                    else p.TakeDamage(new DamageInfo(damage, DamageType.Generic, this, knock, "an arc coil"));
+                    p.TakeDamage(new DamageInfo(damage, DamageType.Generic, this, knock, "an arc coil"));
                     Fx.Sparks(p.Center, new Color(0.7f, 0.95f, 1f), 6, 4f);
                 }
                 else if (e.IsEnemy && !(e is Boss))

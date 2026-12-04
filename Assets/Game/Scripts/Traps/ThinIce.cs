@@ -8,8 +8,7 @@ namespace Gloomdelve
     /// Whatever stands on it puts weight on it: it cracks, and once it has borne weight for 'breakTime' it breaks and
     /// what stood on it falls. Weight comes off it slowly while nothing stands on it. Run across without stopping and it
     /// holds. A broken sheet (or one a bomb took) freezes over again after 'reformTime', once nothing is in its cell.
-    /// The Ice Pick (stats.icePick) makes it bear its wearer twice as long. The route check never rests on thin ice
-    /// and never stands on one cell of it long (LevelValidator).
+    /// The route check never rests on thin ice and never stands on one cell of it long (LevelValidator).
     /// </summary>
     public class ThinIce : Entity, ITileBound
     {
@@ -75,7 +74,7 @@ namespace Gloomdelve
             Fx.Debris(new Vector2(cell.x + 0.5f, cell.y + 0.9f), new Color(0.7f, 0.92f, 1f), 2);
         }
 
-        /// <summary>How fast weight goes on it now: 1 for each thing standing on it (half for whoever wears the Ice Pick).</summary>
+        /// <summary>How fast weight goes on it now: 1 for each thing standing on it.</summary>
         float Weight()
         {
             World.Query(new Rect(cell.x + 0.02f, cell.y + 0.95f, 0.96f, 0.15f), near);
@@ -83,8 +82,7 @@ namespace Gloomdelve
             foreach (var e in near)
             {
                 if (e is ThinIce || !e.grounded || e.pos.y < cell.y + 0.98f || e.pos.y > cell.y + 1.05f) continue;
-                if (e is PlayerController p) w += RunSession.Current != null && RunSession.Current.stats.icePick > 0f ? 0.5f : 1f;
-                else if (e.IsEnemy || e.IsItem || e is IceBlock) w += 1f;
+                if (e is PlayerController || e.IsEnemy || e.IsItem || e is IceBlock) w += 1f;
             }
             return Mathf.Min(w, 1.5f);
         }

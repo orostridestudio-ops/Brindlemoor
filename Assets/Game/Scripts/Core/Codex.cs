@@ -135,13 +135,21 @@ namespace Gloomdelve
                 "Its venom leaves burning puddles, its tail brings the roof down and wakes the arrow traps in the walls (they shoot it too), its eggs hatch snakes unless you cut them first, and at half its health it strikes twice.");
 
             Place("Emberdeep Mines",
-                "Old workings, and warm. Rubble chokes the tunnels: a bomb opens them, and takes the dirt around it too.\n\n" +
-                "Flame vents sputter before they blast. Crushers fall on whatever passes under them, then winch slowly back up.");
+                "Old workings, and warm. Rubble chokes the tunnels: a bomb opens them, and takes the dirt around it too - or gas in the rubble and a torch from the wall.\n\n" +
+                "Strike a timber prop and the loose roof it holds comes down on whatever is under it. Gas swells in the rock; fire sets it off like a bomb. Carts wait on their rails to be sent along them.\n\n" +
+                "Flame vents sputter before they blast. Crushers fall on whatever passes under them, then winch slowly back up. Mind the wires along the floor.");
+            Info("Timber Prop", "timberprop", "A post holding up a stretch of loose roof. Strike it twice - it splits at the first - or let a blast reach it, and it creaks a moment before the roof comes down: lumps of rock that hurt whatever they land on, creatures most of all. Stand clear, or lure something under it.");
+            Info("Gas Pocket", "gaspocket", "Trap and tool. A blister of mine gas in the rock. Fire sets it off - a torch held to it or thrown at it, a flame vent, a blast - and it hisses a moment, then blows like a bomb, rubble and all. One in a rubble wall is a way through without a bomb. Be well away when it goes.");
+            Info("Mine Torch", "minetorch", "A torch in a bracket on the wall. Take it down and carry it: it lights the dark about you and burns a while before it is spent. Its flame sets off gas and lights a fuse. Throw it at a pocket of gas from a safe way off.");
+            Info("Ore Cart", "orecart", "A cart of ore on a short rail. Nobody rides it: strike it, or throw something at it, and it runs along its rail, ramming whatever is in its way. Where the rail ends at rock, it smashes the rock - rubble too.");
+            Info("Winch Lift", "winchlift", "A plank deck in a shaft, hung on ropes. Strike it and it carries you to the other end. Left empty, it goes back to wherever you are.");
+            Info("Tripwire Charge", "tripcharge", "Trap. Blasting powder in the wall and a wire along the floor. Touch the wire and the fuse burns back to the charge - the spark shows how long you have - then it blows. Jump the wire, cut it with the blade, or trip it from afar with something thrown.");
+            One("Miner", "miner", "A miner with a lamp on his helmet and a pick, gone strange down here. Once he has seen you he comes on, and he digs through earth to get at you. The pick goes up before it comes down. His helmet turns a stomp: use the blade.");
+            One("Mine Rat", "minerat", "Fat, quick and never alone. Rats scurry about their floor and run at you when you come near, rearing before they bite. One blow kills one.");
             Info("Flame Vent", "flamevent", "Trap. It sputters as a warning, then throws a column of flame two tiles high. It burns everything - creatures too - and lights a bomb left near it.");
             Info("Crusher", "crusher", "Trap. A block in the roof that drops when something passes under it, then winches slowly back up. Go while it is climbing.");
-            One("Toad", "toad", "Sits, then leaps at you in an arc. Step under the leap or strike it as it lands.");
             One("Brute", "brute", "Slow until it sees you on its level; then it charges. Jump it: it runs into the wall and stands dazed. It takes more than one stroke.");
-            One("Ember Bat", "emberbat", "A bat of the forges. It hunts as its cousins do - the wait, then the swoop - and it is the swoop that burns.");
+            One("Ember Bat", "emberbat", "A bat of the forges; Cindermaw calls them to its hall. It hunts as its cousins do - the wait, then the swoop - and it is the swoop that burns.");
             One("Forge Brute", "forgebrute",
                 "It charges the whole width of its hall: jump it and let the wall stop it - dazed, it is yours, though rocks shake loose from the roof. " +
                 "When it pounds the floor, fire comes up in five places: they glow first. Its leaps land with a wave along the ground - jump that too.");
@@ -165,7 +173,7 @@ namespace Gloomdelve
             Place("Frostdeep Hollows",
                 "The ground is ice. You slide before you stop, so slow down before a ledge: hold the walk button. Cleats give your boots their grip back.\n\n" +
                 "The cold freezes whoever it catches for a moment; a fur coat only lets it slow you.\n\n" +
-                "Where the floor is pale green ice over a pit of spikes, keep running: thin ice holds you only while you do. The Ice Pick makes it bear you twice as long, keeps you on your feet in the wind and drives a struck block of ice faster.");
+                "Where the floor is pale green ice over a pit of spikes, keep running: thin ice holds you only while you do. The Ice Pick keeps you on your feet in the wind.");
             Info("Ice", null, "Not a trap, but it kills like one. On ice you slide before you stop, and a slide carries you off the ledge you meant to stand on. Walk near edges; cleats give your boots their grip back.");
             Info("Thin Ice", "thinice", "Trap. A sheet of ice over a drop. It cracks under weight and breaks if you stand on it about a second; run across without stopping and it holds. It freezes over again a few seconds later.");
             Info("Block of Ice", "iceblock", "Not a trap: a tool. Strike it with the blade and it slides until it meets a wall - running down whatever creature is in the way. One that drops into a hole fills it, a floor to walk over. A bomb shatters it.");
@@ -203,7 +211,7 @@ namespace Gloomdelve
                 "Everything here turns. Belts in the floor carry you, the creatures and whatever lies on them: a jump starts where the belt has taken you. Heavy boots ignore them.\n\n" +
                 "Saws run their rails for ever and cut creatures as gladly as you. They cannot be broken, only jumped.\n\n" +
                 "The machines here obey switches. Strike one - blade, stone, arrow or blast - and an iron door opens for a few seconds, a coil goes dead, a belt turns round. " +
-                "The Spark Wrench keeps the doors open longer, rides the carts faster and takes the sting out of the coils.");
+                "A switch struck by whoever carries the Spark Wrench stays as it was set: no Tinker comes to turn it back.");
             Info("Iron Door", "powerdoor", "A door of iron in a wall of bedrock; no bomb breaks it. Strike its switch and it rises - for a few seconds. It ticks as it waits and shakes before it drops: be through by then. It never crushes: it pushes you out.");
             Info("Switch", "powerswitch", "A lever on a post, wired to the machine nearest it. Strike it and the lever flips: a door opens, a coil goes dead, a belt runs the other way. A thrown stone works from afar.");
             Info("Rail Cart", "railcart", "A flat iron cart on a rail across a pit too wide to jump. Step on and it rolls you to the far end; left empty, it rolls back to the side you are on.");
@@ -343,6 +351,7 @@ namespace Gloomdelve
             { "Saw", "Sprites/Traps/saw" }, { "Spear Plate", "Sprites/Traps/spear_2" }, { "Resonant Crystal", "Sprites/Traps/crystal_0" }, { "Light Lens", "Sprites/Traps/lens" },
             { "Whirlpool", "Sprites/Traps/whirlpool_0" }, { "Vine", "Sprites/Traps/vinerope" }, { "Bramble", "Sprites/Traps/bramble_0" }, { "Snapjaw", "Sprites/Traps/snapjaw_0" },
             { "Thin Ice", "Sprites/Traps/thinice_0" }, { "Block of Ice", "Sprites/Traps/iceblock" }, { "Snowdrift", "Sprites/Traps/snowdrift" }, { "Gust Vent", "Sprites/Traps/gustvent_1" },
+            { "Timber Prop", "Sprites/Traps/timberpost_0" }, { "Gas Pocket", "Sprites/Traps/gaspocket_0" }, { "Ore Cart", "Sprites/Traps/orecart" }, { "Winch Lift", "Sprites/Traps/winch_0" }, { "Tripwire Charge", "Sprites/Traps/tripcharge_0" },
             { "Iron Door", "Sprites/Traps/powerdoor" }, { "Switch", "Sprites/Traps/switch_1" }, { "Rail Cart", "Sprites/Traps/railcart" }, { "Arc Coil", "Sprites/Traps/coilpost_1" }, { "Fast Belt", "Sprites/Props/conveyor_0" },
             { "Honey Wall", "Sprites/Traps/honeycoat_2" }, { "Honey Puddle", "Sprites/Traps/honeypuddle" }, { "Full Comb", "Sprites/Traps/dripcomb_0" },
         };

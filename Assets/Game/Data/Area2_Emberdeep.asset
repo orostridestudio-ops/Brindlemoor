@@ -33,12 +33,14 @@ MonoBehaviour:
   layoutVersion: 4
   groundGrip: 1
   groundEnemies:
-  - id: toad
+  - id: miner
     weight: 2
   - id: brute
     weight: 1
+  - id: minerat
+    weight: 1.5
   ceilingEnemies:
-  - id: emberbat
+  - id: bat
     weight: 1
   groundEnemyChance: 0.5
   ceilingEnemyChance: 0.45
@@ -102,6 +104,12 @@ MonoBehaviour:
   iceBlockChance: 0
   arcCoilChance: 0
   coilSwitchChance: 0
+  timberChance: 0.9
+  gasPocketChance: 0.05
+  oreCartChance: 0.25
+  tripwireChance: 0.3
+  ratPackChance: 0.7
+  flameVentShare: 0.5
   perLevelDensityBonus: 0.15
   requiredGear: bomb
   gatesByLevel: 010000000100000002000000
@@ -122,3 +130,4 @@ MonoBehaviour:
   - 0.4
   shopFeatured:
   - firecloak
+  - minerspick

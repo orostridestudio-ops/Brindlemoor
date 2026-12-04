@@ -4936,6 +4936,262 @@
                     "py": 0.0
                 }
             ]
+        },
+        {
+            "sheet": "Sprites/Enemies/minerat_sheet",
+            "frames": [
+                {
+                    "name": "minerat_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 16,
+                    "h": 10,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "minerat_1",
+                    "x": 18,
+                    "y": 0,
+                    "w": 16,
+                    "h": 10,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "minerat_2",
+                    "x": 36,
+                    "y": 0,
+                    "w": 16,
+                    "h": 10,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Enemies/miner_sheet",
+            "frames": [
+                {
+                    "name": "miner_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 20,
+                    "h": 20,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "miner_1",
+                    "x": 22,
+                    "y": 0,
+                    "w": 20,
+                    "h": 20,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "miner_2",
+                    "x": 44,
+                    "y": 0,
+                    "w": 20,
+                    "h": 20,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "miner_3",
+                    "x": 66,
+                    "y": 0,
+                    "w": 20,
+                    "h": 20,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "miner_4",
+                    "x": 88,
+                    "y": 0,
+                    "w": 20,
+                    "h": 20,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Traps/fallrock_sheet",
+            "frames": [
+                {
+                    "name": "fallrock_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 12,
+                    "h": 12,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "fallrock_1",
+                    "x": 14,
+                    "y": 0,
+                    "w": 12,
+                    "h": 12,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "fallrock_2",
+                    "x": 28,
+                    "y": 0,
+                    "w": 12,
+                    "h": 12,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "fallrock_3",
+                    "x": 42,
+                    "y": 0,
+                    "w": 12,
+                    "h": 12,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Traps/gaspocket_sheet",
+            "frames": [
+                {
+                    "name": "gaspocket_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 16,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "gaspocket_1",
+                    "x": 18,
+                    "y": 0,
+                    "w": 16,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "gaspocket_2",
+                    "x": 36,
+                    "y": 0,
+                    "w": 16,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "gaspocket_3",
+                    "x": 54,
+                    "y": 0,
+                    "w": 16,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Traps/looserock_sheet",
+            "frames": [
+                {
+                    "name": "looserock_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 16,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "looserock_1",
+                    "x": 18,
+                    "y": 0,
+                    "w": 16,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.5
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Traps/timberpost_sheet",
+            "frames": [
+                {
+                    "name": "timberpost_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 16,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "timberpost_1",
+                    "x": 18,
+                    "y": 0,
+                    "w": 16,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Traps/tripcharge_sheet",
+            "frames": [
+                {
+                    "name": "tripcharge_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 16,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "tripcharge_1",
+                    "x": 18,
+                    "y": 0,
+                    "w": 16,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.5
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Traps/winch_sheet",
+            "frames": [
+                {
+                    "name": "winch_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 16,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "winch_1",
+                    "x": 18,
+                    "y": 0,
+                    "w": 16,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
         }
     ]
 }

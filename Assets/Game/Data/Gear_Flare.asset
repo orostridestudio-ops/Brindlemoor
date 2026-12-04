@@ -20,6 +20,5 @@ MonoBehaviour:
   inHand: {fileID: 0}
   terrainHint: 'Light in the dark: throw one down a shaft before you drop.'
   gateBanner: 
-  gateSign: 
   supplyPickupId: 
   ammoLabel: flare(s)

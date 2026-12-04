@@ -58,6 +58,7 @@ namespace Gloomdelve
             if (!Burning) return;
 
             var r = new Rect(cell.x + 0.15f, cell.y + 1f, 0.7f, flameHeight);
+            GasPocket.FireNear(World, new Vector2(cell.x + 0.5f, cell.y + 1f + flameHeight * 0.5f), flameHeight * 0.5f);      // (its flame sets off gas beside it)
             World.Query(r, tmp, e => e != this);
             foreach (var e in tmp)
             {

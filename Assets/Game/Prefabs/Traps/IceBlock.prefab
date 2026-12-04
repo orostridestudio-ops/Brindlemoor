@@ -51,7 +51,6 @@ MonoBehaviour:
   flipWithFacing: 0
   artFacesLeft: 0
   slideSpeed: 8
-  pickSpeed: 12
   gravity: 30
   damage: 2
 --- !u!1 &3943454650739523046

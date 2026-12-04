@@ -44,8 +44,15 @@ namespace Gloomdelve
         public float gridYWear = -412f, gridYPlain = -236f;
         [Tooltip("The lowest a row's middle may stand below the top of the panel: under it are the name and the description.")]
         public float gridLowest = -628f;
-        // the columns the grid is laid out in now: more than 'columns', smaller cells, when the things would not fit in rows above the name
-        int shownCols = 7;
+        // the columns the grid is laid out in (always 'columns', full size) and the first of its rows shown: more things
+        // than the rows above the name hold, and the grid slides - the chosen thing's row is always in sight
+        int shownCols = 7, topRow;
+        TMPro.TMP_Text moreUp, moreDown;
+        // the scroll bar beside the grid (the mouse drags it); 'follow' is off while the grid stands where the bar put
+        // it, and on again with the next move of the choice
+        RectTransform bar, thumb;
+        bool follow = true;
+        int barRows, barShown;
 
         public const int TabWear = 0, TabItems = 1, TabKeys = 2;
         /// <summary>The slots of the body, in the order they are shown; a charm fits twice.</summary>
@@ -65,6 +72,7 @@ namespace Gloomdelve
         public bool IsOpen => open;
         public int Selected => sel;
         public int Tab => tab;
+        public int TopRow => topRow;
         public int EntryCount => entries.Count;
         public bool OnTabs => onTabs;
 
@@ -87,7 +95,7 @@ namespace Gloomdelve
         void PointAt(int i)
         {
             if (!open || i < 0 || i >= entries.Count || (!onTabs && sel == i)) return;
-            onTabs = false; sel = i;
+            onTabs = false; sel = i; follow = true;
             Refresh();
         }
 
@@ -129,7 +137,7 @@ namespace Gloomdelve
             lastY = input != null ? input.MoveY : 0;
             root.SetActive(true);
             tab = TabWear;          // always opens on the WEAR tab, not where it was last closed
-            sel = 0;
+            sel = 0; topRow = 0;
             onTabs = false;
             Refresh();
             Sfx.PlayUI("bag_open");
@@ -157,6 +165,10 @@ namespace Gloomdelve
             if (input.TabLeftPressed) SetTab(tab - 1);
             if (input.TabRightPressed) SetTab(tab + 1);
             if (input.ConfirmPressed) Toggle();
+            // the mouse wheel goes a row up or down (and the grid slides with it)
+            var mouse = UnityEngine.InputSystem.Mouse.current;
+            float wheel = mouse != null ? mouse.scroll.ReadValue().y : 0f;
+            if (wheel != 0f && !onTabs) MoveRow(wheel > 0f ? -1 : 1);
         }
 
         /// <summary>Shows another tab (0 wear, 1 items, 2 key items).</summary>
@@ -165,7 +177,7 @@ namespace Gloomdelve
             t = Mathf.Clamp(t, 0, 2);
             if (t == tab) return;
             tab = t;
-            sel = 0;
+            sel = 0; topRow = 0;
             Refresh();
             Sfx.PlayUI("ui_tab", 0.7f);
         }
@@ -175,7 +187,7 @@ namespace Gloomdelve
         {
             int t = sel + d;
             if (onTabs || t < 0 || t >= entries.Count) return;
-            sel = t;
+            sel = t; follow = true;
             Refresh();
             Sfx.PlayUI("menu_select", 0.7f);
         }
@@ -210,7 +222,7 @@ namespace Gloomdelve
                     entries.Add(new Entry
                     {
                         icon = o.icon, under = SlotLabel(o.slot), marked = w, slot = o.slot,
-                        name = o.displayName + (w ? "   -   Worn" : "   -   In the bag"),
+                        name = o.displayName,
                         desc = o.description,
                         act = fixedOn ? null : (w ? "Take off" : "Wear"),
                         run = fixedOn ? (Action)null : () => { Sfx.PlayUI(run.ToggleWorn(uid) ? "equip" : "error", 0.8f); },
@@ -228,7 +240,7 @@ namespace Gloomdelve
                     entries.Add(new Entry
                     {
                         icon = def.icon, under = ammo >= 0 ? "x" + ammo : "", marked = inHand,
-                        name = def.displayName + (inHand ? "   -   In hand" : ""),
+                        name = def.displayName,
                         desc = def.description,
                         act = inHand ? null : "Take in hand",
                         run = inHand ? (Action)null : () => { run.SetEquipped(idx); Sfx.PlayUI("equip", 0.8f); },
@@ -330,6 +342,48 @@ namespace Gloomdelve
             }
         }
 
+        /// <summary>The grid slid to show this row first (the bar, its arrows): the choice stays where it was.</summary>
+        void ScrollTo(int row)
+        {
+            if (!open) return;
+            topRow = row; follow = false;
+            Refresh();
+        }
+
+        void MakeBar()
+        {
+            var cr = (RectTransform)cellTemplate.transform;
+            var go = new GameObject("BagScrollbar", typeof(RectTransform), typeof(Image), typeof(BagScrollbar));
+            bar = (RectTransform)go.transform;
+            bar.SetParent(grid, false);
+            bar.anchorMin = cr.anchorMin; bar.anchorMax = cr.anchorMax; bar.pivot = new Vector2(0.5f, 0.5f);
+            go.GetComponent<Image>().color = new Color(0.45f, 0.42f, 0.5f, 0.45f);
+            go.GetComponent<BagScrollbar>().onMoved = f => ScrollTo(Mathf.RoundToInt(f * Mathf.Max(0, barRows - barShown)));
+            var th = new GameObject("Thumb", typeof(RectTransform), typeof(Image));
+            thumb = (RectTransform)th.transform;
+            thumb.SetParent(bar, false);
+            thumb.anchorMin = thumb.anchorMax = new Vector2(0.5f, 1f); thumb.pivot = new Vector2(0.5f, 1f);
+            var ti = th.GetComponent<Image>();
+            ti.color = new Color(1f, 0.86f, 0.4f, 0.9f);
+            ti.raycastTarget = false;
+        }
+
+        TMPro.TMP_Text More(string name)
+        {
+            var t = Instantiate(nameText, grid);
+            t.name = name;
+            t.enableAutoSizing = false;
+            t.fontSize = Mathf.Max(14f, nameText.fontSize * 0.6f);
+            t.alignment = TMPro.TextAlignmentOptions.Center;
+            t.text = name == "MoreUp" ? "▲" : "▼";
+            t.color = new Color(1f, 0.86f, 0.4f, 0.85f);
+            var rt = (RectTransform)t.transform;
+            var cr = (RectTransform)cellTemplate.transform; rt.anchorMin = cr.anchorMin; rt.anchorMax = cr.anchorMax;      // (placed as the cells are)
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(200f, 30f);
+            return t;
+        }
+
         Cell NewCell(Transform parent, bool bodySlot = false)
         {
             var go = Instantiate(cellTemplate, parent);
@@ -408,22 +462,29 @@ namespace Gloomdelve
 
             // the things of this tab
             while (cells.Count < n) cells.Add(NewCell(grid));
-            // as many rows as fit above the name at full size; more things than that: more columns of smaller cells,
-            // the grid as wide as ever (it never runs down over the name and the description)
+            // full size always: as many rows as fit above the name are shown, and when there are more the grid slides
+            // so the chosen thing's row is in sight (it never runs down over the name and the description)
             int cols = Mathf.Max(1, columns);
-            float k = 1f, firstY = wear ? gridYWear : gridYPlain;
-            while (cols < columns * 2 && (Mathf.CeilToInt(n / (float)cols) - 1) * (spacing + 22f) * k > firstY - gridLowest) { cols++; k = columns / (float)cols; }
+            float rowH = spacing + 22f, firstY = wear ? gridYWear : gridYPlain;
+            int shownRows = Mathf.Max(1, Mathf.FloorToInt((firstY - gridLowest) / rowH + 0.001f) + 1);
+            int rows = Mathf.CeilToInt(n / (float)cols);
+            int selRow = onTabs ? topRow : sel / cols;
+            if (follow && selRow < topRow) topRow = selRow;
+            if (follow && selRow >= topRow + shownRows) topRow = selRow - shownRows + 1;
+            topRow = Mathf.Clamp(topRow, 0, Mathf.Max(0, rows - shownRows));
             shownCols = cols;
             int rowLen = Mathf.Min(cols, Mathf.Max(1, n));
             for (int i = 0; i < cells.Count; i++)
             {
                 var c = cells[i];
-                c.rt.gameObject.SetActive(i < n);
-                if (i >= n) continue;
+                int row = i / cols;
+                bool seen = i < n && row >= topRow && row < topRow + shownRows;
+                c.rt.gameObject.SetActive(seen);
+                if (!seen) continue;
                 var e = entries[i];
                 bool on = !onTabs && i == sel;
-                c.rt.anchoredPosition = new Vector2((i % cols - (rowLen - 1) * 0.5f) * spacing * k, -(i / cols) * (spacing + 22f) * k);
-                c.rt.localScale = Vector3.one * (on ? 1.12f : 1f) * k;
+                c.rt.anchoredPosition = new Vector2((i % cols - (rowLen - 1) * 0.5f) * spacing, -(row - topRow) * rowH);
+                c.rt.localScale = Vector3.one * (on ? 1.12f : 1f);
                 c.frame.color = on ? (e.marked ? new Color(1f, 0.86f, 0.4f) : Color.white)
                                    : (e.marked ? new Color(0.8f, 0.62f, 0.26f) : new Color(0.45f, 0.42f, 0.5f, 0.9f));
                 c.icon.sprite = e.icon;
@@ -431,6 +492,37 @@ namespace Gloomdelve
                 c.icon.color = e.marked || tab != TabWear ? Color.white : new Color(1f, 1f, 1f, 0.55f);
                 c.slot.text = e.under ?? "";
                 c.worn.SetActive(e.marked);
+            }
+            // a mark over / under the grid while rows are out of sight that way
+            if (moreUp == null && nameText != null)
+            {
+                moreUp = More("MoreUp"); moreDown = More("MoreDown");
+                moreUp.raycastTarget = moreDown.raycastTarget = true;
+                PointerRelay.On(moreUp.gameObject, null, () => ScrollTo(topRow - 1));
+                PointerRelay.On(moreDown.gameObject, null, () => ScrollTo(topRow + 1));
+                MakeBar();
+            }
+            if (moreUp != null)
+            {
+                moreUp.gameObject.SetActive(topRow > 0);
+                moreDown.gameObject.SetActive(topRow + shownRows < rows);
+                float side = (cols * 0.5f) * spacing + 12f;          // (beside the grid, right of its first and its last row shown)
+                float top = rowH * 0.34f, bottom = -(shownRows - 1) * rowH - rowH * 0.34f;
+                ((RectTransform)moreUp.transform).anchoredPosition = new Vector2(side, top);
+                ((RectTransform)moreDown.transform).anchoredPosition = new Vector2(side, bottom);
+                // the bar between them: its thumb as long as the share of the rows in sight, where they are
+                barRows = rows; barShown = shownRows;
+                bool scrolls = rows > shownRows;
+                bar.gameObject.SetActive(scrolls);
+                if (scrolls)
+                {
+                    float y0 = top - 22f, y1 = bottom + 22f, len = y0 - y1;
+                    bar.anchoredPosition = new Vector2(side, (y0 + y1) * 0.5f);
+                    bar.sizeDelta = new Vector2(10f, len);
+                    float share = shownRows / (float)rows, at = topRow / (float)Mathf.Max(1, rows - shownRows);
+                    thumb.sizeDelta = new Vector2(10f, len * share);
+                    thumb.anchoredPosition = new Vector2(0f, -(len - len * share) * at);
+                }
             }
             if (emptyText != null)
             {

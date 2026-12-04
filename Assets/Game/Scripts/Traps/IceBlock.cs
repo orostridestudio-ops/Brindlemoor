@@ -12,7 +12,6 @@ namespace Gloomdelve
     public class IceBlock : Entity, ITileBound
     {
         public float slideSpeed = 8f;
-        [Tooltip("How fast a blow from whoever wears the Ice Pick sends it.")] public float pickSpeed = 12f;
         public float gravity = 30f;
         public int damage = 2;
 
@@ -53,7 +52,7 @@ namespace Gloomdelve
 
         public override void OnWhipped(PlayerController p, int damage, int whipDir)
         {
-            Kick(whipDir, RunSession.Current != null && RunSession.Current.stats.icePick > 0f ? pickSpeed : slideSpeed);
+            Kick(whipDir, slideSpeed);
             Fx.Sparks(Center, new Color(0.8f, 0.95f, 1f), 4, 3f);
         }
 

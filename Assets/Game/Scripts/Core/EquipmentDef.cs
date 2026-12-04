@@ -20,8 +20,6 @@ namespace Gloomdelve
         [Header("Terrain puzzles (areas with requiredGear = this id)")]
         [Tooltip("Level banner when the level has gates for this gear. {0} = number of gates.")]
         [TextArea] public string gateBanner;
-        [Tooltip("Text of the hint sign ('!' marker) in a gate room.")]
-        [TextArea] public string gateSign;
         [Tooltip("PrefabRegistry id of the pickup dropped next to the entrance when the player lacks ammo for the gates. Empty = none.")]
         public string supplyPickupId;
         [Tooltip("How the ammo is called in messages, e.g. 'bomb(s)'.")]

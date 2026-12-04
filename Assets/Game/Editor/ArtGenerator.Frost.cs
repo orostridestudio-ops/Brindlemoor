@@ -195,8 +195,8 @@ namespace Gloomdelve.EditorTools
             p.Line(6, 12, 14, 9, steel); p.Line(6, 13, 13, 10, steelL); p.Line(7, 11, 14, 8, steelD);
             p.Rect(5, 11, 3, 3, steelD); p.Set(6, 13, steelL);
             p.Line(3, 13, 5, 12, steel); p.Line(2, 14, 4, 13, steelD);
-            p.Set(14, 9, steelL); p.Set(15, 8, steel);
-            p.Outline(C(30, 36, 56));
+            p.Set(14, 9, steelL); p.Set(14, 8, steel);
+            p.Outline(C(20, 22, 34));        // dark enough to read on the cave behind it (04/12)
             return p;
         }
 

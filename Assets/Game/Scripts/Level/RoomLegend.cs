@@ -61,7 +61,10 @@ namespace Gloomdelve
             E('d', "Cửa sắt", "Một ô của cửa sắt (Gearworks; chướng ngại cửa điện gate_power): cột 'd' liền nhau là một cửa. Đặt trong vách bedrock, phía trên cửa phải có đủ đá cho cửa kéo lên. Công tắc 'k' mở cửa vài giây.", "Terrain", new Color(0.55f, 0.5f, 0.45f), true),
             E('_', "Ray xe goòng", "Một ô ray qua vực (Gearworks): hàng '_' liền nhau là một ray (dài hơn 3 ô), xe goòng rộng 3 ô chờ ở đầu gần người chơi. Đặt ngang mặt sàn hai bờ, vực gai '~' bên dưới.", "Special", new Color(0.75f, 0.6f, 0.35f)),
             E('k', "Công tắc", "Công tắc trên sàn (Gearworks): nối với máy gần nhất trong phòng (ưu tiên cửa sắt, rồi băng chuyền, rồi cuộn Tesla). Băng chuyền nối công tắc là băng nhanh chạy ra phía công tắc (lối vào kho phụ).", "Special", new Color(1f, 0.8f, 0.3f)),
-            E('!', "Biển gợi ý", "Biển gợi ý trang bị của chướng ngại. Cần sàn bên dưới.", "Special", new Color(0.9f, 0.9f, 0.6f)),
+            E('g', "Túi khí mỏ", "Một túi khí trong đá (Emberdeep): lửa (đuốc, lỗ phun lửa, bom) làm nó nổ như bom, phá cả đá vụn. Đặt trong đống đá vụn của phòng gate_bomb thì hết bom vẫn qua được bằng lửa - kèm đuốc 't' ở phía gần.", "Terrain", new Color(0.7f, 0.78f, 0.35f), true),
+            E('t', "Đuốc mỏ", "Một cây đuốc gắn trên vách (Emberdeep): gỡ xuống cầm, ném được, châm túi khí. Đặt ở ô trống có sàn bên dưới.", "Special", new Color(1f, 0.6f, 0.25f)),
+            E('L', "Sàn tời", "Sàn tời nâng rộng 3 ô ở chân giếng (Emberdeep): ba ô 'L' liền nhau trên sàn. Chém bánh tời thì sàn chạy lên tới hàng có 'l'. Chỉ dùng trong phòng phụ.", "Special", new Color(0.7f, 0.5f, 0.3f)),
+            E('l', "Đỉnh tời", "Hàng sàn tời dừng ở trên (Emberdeep): một ô 'l' cùng cột với ô 'L' trái nhất, phía trên nó; giếng giữa hai hàng phải trống.", "Special", new Color(0.85f, 0.65f, 0.4f)),
         };
 
         static readonly Dictionary<char, LegendEntry> builtinMap = BuildMap();
@@ -191,6 +194,7 @@ namespace Gloomdelve
             if (t.HasTag("gate_honey") && Count('y') == 0) Warn("Phòng gate_honey nên có vách mật ong 'y' cao quá tầm nhảy.");
             if (t.HasTag("gate_vine") && (Count('~') == 0 || Count('J') == 0)) Warn("Phòng gate_vine nên có vực gai '~' và dây leo ngang 'J' phía trên.");
             if (t.HasTag("gate_power") && (Count('d') == 0 || Count('k') < 2)) Warn("Phòng gate_power nên có cửa sắt 'd' trong vách bedrock và công tắc 'k' ở cả hai phía.");
+            if (Count('L') % 3 != 0 || (Count('L') > 0 && Count('l') == 0)) Warn("Sàn tời 'L' đi theo bộ 3 ô liền nhau, kèm một ô 'l' ở hàng trên cùng cột với ô trái nhất.");
             if (t.HasTag("gate_ice") && (Count('~') == 0 || Count('i') == 0)) Warn("Phòng gate_ice nên có hàng băng mỏng 'i' phủ trên vực gai '~'.");
             foreach (var tag in t.tags)
                 if (tag.StartsWith("gate_") && !t.types.Contains(1)) Warn($"Phòng {tag} chỉ được đặt vào phòng loại 1 (trái-phải).");
@@ -201,7 +205,7 @@ namespace Gloomdelve
                     char c = t.cells[x, r];
                     bool floorBelow = r == H - 1 || MaybeSolid(x, r + 1);
                     bool roofAbove = r == 0 || MaybeSolid(x, r - 1);
-                    if ((c == 'E' || c == '^' || c == '!' || c == 'D' || c == 'K' || c == 'S' || c == 'O' || c == 'R') && !floorBelow)
+                    if ((c == 'E' || c == '^' || c == 'D' || c == 'K' || c == 'S' || c == 'O' || c == 'R') && !floorBelow)
                         Warn($"'{c}' tại cột {x}, hàng {r} không có sàn bên dưới.");
                     if ((c == 'B' || c == 'v') && !roofAbove)
                         Warn($"'{c}' tại cột {x}, hàng {r} không có trần phía trên.");

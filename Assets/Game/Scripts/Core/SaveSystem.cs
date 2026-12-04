@@ -166,7 +166,7 @@ namespace Gloomdelve
         public static TotalRecords Totals { get; private set; } = new TotalRecords();
         static bool loaded;
 
-        static string Dir => !string.IsNullOrEmpty(DirOverride) ? DirOverride : !string.IsNullOrEmpty(ArgDir) ? ArgDir : Application.persistentDataPath;
+        static string Dir => !string.IsNullOrEmpty(DirOverride) ? DirOverride : !string.IsNullOrEmpty(ArgDir) ? ArgDir : TestMode.On ? Path.Combine(Application.persistentDataPath, "Test") : Application.persistentDataPath;      // (the test build keeps its saves apart)
 
         /// <summary>"-saveDir path" on the command line: save there instead (picture runs and tests keep away from the player's files).</summary>
         static string ArgDir

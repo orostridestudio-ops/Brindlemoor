@@ -8,6 +8,8 @@ namespace Gloomdelve
     /// Gear wheel (in the spirit of a classic item-swap menu):
     ///   hold R1 (gamepad) / D (keyboard) -> the game freezes and the wheel opens,
     ///   tilt left / right to choose, release to equip.
+    ///   The mouse works too: the pointer over a slot chooses it (as a tilt does), a click on one takes it at once and
+    ///   closes the wheel - letting go of the button afterwards then does nothing more.
     ///   A quick tap swaps back to the previously equipped item (or the next one if there is none), so after
     ///   choosing something on the wheel one tap always returns to what you had before.
     /// </summary>
@@ -31,17 +33,22 @@ namespace Gloomdelve
         class Slot { public RectTransform rt; public Image frame; public Image icon; public TMPro.TMP_Text ammo; }
         readonly List<Slot> slots = new List<Slot>();
 
-        bool open, holding, moved;
+        bool open, holding, moved, picked;      // picked: taken with a click while the button is still held
         float holdTime, savedScale = 1f;
         int sel, lastDir;
 
         public bool IsOpen => open;
         public int Selected => sel;
+        /// <summary>Slot i of the open wheel (for a pointer).</summary>
+        public RectTransform SlotAt(int i) => i >= 0 && i < slots.Count ? slots[i].rt : null;
 
         void Awake()
         {
             if (root != null) root.SetActive(false);
             if (slotTemplate != null) slotTemplate.SetActive(false);
+            // the arrows reach over the edges of the slots beside the chosen one: they must not catch the mouse
+            foreach (var a in new[] { arrowLeft, arrowRight })
+                if (a != null) foreach (var g in a.GetComponentsInChildren<Graphic>(true)) g.raycastTarget = false;
         }
 
         bool CanUse()
@@ -57,7 +64,7 @@ namespace Gloomdelve
             if (!CanUse())
             {
                 if (open) Close();
-                holding = false;
+                holding = false; picked = false;
                 return;
             }
             bool held = input != null && input.SwapHeld;
@@ -65,7 +72,7 @@ namespace Gloomdelve
             {
                 if (!holding) { holding = true; holdTime = 0f; }
                 holdTime += Time.unscaledDeltaTime;
-                if (!open && holdTime >= holdToOpen) Open();
+                if (!open && !picked && holdTime >= holdToOpen) Open();
                 if (open)
                 {
                     int d = input.MoveX;
@@ -76,7 +83,8 @@ namespace Gloomdelve
             else if (holding)
             {
                 holding = false;
-                if (open && moved) Confirm();
+                if (picked) picked = false;                       // already chosen with the mouse
+                else if (open && moved) Confirm();
                 else if (open && holdTime >= tapGrace) Close();   // looked at the wheel, chose nothing
                 else
                 {
@@ -111,6 +119,26 @@ namespace Gloomdelve
             sel = ((sel + dir) % n + n) % n;
             Refresh();
             Sfx.PlayUI("menu_select", 0.7f);
+        }
+
+        /// <summary>The mouse: the pointer over slot i chooses it, as a tilt would.</summary>
+        void PointAt(int i)
+        {
+            var run = RunSession.Current;
+            if (!open || run == null || i < 0 || i >= run.gear.Count || i == sel) return;
+            sel = i; moved = true;
+            Refresh();
+            Sfx.PlayUI("menu_select", 0.7f);
+        }
+
+        /// <summary>The mouse: a click on slot i takes it and closes the wheel.</summary>
+        public void ClickOn(int i)
+        {
+            var run = RunSession.Current;
+            if (!open || run == null || i < 0 || i >= run.gear.Count) return;
+            sel = i;
+            picked = holding;
+            Confirm();
         }
 
         public void Confirm()
@@ -163,6 +191,8 @@ namespace Gloomdelve
             {
                 var go = Instantiate(slotTemplate, row);
                 go.SetActive(true);
+                int index = slots.Count;
+                PointerRelay.On(go, () => PointAt(index), () => ClickOn(index));
                 var s = new Slot
                 {
                     rt = (RectTransform)go.transform,

@@ -183,6 +183,7 @@ namespace Gloomdelve
             for (int y = 0; y < g.Height; y++)
                 for (int x = 0; x < g.Width; x++)
                     if (g.Get(x, y) == TileType.Rubble) g.SetRaw(x, y, TileType.Empty);
+            Mine.ClearPockets(g);                   // (fire or a bomb clears a gas pocket as it does rubble)
             foreach (var s in d.ropeSpots)
             {
                 int anchor = RopeProjectile.SimulateThrow(g, s.x, s.y, o.ropeRise);

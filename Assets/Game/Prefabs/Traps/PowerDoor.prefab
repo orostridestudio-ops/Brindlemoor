@@ -52,7 +52,6 @@ MonoBehaviour:
   artFacesLeft: 0
   riseTime: 0.4
   openTime: 3
-  wrenchOpenTime: 5.5
   shakeTime: 0.6
   dropTime: 0.5
 --- !u!1 &3035263165714214114

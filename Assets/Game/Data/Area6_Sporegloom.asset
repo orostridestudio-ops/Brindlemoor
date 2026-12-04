@@ -108,6 +108,12 @@ MonoBehaviour:
   iceBlockChance: 0
   arcCoilChance: 0
   coilSwitchChance: 0
+  timberChance: 0
+  gasPocketChance: 0
+  oreCartChance: 0
+  tripwireChance: 0
+  ratPackChance: 0
+  flameVentShare: 1
   perLevelDensityBonus: 0.15
   requiredGear: 
   gatesByLevel: 000000000000000000000000

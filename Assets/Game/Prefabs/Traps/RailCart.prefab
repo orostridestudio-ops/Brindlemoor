@@ -51,7 +51,6 @@ MonoBehaviour:
   flipWithFacing: 0
   artFacesLeft: 0
   speed: 2.5
-  wrenchSpeed: 3.75
   boardDelay: 0.3
   waitTime: 1.5
   railSprite: {fileID: 21300000, guid: ab7ac00b355cce548a250c79b4e0bedc, type: 3}

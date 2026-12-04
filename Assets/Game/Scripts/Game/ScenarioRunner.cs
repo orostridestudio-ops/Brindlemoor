@@ -282,7 +282,7 @@ namespace Gloomdelve
             new Scenario { name = "bosses: the yeti king runs in and punches a frozen player, once per freeze", map = m => { Set(m, 3, 1, 'S'); },
                 run = c => YetiPunchCase(c) },
 
-            new Scenario { name = "frostdeep: thin ice over spikes holds a player who runs across it, breaks under one who stops (sooner than the ice pick lets it), and freezes over again", map = ThinIceMap, width = 32,
+            new Scenario { name = "frostdeep: thin ice over spikes holds a player who runs across it, breaks under one who stops, and freezes over again", map = ThinIceMap, width = 32,
                 run = c => ThinIceCase(c) },
             new Scenario { name = "frostdeep: a block of ice struck with the blade slides until it meets a wall, fills a hole it drops into (walked over after), and runs a creature down", map = IceBlockMap, width = 32,
                 run = c => IceBlockCase(c) },
@@ -291,14 +291,31 @@ namespace Gloomdelve
             new Scenario { name = "frostdeep: a snow fox hides in a drift until the player comes near, crouches, springs and bites for 1; jumped over, it runs into the wall dazed and two blows kill it", map = m => { Set(m, 3, 1, 'S'); for (int y = 1; y <= 4; y++) Set(m, 19, y, '#'); }, width = 32,
                 run = c => SnowFoxCase(c) },
 
-            new Scenario { name = "gearworks: an iron door stays shut until its switch is struck; then it rises, the player runs through in time, it shuts on its own (never crushing), no bomb breaks it, and the spark wrench keeps it open longer", map = m => { Set(m, 3, 1, 'S'); for (int y = 4; y <= 8; y++) Set(m, 14, y, 'X'); }, width = 26,
+            new Scenario { name = "gearworks: an iron door stays shut until its switch is struck; then it rises, the player runs through in time, it shuts on its own (never crushing), and no bomb breaks it", map = m => { Set(m, 3, 1, 'S'); for (int y = 4; y <= 8; y++) Set(m, 14, y, 'X'); }, width = 26,
                 run = c => PowerDoorCase(c) },
             new Scenario { name = "gearworks: a rail cart waits at the near end, carries the player over a pit too wide to jump (the route check's ride, replayed by key input), and rolls back empty to the side the player is on", map = CartMap, width = 26,
                 run = c => RailCartCase(c) },
             new Scenario { name = "gearworks: a fast belt into a vault cannot be walked against; its switch turns it round and it carries the player in; a tinker runs to set it back (one blow breaks it); the spark wrench locks it; heavy boots walk against it", map = m => { Set(m, 3, 1, 'S'); }, width = 30,
                 run = c => BeltSwitchCase(c) },
-            new Scenario { name = "gearworks: an arc coil crackles then strikes the floor between its posts for 1 (creatures too); run out on the crackle or cross while it rests; its switch kills it a while; the spark wrench only throws", map = m => { Set(m, 3, 1, 'S'); }, width = 26,
+            new Scenario { name = "gearworks: an arc coil crackles then strikes the floor between its posts for 1 (creatures too); run out on the crackle or cross while it rests; its switch kills it a while", map = m => { Set(m, 3, 1, 'S'); }, width = 26,
                 run = c => ArcCoilCase(c) },
+
+            new Scenario { name = "emberdeep: a timber prop struck twice by key input creaks, then drops its loose roof - the lumps kill a rat under it and leave the roof open; a blast brings a prop down too", map = TimberMap, width = 26,
+                run = c => TimberCase(c) },
+            new Scenario { name = "emberdeep: a gas pocket in a rubble wall shrugs off the blade; a mine torch taken from its bracket and thrown sets it off, the blast opens the rubble, the thrower stands clear unhurt and walks through", map = GasMap, width = 26,
+                run = c => GasTorchCase(c) },
+            new Scenario { name = "emberdeep: an ore cart struck with the blade runs its rail, rams a rat dead and smashes the rubble at the rail end two cells high; the player walks through", map = OreCartMap, width = 26,
+                run = c => OreCartCase(c) },
+            new Scenario { name = "emberdeep: a tripwire touched lights the fuse back to its charge - the player runs off in time, unhurt; a wire cut with the blade is harmless to walk over", map = m => { Set(m, 9, 1, 'S'); for (int y = 1; y <= 3; y++) Set(m, 18, y, '#'); }, width = 26,
+                run = c => TripwireCase(c) },
+            new Scenario { name = "emberdeep: a winch lift struck from its deck carries the player up its shaft to the high floor; left empty, it goes back down to where the player is", map = LiftMap, width = 26,
+                run = c => WinchLiftCase(c) },
+            new Scenario { name = "emberdeep: a miner that has seen the player digs through earth to reach them, and its pick hurts; its helmet turns a stomp; three blows of the blade kill it", map = m => { Set(m, 3, 1, 'S'); for (int y = 1; y <= 2; y++) Set(m, 12, y, '#'); }, width = 26,
+                run = c => MinerCase(c) },
+            new Scenario { name = "emberdeep: mine rats run at the player and bite; one blow kills each", map = m => { Set(m, 3, 1, 'S'); }, width = 26,
+                run = c => MineRatCase(c) },
+            new Scenario { name = "emberdeep: the blade does nothing to rubble, but with the miner's pick three blows break a cell of it", map = m => { Set(m, 3, 1, 'S'); for (int y = 1; y <= 3; y++) Set(m, 12, y, '%'); }, width = 26,
+                run = c => MinersPickCase(c) },
 
             new Scenario { name = "recall charm: use it to return to where the level began; it needs a rest between uses", map = m => { Set(m, 3, 1, 'S'); },
                 run = c => RecallCase(c) },
@@ -5898,14 +5915,6 @@ namespace Gloomdelve
             c.Expect(res[0] >= 0 && px != 14 && !g.IsSolid(px, Mathf.FloorToInt(c.p.pos.y + 0.1f)) && !c.p.IsDead && c.run.health == h0,
                 $"whoever stands in the doorway is pushed out to their side, unhurt (player at {c.p.pos.x:0.00},{c.p.pos.y:0.00}, health {c.run.health})");
 
-            // ---- the spark wrench: open longer
-            c.run.AddUpgrade(c.world.config.shop.Find("sparkwrench"));
-            yield return c.Frames(20);
-            sw.Flip(true);
-            yield return DoorShutAfter(door, 600, res);
-            float wantW = (door.riseTime + door.wrenchOpenTime + door.shakeTime) / Time.fixedDeltaTime;
-            c.Expect(res[0] >= 0 && Mathf.Abs(res[0] - wantW) <= 8, $"with the spark wrench it stays open about {wantW * Time.fixedDeltaTime:0.0} s (shut after {res[0]} frames)");
-            c.run.RemoveUpgrade("sparkwrench");
         }
 
         /// <summary>A floor two cells deep (rows 1-2) with a pit at x 10-17 (spikes at its bottom, the rail at row 2).</summary>
@@ -6095,16 +6104,326 @@ namespace Gloomdelve
             c.Teleport(20.5f, 1f);
             yield return c.Frames(80);
 
-            // ---- the spark wrench: it throws, it does not hurt
-            c.run.AddUpgrade(c.world.config.shop.Find("sparkwrench"));
-            c.Teleport(11f, 1f);
-            c.Bot(Seq((100, F())));
+        }
+
+        // ================================================================== Emberdeep Mines
+        /// <summary>Earth overhead from row 5 up; a block at x 10 and x 13 on the floor keeps a pocket (x 11-12) under the roof.</summary>
+        static void TimberMap(char[,] m)
+        {
+            int w = m.GetLength(0);
+            for (int x = 1; x < w - 1; x++) for (int y = 5; y <= 8; y++) Set(m, x, y, '#');
+            Set(m, 10, 1, '#'); Set(m, 13, 1, '#');
+            Set(m, 3, 1, 'S');
+        }
+
+        /// <summary>One blow of the blade that way, by key input.</summary>
+        static IEnumerator Strike(Ctx c, int dir)
+        {
+            c.Bot(Seq((1, F(x: dir)), (6, F()), (1, F(atk: true)), (24, F())));
+            yield return c.Frames(32);
+        }
+
+        static IEnumerator TimberCase(Ctx c)
+        {
+            c.run.health = c.run.maxHealth = 10;
+            var g = c.world.Grid;
+            for (int x = 9; x <= 12; x++) g.Set(x, 4, TileType.LooseRock);
+            var prop = c.Spawn<TimberProp>("timberprop", 9, 1, 3, "9,12");
+            var rat = c.Spawn<MineRat>("minerat", 11, 1, 0, null, 1);
+            c.Expect(prop != null && rat != null, "a timber prop three cells tall under four cells of loose roof, a rat in the pocket beyond it");
+            if (prop == null || rat == null) yield break;
+
+            c.Teleport(8.3f, 1f);
+            yield return Strike(c, 1);
+            c.Expect(prop.Struck == 1 && !prop.Giving, $"one blow splits it but it holds (struck {prop.Struck})");
+            c.Teleport(8.3f, 1f);
+            yield return Strike(c, 1);
+            c.Expect(prop.Giving || prop.Dead, "the second blow and it gives");
+            c.Bot(Seq((120, F())));
+            for (int i = 0; i < 120; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                if (i == 45) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "ember_timber_fall.png"));
+            }
+            bool open = true;
+            for (int x = 9; x <= 12; x++) if (g.Get(x, 4) != TileType.Empty) open = false;
+            c.Expect(prop.Dead && open, "the loose roof came down: open above where it was");
+            c.Expect(rat.Dead, "the falling lumps killed the rat under it");
+            c.Expect(c.run.health == 10, $"the player, beside the span, is unhurt (health {c.run.health})");
+
+            // ---- a blast near a prop brings its roof down as well
+            for (int x = 17; x <= 19; x++) g.Set(x, 4, TileType.LooseRock);
+            var prop2 = c.Spawn<TimberProp>("timberprop", 17, 1, 3, "17,19"); bool spawned2 = prop2 != null;
+            yield return c.Frames(5);
+            c.world.Explode(new Vector2(19.5f, 1.5f), 1.2f, null, 1);
+            yield return c.Frames(100);
+            bool open2 = true;
+            for (int x = 17; x <= 19; x++) if (g.Get(x, 4) != TileType.Empty) open2 = false;
+            c.Expect(spawned2 && (prop2 == null || prop2.Dead) && open2, $"a blast beside the prop and its roof comes down (prop {(prop2 == null ? "none" : prop2.Dead ? "gone" : prop2.Giving ? "giving" : "standing")}, roof {g.Get(17, 4)},{g.Get(18, 4)},{g.Get(19, 4)})");
+        }
+
+        /// <summary>Earth from row 5 up; a rubble wall two cells thick (x 16-17, rows 1-4) shuts the way on.</summary>
+        static void GasMap(char[,] m)
+        {
+            int w = m.GetLength(0);
+            for (int x = 1; x < w - 1; x++) for (int y = 5; y <= 8; y++) Set(m, x, y, '#');
+            for (int x = 16; x <= 17; x++) for (int y = 1; y <= 4; y++) Set(m, x, y, '%');
+            Set(m, 4, 1, 'S');
+        }
+
+        static IEnumerator GasTorchCase(Ctx c)
+        {
+            c.run.health = c.run.maxHealth = 10;
+            c.run.bombs = 0;
+            var g = c.world.Grid;
+            g.Set(16, 1, TileType.GasPocket);
+            var gas = c.Spawn<GasPocket>("gaspocket", 16, 1);
+            var torch = c.Spawn<MineTorch>("minetorch", 1, 1, 0, null, -1);
+            c.Expect(gas != null && torch != null && torch.Mounted, "a gas pocket at the foot of a rubble wall, a torch in its bracket by the start");
+            if (gas == null || torch == null) yield break;
+
+            // ---- no way on, and the blade does not set it off
+            c.Teleport(10.5f, 1f);
+            c.Bot(Seq((120, F(x: 1))));
+            yield return c.Frames(120);
+            c.Expect(c.p.pos.x < 16f, $"the rubble stops the player (at x {c.p.pos.x:0.0})");
+            c.Teleport(15.3f, 1f);
+            yield return Strike(c, 1);
+            yield return c.Frames(40);
+            c.Expect(!gas.Lit && !gas.Dead && g.Get(16, 1) == TileType.GasPocket, "struck with the blade, it does nothing");
+
+            // ---- take the torch (down + attack, as any item) and throw it from well back
+            c.Teleport(1.7f, 1f);
+            c.Bot(Seq((1, F(x: -1)), (6, F()), (3, F(down: true)), (1, F(down: true, atk: true)), (6, F())));
+            yield return c.Frames(17);
+            c.Expect(torch.holder == c.p && !torch.Mounted, "the torch is taken from its bracket");
+            c.Teleport(10.5f, 1f);
+            c.Bot(Seq((1, F(x: 1)), (6, F()), (1, F(atk: true)), (200, F())));
+            int litAt = -1, goneAt = -1;
+            for (int i = 0; i < 200 && goneAt < 0; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                if (litAt < 0 && gas.Lit) { litAt = i; ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "ember_gas_lit.png")); }
+                if (gas.Dead) goneAt = i;
+            }
+            c.Expect(litAt > 0 && goneAt > litAt, $"thrown at it, the torch sets it hissing, then it blows (lit after {litAt}, blown after {goneAt} frames)");
+            c.Expect(g.Get(16, 1) == TileType.Empty && g.Get(17, 1) == TileType.Empty && g.Get(16, 2) == TileType.Empty, "the blast opened the rubble wall");
+            c.Expect(c.run.health == 10, $"the thrower, six cells off, is unhurt (health {c.run.health})");
+            c.Bot(Seq((150, F(x: 1))));
+            yield return c.Frames(150);
+            c.Expect(c.p.pos.x > 19f, $"and walks on through (at x {c.p.pos.x:0.0})");
+        }
+
+        /// <summary>A rubble wall two cells high at x 13 (bedrock above it) where the cart's rail (x 6-12) ends.</summary>
+        static void OreCartMap(char[,] m)
+        {
+            for (int y = 1; y <= 2; y++) Set(m, 13, y, '%');
+            for (int y = 3; y <= 8; y++) Set(m, 13, y, 'X');
+            Set(m, 3, 1, 'S');
+        }
+
+        static IEnumerator OreCartCase(Ctx c)
+        {
+            c.run.health = c.run.maxHealth = 10;
+            var g = c.world.Grid;
+            var cart = c.Spawn<OreCart>("orecart", 6, 1, 0, "6,12");
+            c.Expect(cart != null, "an ore cart at the near end of its rail");
+            if (cart == null) yield break;
+            c.Teleport(cart.pos.x - cart.size.x * 0.5f - 0.6f, 1f);
             yield return c.Frames(10);
-            float x0 = c.p.pos.x;
-            coil.FireNow();
+            c.Bot(Seq((1, F(x: 1)), (6, F()), (1, F(atk: true)), (120, F())));
+            yield return c.Frames(8);
+            var rat = c.Spawn<MineRat>("minerat", 11, 1, 0, null, -1);
+            bool ran = false;
+            for (int i = 0; i < 110; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                if (cart.Speed > 1f) ran = true;
+                if (i == 15) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "ember_orecart.png"));
+            }
+            c.Expect(ran, "struck, it runs along its rail");
+            c.Expect(rat == null || rat.Dead, "it rams the rat in its way dead");
+            c.Expect(g.Get(13, 1) == TileType.Empty && g.Get(13, 2) == TileType.Empty && g.Get(13, 3) == TileType.Bedrock,
+                "at the rail end it smashes the rubble, two cells high (bedrock above holds)");
+            c.Expect(cart.Speed == 0f && cart.pos.x < 13f, $"and stops at its rail end (at x {cart.pos.x:0.0})");
+            c.Expect(c.run.health == 10, $"the player is unhurt (health {c.run.health})");
+            c.Bot(Seq((120, F(x: 1))));
+            yield return c.Frames(120);
+            c.Expect(c.p.pos.x > 15f, $"the player walks on through (at x {c.p.pos.x:0.0})");
+        }
+
+        static IEnumerator TripwireCase(Ctx c)
+        {
+            c.run.health = c.run.maxHealth = 10;
+            var g = c.world.Grid;
+            var tc = c.Spawn<TripCharge>("tripcharge", 18, 1, 4, null, -1);
+            c.Expect(tc != null, "a charge in the wall at x 18, its wire along the floor to x 14");
+            if (tc == null) yield break;
+
+            // ---- walk into the wire, then run
+            c.Teleport(10.5f, 1f);
+            c.Bot(Seq((200, F(x: 1))));
+            int litAt = -1;
+            for (int i = 0; i < 200 && litAt < 0; i++) { yield return new WaitForFixedUpdate(); if (tc.Lit) litAt = i; }
+            c.Expect(litAt > 0, $"touched, the wire lights (after {litAt} frames, at x {c.p.pos.x:0.0})");
+            c.Bot(Seq((120, F(x: -1))));
+            for (int i = 0; i < 120; i++) { yield return new WaitForFixedUpdate(); if (i == 20) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "ember_tripwire.png")); }
+            c.Expect(tc.Dead && g.Get(18, 1) == TileType.Empty, "the fuse burns back and the charge blows its wall away");
+            c.Expect(c.run.health == 10, $"running off at once, the player is unhurt (health {c.run.health})");
+
+            // ---- a wire cut with the blade: walk over it
+            var tc2 = c.Spawn<TripCharge>("tripcharge", 0, 1, 4, null, 1);
+            c.Expect(tc2 != null, "a second charge in the left wall, its wire to x 5");
+            if (tc2 == null) yield break;
+            c.Teleport(6.4f, 1f);
+            yield return c.Frames(10);
+            yield return Strike(c, -1);
+            c.Expect(tc2.Cut && !tc2.Lit, "the blade cuts the wire");
+            c.Bot(Seq((120, F(x: -1))));
+            bool lit = false;
+            for (int i = 0; i < 120; i++) { yield return new WaitForFixedUpdate(); if (tc2.Lit) lit = true; }
+            c.Expect(!lit && c.p.pos.x < 2.5f && c.run.health == 10, $"cut, it never lights as the player walks over it (at x {c.p.pos.x:0.0})");
+        }
+
+        /// <summary>A high floor (x 13 on, its top at y 7) beside a shaft (x 10-12) down to the floor.</summary>
+        static void LiftMap(char[,] m)
+        {
+            int w = m.GetLength(0);
+            for (int x = 13; x < w - 1; x++) for (int y = 1; y <= 6; y++) Set(m, x, y, '#');
+            Set(m, 3, 1, 'S'); Set(m, w - 2, 7, 'G');
+        }
+
+        static IEnumerator WinchLiftCase(Ctx c)
+        {
+            c.run.health = c.run.maxHealth = 10;
+            var g = c.world.Grid;
+            var lift = c.Spawn<WinchLift>("winchlift", 10, 1, 6);
+            c.Expect(lift != null && g.Get(10, 1) == TileType.CartDeck && g.Get(12, 1) == TileType.CartDeck, "a lift's deck at the foot of its shaft, part of the floor");
+            if (lift == null) yield break;
+            c.Teleport(11.5f, 2f);
+            c.Bot(Seq((20, F())));
+            yield return c.Frames(20);
+            c.Expect(c.p.grounded && Mathf.Abs(c.p.pos.y - 2f) < 0.05f, "the player stands on its deck");
+            yield return Strike(c, 1);
+            c.Bot(Seq((200, F())));
+            bool rode = false;
+            for (int i = 0; i < 200 && lift.AtEnd != 1; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                if (lift.Moving && c.p.pos.y > 3f) rode = true;
+                if (i == 40) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "ember_lift.png"));
+            }
+            yield return c.Frames(5);
+            c.Expect(rode && lift.AtEnd == 1 && Mathf.Abs(c.p.pos.y - 7f) < 0.1f && c.run.health == 10,
+                $"struck, it carries the player up to the top (at {c.p.pos.x:0.0},{c.p.pos.y:0.00}, health {c.run.health})");
+            c.Bot(Seq((60, F(x: 1))));
             yield return c.Frames(60);
-            c.Expect(c.run.health == 10 && Mathf.Abs(c.p.pos.x - x0) > 0.3f, $"with the spark wrench it only throws the player (moved {c.p.pos.x - x0:0.0}, health {c.run.health})");
-            c.run.RemoveUpgrade("sparkwrench");
+            c.Expect(c.p.pos.x > 14f && Mathf.Abs(c.p.pos.y - 7f) < 0.05f, $"and the player walks off onto the high floor (at {c.p.pos.x:0.0},{c.p.pos.y:0.00})");
+
+            // ---- empty, it goes back to where the player is
+            c.Teleport(5.5f, 1f);
+            c.Bot(Seq((400, F())));
+            int downAt = -1;
+            for (int i = 0; i < 400 && downAt < 0; i++) { yield return new WaitForFixedUpdate(); if (lift.AtEnd == -1) downAt = i; }
+            c.Expect(downAt > 50 && g.Get(10, 1) == TileType.CartDeck, $"left empty, it goes back down to the player after its wait (there after {downAt} frames)");
+        }
+
+        static IEnumerator MinerCase(Ctx c)
+        {
+            c.run.health = c.run.maxHealth = 20;
+            var g = c.world.Grid;
+            var mn = c.Spawn<Miner>("miner", 17, 1, 0, null, -1);
+            c.Expect(mn != null, "a miner beyond a wall of earth");
+            if (mn == null) yield break;
+            c.Teleport(14.5f, 1f);
+            c.Bot(Seq((400, F())));
+            for (int i = 0; i < 60 && !mn.Hunting; i++) yield return new WaitForFixedUpdate();
+            c.Expect(mn.Hunting, "it sees the player and hunts");
+
+            // ---- the player goes behind the earth: it digs through
+            c.Teleport(7.5f, 1f);
+            bool dug = false;
+            int throughAt = -1;
+            for (int i = 0; i < 400 && throughAt < 0; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                if (mn.Digging) { if (!dug) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "ember_miner_dig.png")); dug = true; }
+                if (g.Get(12, 1) == TileType.Empty && mn.pos.x < 12f) throughAt = i;
+            }
+            c.Expect(dug && throughAt > 0, $"it digs through the earth to the player (through after {throughAt} frames)");
+            int h0 = c.run.health, hurtAt = -1;
+            for (int i = 0; i < 300 && hurtAt < 0; i++) { yield return new WaitForFixedUpdate(); if (c.run.health < h0) hurtAt = i; }
+            c.Expect(hurtAt >= 0, $"its pick comes down on the player (health {h0} -> {c.run.health})");
+
+            // ---- a stomp only bounces off its helmet
+            c.run.health = 20;
+            int mh = mn.health;
+            int bounced = mn.Bounced;
+            c.Teleport(mn.pos.x, mn.pos.y + 3f);
+            c.Bot(Seq((40, F())));
+            yield return c.Frames(40);
+            c.Expect(mn.Bounced > bounced && mn.health == mh && !mn.Dead, $"a stomp bounces off its helmet (health {mh} -> {mn.health})");
+
+            // ---- the blade: three blows
+            int blows = 0;
+            for (int k = 0; k < 6 && !mn.Dead; k++)
+            {
+                c.run.health = 20;
+                c.Teleport(mn.pos.x - 1.0f, mn.pos.y);
+                int before = mn.health;
+                yield return Strike(c, 1);
+                if (mn.health < before || mn.Dead) blows++;
+            }
+            c.Expect(mn.Dead && blows == 3, $"three blows of the blade kill it (it took {blows})");
+        }
+
+        static IEnumerator MineRatCase(Ctx c)
+        {
+            c.run.health = c.run.maxHealth = 10;
+            var r1 = c.Spawn<MineRat>("minerat", 13, 1, 0, null, -1);
+            var r2 = c.Spawn<MineRat>("minerat", 14, 1, 0, null, -1);
+            c.Expect(r1 != null && r2 != null, "two rats");
+            if (r1 == null || r2 == null) yield break;
+            c.Teleport(7.5f, 1f);
+            c.Bot(Seq((200, F())));
+            int hurtAt = -1;
+            for (int i = 0; i < 200 && hurtAt < 0; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                if (c.run.health < 10) hurtAt = i;
+                if (i == 25) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "ember_rats.png"));
+            }
+            c.Expect(hurtAt > 0, $"they run at the player and bite (health 10 -> {c.run.health} after {hurtAt} frames)");
+            foreach (var r in new[] { r1, r2 })
+            {
+                if (r.Dead) continue;
+                // (a rat that bites first can spoil a blow: strike until one lands - the first that lands kills it)
+                bool landed = false;
+                for (int k = 0; k < 4 && !landed; k++)
+                {
+                    c.run.health = 10;
+                    c.Teleport(r.pos.x - 0.9f, 1f);
+                    yield return Strike(c, 1);
+                    landed = r.Dead || r.health < r.maxHealth;
+                }
+                c.Expect(landed && r.Dead, $"one blow kills a rat (health {r.health}/{r.maxHealth})");
+            }
+        }
+
+        static IEnumerator MinersPickCase(Ctx c)
+        {
+            c.run.health = c.run.maxHealth = 10;
+            var g = c.world.Grid;
+            int Rubble() { int n = 0; for (int y = 1; y <= 3; y++) if (g.Get(12, y) == TileType.Rubble) n++; return n; }
+            for (int k = 0; k < 4; k++) { c.Teleport(11.0f, 1f); yield return Strike(c, 1); }
+            c.Expect(Rubble() == 3, $"four blows of the bare blade leave the rubble whole ({Rubble()} cells)");
+            c.run.AddUpgrade(c.world.config.shop.Find("minerspick"));
+            for (int k = 0; k < 2; k++) { c.Teleport(11.0f, 1f); yield return Strike(c, 1); }
+            c.Expect(Rubble() == 3, "two blows with the miner's pick: it holds");
+            c.Teleport(11.0f, 1f);
+            yield return Strike(c, 1);
+            c.Expect(Rubble() == 2, $"the third blow breaks a cell of it ({Rubble()} cells left)");
+            c.run.RemoveUpgrade("minerspick");
         }
 
         // ================================================================== Frostdeep Hollows
@@ -6175,14 +6494,6 @@ namespace Gloomdelve
             yield return c.Frames(Mathf.CeilToInt(under.reformTime * 50f) + 60);
             c.Expect(!under.Broken && c.world.Grid.Get(14, 2) == TileType.ThinIce, "after a while it has frozen over again");
 
-            // ---- the ice pick: it bears its wearer twice as long
-            c.run.AddUpgrade(c.world.config.shop.Find("icepick"));
-            yield return c.Frames(150);
-            c.Teleport(14.5f, 3f);
-            breakAt = -1;
-            for (int i = 0; i < 200 && breakAt < 0; i++) { yield return new WaitForFixedUpdate(); if (under.Broken) breakAt = i; }
-            c.Expect(breakAt > 75, $"with the ice pick it bears the player about twice as long (broke after {breakAt} frames)");
-            c.run.RemoveUpgrade("icepick");
             c.Teleport(6.5f, 3f);
         }
 
@@ -8046,7 +8357,7 @@ namespace Gloomdelve
                 }
             }
             int traps = 0; foreach (var pg in Codex.Pages) if (pg.info && !pg.place) traps++;
-            c.Expect(Codex.Pages.Count >= 58 && places == 12 && traps >= 19 && missing == "", $"the book has {Codex.Pages.Count} pages over {places} places, {traps} of them on traps and the like, every creature with its picture{missing}");
+            c.Expect(Codex.Pages.Count >= 58 && places == 13 && traps >= 19 && missing == "", $"the book has {Codex.Pages.Count} pages over {places} places, {traps} of them on traps and the like, every creature with its picture{missing}");
             // the chest
             var ch = c.Spawn<Chest>("codexchest", 8, 1, 0, Codex.Key);
             c.Expect(ch != null && ch.gearId == Codex.Key, "the chest that holds it spawned");
@@ -8239,6 +8550,32 @@ namespace Gloomdelve
             {
                 inv.Open();
                 yield return Check("bag_wear");
+                inv.Move(inv.EntryCount - 1 - inv.Selected);          // (down to the last: the grid has slid, its first rows out of sight above)
+                yield return Check("bag_wear_end");
+                // the mouse (a virtual one, real clicks through the UI): a click on a tab shows it, the scroll bar slides the grid
+                {
+                    var prevBg = InputSystem.settings.backgroundBehavior;
+                    InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+                    var mouse = InputSystem.AddDevice<Mouse>("ScenarioMouse");
+                    yield return Click(mouse, inv.tabFrames[InventoryScreen.TabItems].rectTransform, 0.5f);
+                    c.Expect(inv.Tab == InventoryScreen.TabItems, $"a click on the Items tab shows it (tab {inv.Tab})");
+                    yield return Click(mouse, inv.tabFrames[InventoryScreen.TabWear].rectTransform, 0.5f);
+                    c.Expect(inv.Tab == InventoryScreen.TabWear, $"a click on the Wear tab shows it (tab {inv.Tab})");
+                    inv.Move(inv.EntryCount - 1 - inv.Selected);
+                    var bar = inv.grid.Find("BagScrollbar") as RectTransform;
+                    c.Expect(bar != null && bar.gameObject.activeInHierarchy, "the bag has a scroll bar when it holds more than it shows");
+                    if (bar != null && bar.gameObject.activeInHierarchy)
+                    {
+                        int sel0 = inv.Selected, top0 = inv.TopRow;
+                        yield return Click(mouse, bar, 0.02f);
+                        c.Expect(inv.TopRow == 0 && top0 > 0 && inv.Selected == sel0, $"a click at the top of the bar slides the grid up, the choice stays (row {top0} -> {inv.TopRow})");
+                        yield return Check("bag_bar_top");
+                        yield return Click(mouse, bar, 0.98f);
+                        c.Expect(inv.TopRow == top0, $"and at its bottom back down (row {inv.TopRow}, last {top0})");
+                    }
+                    InputSystem.RemoveDevice(mouse);
+                    InputSystem.settings.backgroundBehavior = prevBg;
+                }
                 inv.SetTab(InventoryScreen.TabItems);
                 yield return Check("bag_items");
                 inv.SetTab(InventoryScreen.TabKeys);
@@ -10388,6 +10725,21 @@ namespace Gloomdelve
             yield return c.Frames(5);
         }
 
+        /// <summary>A left click of a (virtual) mouse on this UI rect, at its middle across and 'down' of the way down it.</summary>
+        static IEnumerator Click(Mouse m, RectTransform rt, float down)
+        {
+            var cv = rt.GetComponentInParent<Canvas>().rootCanvas;
+            var cam = cv.renderMode == RenderMode.ScreenSpaceOverlay ? null : cv.worldCamera;
+            var r = rt.rect;
+            Vector2 p = RectTransformUtility.WorldToScreenPoint(cam, rt.TransformPoint(new Vector3(r.center.x, Mathf.Lerp(r.yMax, r.yMin, down), 0f)));
+            InputSystem.QueueStateEvent(m, new MouseState { position = p });
+            yield return new WaitForSecondsRealtime(0.1f);
+            InputSystem.QueueStateEvent(m, new MouseState { position = p }.WithButton(MouseButton.Left));
+            yield return new WaitForSecondsRealtime(0.1f);
+            InputSystem.QueueStateEvent(m, new MouseState { position = p });
+            yield return new WaitForSecondsRealtime(0.2f);
+        }
+
         static IEnumerator Send(Gamepad pad, GamepadState s, float wait)
         {
             InputSystem.QueueStateEvent(pad, s);
@@ -10441,6 +10793,32 @@ namespace Gloomdelve
             yield return Send(pad, none, 0.15f);
             c.Expect(!w.IsOpen && c.run.EquippedId == next2, "long hold without choosing keeps " + next2 + " (got " + c.run.EquippedId + ")");
             c.Expect(Mathf.Approximately(Time.timeScale, scale0), "game resumed at normal speed (" + Time.timeScale + ")");
+
+            // the mouse: with R1 held the pointer over a slot chooses it, a click takes it and closes the wheel at
+            // once, and letting go of R1 afterwards does nothing more (no quick swap, no wheel again)
+            {
+                var mouse = InputSystem.AddDevice<Mouse>("ScenarioWheelMouse");
+                yield return Send(pad, r1, 0.45f);
+                c.Expect(w.IsOpen, "holding R1 opens the wheel (for the mouse)");
+                int n = c.run.gear.Count, target = (c.run.equipped + 1) % n;
+                string want = c.run.gear[target];
+                var slotRt = w.SlotAt(target);
+                var cv = slotRt.GetComponentInParent<Canvas>().rootCanvas;
+                Vector2 at = RectTransformUtility.WorldToScreenPoint(cv.renderMode == RenderMode.ScreenSpaceOverlay ? null : cv.worldCamera, slotRt.position);
+                InputSystem.QueueStateEvent(mouse, new MouseState { position = at });
+                yield return new WaitForSecondsRealtime(0.15f);
+                c.Expect(w.Selected == target, $"the pointer over a slot chooses it ({w.Selected}, want {target})");
+                yield return Click(mouse, slotRt, 0.5f);
+                c.Expect(!w.IsOpen && c.run.EquippedId == want, $"a click takes {want} and closes the wheel (open {w.IsOpen}, got {c.run.EquippedId})");
+                yield return Send(pad, r1, 0.5f);
+                c.Expect(!w.IsOpen, "R1 still held after the click: the wheel stays shut");
+                yield return Send(pad, none, 0.15f);
+                c.Expect(!w.IsOpen && c.run.EquippedId == want, $"letting go of R1 after the click keeps {want} (got {c.run.EquippedId})");
+                c.Expect(Mathf.Approximately(Time.timeScale, scale0), "game resumed after the click (" + Time.timeScale + ")");
+                ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "gear_wheel_mouse.png"));
+                log.Append("mouse->" + c.run.EquippedId + " ");
+                InputSystem.RemoveDevice(mouse);
+            }
             c.detail += log.ToString();
             InputSystem.RemoveDevice(pad);
             InputDeviceTracker.ResetToKeyboard();

@@ -21,6 +21,5 @@ MonoBehaviour:
   terrainHint: 'Strikes from afar: a creature across a gap, a pot on a ledge, an
     arrow trap to spend.'
   gateBanner: 
-  gateSign: 
   supplyPickupId: 
   ammoLabel: pebble(s)

@@ -675,11 +675,18 @@ namespace Gloomdelve.EditorTools
             // Frostdeep Hollows: the third piece, for the thin ice, the blocks and the gusts
             if (shop.Find("icepick") == null)
                 shop.offers.Add(new ShopOffer { id = "icepick", displayName = "Ice Pick", price = 550, isUpgrade = true, slot = "hand",
-                    description = "thin ice bears you twice as long, a blow sends an ice block faster, and no gust moves you while on your feet", modifiers = new StatModifiers { icePick = 1f } });
+                    description = "no gust moves you while on your feet", modifiers = new StatModifiers { icePick = 1f } });
             // Gearworks: the third piece, for its machines
             if (shop.Find("sparkwrench") == null)
                 shop.offers.Add(new ShopOffer { id = "sparkwrench", displayName = "Spark Wrench", price = 600, isUpgrade = true, slot = "hand",
-                    description = "iron doors stay open longer, rail carts carry you faster, arc coils only throw you, and Tinkers leave your switches alone", modifiers = new StatModifiers { sparkWrench = 1f } });
+                    description = "Tinkers leave your switches alone", modifiers = new StatModifiers { sparkWrench = 1f } });
+            // (04/12) one use each: the Ice Pick holds you against the gusts, the Spark Wrench keeps your switches as you set them
+            // Emberdeep Mines: the third piece, for its rubble walls
+            if (shop.Find("minerspick") == null)
+                shop.offers.Add(new ShopOffer { id = "minerspick", displayName = "Miner's Pick", price = 600, isUpgrade = true, slot = "hand",
+                    description = "three blows of the blade break a cell of rubble", modifiers = new StatModifiers { minersPick = 1f } });
+            shop.Find("icepick").description = "no gust moves you while on your feet";
+            shop.Find("sparkwrench").description = "Tinkers leave your switches alone";
             // the villagers' new wares (25/11): Hilde's boots and cap, Tam's soft soles, Oswin's spyglass and letter, Bera's flares
             // shot for the slingshot: one of the three consumables every mountain shelf may carry from the start (Blueprints)
             if (shop.Find("pebbles") == null)
@@ -739,7 +746,7 @@ namespace Gloomdelve.EditorTools
             icons["flippers"] = "Sprites/Items/flippers"; icons["divinghelm"] = "Sprites/Items/divinghelm";
             icons["briargloves"] = "Sprites/Items/briargloves"; icons["vinegrip"] = "Sprites/Items/vinegrip";
             icons["beekeeperveil"] = "Sprites/Items/beekeeperveil"; icons["combhooks"] = "Sprites/Items/combhooks";
-            icons["icepick"] = "Sprites/Items/icepick"; icons["sparkwrench"] = "Sprites/Items/sparkwrench";
+            icons["icepick"] = "Sprites/Items/icepick"; icons["sparkwrench"] = "Sprites/Items/sparkwrench"; icons["minerspick"] = "Sprites/Items/minerspick";
             icons["pebblepouch"] = "Sprites/Items/pebblepouch";
             icons[Story.Paper] = "Sprites/Items/paper";
             icons[MapScreen.ItemId] = "Sprites/Items/map";
@@ -758,7 +765,7 @@ namespace Gloomdelve.EditorTools
                 ["iceboots"] = 2, ["lantern"] = 2, ["magnetcharm"] = 2, ["sandstriders"] = 2, ["dampener"] = 2,
                 ["lampoil"] = 1, [FlareGear.OfferId] = 2, ["vigor"] = 2, ["wisp"] = 4,
                 ["mendingcharm"] = 3, ["antidote"] = 2, ["grapplinghook"] = 3, ["climbgloves"] = 2, ["firecloak"] = 3,
-                ["divinghelm"] = 2, ["vinegrip"] = 2, ["combhooks"] = 2, ["icepick"] = 2, ["sparkwrench"] = 2,
+                ["divinghelm"] = 2, ["vinegrip"] = 2, ["combhooks"] = 2, ["icepick"] = 2, ["sparkwrench"] = 2, ["minerspick"] = 2,
             };
             foreach (var o in shop.offers) if (o.blueprintPrice <= 0 && plans.TryGetValue(o.id, out var bp)) o.blueprintPrice = bp;
             EditorUtility.SetDirty(shop);
@@ -805,6 +812,18 @@ namespace Gloomdelve.EditorTools
             }
             ember.tiles = ts["Emberdeep"];
             if (string.IsNullOrEmpty(ember.requiredGear)) ember.requiredGear = "bomb";
+            // Emberdeep made over (04/12): a working mine to bring down and blow up. Timber props under loose roof, gas
+            // pockets fire sets off (one sits in the rubble of a gate: fire opens it as well as a bomb), mine torches to
+            // carry the fire, ore carts to send along their rails, winch lifts up to vaults, tripwire charges; Miners
+            // that dig through earth to you, mine rats in packs, cave bats. Its fire creatures go to the lava biome to
+            // come (the flame vents stay, fewer: they light the gas). Crushers, brutes, spikes and arrows stay.
+            // (tuned in code, not in the inspector: these are set again on every build)
+            ember.requiredGear = "bomb"; ember.gatesByLevel = new[] { 1, 1, 2 };
+            ember.groundEnemies = new[] { new WeightedId("miner", 2f), new WeightedId("brute", 1f), new WeightedId("minerat", 1.5f) };
+            ember.ceilingEnemies = new[] { new WeightedId("bat", 1f) };
+            ember.flameVents = true; ember.crushers = true; ember.flameVentShare = 0.5f;
+            ember.timberChance = 0.9f; ember.gasPocketChance = 0.05f; ember.oreCartChance = 0.25f; ember.tripwireChance = 0.3f; ember.ratPackChance = 0.7f;
+            ember.shopFeatured = new[] { "firecloak", "minerspick" };
             EditorUtility.SetDirty(ember);
 
             var sunfall = LoadOrCreate<AreaConfig>(G + "Data/Area4_Sunfall.asset", out bool newSun);
@@ -1284,7 +1303,6 @@ namespace Gloomdelve.EditorTools
                 gBomb.terrainHint = "Blasts dirt and cracked rubble (never bedrock).";
             }
             if (string.IsNullOrEmpty(gBomb.gateBanner)) gBomb.gateBanner = "Rubble blocks the tunnels ({0}) - you will need your BOMBS.  Hold R1 / D to change gear.";
-            if (string.IsNullOrEmpty(gBomb.gateSign)) gBomb.gateSign = "Cracked rubble blocks the tunnel and the rock around it is unbreakable. Equip your BOMBS (hold R1 / D) and blast it.";
             if (string.IsNullOrEmpty(gBomb.supplyPickupId)) gBomb.supplyPickupId = "bombbag";
             if (string.IsNullOrEmpty(gBomb.ammoLabel)) gBomb.ammoLabel = "bomb(s)";
             gBomb.icon = ArtGenerator.S("UI/icon_bomb");
@@ -1297,7 +1315,6 @@ namespace Gloomdelve.EditorTools
                 gRope.terrainHint = "Climbs sheer cliffs.  Vanishes after a while.";
             }
             if (string.IsNullOrEmpty(gRope.gateBanner)) gRope.gateBanner = "Sheer cliffs ahead ({0}) - you will need your ROPE.  Hold R1 / D to change gear.";
-            if (string.IsNullOrEmpty(gRope.gateSign)) gRope.gateSign = "A sheer cliff of hard stone - too high to climb and too hard to blast. Equip your ROPE (hold R1 / D) and throw it right beside the cliff.";
             if (string.IsNullOrEmpty(gRope.supplyPickupId)) gRope.supplyPickupId = "ropepile";
             if (string.IsNullOrEmpty(gRope.ammoLabel)) gRope.ammoLabel = "rope(s)";
             gRope.icon = ArtGenerator.S("UI/icon_rope");
@@ -1310,13 +1327,11 @@ namespace Gloomdelve.EditorTools
                 gGlide.terrainHint = "Crosses wide chasms in the open air.  No fall damage while gliding.";
             }
             if (string.IsNullOrEmpty(gGlide.gateBanner)) gGlide.gateBanner = "Wide thorn chasms ahead ({0}) - equip your GLIDER and hold JUMP while falling.";
-            if (string.IsNullOrEmpty(gGlide.gateSign)) gGlide.gateSign = "A wide chasm full of thorns - far too wide to jump. Equip your GLIDER (hold R1 / D), jump and HOLD JUMP to glide across.";
             // Input names inside gear texts become tokens, drawn as button pictures of the device in use.
             foreach (var gdef in new[] { gBomb, gRope, gGlide })
             {
                 gdef.description = InputTokens(gdef.description);
                 gdef.gateBanner = InputTokens(gdef.gateBanner);
-                gdef.gateSign = InputTokens(gdef.gateSign);
                 EditorUtility.SetDirty(gdef);
             }
             gGlide.icon = ArtGenerator.S("Sprites/Player/glider");
@@ -1914,6 +1929,49 @@ namespace Gloomdelve.EditorTools
                     e.flipWithFacing = false;
                     e.postFrames = new[] { ArtGenerator.S("Sprites/Traps/coilpost_0"), ArtGenerator.S("Sprites/Traps/coilpost_1") };
                     e.arcFrames = new Sprite[3]; for (int i = 0; i < 3; i++) e.arcFrames[i] = ArtGenerator.S("Sprites/Traps/coilarc_" + i);
+                }));
+            // Emberdeep's workings: the timber prop and the rock it lets fall, the gas pocket, the ore cart on its rail, the
+            // winch lift, the tripwire charge, the mine torch; the Miner and the mine rat
+            Reg("timberprop", Make<TimberProp>("TimberProp", "Traps", "a timber prop", new Vector2(0.5f, 2f), ArtGenerator.S("Sprites/Traps/timberpost_0"), null, 2,
+                (e, go, sr) =>
+                {
+                    e.flipWithFacing = false;
+                    e.postFrames = new[] { ArtGenerator.S("Sprites/Traps/timberpost_0"), ArtGenerator.S("Sprites/Traps/timberpost_1") };
+                    e.capSprite = ArtGenerator.S("Sprites/Traps/timbercap");
+                    e.looseFrames = new[] { ArtGenerator.S("Sprites/Traps/looserock_0"), ArtGenerator.S("Sprites/Traps/looserock_1") };
+                }));
+            Reg("fallrock", Make<FallingRock>("FallingRock", "Traps", "falling rock", new Vector2(0.7f, 0.7f), ArtGenerator.S("Sprites/Traps/fallrock_0"), null, 15,
+                (e, go, sr) => { e.flipWithFacing = false; e.frames = new Sprite[4]; for (int i = 0; i < 4; i++) e.frames[i] = ArtGenerator.S("Sprites/Traps/fallrock_" + i); }));
+            Reg("gaspocket", Make<GasPocket>("GasPocket", "Traps", "a gas pocket", new Vector2(1f, 1f), ArtGenerator.S("Sprites/Traps/gaspocket_0"), null, 2,
+                (e, go, sr) => { e.flipWithFacing = false; e.frames = new Sprite[4]; for (int i = 0; i < 4; i++) e.frames[i] = ArtGenerator.S("Sprites/Traps/gaspocket_" + i); }));
+            Reg("orecart", Make<OreCart>("OreCart", "Traps", "an ore cart", new Vector2(1.5f, 0.9f), ArtGenerator.S("Sprites/Traps/orecart"), null, 5,
+                (e, go, sr) => { e.flipWithFacing = false; e.railSprite = ArtGenerator.S("Sprites/Traps/minerail"); e.bufferSprite = ArtGenerator.S("Sprites/Traps/railbuffer"); }));
+            Reg("winchlift", Make<WinchLift>("WinchLift", "Traps", "a winch lift", new Vector2(3f, 1.6f), ArtGenerator.S("Sprites/Traps/liftdeck"), null, 3,
+                (e, go, sr) =>
+                {
+                    e.flipWithFacing = false;
+                    e.deckSprite = ArtGenerator.S("Sprites/Traps/liftdeck"); e.ropeSprite = ArtGenerator.S("Sprites/Traps/liftrope");
+                    e.winchFrames = new[] { ArtGenerator.S("Sprites/Traps/winch_0"), ArtGenerator.S("Sprites/Traps/winch_1") };
+                }));
+            Reg("tripcharge", Make<TripCharge>("TripCharge", "Traps", "a tripwire charge", new Vector2(4f, 0.3f), ArtGenerator.S("Sprites/Traps/tripcharge_0"), null, 4,
+                (e, go, sr) =>
+                {
+                    e.flipWithFacing = false; e.wireSprite = ArtGenerator.S("Sprites/Traps/tripwire");
+                    e.frames = new[] { ArtGenerator.S("Sprites/Traps/tripcharge_0"), ArtGenerator.S("Sprites/Traps/tripcharge_1") };
+                }));
+            Reg("minetorch", Make<MineTorch>("MineTorch", "Items", "mine torch", new Vector2(0.3f, 0.6f), ArtGenerator.S("Sprites/Items/minetorch"), null, 12,
+                (e, go, sr) => { e.flipWithFacing = false; e.impactSfx = "thud"; e.throwDamage = 0; }));
+            Reg("miner", Make<Miner>("Miner", "Enemies", "miner", new Vector2(0.6f, 0.95f), ArtGenerator.S("Sprites/Enemies/miner_0"), null, 14,
+                (e, go, sr) =>
+                {
+                    e.maxHealth = 3; e.contactDamage = 1; e.goldDrop = 100; e.bloodColor = new Color(0.6f, 0.12f, 0.12f);
+                    e.frames = new Sprite[5]; for (int i = 0; i < 5; i++) e.frames[i] = ArtGenerator.S("Sprites/Enemies/miner_" + i);
+                }));
+            Reg("minerat", Make<MineRat>("MineRat", "Enemies", "mine rat", new Vector2(0.6f, 0.4f), ArtGenerator.S("Sprites/Enemies/minerat_0"), null, 14,
+                (e, go, sr) =>
+                {
+                    e.maxHealth = 1; e.contactDamage = 1; e.goldDrop = 0; e.goldChance = 0f; e.bloodColor = new Color(0.55f, 0.1f, 0.12f);
+                    e.frames = new Sprite[3]; for (int i = 0; i < 3; i++) e.frames[i] = ArtGenerator.S("Sprites/Enemies/minerat_" + i);
                 }));
             Reg("tinker", Make<Tinker>("Tinker", "Enemies", "tinker", new Vector2(0.6f, 0.65f), ArtGenerator.S("Sprites/Enemies/tinker_0"), null, 14,
                 (e, go, sr) =>
@@ -4034,9 +4092,16 @@ namespace Gloomdelve.EditorTools
         // ------------------------------------------------------------------ build
 
         [MenuItem("Brindlemoor/Build Windows (Builds/Windows)", priority = 20)]
-        public static void BuildWindows()
+        public static void BuildWindows() => Build("Builds/Windows", null);
+
+        /// <summary>The one test build (Builds/Test): the game with the test window (TestMode, F1) - start any level or
+        /// boss of any area, no health lost, endless bags... Its saves are kept apart from the game's.</summary>
+        [MenuItem("Brindlemoor/Build Test (Windows)", priority = 21)]
+        public static void BuildTest() => Build("Builds/Test", new[] { "BRINDLEMOOR_TEST" });
+
+        static void Build(string folder, string[] defines)
         {
-            string outDir = Path.Combine(Directory.GetCurrentDirectory(), "Builds/Windows");
+            string outDir = Path.Combine(Directory.GetCurrentDirectory(), folder);
             Directory.CreateDirectory(outDir);
             SetupWindow();
             // no Unity logo at launch: the game opens on the studio's own (StudioSplash)
@@ -4056,6 +4121,7 @@ namespace Gloomdelve.EditorTools
                 locationPathName = Path.Combine(outDir, "Brindlemoor.exe"),
                 target = BuildTarget.StandaloneWindows64,
                 options = BuildOptions.CompressWithLz4HC,      // the data files are packed (about a third the size on disk; loading is as fast)
+                extraScriptingDefines = defines,
             };
             var report = UnityEditor.BuildPipeline.BuildPlayer(opts);
             Debug.Log($"[Build] Result: {report.summary.result}, size {report.summary.totalSize / (1024 * 1024)} MB, errors {report.summary.totalErrors}");

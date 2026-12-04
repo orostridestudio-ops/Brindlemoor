@@ -304,6 +304,10 @@ namespace Gloomdelve
             for (int y = 0; y < g.Height; y++)
                 for (int x = 0; x < g.Width; x++)
                     if (g.Get(x, y) == TileType.Rubble) world.DestroyTile(x, y, false);
+            // gas pockets (Emberdeep): gone without a blast, as the plan has them
+            foreach (var e in world.EntitiesAndNew) if (e is GasPocket gp) gp.Vent();
+            // tripwires (Emberdeep): the plan jumps no wire - cut, as a player would cut one, or the blast would change the ground under it
+            foreach (var e in world.EntitiesAndNew) if (e is TripCharge tc) tc.Disarm();
             // iron doors (Gearworks): the plan strikes no switch - the doors stand open for it
             if (Level.gateGear == Works.PowerGate)
                 foreach (var e in world.EntitiesAndNew) if (e is PowerDoor pd) pd.HoldOpen();
@@ -731,6 +735,9 @@ namespace Gloomdelve
             }
             LevelComplete();
         }
+
+        /// <summary>The test build's "next stage" button: this stage counts as done.</summary>
+        public void TestSkipStage() { if (!Ended) LevelComplete(); }
 
         void LevelComplete()
         {

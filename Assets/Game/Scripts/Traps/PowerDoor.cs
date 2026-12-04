@@ -15,8 +15,7 @@ namespace Gloomdelve
 
     /// <summary>
     /// Gearworks: an iron door, a column of cells (TileType.PowerDoor: solid, no bomb breaks it) in a frame of bedrock.
-    /// Its switch (PowerSwitch) opens it: it rises 'riseTime', stays up 'openTime' (longer for whoever carries the
-    /// Spark Wrench), shakes 'shakeTime' (the warning) and drops in 'dropTime'. Its cells are open air from the moment it
+    /// Its switch (PowerSwitch) opens it: it rises 'riseTime', stays up 'openTime', shakes 'shakeTime' (the warning) and drops in 'dropTime'. Its cells are open air from the moment it
     /// starts to rise until it starts to drop; then they are iron again, and whoever is in the way is pushed out to the
     /// side they stand on - the door never crushes. The route check plans with the doors open (the switch is always on
     /// the near side) and proves that without them the way is shut (LevelValidator, Works.PowerGate).
@@ -26,7 +25,6 @@ namespace Gloomdelve
     {
         public float riseTime = 0.4f;
         [Tooltip("Seconds it stays fully open.")] public float openTime = 3f;
-        [Tooltip("Seconds it stays fully open for whoever carries the Spark Wrench.")] public float wrenchOpenTime = 5.5f;
         [Tooltip("Seconds it shakes before it drops (the warning).")] public float shakeTime = 0.6f;
         public float dropTime = 0.5f;
 
@@ -44,9 +42,8 @@ namespace Gloomdelve
         public int Height => height;
         public bool OutOfOrder => false;          // (it shuts by itself)
         /// <summary>Seconds left before it starts to drop (0 when shut).</summary>
-        public float TimeLeft => phase == Phase.Rise ? timer + OpenFor + shakeTime : phase == Phase.Open ? timer + shakeTime : phase == Phase.Shake ? timer : 0f;
+        public float TimeLeft => phase == Phase.Rise ? timer + openTime + shakeTime : phase == Phase.Open ? timer + shakeTime : phase == Phase.Shake ? timer : 0f;
 
-        float OpenFor => RunSession.Current != null && RunSession.Current.stats.sparkWrench > 0f ? wrenchOpenTime : openTime;
 
         public override void Configure(SpawnPoint sp)
         {
@@ -79,7 +76,7 @@ namespace Gloomdelve
                     break;
                 case Phase.Open:
                 case Phase.Shake:
-                    phase = Phase.Open; timer = OpenFor;
+                    phase = Phase.Open; timer = openTime;
                     break;
             }
         }
@@ -101,7 +98,7 @@ namespace Gloomdelve
             if (timer > 0f) return;
             switch (phase)
             {
-                case Phase.Rise: phase = Phase.Open; timer = OpenFor; break;
+                case Phase.Rise: phase = Phase.Open; timer = openTime; break;
                 case Phase.Open: phase = Phase.Shake; timer = shakeTime; break;
                 case Phase.Shake:
                     phase = Phase.Drop; timer = dropTime;

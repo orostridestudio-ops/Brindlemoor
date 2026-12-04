@@ -20,6 +20,5 @@ MonoBehaviour:
   inHand: {fileID: 0}
   terrainHint: The way back out of a drop you cannot climb.
   gateBanner: 
-  gateSign: 
   supplyPickupId: 
   ammoLabel: 

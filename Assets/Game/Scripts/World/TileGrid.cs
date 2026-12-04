@@ -20,6 +20,8 @@ namespace Gloomdelve
         IceBlock = 13,   // a block of ice at rest (Frostdeep): solid; a blow sends it sliding (IceBlock)
         PowerDoor = 14,  // a shut iron door (Gearworks): solid, unbreakable; a switch opens it a few seconds (PowerDoor)
         CartDeck = 15,   // the deck of a rail cart (Gearworks): solid, unbreakable; moves along its rail (RailCart)
+        LooseRock = 16,  // loose roof rock held up by a timber prop (Emberdeep): solid; falls when its prop goes (TimberProp)
+        GasPocket = 17,  // a pocket of mine gas in the rock (Emberdeep): solid; fire sets it off, the blast breaks rubble (GasPocket)
     }
 
     /// <summary>Pure data tile grid. (0,0) is bottom-left; y goes up. Out of bounds counts as bedrock.</summary>
@@ -322,7 +324,8 @@ namespace Gloomdelve
         public static bool IsSolidType(TileType t) =>
             t == TileType.Dirt || t == TileType.Bedrock || t == TileType.ArrowTrap || t == TileType.GoldVein ||
             t == TileType.GemVein || t == TileType.VentBlock || t == TileType.Brick || t == TileType.Rubble ||
-            t == TileType.ThinIce || t == TileType.IceBlock || t == TileType.PowerDoor || t == TileType.CartDeck;
+            t == TileType.ThinIce || t == TileType.IceBlock || t == TileType.PowerDoor || t == TileType.CartDeck ||
+            t == TileType.LooseRock || t == TileType.GasPocket;
 
         /// <summary>The grid has thin ice somewhere (the route check then tries a run across it).</summary>
         public bool HasThinIce { get; private set; }

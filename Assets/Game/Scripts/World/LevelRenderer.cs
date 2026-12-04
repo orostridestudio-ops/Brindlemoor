@@ -167,7 +167,7 @@ namespace Gloomdelve
         bool Joins(int x, int y)
         {
             var t = grid.Get(x, y);
-            return TileGrid.IsSolidType(t) && t != TileType.PowerDoor && t != TileType.CartDeck;
+            return TileGrid.IsSolidType(t) && t != TileType.PowerDoor && t != TileType.CartDeck && t != TileType.LooseRock && t != TileType.GasPocket;
         }
 
         /// <summary>Which sides of a cell are open, for the shade inside a hollow: a sheet of thin ice is thin and
@@ -252,6 +252,8 @@ namespace Gloomdelve
                 case TileType.GoldVein: return new Color(0.95f, 0.8f, 0.3f);
                 case TileType.Brick: return new Color(0.45f, 0.45f, 0.55f);
                 case TileType.Rubble: return new Color(0.5f, 0.42f, 0.4f);
+                case TileType.LooseRock: return new Color(0.42f, 0.32f, 0.35f);
+                case TileType.GasPocket: return new Color(0.68f, 0.76f, 0.33f);
             }
             var a = World.Instance != null ? World.Instance.Area : null;
             if (a != null && a.areaNumber == 2) return new Color(0.5f, 0.27f, 0.22f);

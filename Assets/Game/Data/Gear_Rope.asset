@@ -21,7 +21,5 @@ MonoBehaviour:
   terrainHint: Climbs sheer cliffs.  Vanishes after a while.
   gateBanner: Sheer cliffs ahead ({0}) - you will need your ROPE.  Hold [gear] to
     change gear.
-  gateSign: A sheer cliff of hard stone - too high to climb and too hard to blast.
-    Equip your ROPE (hold [gear]) and throw it right beside the cliff.
   supplyPickupId: ropepile
   ammoLabel: rope(s)

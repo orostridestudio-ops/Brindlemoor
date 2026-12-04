@@ -175,7 +175,7 @@ namespace Gloomdelve.EditorTools
             p.Disc(12f, 11f, 2.8f, GwSteel); p.Disc(12f, 11f, 1.8f, GwSteelD);
             p.Rect(12, 12, 3, 3, Clear); p.Set(11, 12, GwSteelL);
             // the spark
-            p.Set(14, 14, GwSparkL); p.Set(13, 14, GwSpark); p.Set(15, 13, GwSpark); p.Set(14, 15, GwSpark); p.Set(15, 15, GwSparkL);
+            p.Set(13, 14, GwSparkL); p.Set(12, 14, GwSpark); p.Set(14, 13, GwSpark); p.Set(13, 13, GwSpark); p.Set(14, 14, GwSparkL);   // (in from the edge: room for its outline)
             p.Outline(GwOl);
             return p;
         }

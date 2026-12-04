@@ -155,6 +155,20 @@ namespace Gloomdelve
         [Tooltip("Chance that an arc coil has a switch beside it that kills it a while.")]
         [Range(0, 1f)] public float coilSwitchChance = 0f;
 
+        [Header("Emberdeep Mines")]
+        [Tooltip("Chance of a timber prop under each stretch of low roof (2-3 cells over a plain floor, 3-5 wide): the roof becomes loose rock that comes down when the prop is struck. 0 = none.")]
+        [Range(0, 1f)] public float timberChance = 0f;
+        [Tooltip("Chance of a gas pocket in each cell of wall at head height beside a floor (fire sets it off; its blast breaks rubble). 0 = none.")]
+        [Range(0, 0.3f)] public float gasPocketChance = 0f;
+        [Tooltip("Chance that a plain floor six cells or longer has an ore cart on a short rail (strike it: it runs, rams and breaks the rock at the rail's end). 0 = none.")]
+        [Range(0, 1f)] public float oreCartChance = 0f;
+        [Tooltip("Chance of a tripwire charge in each cell of wall at the end of a plain floor four cells or longer. 0 = none.")]
+        [Range(0, 0.3f)] public float tripwireChance = 0f;
+        [Tooltip("Chance that a mine rat has one or two more beside it.")]
+        [Range(0, 1f)] public float ratPackChance = 0f;
+        [Tooltip("Share of the flame-vent slots ('f') that do get a vent (the rest: rock, sometimes spikes).")]
+        [Range(0, 1f)] public float flameVentShare = 1f;
+
         [Header("Difficulty scaling per level (added per level beyond the first)")]
         public float perLevelDensityBonus = 0.15f;
 

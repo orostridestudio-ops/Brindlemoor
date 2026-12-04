@@ -541,9 +541,12 @@ namespace Gloomdelve
         {
             whipTimer = 0f;
             whipHits.Clear();
+            whipBitRock = false;
             whipCooldown = cfg.whipDuration + cfg.whipCooldown;
             Sfx.Play("whip", pos);
         }
+
+        bool whipBitRock;
 
         void TickWhip(float dt)
         {
@@ -571,6 +574,11 @@ namespace Gloomdelve
                 e.OnWhipped(this, dmg, facing);
                 Fx.Sparks(e.Center, new Color(1f, 0.9f, 0.6f), 3, 3f);
             }
+            // the Miner's Pick: the front of the swing bites into rubble (one cell a swing)
+            if (whipTimer >= cfg.whipBackEnd && !whipBitRock && Run != null && Run.stats.minersPick > 0f)
+                for (int y = Mathf.FloorToInt(hit.yMin); y <= Mathf.FloorToInt(hit.yMax - 0.01f) && !whipBitRock; y++)
+                    for (int x = Mathf.FloorToInt(hit.xMin); x <= Mathf.FloorToInt(hit.xMax - 0.01f) && !whipBitRock; x++)
+                        if (World.Grid.Get(x, y) == TileType.Rubble) { whipBitRock = true; Mine.StrikeRubble(World, x, y); }
         }
 
         /// <summary>The "Use gear" button: uses whatever is equipped in the gear wheel (see GearBehaviour).</summary>
@@ -836,6 +844,7 @@ namespace Gloomdelve
                 Sfx.Play("metal_clank", pos, 0.5f, 1.2f);
             }
             // (what is really lost: a blow of 3 on the last heart takes 1)
+            if (TestMode.Invincible) amount = 0;          // (the test build: the blow lands - flash, knock - but takes nothing)
             int lost = Mathf.Min(amount, Mathf.Max(0, Run.health));
             Run.health -= amount;
             Run.damageTaken += lost;
@@ -925,6 +934,16 @@ namespace Gloomdelve
             var g = World.Grid;
             if (g.IsSolid(cx, Mathf.FloorToInt(motor.pos.y + 0.1f)) || g.IsSolid(cx, Mathf.FloorToInt(motor.pos.y + cfg.motor.height - 0.1f))) return;
             motor.pos.x += dx;
+            pos = motor.pos;
+        }
+
+        /// <summary>Stood on a winch lift's deck as it travels (WinchLift): held on its top, 'topY'.</summary>
+        public void Carry(float topY)
+        {
+            if (IsDead) return;
+            motor.pos.y = topY;
+            if (motor.vel.y < 0f) motor.vel.y = 0f;
+            motor.grounded = true;
             pos = motor.pos;
         }
 

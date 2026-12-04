@@ -21,7 +21,5 @@ MonoBehaviour:
   terrainHint: Crosses wide chasms in the open air.  No fall damage while gliding.
   gateBanner: Wide thorn chasms ahead ({0}) - equip your GLIDER and hold [jump] while
     falling.
-  gateSign: A wide chasm full of thorns - far too wide to jump. Equip your GLIDER
-    (hold [gear]), jump and HOLD [jump] to glide across.
   supplyPickupId: 
   ammoLabel: 

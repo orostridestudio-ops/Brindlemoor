@@ -21,7 +21,5 @@ MonoBehaviour:
   terrainHint: Blasts dirt and cracked rubble (never bedrock).
   gateBanner: Rubble blocks the tunnels ({0}) - you will need your BOMBS.  Hold [gear]
     to change gear.
-  gateSign: Cracked rubble blocks the tunnel and the rock around it is unbreakable.
-    Equip your BOMBS (hold [gear]) and blast it.
   supplyPickupId: bombbag
   ammoLabel: bomb(s)

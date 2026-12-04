@@ -48,6 +48,24 @@ MonoBehaviour:
     prefab: {fileID: 2529354725910197402, guid: 305e7d6680f71c344b2788f017271cf0, type: 3}
   - id: arccoil
     prefab: {fileID: 8079608516381388705, guid: b543bd675e8a0624b86cae29030f4da8, type: 3}
+  - id: timberprop
+    prefab: {fileID: 3595003094375197623, guid: b97b710227780144e814ff2dbe87cbea, type: 3}
+  - id: fallrock
+    prefab: {fileID: 5581051578767594245, guid: ff3eb3beb3b6bff48995ccde4a982457, type: 3}
+  - id: gaspocket
+    prefab: {fileID: 1671924881843321611, guid: b5fa9bdd35c832144946f417017663c6, type: 3}
+  - id: orecart
+    prefab: {fileID: 257603834301218499, guid: 7b768fa842d11d74989ff5e1caa1d2e0, type: 3}
+  - id: winchlift
+    prefab: {fileID: 6534493654478298613, guid: cd14fd6e995877b4996714d3c166d314, type: 3}
+  - id: tripcharge
+    prefab: {fileID: 140771216533761989, guid: d1dbf5a7ee684bf4dbe2685781746ae1, type: 3}
+  - id: minetorch
+    prefab: {fileID: 9063490775243082206, guid: e266202ee7125854faa1d9e13426cdd1, type: 3}
+  - id: miner
+    prefab: {fileID: 7203640180569247491, guid: 6ee407bd672237145886ebbe4ea688f0, type: 3}
+  - id: minerat
+    prefab: {fileID: 1973846440796929340, guid: dd9ad4def9307b6428156141f19be82a, type: 3}
   - id: tinker
     prefab: {fileID: 5957158085495830225, guid: 1094f62d87dba494c831ab16bea2b3a7, type: 3}
   - id: frostbat
