@@ -236,6 +236,20 @@ trên trần. Số quái giữ nguyên; diều hâu (2/màn) giữ nguyên.
 
 ---
 
+## 13. Rùa rêu — Mossroot Caverns — **đã duyệt, đã làm** (05/12)
+
+Chia weight dưới đất với rắn: rắn 1 + rùa 1 trên cùng suất đất, nên số quái Mossroot giữ nguyên.
+
+- Bò chậm (0,5 ô/s), lưng mọc rêu. Tới gần (1 ô) thì rụt đầu vào mai 0,45 s (báo trước) rồi rướn cổ cắn, mất 1.
+- Dẫm lên thì rụt vào mai, không mất máu: rùa thành cái mai nằm trên sàn (một món đồ). Nhặt ném được: trượt xa trên
+  sàn, va quái nào thì quái đó mất 1.
+- Mai nằm yên 3,5 s thì ló mắt ra (0,9 s cuối, báo trước) rồi rùa bò ra đi tiếp. Đang cầm thì nó nằm yên trong mai.
+- **Máu:** 2. **Không sát thương do chạm.**
+
+**Kịch bản:** báo trước rồi cắn mất 1; dẫm thành mai; ném mai hạ rắn; mai ló mắt rồi rùa ra; 2 nhát chết.
+
+---
+
 ## Chờ duyệt (thứ tự)
 
 (Trước mỗi ý tưởng: đối chiếu các quái/bẫy đã có của khu để không trùng.)

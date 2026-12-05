@@ -766,6 +766,64 @@ namespace Gloomdelve.EditorTools
             return q;
         }
 
+        // ------------------------------------------------------------------------------------------- the moss turtle
+        static readonly Color32 TtShell = C(120, 96, 62), TtShellD = C(84, 64, 42), TtShellL = C(160, 130, 84), TtMoss = C(96, 170, 70),
+            TtMossL = C(150, 210, 100), TtSkin = C(128, 150, 96), TtSkinD = C(90, 110, 66), TtEye = C(20, 20, 16), TtBelly = C(206, 196, 140),
+            TtOl = C(22, 24, 16);
+
+        /// <summary>The shell with moss on it (shared by the turtle and its pulled-in shell): a dome 13 wide, its rim on
+        /// row y0.</summary>
+        static void TurtleShellOn(Px p, int x0, int y0)
+        {
+            for (int y = 0; y <= 5; y++)
+            {
+                float hw = 6.4f * Mathf.Sqrt(Mathf.Max(0f, 1f - (y / 5.6f) * (y / 5.6f)));
+                for (int x = 0; x <= 12; x++) if (Mathf.Abs(x - 6f) <= hw) p.Set(x0 + x, y0 + y, TtShell);
+            }
+            p.Rect(x0, y0, 13, 1, TtShellD);                                                    // the rim
+            p.Line(x0 + 4, y0 + 1, x0 + 4, y0 + 3, TtShellD); p.Line(x0 + 8, y0 + 1, x0 + 8, y0 + 3, TtShellD);
+            p.Line(x0 + 2, y0 + 3, x0 + 10, y0 + 3, TtShellD);
+            p.Set(x0 + 2, y0 + 2, TtShellL); p.Set(x0 + 6, y0 + 2, TtShellL); p.Set(x0 + 10, y0 + 2, TtShellL); p.Set(x0 + 6, y0 + 4, TtShellL);
+            // moss over the top, a couple of tufts
+            for (int x = x0 + 3; x <= x0 + 9; x++) p.Set(x, y0 + 5, TtMoss);
+            p.Set(x0 + 2, y0 + 4, TtMoss); p.Set(x0 + 10, y0 + 4, TtMoss); p.Set(x0 + 5, y0 + 5, TtMossL); p.Set(x0 + 8, y0 + 5, TtMossL);
+            p.Set(x0 + 4, y0 + 6, TtMoss); p.Set(x0 + 7, y0 + 6, TtMossL); p.Set(x0 + 8, y0 + 6, TtMoss);
+        }
+
+        /// <summary>The moss turtle (19 x 10 drawn, 21 x 12 outlined, facing right): 0 / 1 plodding, 2 its head drawn back
+        /// to the shell (the tell), 3 the neck shot out, jaws open.</summary>
+        static Px MossTurtlePx(int f)
+        {
+            var p = new Px(19, 10);
+            int a = f == 1 ? 1 : 0;
+            TurtleShellOn(p, 1, 2);
+            // legs and a stub of a tail under the rim
+            p.Rect(2 + a, 0, 2, 2, TtSkinD); p.Rect(5 - a, 0, 2, 2, TtSkin);
+            p.Rect(8 + a, 0, 2, 2, TtSkinD); p.Rect(11 - a, 0, 2, 2, TtSkin);
+            p.Set(0, 2, TtSkinD);
+            // the head: out on its neck, drawn back, or shot forward
+            int hx = f == 2 ? 14 : f == 3 ? 17 : 16, hy = f == 3 ? 3 : 4;
+            if (f != 2) { p.Line(13, 3, hx - 1, hy, TtSkin); p.Line(13, 2, hx - 1, hy - 1, TtSkinD); }   // the neck
+            p.Disc(hx, hy + 0.5f, 1.8f, TtSkin); p.Set(hx - 1, hy, TtSkinD);
+            p.Set(hx + 1, hy + 1, TtEye);
+            if (f == 3) { p.Set(hx + 2, hy, TtOl); p.Set(hx + 2, hy - 1, TtSkin); }               // the jaws open
+            var q = Padded(p, 1);
+            q.Outline(TtOl);
+            return q;
+        }
+
+        /// <summary>The pulled-in shell (13 x 7 drawn, 15 x 9 outlined): shut, or with its eyes peeking out of the front
+        /// and its feet showing (it is about to come out).</summary>
+        static Px TurtleShellPx(bool peek)
+        {
+            var p = new Px(13, 7);
+            TurtleShellOn(p, 0, 0);
+            if (peek) { p.Set(11, 1, TtSkin); p.Set(12, 1, TtSkin); p.Set(12, 2, TtEye); p.Set(11, 2, TtSkin); }
+            var q = Padded(p, 1);
+            q.Outline(TtOl);
+            return q;
+        }
+
         // ------------------------------------------------------------------------------------------------------- saving
         static void CritterArt(Vector2 pv)
         {
@@ -795,6 +853,8 @@ namespace Gloomdelve.EditorTools
             for (int f = 0; f < 4; f++) { var w = GoatPx(f); Save(w, $"Sprites/Enemies/goat_{f}", PBottom(w, 1)); }
             for (int f = 0; f < 4; f++) { var w = WallLizardPx(f); Save(w, $"Sprites/Enemies/walllizard_{f}", PBottom(w, 1)); }
             for (int f = 0; f < 4; f++) { var w = MarmotPx(f); Save(w, $"Sprites/Enemies/marmot_{f}", PBottom(w, 1)); }
+            for (int f = 0; f < 4; f++) { var w = MossTurtlePx(f); Save(w, $"Sprites/Enemies/mossturtle_{f}", PBottom(w, 1)); }
+            for (int f = 0; f < 2; f++) { var w = TurtleShellPx(f == 1); Save(w, $"Sprites/Enemies/turtleshell_{f}", PBottom(w, 1)); }
             Save(SoundRingPx(1), "Center/soundwave", PCenter);
             for (int f = 0; f < 4; f++) Save(BellSnailPx(f), $"Sprites/Enemies/bellsnail_{f}", new Vector2(0.5f, 1f - 0.6f / (12f / 16f)));   // (its foot at the roof: body 0.6 tall)
         }
@@ -834,6 +894,8 @@ namespace Gloomdelve.EditorTools
             for (int f = 0; f < 4; f++) AutoShade(GoatPx(f)).Save(P($"m_goat_{f}"));
             for (int f = 0; f < 4; f++) AutoShade(WallLizardPx(f)).Save(P($"m_walllizard_{f}"));
             for (int f = 0; f < 4; f++) AutoShade(MarmotPx(f)).Save(P($"m_marmot_{f}"));
+            for (int f = 0; f < 4; f++) AutoShade(MossTurtlePx(f)).Save(P($"n_mossturtle_{f}"));
+            for (int f = 0; f < 2; f++) AutoShade(TurtleShellPx(f == 1)).Save(P($"n_turtleshell_{f}"));
             UnityEditor.EditorApplication.Exit(0);
         }
     }

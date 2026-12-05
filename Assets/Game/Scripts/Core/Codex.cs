@@ -124,6 +124,7 @@ namespace Gloomdelve
             Info("Rotten Platform", "crumble", "Trap of the climbs. It holds for a moment when stood on, then gives way; a few seconds later it is back. Keep climbing - do not rest on it.");
             Info("Rock Dropper", "rockdropper", "Trap of the shafts. A stone mouth over a ladder: while someone is below, it rattles and lets a rock fall, again and again. Wait for a rock, then go.");
             One("Snake", "snake", "Walks its ledge back and forth. Close up it rears back for a moment, then lunges - only the lunge hurts. One stroke or a stomp.");
+            One("Moss Turtle", "mossturtle", "Plods along with moss on its back. Close up it draws its head in, then snaps. Stomp it and it hides in its shell, unhurt - pick the shell up and throw it: it slides far and knocks over what it meets. Leave it, and the turtle comes back out. Two blows.");
             One("Bat", "bat", "Sleeps on the ceiling until it sees you. It flies up, hangs back a moment and swoops; only the swoop hurts. Strike it as it comes in.");
             One("Spider", "spider", "Hangs on the ceiling and drops when you pass below, then hops after you. Look up before you walk under a low roof.");
             One("Broodmother", "broodmother",

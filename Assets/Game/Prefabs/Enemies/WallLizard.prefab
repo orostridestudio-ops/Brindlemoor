@@ -149,7 +149,7 @@ MonoBehaviour:
   goldDrop: 50
   goldChance: 0.8
   heartDropChance: 0.05
-  reach: 4.5
+  reach: 5.5
   tellTime: 0.5
   downTime: 1
   crawlSpeed: 0.9

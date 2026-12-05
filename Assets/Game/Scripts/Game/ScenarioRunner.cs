@@ -343,6 +343,8 @@ namespace Gloomdelve
                 run = c => WallLizardCase(c) },
             new Scenario { name = "new creature marmot: seeing the player it whistles (the tell) and the nearest hawk dives at them; killed before the whistle ends, no hawk comes; one blow", map = m => { Set(m, 3, 1, 'S'); }, width = 40,
                 run = c => MarmotCase(c) },
+            new Scenario { name = "new creature moss turtle: it draws its head back (the tell) then snaps (1); stomped it pulls into its shell, unhurt; the thrown shell knocks out a snake; left still, the shell peeks and the turtle walks out; two blows kill it", map = m => { Set(m, 3, 1, 'S'); }, width = 30,
+                run = c => MossTurtleCase(c) },
             new Scenario { name = "emberdeep: mine rats run at the player and bite; one blow kills each", map = m => { Set(m, 3, 1, 'S'); }, width = 26,
                 run = c => MineRatCase(c) },
             new Scenario { name = "emberdeep: the miner's pick is used, not worn - one blow breaks a cell of any rock (in front, above, below), 1 damage; the hammer breaks rock too", map = m => { Set(m, 3, 1, 'S'); }, width = 26,
@@ -6746,6 +6748,54 @@ namespace Gloomdelve
             yield return c.Frames(80);
             c.p.godMode = false;
             c.Expect(ok && m2.Dead && h.Called == called, $"killed while it whistles, one blow, and no hawk comes (dead {m2.Dead}, hawk called {h.Called - called})");
+        }
+
+        static IEnumerator MossTurtleCase(Ctx c)
+        {
+            c.run.health = c.run.maxHealth = 20;
+            bool ok = false, told = false;
+            var t = c.Spawn<MossTurtle>("mossturtle", 14, 1);
+            c.Expect(t != null, "a moss turtle on the floor");
+            if (t == null) yield break;
+            // ---- close up: the head draws back, then the snap
+            c.Teleport(t.pos.x - 0.9f, 1f); c.Bot(Seq((900, F())));
+            yield return Until(c, () => { if (t.Telling) told = true; return c.run.health < 20; }, 400, r => ok = r);
+            c.Expect(ok && told, $"it draws its head back first, then snaps (health {c.run.health})");
+            ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "creature_mossturtle.png"));
+            // ---- stomped: into its shell, unhurt (no god mode here: it turns stomps off too)
+            yield return c.Frames(60);
+            c.Teleport(t.pos.x + t.facing * 0.25f, t.pos.y + 1.4f); c.Bot(Seq((900, F())));
+            TurtleShell sh = null;
+            yield return Until(c, () => { foreach (var e in c.world.Entities) if (!e.Dead && e is TurtleShell s) sh = s; return sh != null; }, 120, r => ok = r);
+            c.Expect(ok && t.Dead && sh != null, $"stomped, it pulls into its shell (turtle gone {t.Dead}, health {t.health}, shell {sh != null}, turtle at {t.pos.x:0.0},{t.pos.y:0.0}, player at {c.p.pos.x:0.0},{c.p.pos.y:0.0})");
+            if (sh == null) yield break;
+            c.p.godMode = true;
+            ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "creature_turtleshell.png"));
+            // ---- the shell thrown along the floor knocks out a snake
+            c.Teleport(5.5f, 1f);
+            var sn = c.Spawn<Snake>("snake", 20, 1);
+            sh.pos = sh.prevPos = new Vector2(12f, 1.1f);
+            sh.Throw(c.p, new Vector2(11f, 1f));
+            yield return Until(c, () => sn.Dead, 120, r => ok = r);
+            c.Expect(ok, $"the thrown shell slides along and knocks out a snake (shell at {sh.pos.x:0.0})");
+            // ---- left still: it peeks, then the turtle walks out
+            bool peeked = false; MossTurtle t2 = null;
+            yield return Until(c, () =>
+            {
+                if (!sh.Dead && sh.Peeking) peeked = true;
+                foreach (var e in c.world.Entities) if (!e.Dead && e is MossTurtle m) t2 = m;
+                return t2 != null;
+            }, 500, r => ok = r);
+            c.Expect(ok && peeked && sh.Dead, $"left still, its eyes peek out, then the turtle comes out (peeked {peeked}, out {t2 != null})");
+            if (t2 == null) { c.p.godMode = false; yield break; }
+            // ---- two blows kill it
+            t2.TakeDamage(new DamageInfo(1, DamageType.Whip, c.p, Vector2.zero, "test"));
+            yield return c.Frames(30);
+            c.Expect(!t2.Dead, "one blow is not enough");
+            t2.TakeDamage(new DamageInfo(1, DamageType.Whip, c.p, Vector2.zero, "test"));
+            yield return c.Frames(2);
+            c.p.godMode = false;
+            c.Expect(t2.Dead, "two blows kill it");
         }
 
         static IEnumerator SporeAntCase(Ctx c)

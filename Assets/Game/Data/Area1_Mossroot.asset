@@ -35,6 +35,8 @@ MonoBehaviour:
   groundEnemies:
   - id: snake
     weight: 1
+  - id: mossturtle
+    weight: 1
   ceilingEnemies:
   - id: bat
     weight: 1

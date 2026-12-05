@@ -374,6 +374,10 @@ MonoBehaviour:
     prefab: {fileID: 7177800389652007245, guid: 033b0adbbcf94f84e9df9d1788a09cd5, type: 3}
   - id: marmot
     prefab: {fileID: 2632176174340224431, guid: 0f8da710af16d684bbd152661649d411, type: 3}
+  - id: mossturtle
+    prefab: {fileID: 320243863474376033, guid: 8855785279902c341a5d4807e89ce611, type: 3}
+  - id: turtleshell
+    prefab: {fileID: 8212361262422303405, guid: f3abc04b3f00a67408da8a8b78ac5b26, type: 3}
   - id: hawk
     prefab: {fileID: 282029270680871591, guid: 864923d5074fbb4498626ef3dcbdef4b, type: 3}
   - id: tree
