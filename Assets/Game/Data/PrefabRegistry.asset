@@ -296,6 +296,10 @@ MonoBehaviour:
     prefab: {fileID: 1301243544305453917, guid: 5d02074c75b71d84b87186a12ad67c97, type: 3}
   - id: moth
     prefab: {fileID: 8554377423846260819, guid: 2458ab3c4170260428a75c733e076ef4, type: 3}
+  - id: jellycap
+    prefab: {fileID: 7060669728377868331, guid: fe28c2f8ab5a0f84b9369cfd79b90c77, type: 3}
+  - id: sporeant
+    prefab: {fileID: 5947056520191046642, guid: c03ee88c9f7b5c0499f08d2896986ec2, type: 3}
   - id: lurecap
     prefab: {fileID: 3811056794362181951, guid: 5b8e368d522c24246bf67beeb60b086e, type: 3}
   - id: sporecloud

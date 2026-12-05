@@ -962,6 +962,10 @@ namespace Gloomdelve.EditorTools
             if (spore.shopFeatured == null || !System.Array.Exists(spore.shopFeatured, f => f == "lantern"))
                 spore.shopFeatured = new[] { "lantern", "sporemask" };
             spore.tiles = ts["Sporegloom"];
+            // (05/12: the plain creatures go, one for one by weight - the jellycap for the spider and the bat, the spore
+            // ant for the snake: each area keeps its number of creatures)
+            spore.groundEnemies = new[] { new WeightedId("puffshroom", 2f), new WeightedId("lurecap", 1.5f), new WeightedId("sporeant", 1f) };
+            spore.ceilingEnemies = new[] { new WeightedId("moth", 2f), new WeightedId("jellycap", 2f) };
             spore.darkBossHall = true;          // (the Rot Heart's fight is about its glowing plants going dark: the only boss hall left unlit)
             EditorUtility.SetDirty(spore);
 
@@ -2410,6 +2414,10 @@ namespace Gloomdelve.EditorTools
                 (e, go, sr) => { e.animWalk = anims["puffshroom_walk"]; e.animSwell = anims["puffshroom_swell"]; e.animDeflated = anims["puffshroom_deflated"]; e.bloodColor = new Color(0.7f, 1f, 0.5f); }));
             Reg("moth", Make<GloomMoth>("GloomMoth", "Enemies", "gloom moth", new Vector2(0.55f, 0.5f), ArtGenerator.S("Sprites/Enemies/moth_2"), anims["moth_hang"], 14,
                 (e, go, sr) => { e.animHang = anims["moth_hang"]; e.animFly = anims["moth_fly"]; e.goldDrop = 50; e.bloodColor = new Color(0.8f, 0.75f, 1f); }));
+            Reg("jellycap", Make<JellyCap>("JellyCap", "Enemies", "jellycap", new Vector2(0.8f, 0.6f), ArtGenerator.S("Sprites/Enemies/jellycap_0"), null, 14,
+                (e, go, sr) => { e.flipWithFacing = false; e.maxHealth = 1; e.goldDrop = 60; e.frames = Frames("jellycap_", 4); e.lashSprite = ArtGenerator.S("Center/jellylash"); e.lashMaterial = unlitMat; e.bloodColor = new Color(0.45f, 1f, 0.85f); }));
+            Reg("sporeant", Make<SporeAnt>("SporeAnt", "Enemies", "spore ant", new Vector2(0.75f, 0.5f), ArtGenerator.S("Sprites/Enemies/sporeant_0"), null, 14,
+                (e, go, sr) => { e.maxHealth = 1; e.goldDrop = 50; e.frames = Frames("sporeant_", 4); e.bloodColor = new Color(0.55f, 0.3f, 0.25f); }));
             Reg("lurecap", Make<Lurecap>("Lurecap", "Enemies", "lurecap", new Vector2(0.7f, 0.6f), ArtGenerator.S("Sprites/Enemies/lurecap_0"), anims["lurecap_dormant"], 14,
                 (e, go, sr) => { e.maxHealth = 2; e.goldDrop = 100; e.animDormant = anims["lurecap_dormant"]; e.animIdle = anims["lurecap_idle"]; e.animJump = anims["lurecap_jump"]; e.jumpX = 3.8f; e.jumpY = 10f; e.bloodColor = new Color(0.4f, 1f, 0.85f); }));
             Reg("sporecloud", Make<SporeCloud>("SporeCloud", "Enemies", "spore cloud", new Vector2(3.4f, 2.6f), ArtGenerator.S("Center/sporecloud"), null, 25,

@@ -678,13 +678,6 @@ MonoBehaviour:
     pitchJitter: 0.06
     minInterval: 0.03
     hearRange: 0
-  - id: stone_grind
-    clips:
-    - {fileID: 8300000, guid: 00134cec3af16f842aad81a5b9f99823, type: 3}
-    volume: 0.8
-    pitchJitter: 0.06
-    minInterval: 0.03
-    hearRange: 0
   - id: root_burst
     clips:
     - {fileID: 8300000, guid: c537afa3a414ac94e9f6166866dbbcde, type: 3}
@@ -1514,6 +1507,13 @@ MonoBehaviour:
   - id: teleport_blink
     clips:
     - {fileID: 8300000, guid: 9f84218b9fde4484abcc8e65a99dbe48, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: stone_grind
+    clips:
+    - {fileID: 8300000, guid: 00134cec3af16f842aad81a5b9f99823, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03

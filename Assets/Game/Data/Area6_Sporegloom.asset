@@ -37,15 +37,13 @@ MonoBehaviour:
     weight: 2
   - id: lurecap
     weight: 1.5
-  - id: snake
+  - id: sporeant
     weight: 1
   ceilingEnemies:
   - id: moth
     weight: 2
-  - id: spider
-    weight: 1
-  - id: bat
-    weight: 1
+  - id: jellycap
+    weight: 2
   groundEnemyChance: 0.45
   ceilingEnemyChance: 0.4
   extraEnemiesPerRoom: 0.25

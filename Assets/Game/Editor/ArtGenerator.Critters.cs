@@ -575,6 +575,95 @@ namespace Gloomdelve.EditorTools
             return q;
         }
 
+        // ------------------------------------------------------------------------------- the jellycap and the spore ant
+        static readonly Color32 JcCap = C(70, 190, 170), JcCapL = C(150, 240, 220), JcCapD = C(40, 120, 120), JcSpot = C(220, 255, 240),
+            JcTen = C(120, 230, 210), JcTenD = C(60, 150, 150), JcHot = C(235, 255, 250), JcOl = C(16, 24, 34);
+
+        /// <summary>The jellycap (16 x 14 drawn, 18 x 16 outlined): a glowing mushroom cap, its tendrils trailing under it.
+        /// 0 / 1 drifting (the tendrils sway), 2 blazing (the tell: cap and tendrils near white), 3 lashing (the cap drawn in,
+        /// the tendrils straight down - the lash pictures carry on below).</summary>
+        static Px JellyCapPx(int f)
+        {
+            var p = new Px(16, 14);
+            bool hot = f == 2;
+            Color32 cap = hot ? JcCapL : JcCap, capL = hot ? JcHot : JcCapL, ten = hot ? JcHot : JcTen;
+            float w = f == 3 ? 5.6f : 7f, h = f == 3 ? 4.2f : 3.6f;
+            // the dome
+            p.Ellipse(8f, 9f, w, h, cap);
+            p.Rect(1 + (f == 3 ? 1 : 0), 7, 14 - (f == 3 ? 2 : 0), 2, cap);
+            p.Ellipse(7f, 10.5f, w * 0.55f, h * 0.45f, capL);
+            p.Line(2 + (f == 3 ? 1 : 0), 7, 13 - (f == 3 ? 1 : 0), 7, JcCapD);                     // the rim
+            p.Set(5, 11, JcSpot); p.Set(10, 11, JcSpot); p.Set(8, 12, JcSpot); p.Set(12, 9, JcSpot);
+            // the tendrils
+            int[] xs = { 4, 7, 9, 12 };
+            for (int i = 0; i < xs.Length; i++)
+            {
+                for (int y = 6; y >= 0; y--)
+                {
+                    int sway = f == 3 ? 0 : (int)System.Math.Round(System.Math.Sin((6 - y) * 0.8 + i * 1.3 + f * 2.2) * 0.8);
+                    if (f != 3 && y < 2 + (i % 2)) break;                                                // short while it drifts
+                    p.Set(xs[i] + sway, y, y % 2 == 0 ? ten : (hot ? JcHot : JcTenD));
+                }
+            }
+            var q = Padded(p, 1);
+            q.Outline(JcOl);
+            return q;
+        }
+
+        /// <summary>One cell of the jellycap's lash (5 x 16, hung from its top): a single bright beam, tiled down its
+        /// length.</summary>
+        static Px JellyLashPx()
+        {
+            var p = new Px(5, 16);
+            for (int y = 0; y < 16; y++)
+            {
+                p.Set(1, y, (y / 2) % 2 == 0 ? JcHot : JcTen);
+                p.Set(2, y, JcHot);
+                p.Set(3, y, (y / 2) % 2 == 1 ? JcHot : JcTen);
+            }
+            p.Set(0, 3, JcTen); p.Set(4, 9, JcTen); p.Set(0, 13, JcTen);
+            return p;
+        }
+
+        static readonly Color32 AntB = C(104, 56, 46), AntD = C(66, 34, 32), AntL = C(150, 88, 66), AntStalk = C(226, 216, 186),
+            AntKnob = C(140, 255, 200), AntKnobD = C(70, 180, 150), AntEye = C(250, 230, 120), AntOl = C(20, 14, 20);
+
+        /// <summary>The spore ant (18 x 14 drawn, 20 x 16 outlined, facing right): head, thorax, a fat abdomen, six legs,
+        /// a pale fungal stalk out of its back with a glowing knob. 0 / 1 staggering, 2 doubled up (the tell: head down,
+        /// abdomen high), 3 lunging, jaws open.</summary>
+        static Px SporeAntPx(int f)
+        {
+            var p = new Px(18, 14);
+            int a = f == 1 ? 1 : 0;
+            float ax = 4.5f, ay = f == 2 ? 6.5f : 4.5f, tx = 9.5f, ty = 4f, hx = f == 2 ? 13.5f : f == 3 ? 15f : 14f, hy = f == 2 ? 2.8f : 4.6f;
+            // legs (three pairs, the far ones darker)
+            for (int i = 0; i < 3; i++)
+            {
+                int lx = 7 + i * 2 + (f == 3 ? 1 : 0), step = (i + a) % 2 == 0 ? 1 : -1;
+                p.Line(lx, 3, lx - 1 + step, 0, AntD);
+                p.Line(lx + 1, 3, lx + 2 - step, 0, AntB);
+            }
+            p.Ellipse(ax, ay, 3.6f, 2.8f, AntB); p.Ellipse(ax - 0.5f, ay + 1f, 2f, 1.2f, AntL);   // the abdomen
+            p.Ellipse(tx, ty, 2.4f, 1.6f, AntB); p.Set((int)tx, (int)ty + 1, AntL);                  // the thorax
+            p.Disc(hx, hy, 2f, AntB); p.Set((int)hx, (int)hy + 1, AntL);                             // the head
+            p.Set((int)hx + 1, (int)hy, AntEye);
+            // the jaws
+            if (f == 3) { p.Line((int)hx + 1, (int)hy + 1, 17, (int)hy + 2, AntD); p.Set(17, (int)hy + 1, AntD); p.Line((int)hx + 1, (int)hy - 1, 17, (int)hy - 3, AntD); p.Set(17, (int)hy - 2, AntD); }
+            else p.Line((int)hx + 2, (int)hy - 1, (int)hx + 3, (int)hy - 2, AntD);
+            // antennae, drooping
+            p.Line((int)hx, (int)hy + 2, (int)hx + 2, (int)hy + 4, AntD);
+            // the fungus: a pale stalk out of its back, a glowing knob
+            int sx = (int)tx, sy = (int)ty + 2;
+            p.Line(sx, sy, sx - 1, sy + 3, AntStalk); p.Set(sx - 1, sy + 4, AntStalk);
+            p.Ellipse(sx - 1f, sy + 5.2f, 2.8f, 1.5f, AntKnob); p.Line(sx - 3, sy + 4, sx + 1, sy + 4, AntKnobD);   // a little glowing cap
+            p.Set(sx - 2, sy + 6, C(220, 255, 240));
+            // pale fungus breaking through the abdomen
+            p.Set((int)ax - 1, (int)ay + 1, AntStalk); p.Set((int)ax + 1, (int)ay + 2, AntStalk); p.Set((int)ax - 2, (int)ay - 1, AntKnobD);
+            var q = Padded(p, 1);
+            q.Outline(AntOl);
+            return q;
+        }
+
         // ------------------------------------------------------------------------------------------------------- saving
         static void CritterArt(Vector2 pv)
         {
@@ -598,6 +687,9 @@ namespace Gloomdelve.EditorTools
             for (int f = 0; f < 4; f++) { var w = WalrusPx(f); Save(w, $"Sprites/Enemies/walrus_{f}", PBottom(w, 1)); }
             Save(IceDartPx(), "Sprites/Enemies/icedart", PCenter);
             for (int f = 0; f < 5; f++) { var w = TempleCatPx(f); Save(w, $"Sprites/Enemies/templecat_{f}", PBottom(w, 1)); }
+            for (int f = 0; f < 4; f++) { var w = JellyCapPx(f); Save(w, $"Sprites/Enemies/jellycap_{f}", PBottom(w, 1)); }
+            Save(JellyLashPx(), "Center/jellylash", new Vector2(0.5f, 1f));          // (with the effects: no shading on its edges, which would show as a seam between cells)
+            for (int f = 0; f < 4; f++) { var w = SporeAntPx(f); Save(w, $"Sprites/Enemies/sporeant_{f}", PBottom(w, 1)); }
             Save(SoundRingPx(1), "Center/soundwave", PCenter);
             for (int f = 0; f < 4; f++) Save(BellSnailPx(f), $"Sprites/Enemies/bellsnail_{f}", new Vector2(0.5f, 1f - 0.6f / (12f / 16f)));   // (its foot at the roof: body 0.6 tall)
         }
@@ -631,6 +723,9 @@ namespace Gloomdelve.EditorTools
             for (int f = 0; f < 4; f++) AutoShade(WalrusPx(f)).Save(P($"j_walrus_{f}"));
             IceDartPx().Save(P("j_icedart"));
             for (int f = 0; f < 5; f++) AutoShade(TempleCatPx(f)).Save(P($"k_templecat_{f}"));
+            for (int f = 0; f < 4; f++) JellyCapPx(f).Save(P($"l_jellycap_{f}"));
+            JellyLashPx().Save(P("l_jellylash"));
+            for (int f = 0; f < 4; f++) AutoShade(SporeAntPx(f)).Save(P($"l_sporeant_{f}"));
             UnityEditor.EditorApplication.Exit(0);
         }
     }

@@ -333,6 +333,10 @@ namespace Gloomdelve
                 run = c => WalrusCase(c) },
             new Scenario { name = "new creature temple cat: faced, it stays stone; back turned, it prowls near, meows (the tell) and pounces (1); turning to face it during the meow freezes it; two blows break it", map = m => { Set(m, 3, 1, 'S'); }, width = 30,
                 run = c => TempleCatCase(c) },
+            new Scenario { name = "new creature jellycap: it drifts under the roof as a light; over the player its tendrils blaze (the tell), then lash down to the floor (1); standing aside dodges it; one blow kills it", map = m => { Set(m, 3, 1, 'S'); for (int x = 9; x <= 20; x++) Set(m, x, 5, '#'); }, width = 30,
+                run = c => JellyCapCase(c) },
+            new Scenario { name = "new creature spore ant: it doubles up (the tell) then lunges and bites (1); killed on the floor or on a wooden platform, its body sprouts a bounce cap", map = m => { Set(m, 3, 1, 'S'); for (int x = 20; x <= 24; x++) Set(m, x, 3, '='); }, width = 30,
+                run = c => SporeAntCase(c) },
             new Scenario { name = "emberdeep: mine rats run at the player and bite; one blow kills each", map = m => { Set(m, 3, 1, 'S'); }, width = 26,
                 run = c => MineRatCase(c) },
             new Scenario { name = "emberdeep: the miner's pick is used, not worn - one blow breaks a cell of any rock (in front, above, below), 1 damage; the hammer breaks rock too", map = m => { Set(m, 3, 1, 'S'); }, width = 26,
@@ -6619,6 +6623,71 @@ namespace Gloomdelve
             yield return c.Frames(64);
             c.p.godMode = false;
             c.Expect(hb.Dead, $"out after its bite, one blow kills it (state {hb.Now}, beetle at {hb.pos.x:0.0}, player at {c.p.pos.x:0.0})");
+        }
+
+        static IEnumerator JellyCapCase(Ctx c)
+        {
+            c.run.health = c.run.maxHealth = 20;
+            bool ok = false, told = false;
+            var jc = c.Spawn<JellyCap>("jellycap", 14, 4);
+            c.Expect(jc != null, "a jellycap under the roof");
+            if (jc == null) yield break;
+            // ---- it drifts
+            float x0 = jc.pos.x;
+            c.Teleport(5.5f, 1f); c.Bot(Seq((900, F())));
+            yield return c.Frames(60);
+            c.Expect(Mathf.Abs(jc.pos.x - x0) > 0.4f && jc.Now == JellyCap.State.Drift, $"it drifts along under the roof ({x0:0.0} -> {jc.pos.x:0.0})");
+            // ---- standing under it: the blaze, then the lash
+            int tellFrames = 0;
+            c.Teleport(jc.pos.x, 1f); c.Bot(Seq((900, F())));
+            yield return Until(c, () => { if (jc.Now == JellyCap.State.Tell) { told = true; tellFrames++; } return c.run.health < 20; }, 300, r => ok = r);
+            c.Expect(ok && told && tellFrames >= 25, $"under it: its tendrils blaze first ({tellFrames} frames), then the lash costs 1 (health {c.run.health})");
+            ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "creature_jellycap.png"));
+            // ---- stepping aside on the tell dodges it
+            yield return Until(c, () => jc.Now == JellyCap.State.Drift, 300, r => ok = r);
+            yield return c.Frames(60);
+            int hp = c.run.health, lashes = jc.Lashes; told = false;
+            c.Teleport(jc.pos.x, 1f); c.Bot(Seq((900, F())));
+            yield return Until(c, () => { if (!told && jc.Now == JellyCap.State.Tell) { told = true; c.Bot(Seq((25, F(x: -1)), (900, F()))); } return jc.Lashes > lashes && jc.Now == JellyCap.State.Rest; }, 300, r => ok = r);
+            c.Expect(ok && told && c.run.health == hp, $"stepping aside as it blazes, the lash misses (health {hp} -> {c.run.health})");
+            // ---- one blow kills it
+            jc.TakeDamage(new DamageInfo(1, DamageType.Whip, c.p, Vector2.zero, "test"));
+            yield return c.Frames(2);
+            c.Expect(jc.Dead, "one blow kills it");
+        }
+
+        static IEnumerator SporeAntCase(Ctx c)
+        {
+            c.run.health = c.run.maxHealth = 20;
+            bool ok = false, told = false;
+            var ant = c.Spawn<SporeAnt>("sporeant", 14, 1);
+            c.Expect(ant != null, "a spore ant on the floor");
+            if (ant == null) yield break;
+            c.Teleport(ant.pos.x - 0.9f, 1f); c.Bot(Seq((900, F())));
+            yield return Until(c, () => { if (ant.Telling) told = true; return c.run.health < 20; }, 400, r => ok = r);
+            c.Expect(ok && told, $"it doubles up first, then bites (health {c.run.health})");
+            ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "creature_sporeant.png"));
+            c.p.godMode = true;
+            float ax = ant.pos.x;
+            // (a real blow knocks it up as it dies)
+            ant.TakeDamage(new DamageInfo(1, DamageType.Whip, c.p, new Vector2(3f, 4f), "test"));
+            yield return c.Frames(5);
+            c.p.godMode = false;
+            bool cap = false;
+            foreach (var e in c.world.Entities) if (!e.Dead && e is BounceCap && Mathf.Abs(e.pos.x - ax) < 1f) cap = true;
+            c.Expect(ant.Dead && cap, $"killed on the floor, it sprouts a bounce cap (dead {ant.Dead}, cap {cap})");
+            // ---- on a wooden platform too
+            var ant2 = c.Spawn<SporeAnt>("sporeant", 22, 4);
+            if (ant2 == null) yield break;
+            yield return c.Frames(20);
+            c.p.godMode = true;
+            float bx = ant2.pos.x;
+            ant2.TakeDamage(new DamageInfo(1, DamageType.Whip, c.p, new Vector2(3f, 4f), "test"));
+            yield return c.Frames(5);
+            c.p.godMode = false;
+            bool cap2 = false;
+            foreach (var e in c.world.Entities) if (!e.Dead && e is BounceCap && Mathf.Abs(e.pos.x - bx) < 1f && e.pos.y > 3.5f) cap2 = true;
+            c.Expect(ant2.Dead && cap2, $"killed on a wooden platform, it sprouts a bounce cap there too (ant at {bx:0.0}, {ant2.pos.y:0.0}; cap {cap2})");
         }
 
         static IEnumerator TempleCatCase(Ctx c)

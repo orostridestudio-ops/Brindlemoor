@@ -186,11 +186,32 @@ bọ hung, xác ướp, giun cát giữ số. 60 màn: 483 dơi trước, 509 m�
 
 ---
 
+## 11. Sứa nấm và kiến ký sinh — Sporegloom — **đã duyệt, đã làm** (05/12)
+
+Thay 1:1 theo weight: sứa nấm (2) thay nhện (1) + dơi (1) trên trần; kiến ký sinh (1) thay rắn (1) dưới đất. Số quái
+mỗi khu giữ nguyên. Túi nấm treo và ốc nấm bỏ.
+
+**Sứa nấm**
+- **Hình:** mũ nấm phát sáng xanh ngọc, tua rủ dưới; tự phát sáng (bán kính 3 ô) - một nguồn sáng di động trong khu tối.
+- **Trôi:** dưới trần, chậm (0,8 ô/s), gặp tường thì quay lại.
+- **Quất tua:** trôi qua trên đầu người chơi (trong tầm 5 ô) thì dừng, tua sáng rực 0,5 s (báo trước) rồi quất thẳng
+  xuống tới sàn, ai đứng trong cột đó mất 1. Né: đứng lệch ra. Nghỉ 1,6 s rồi trôi tiếp.
+- **Máu:** 1 (nhảy lên chém, hoặc ném đồ). **Không sát thương do chạm.**
+
+**Kiến ký sinh**
+- **Hình:** kiến nâu đỏ, một cây nấm nhỏ mũ sáng mọc trên lưng, đốm nấm trên bụng.
+- **Đi lảo đảo** (nhanh chậm thất thường); tới gần thì gập người (báo trước) rồi lao cắn, mất 1 (như rắn).
+- **Chết trên sàn:** xác mọc thành một cây **nấm nảy** (nếu chỗ đó chưa có) - thêm chỗ bật nhảy.
+- **Máu:** 1. **Không sát thương do chạm.**
+
+**Kịch bản:** sứa trôi; đứng dưới thì báo trước rồi mất 1; tránh ra thì né; 1 nhát chết. Kiến báo trước rồi cắn;
+giết trên sàn thì mọc nấm nảy.
+
+---
+
 ## Chờ duyệt (thứ tự)
 
 (Trước mỗi ý tưởng: đối chiếu các quái/bẫy đã có của khu để không trùng.)
 
 9. Thằn lằn vách — Sunfall Cliffs (thay dơi)
 10. Dê núi — Sunfall Cliffs (thay rắn)
-12. Túi nấm treo — Sporegloom (thay dơi + nhện trần)
-13. Ốc nấm — Sporegloom (thay rắn)

@@ -200,6 +200,8 @@ namespace Gloomdelve
             Info("Spore Cloud", "sporecloud", "What a puffshroom leaves. It does no harm: while you stand in it, and for a moment after, your left is your right. A spore mask makes it nothing.");
             One("Puffshroom", "puffshroom", "A walking mushroom that never bites. Come close and it swells, then bursts a cloud of spores - and it bursts when it dies. Bait the puff, step back, then strike.");
             One("Lurecap", "lurecap", "It looks like one of the mushrooms that light the way. Walk up to it and its glow turns red: it stands up and hops after you. Strike it while it still sits.");
+            One("Jellycap", "jellycap", "A glowing cap that drifts under the roof, tendrils trailing - a light that moves. When it hangs right over you its tendrils blaze, then lash straight down to the floor. Stand aside. One blow.");
+            One("Spore Ant", "sporeant", "An ant the fungus has taken: a little glowing cap grows out of its back and it staggers. Close by it doubles up, then lunges and bites. Kill it on the floor and its body sprouts a bounce cap.");
             One("Gloom Moth", "moth", "Drawn to your light. It never hurts you: it drinks the light, and while it flutters round your head your lantern shrinks. One stroke gives the light back.");
             One("Rot Heart", "sporeheart",
                 "It hangs from the roof and never moves, too high to reach from the floor. The bounce caps carry you up onto the platforms beside it: jump from there and strike, or throw things. " +
