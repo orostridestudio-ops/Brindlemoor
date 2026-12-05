@@ -170,12 +170,27 @@ cùng số đó chuyển xuống đất cho hải mã (cánh cụt, yêu tuyết
 
 ---
 
+## 10. Tượng mèo thờ — Sandsunk Tombs — **đã duyệt, đã làm** (05/12)
+
+Thay: dơi (1) treo trần của Sandsunk. Dơi là toàn bộ suất quái trần: suất trần về 0; tượng mèo đứng trên sàn trống
+theo một lượt đặt riêng (`templeCatChance`, cách nhau ít nhất 7 ô, xa cửa), cộng thêm vào quái của bảng dưới đất nên
+bọ hung, xác ướp, giun cát giữ số. 60 màn: 483 dơi trước, 509 mèo bây giờ. Hồn ma lăng mộ bỏ.
+
+- **Hình:** mèo đá bazan ngồi như tượng thần, vòng cổ vàng, khuyên tai vàng; mắt vàng mờ khi là tượng, xanh sáng khi
+  sống dậy.
+- **Nhìn thì đứng im:** người chơi quay mặt về phía nó (trong tầm 9 ô, không bị che) thì nó là tượng, không nhúc nhích.
+- **Quay lưng:** nó sống dậy, rình theo (2,4 ô/s, không đi xuống hố); tới gần dưới 3,5 ô thì kêu meo, cong lưng, mắt
+  rực (0,5 s báo trước) rồi vồ, mất 1. Quay lại nhìn nó lúc đang kêu là nó đứng khựng thành đá (cách né).
+- **Máu:** 2, chém được lúc nào cũng được (dẫm được). **Không sát thương do chạm.**
+- **Kịch bản:** nhìn thì đứng im; quay lưng thì rình, kêu, vồ trúng mất 1; quay lại lúc kêu thì đứng khựng; 2 nhát chết.
+
+---
+
 ## Chờ duyệt (thứ tự)
 
 (Trước mỗi ý tưởng: đối chiếu các quái/bẫy đã có của khu để không trùng.)
 
 9. Thằn lằn vách — Sunfall Cliffs (thay dơi)
 10. Dê núi — Sunfall Cliffs (thay rắn)
-11. Hồn ma lăng mộ — Sandsunk Tombs (thay dơi)
 12. Túi nấm treo — Sporegloom (thay dơi + nhện trần)
 13. Ốc nấm — Sporegloom (thay rắn)

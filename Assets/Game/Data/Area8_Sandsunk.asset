@@ -39,11 +39,9 @@ MonoBehaviour:
     weight: 1.5
   - id: sandworm
     weight: 2
-  ceilingEnemies:
-  - id: bat
-    weight: 1
+  ceilingEnemies: []
   groundEnemyChance: 0.45
-  ceilingEnemyChance: 0.4
+  ceilingEnemyChance: 0
   extraEnemiesPerRoom: 0.25
   airEnemies: []
   airEnemiesPerLevel: 0
@@ -79,6 +77,7 @@ MonoBehaviour:
   sawChance: 0
   quicksandChance: 0.55
   spearChance: 0.4
+  templeCatChance: 0.045
   crystalChance: 0
   lensChance: 0
   floodRooms: 0

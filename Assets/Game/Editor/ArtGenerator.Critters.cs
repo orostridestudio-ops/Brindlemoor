@@ -503,6 +503,78 @@ namespace Gloomdelve.EditorTools
             return q;
         }
 
+        // ------------------------------------------------------------------------------------------- the temple cat
+        static readonly Color32 CatSt = C(104, 108, 128), CatStL = C(140, 146, 166), CatStD = C(72, 76, 94), CatGold = C(236, 194, 72),
+            CatGoldD = C(178, 134, 44), CatEyeDull = C(196, 160, 70), CatEyeLit = C(150, 255, 130), CatMouth = C(40, 20, 28), CatOl = C(22, 20, 28);
+
+        /// <summary>The temple cat statue (20 x 18 drawn, 22 x 20 outlined, facing right), dark basalt with a gold collar
+        /// and a gold earring. 0 seated, a statue (dull gold eyes), 1 / 2 prowling low (eyes lit green), 3 the meow (mouth
+        /// open, eyes blazing, back arched - the tell), 4 the pounce, stretched out.</summary>
+        static Px TempleCatPx(int f)
+        {
+            var p = new Px(20, 18);
+            void Head(float hx, float hy, bool lit, bool open)
+            {
+                p.Disc(hx, hy, 2.9f, CatSt);
+                p.Ellipse(hx + 2f, hy - 1f, 1.6f, 1.2f, CatSt);                      // the muzzle
+                // tall pointed ears
+                int ex = (int)hx - 2, ey = (int)(hy + 2f);
+                p.Rect(ex, ey, 2, 2, CatSt); p.Set(ex, ey + 2, CatSt); p.Set(ex + 1, ey + 1, CatStD);
+                p.Rect(ex + 3, ey, 2, 2, CatSt); p.Set(ex + 4, ey + 2, CatSt); p.Set(ex + 4, ey + 1, CatStD);
+                p.Set((int)hx - 1, (int)hy + 1, CatStL); p.Set((int)hx, (int)hy + 2, CatStL);
+                var eye = lit ? CatEyeLit : CatEyeDull;
+                p.Set((int)hx + 1, (int)hy, eye); if (lit) p.Set((int)hx + 2, (int)hy, eye);
+                p.Set((int)(hx + 3.5f), (int)(hy - 1f), CatStD);                    // the nose
+                if (open) { p.Set((int)hx + 2, (int)hy - 2, CatMouth); p.Set((int)hx + 3, (int)hy - 2, CatMouth); p.Set((int)hx + 3, (int)hy - 3, CatMouth); }
+                p.Set((int)hx - 2, (int)hy - 1, CatGold);                             // the earring
+            }
+            switch (f)
+            {
+                case 0:
+                    // seated upright like a temple idol, tail curled round its feet
+                    p.Ellipse(8f, 4f, 4.2f, 4f, CatSt); p.Ellipse(7f, 5f, 2.4f, 2.4f, CatStL);
+                    p.Rect(10, 1, 4, 9, CatSt); p.Rect(10, 1, 1, 8, CatStL);
+                    p.Rect(11, 0, 2, 4, CatSt); p.Rect(13, 0, 2, 4, CatStD);             // the forelegs
+                    p.Line(4, 0, 12, 0, CatStD); p.Set(13, 1, CatStD);                    // the tail round the feet
+                    p.Line(10, 9, 14, 9, CatGold); p.Set(12, 8, CatGoldD);              // the collar, a pendant
+                    Head(12.5f, 12.5f, false, false);
+                    break;
+                case 1:
+                case 2:
+                    // prowling low, head forward, legs stepping
+                    int a = f == 1 ? 0 : 1;
+                    p.Ellipse(9f, 4.6f, 6.4f, 2.6f, CatSt); p.Ellipse(9f, 5.8f, 5.4f, 1f, CatStL);
+                    p.Line(3, 5, 0, 9 - a, CatStD); p.Set(0, 10 - a, CatStD);           // the tail up behind
+                    p.Rect(4 + a, 0, 2, 3, CatStD); p.Rect(6 - a, 0, 2, 3, CatSt);
+                    p.Rect(12 - a, 0, 2, 3, CatStD); p.Rect(14 + a, 0, 2, 3, CatSt);
+                    p.Line(14, 5, 15, 6, CatGold);
+                    Head(16f, 7f, true, false);
+                    break;
+                case 3:
+                    // the meow: back arched high, mouth open, eyes blazing
+                    p.Ellipse(9f, 6.6f, 5.6f, 3.6f, CatSt); p.Ellipse(9f, 9f, 3.6f, 1.2f, CatStL);       // the back arched up
+                    p.Line(3, 7, 1, 12, CatStD); p.Line(1, 12, 2, 14, CatStD);          // the tail stiff up
+                    p.Rect(4, 0, 2, 4, CatStD); p.Rect(6, 0, 2, 4, CatSt);
+                    p.Rect(12, 0, 2, 4, CatStD); p.Rect(14, 0, 2, 4, CatSt);
+                    p.Line(14, 6, 15, 7, CatGold);
+                    Head(16f, 9f, true, true);
+                    break;
+                default:
+                    // the pounce: stretched out, forepaws reaching
+                    p.Ellipse(9f, 8f, 7f, 2.4f, CatSt); p.Ellipse(9f, 9.2f, 6f, 0.9f, CatStL);
+                    p.Line(3, 8, 0, 11, CatStD);                                         // the tail streaming
+                    p.Line(4, 6, 1, 3, CatStD); p.Line(5, 6, 2, 3, CatSt);              // hind legs pushing off
+                    p.Line(14, 8, 19, 8, CatSt); p.Line(14, 7, 19, 7, CatStD);          // forepaws reaching out ahead
+                    p.Set(19, 9, CatSt);
+                    p.Line(13, 9, 14, 10, CatGold);
+                    Head(14.5f, 12f, true, true);
+                    break;
+            }
+            var q = Padded(p, 1);
+            q.Outline(CatOl);
+            return q;
+        }
+
         // ------------------------------------------------------------------------------------------------------- saving
         static void CritterArt(Vector2 pv)
         {
@@ -525,6 +597,7 @@ namespace Gloomdelve.EditorTools
             Save(TruthMarkPx(), "Center/truthmark", PCenter);
             for (int f = 0; f < 4; f++) { var w = WalrusPx(f); Save(w, $"Sprites/Enemies/walrus_{f}", PBottom(w, 1)); }
             Save(IceDartPx(), "Sprites/Enemies/icedart", PCenter);
+            for (int f = 0; f < 5; f++) { var w = TempleCatPx(f); Save(w, $"Sprites/Enemies/templecat_{f}", PBottom(w, 1)); }
             Save(SoundRingPx(1), "Center/soundwave", PCenter);
             for (int f = 0; f < 4; f++) Save(BellSnailPx(f), $"Sprites/Enemies/bellsnail_{f}", new Vector2(0.5f, 1f - 0.6f / (12f / 16f)));   // (its foot at the roof: body 0.6 tall)
         }
@@ -557,6 +630,7 @@ namespace Gloomdelve.EditorTools
             TruthMarkPx().Save(P("i_truthmark"));
             for (int f = 0; f < 4; f++) AutoShade(WalrusPx(f)).Save(P($"j_walrus_{f}"));
             IceDartPx().Save(P("j_icedart"));
+            for (int f = 0; f < 5; f++) AutoShade(TempleCatPx(f)).Save(P($"k_templecat_{f}"));
             UnityEditor.EditorApplication.Exit(0);
         }
     }

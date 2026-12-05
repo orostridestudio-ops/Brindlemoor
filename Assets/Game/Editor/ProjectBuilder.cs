@@ -1034,8 +1034,13 @@ namespace Gloomdelve.EditorTools
             }
             // (tuned in code, not in the inspector: these are set again on every build)
             // As many creatures and traps as any other area: what makes the tombs press is what each creature does.
-            sand.groundEnemyChance = 0.45f; sand.ceilingEnemyChance = 0.4f; sand.extraEnemiesPerRoom = 0.25f;
+            // (05/12: the temple cat takes the plain bat's place. The bat was every ceiling spawn: the ceiling goes empty, and
+            // the cats stand on plain floor by a pass of their own (as many as the bats were), on top of the ground
+            // markers' creatures - scarabs, mummies and worms keep their numbers)
+            sand.groundEnemyChance = 0.45f; sand.ceilingEnemyChance = 0f; sand.extraEnemiesPerRoom = 0.25f;
             sand.groundEnemies = new[] { new WeightedId("scarab", 2f), new WeightedId("mummy", 1.5f), new WeightedId("sandworm", 2f) };
+            sand.templeCatChance = 0.045f;
+            sand.ceilingEnemies = new WeightedId[0];
             sand.quicksandChance = 0.55f; sand.spearChance = 0.4f; sand.arrowTrapDensity = 0.018f; sand.spikeDensity = 0.02f;
             // a softer, less yellow light on the stone
             sand.ambientColor = new Color(1f, 0.94f, 0.84f); sand.ambientIntensity = 0.58f;
@@ -2202,6 +2207,8 @@ namespace Gloomdelve.EditorTools
                 (e, go, sr) => { e.flipWithFacing = false; e.frames = new[] { ArtGenerator.S("Sprites/Traps/spear_0"), ArtGenerator.S("Sprites/Traps/spear_1"), ArtGenerator.S("Sprites/Traps/spear_2") }; }));
             Reg("scarab", Make<Scarab>("Scarab", "Enemies", "scarab", new Vector2(0.55f, 0.35f), ArtGenerator.S("Sprites/Enemies/scarab_0"), anims["scarab_walk"], 14,
                 (e, go, sr) => { e.goldDrop = 50; e.goldChance = 0.35f; e.heartDropChance = 0.02f; e.animWalk = anims["scarab_walk"]; e.bloodColor = new Color(0.3f, 0.7f, 0.75f); }));
+            Reg("templecat", Make<TempleCat>("TempleCat", "Enemies", "temple cat", new Vector2(0.8f, 0.7f), ArtGenerator.S("Sprites/Enemies/templecat_0"), null, 14,
+                (e, go, sr) => { e.maxHealth = 2; e.goldDrop = 100; e.frames = Frames("templecat_", 5); e.bloodColor = new Color(0.45f, 0.47f, 0.55f); }));
             Reg("mummy", Make<Mummy>("Mummy", "Enemies", "mummy", new Vector2(0.65f, 1.15f), ArtGenerator.S("Sprites/Enemies/mummy_0"), anims["mummy_walk"], 14,
                 (e, go, sr) => { e.maxHealth = 3; e.goldDrop = 100; e.animWalk = anims["mummy_walk"]; e.animGrab = anims["mummy_grab"]; e.bloodColor = new Color(0.85f, 0.8f, 0.65f); }));
             Reg("mummywrap", Make<MummyWrap>("MummyWrap", "Enemies", "wrapping", new Vector2(0.7f, 0.3f), ArtGenerator.S("Sprites/Enemies/mummywrap"), null, 32,

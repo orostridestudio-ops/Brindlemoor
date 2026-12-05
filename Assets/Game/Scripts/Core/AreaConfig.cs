@@ -95,6 +95,8 @@ namespace Gloomdelve
         [Range(0, 1)] public float quicksandChance = 0f;
         [Tooltip("Chance that a stretch of plain floor (with room to jump) holds a spear plate or two. 0 = none.")]
         [Range(0, 1)] public float spearChance = 0f;
+        [Tooltip("Chance of a temple cat statue on each plain floor spot (they keep apart) - on top of the ground-enemy table's creatures, so those keep their numbers. 0 = none.")]
+        [Range(0, 0.2f)] public float templeCatChance = 0f;
 
         [Header("Shardlight Geode")]
         [Tooltip("Chance of a resonant crystal on each suitable floor spot (they keep apart from each other). 0 = none.")]

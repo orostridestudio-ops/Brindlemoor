@@ -331,6 +331,8 @@ namespace Gloomdelve
                 run = c => BellSnailCase(c) },
             new Scenario { name = "new creature walrus hunter: it puffs its cheeks (the tell) then blows an ice dart at the player (1); stepping out of the line dodges it; too near, it shuffles back; two blows kill it", map = m => { Set(m, 3, 1, 'S'); }, width = 30,
                 run = c => WalrusCase(c) },
+            new Scenario { name = "new creature temple cat: faced, it stays stone; back turned, it prowls near, meows (the tell) and pounces (1); turning to face it during the meow freezes it; two blows break it", map = m => { Set(m, 3, 1, 'S'); }, width = 30,
+                run = c => TempleCatCase(c) },
             new Scenario { name = "emberdeep: mine rats run at the player and bite; one blow kills each", map = m => { Set(m, 3, 1, 'S'); }, width = 26,
                 run = c => MineRatCase(c) },
             new Scenario { name = "emberdeep: the miner's pick is used, not worn - one blow breaks a cell of any rock (in front, above, below), 1 damage; the hammer breaks rock too", map = m => { Set(m, 3, 1, 'S'); }, width = 26,
@@ -6617,6 +6619,45 @@ namespace Gloomdelve
             yield return c.Frames(64);
             c.p.godMode = false;
             c.Expect(hb.Dead, $"out after its bite, one blow kills it (state {hb.Now}, beetle at {hb.pos.x:0.0}, player at {c.p.pos.x:0.0})");
+        }
+
+        static IEnumerator TempleCatCase(Ctx c)
+        {
+            c.run.health = c.run.maxHealth = 20;
+            bool ok = false;
+            var cat = c.Spawn<TempleCat>("templecat", 18, 1);
+            c.Expect(cat != null, "a temple cat on the floor");
+            if (cat == null) yield break;
+            // ---- facing it: only a statue
+            c.Teleport(11.5f, 1f); c.Bot(Seq((1, F(x: 1)), (900, F())));
+            yield return c.Frames(60);
+            float x0 = cat.pos.x;
+            c.Expect(cat.Now == TempleCat.State.Stone && Mathf.Abs(cat.pos.x - 18.5f) < 0.3f, $"faced, it stays a statue ({cat.Now}, x {cat.pos.x:0.0})");
+            // ---- back turned: it prowls near, meows, pounces
+            int meowFrames = 0; bool prowled = false;
+            c.Bot(Seq((1, F(x: -1)), (900, F())));
+            yield return Until(c, () => { if (cat.Now == TempleCat.State.Prowl) prowled = true; if (cat.Now == TempleCat.State.Meow) meowFrames++; return c.run.health < 20; }, 400, r => ok = r);
+            c.Expect(ok && prowled && meowFrames >= 25, $"back turned it prowls, meows ({meowFrames} frames) and pounces (health {c.run.health})");
+            ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "creature_templecat.png"));
+            // ---- two blows break it
+            c.p.godMode = true;
+            yield return c.Frames(40);
+            cat.TakeDamage(new DamageInfo(1, DamageType.Whip, c.p, Vector2.zero, "test"));
+            yield return c.Frames(30);
+            cat.TakeDamage(new DamageInfo(1, DamageType.Whip, c.p, Vector2.zero, "test"));
+            yield return c.Frames(2);
+            c.p.godMode = false;
+            c.Expect(cat.Dead, "two blows break it");
+            // ---- turning to face it as it meows: stone again, no pounce
+            var cat2 = c.Spawn<TempleCat>("templecat", 18, 1);
+            if (cat2 == null) yield break;
+            int hp = c.run.health; bool turned = false;
+            c.Teleport(11.5f, 1f); c.Bot(Seq((1, F(x: 1)), (900, F())));
+            yield return c.Frames(30);
+            c.Bot(Seq((1, F(x: -1)), (900, F())));
+            yield return Until(c, () => { if (!turned && cat2.Now == TempleCat.State.Meow) { turned = true; c.Bot(Seq((1, F(x: 1)), (900, F()))); } return turned; }, 400, r => ok = r);
+            yield return c.Frames(90);
+            c.Expect(ok && cat2.Now == TempleCat.State.Stone && cat2.Pounces == 0 && c.run.health == hp, $"turned to face it as it meows, it freezes ({cat2.Now}, pounces {cat2.Pounces}, health {hp} -> {c.run.health})");
         }
 
         static IEnumerator WalrusCase(Ctx c)

@@ -1008,6 +1008,30 @@ namespace Gloomdelve
                     }
             }
 
+            // ---------------------------------------------------------------- 9g'. Sandsunk Tombs: temple cats
+            // Statues on plain floor (not in quicksand, not on a plate, not on a platform), apart, away from the doors.
+            // Added to the creatures the ground markers bring: those keep their numbers.
+            if (area.templeCatChance > 0f)
+            {
+                var busy = new HashSet<Vector2Int>();
+                var cats = new List<Vector2Int>();
+                foreach (var sp in spawns) { busy.Add(sp.cell); if (sp.id == "templecat") cats.Add(sp.cell); }
+                for (int y = 2; y < H - 3; y++)
+                    for (int x = 2; x < W - 2; x++)
+                    {
+                        var here = new Vector2Int(x, y);
+                        if (!g.IsEmpty(x, y) || !g.IsEmpty(x, y + 1) || !g.IsSolid(x, y - 1) || g.IsSpike(x, y) || g.IsPlatformTop(x, y - 1)) continue;
+                        if (busy.Contains(here) || InShop(x, y)) continue;
+                        if (Mathf.Abs(x - data.entrance.x) <= 4 && Mathf.Abs(y - data.entrance.y) <= 2) continue;
+                        if (Mathf.Abs(x - data.exit.x) <= 3 && Mathf.Abs(y - data.exit.y) <= 2) continue;
+                        bool apart = true;
+                        foreach (var o in cats) if (Mathf.Abs(o.x - x) + Mathf.Abs(o.y - y) < 7) { apart = false; break; }
+                        if (!apart || !rng.Chance(area.templeCatChance * Mathf.Min(scale, 1.6f))) continue;
+                        cats.Add(here); busy.Add(here);
+                        spawns.Add(new SpawnPoint("templecat", here, rng.Chance(0.5f) ? -1 : 1));
+                    }
+            }
+
             // ---------------------------------------------------------------- 9h. Shardlight Geode: resonant crystals and light lenses
             // Crystals stand on plain floor with air above; lenses hang in the ceiling over plain floor, three to eight
             // cells up. Both keep clear of the doors and of each other. They are extras: the route check ignores them.

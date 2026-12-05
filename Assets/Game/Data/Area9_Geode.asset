@@ -83,6 +83,7 @@ MonoBehaviour:
   sawChance: 0
   quicksandChance: 0
   spearChance: 0
+  templeCatChance: 0
   crystalChance: 0.05
   lensChance: 0.035
   floodRooms: 0

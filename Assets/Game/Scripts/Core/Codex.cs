@@ -242,6 +242,7 @@ namespace Gloomdelve
             Info("Quicksand", "quicksand", "Trap. Walking through it is slow, and whoever stays in it is pulled under, hurt and thrown back out. A jump gets you free - cross a pool in hops. It swallows bombs.");
             Info("Spear Plate", "speartrap", "Trap. Spears come up through it on a steady beat: the tips show first, then they stand for a moment. Cross between two beats, or jump it. Creatures are speared too.");
             One("Scarab", "scarab", "Small, quick and never alone. They run at you and, from a few steps off, crouch and pounce. One stroke each - but count them first.");
+            One("Temple Cat", "templecat", "A basalt cat with a gold collar. Look at it and it is only a statue. Turn your back and it follows you; close by it meows, eyes blazing, and pounces. Turn and face it while it meows and it freezes to stone. Two blows break it.");
             One("Mummy", "mummy", "Slow and hard to put down. It throws a length of wrapping that drags you in, and its grab takes your gold, not your blood. Destroy it and the gold falls out again.");
             One("Sand Worm", "sandworm", "A mound in the floor, and nothing but a blast hurts it down there. Come near and it rises to spit a clod of sand. Up, it can be struck.");
             One("Dune Queen", "dunequeen",

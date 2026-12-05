@@ -178,6 +178,8 @@ MonoBehaviour:
     prefab: {fileID: 2098142125501872132, guid: 02d257b010fabe84ab35fe059b99e807, type: 3}
   - id: scarab
     prefab: {fileID: 4418907110908702722, guid: ee13b68685652b64ab66cf8ca39fc552, type: 3}
+  - id: templecat
+    prefab: {fileID: 6051209758499501648, guid: a32714c5288a8c24ca02ab600d483d62, type: 3}
   - id: mummy
     prefab: {fileID: 2613543098966764052, guid: 756381027f52c9e458e951e6df105fe7, type: 3}
   - id: mummywrap
