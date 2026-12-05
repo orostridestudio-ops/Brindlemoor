@@ -1,4 +1,4 @@
-# Quái mới theo khu (kế hoạch, chưa làm)
+# Quái mới theo khu
 
 Mục tiêu: dơi, nhện, rắn thường chỉ còn ở Mossroot (khu cơ bản). Mỗi khu khác thay chúng bằng con của riêng khu,
 **thay chứ không bỏ**: con mới nhận đúng tỉ lệ xuất hiện (weight) của con bị thay, nên số quái mỗi khu giữ như cũ.
@@ -10,7 +10,7 @@ Duyệt từng con một. Trạng thái: **đã duyệt** / chờ duyệt. Con 1
 
 ---
 
-## 1. Đỉa treo — Drowned Grotto — **đã duyệt** (04/12)
+## 1. Đỉa treo — Drowned Grotto — **đã duyệt, đã làm** (04/12)
 
 Thay: dơi (2) + nhện (1) treo trần của Grotto → đỉa treo weight 3.
 
@@ -36,7 +36,7 @@ Thay: dơi (2) + nhện (1) treo trần của Grotto → đỉa treo weight 3.
 
 ---
 
-## 2. Sóc bay — Briarwood Canopy — **đã duyệt** (04/12)
+## 2. Sóc bay — Briarwood Canopy — **đã duyệt, đã làm** (04/12)
 
 Thay: nhện (1) + dơi (0,5) treo trần của Briarwood → sóc bay weight 1,5.
 
@@ -55,7 +55,7 @@ Thay: nhện (1) + dơi (0,5) treo trần của Briarwood → sóc bay weight 1,
 
 ---
 
-## 3. Nhím rừng — Briarwood Canopy — **đã duyệt** (04/12)
+## 3. Nhím rừng — Briarwood Canopy — **đã duyệt, đã làm** (04/12)
 
 Thay: rắn (0,5) của Briarwood → nhím rừng weight 0,5. (Tắc kè hoa bỏ: trùng leaflurk đã có.)
 
@@ -74,7 +74,7 @@ Thay: rắn (0,5) của Briarwood → nhím rừng weight 0,5. (Tắc kè hoa b�
 
 ---
 
-## 4. Ong xạ thủ — Waxhive — **đã duyệt** (04/12, ý của người dùng)
+## 4. Ong xạ thủ — Waxhive — **đã duyệt, đã làm** (04/12, ý của người dùng)
 
 Thay: dơi (1) + nhện (1) treo trần của Waxhive → ong xạ thủ weight 2. (Tổ ong vò vẽ và chim ăn ong bỏ.)
 
@@ -92,7 +92,7 @@ Thay: dơi (1) + nhện (1) treo trần của Waxhive → ong xạ thủ weight 
 
 ---
 
-## 5. Bọ tổ — Waxhive — **đã duyệt** (04/12)
+## 5. Bọ tổ — Waxhive — **đã duyệt, đã làm** (04/12)
 
 Thay: nhện (0,4) đi dưới đất của Waxhive → bọ tổ weight 0,4. (Bọ sáp bỏ: vệt sáp trùng vũng mật của Full Comb.)
 
@@ -109,7 +109,7 @@ Thay: nhện (0,4) đi dưới đất của Waxhive → bọ tổ weight 0,4. (B
 
 ---
 
-## 6. Yêu tinh mỏ — Emberdeep Mines — **đã duyệt** (04/12)
+## 6. Yêu tinh mỏ — Emberdeep Mines — **đã duyệt, đã làm** (04/12)
 
 Thay: dơi (1) treo trần của Emberdeep → yêu tinh mỏ weight 1. (Dơi lửa để dành cho khu dung nham; giun khoan bỏ.)
 
