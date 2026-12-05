@@ -20,6 +20,24 @@ namespace Gloomdelve
         Vector2 home, diveDir;
         float t, cooldown, diveDist, windupTimer;
 
+        /// <summary>Circling or flying home, not stunned: a marmot's whistle can send it down (Marmot).</summary>
+        public bool CanAnswer => !Dead && stunTimer <= 0f && (state == State.Hover || state == State.Climb);
+        public bool Diving => state == State.Dive;
+        public int Called { get; private set; }
+
+        /// <summary>A marmot whistled: break off and dive at the player (the usual pull-up and screech first).</summary>
+        public void Call()
+        {
+            if (!CanAnswer) return;
+            Called++;
+            state = State.Windup;
+            windupTimer = windup;
+            var p = Player;
+            if (p != null) facing = p.pos.x >= pos.x ? 1 : -1;
+            anim?.Play(animFly);
+            Sfx.Play("hawk_screech", pos, 0.9f, 0.7f);
+        }
+
         /// <summary>Only the dive hurts.</summary>
         public override bool Attacking => state == State.Dive;
 

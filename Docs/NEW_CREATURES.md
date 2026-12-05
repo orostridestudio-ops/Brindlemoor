@@ -209,9 +209,34 @@ giết trên sàn thì mọc nấm nảy.
 
 ---
 
+## 12. Dê núi, thằn lằn vách, sóc đất canh gác — Sunfall Cliffs — **đã duyệt, đã làm** (05/12)
+
+Thay 1:1 theo weight: dê núi (1) thay rắn (1), sóc đất (1) thay cóc lửa (1) dưới đất; thằn lằn vách (1) thay dơi (1)
+trên trần. Số quái giữ nguyên; diều hâu (2/màn) giữ nguyên.
+
+**Dê núi**
+- Đi thong thả trên mỏm. Thấy người chơi cùng tầng (trong 7 ô) thì cúi đầu cào chân 0,6 s (báo trước) rồi húc lao
+  (9 ô/s, tối đa 9 ô): mất 1 và bị hất văng mạnh (gấp 2,4 lần).
+- Không bao giờ tự lao xuống vực: thắng gấp ở mép. Húc vào tường thì choáng 1,2 s.
+- **Máu:** 2.
+
+**Thằn lằn vách**
+- Bám vách đá gần chỗ của nó (trong 3 ô), không có vách thì bám trần; bò lên xuống chậm.
+- Người chơi qua trong tầm 5,5 ô thì xoè mang đỏ 0,5 s (báo trước) rồi phóng vào chỗ người chơi lúc đó; chỉ cú phóng
+  cắn, mất 1. Hụt thì rơi xuống nằm ngửa 1 s, rồi chạy dưới đất và phóng tiếp (cùng báo trước, tầm 3,2 ô).
+- **Máu:** 1.
+
+**Sóc đất canh gác**
+- Đứng thẳng trên mỏm. Thấy người chơi (8 ô) thì đưa tay lên miệng huýt sáo 0,8 s (báo trước); hết tiếng huýt thì con
+  diều hâu gần người chơi nhất (trong 18 ô) thấy được người chơi bỏ vòng lượn, kêu rồi lao xuống. Nghỉ 6 s giữa hai lần.
+- Giết nó trước khi huýt xong thì không có diều hâu. Sát bên thì cắn (báo trước 0,35 s).
+- **Máu:** 1.
+
+**Không sát thương do chạm** cho cả ba.
+
+---
+
 ## Chờ duyệt (thứ tự)
 
 (Trước mỗi ý tưởng: đối chiếu các quái/bẫy đã có của khu để không trùng.)
 
-9. Thằn lằn vách — Sunfall Cliffs (thay dơi)
-10. Dê núi — Sunfall Cliffs (thay rắn)

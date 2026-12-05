@@ -216,6 +216,9 @@ namespace Gloomdelve.EditorTools
             Sfx("gust", 0.9f, b => { NoiseBurst(b, 0, 0.85f, 0.6f, 0.35f, 0.55f, 0.6f); Tone(b, 0.05f, 0.75f, 300, 420, Sin, 0.1f, 0.15f, 30f, 3f); }, 0.55f);
             Sfx("fox_yip", 0.22f, b => { Swell(b, 0, 0.1f, 900, 1400, Reed, 0.5f, 0.02f, 30f); Swell(b, 0.08f, 0.12f, 1300, 800, Reed, 0.4f, 0.02f, 30f); }, 0.5f);
             // the temple cat: a long meow (rising, then falling away) - it wakes and freezes to the stone_grind already made
+            // Sunfall: the goat's bleat as it paws the rock; the marmot's long shrill whistle that calls a hawk down
+            Sfx("goat_bleat", 0.45f, b => { Swell(b, 0, 0.4f, 330, 300, Reed, 0.5f, 0.12f, 22f); }, 0.5f);
+            Sfx("marmot_whistle", 0.75f, b => { Swell(b, 0, 0.7f, 2600, 2900, p => Mathf.Sin(p * Mathf.PI * 2f), 0.45f, 0.01f, 9f); }, 0.45f);
             Sfx("cat_meow", 0.5f, b => { Swell(b, 0, 0.16f, 520, 760, Reed, 0.45f, 0.02f, 18f); Swell(b, 0.14f, 0.32f, 760, 430, Reed, 0.4f, 0.03f, 14f); }, 0.5f);
             Sfx("root_burst", 0.4f, b => { NoiseBurst(b, 0, 0.3f, 0.9f, 0.25f, 0.08f, 1.5f); Tone(b, 0, 0.25f, 110, 50, Sin, 0.6f); for (int i = 0; i < 3; i++) Tone(b, 0.03f + i * 0.05f, 0.04f, 900 - i * 150, 600, Tri, 0.12f); }, 0.7f);
 

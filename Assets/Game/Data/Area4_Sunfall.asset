@@ -33,12 +33,12 @@ MonoBehaviour:
   layoutVersion: 4
   groundGrip: 1
   groundEnemies:
-  - id: snake
+  - id: goat
     weight: 1
-  - id: toad
+  - id: marmot
     weight: 1
   ceilingEnemies:
-  - id: bat
+  - id: walllizard
     weight: 1
   groundEnemyChance: 0.45
   ceilingEnemyChance: 0.4

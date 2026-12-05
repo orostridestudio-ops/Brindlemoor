@@ -337,6 +337,12 @@ namespace Gloomdelve
                 run = c => JellyCapCase(c) },
             new Scenario { name = "new creature spore ant: it doubles up (the tell) then lunges and bites (1); killed on the floor or on a wooden platform, its body sprouts a bounce cap", map = m => { Set(m, 3, 1, 'S'); for (int x = 20; x <= 24; x++) Set(m, x, 3, '='); }, width = 30,
                 run = c => SporeAntCase(c) },
+            new Scenario { name = "new creature mountain goat: it paws the rock (the tell) then charges (1, a hard throw); it pulls up at the edge of a drop; two blows kill it", map = m => { Set(m, 3, 1, 'S'); for (int x = 14; x <= 19; x++) for (int y = 1; y <= 2; y++) Set(m, x, y, '#'); for (int x = 23; x <= 28; x++) for (int y = 1; y <= 2; y++) Set(m, x, y, '#'); }, width = 32,
+                run = c => GoatCase(c) },
+            new Scenario { name = "new creature wall lizard: it clings to the rock face; in reach its frill fans out (the tell), then it springs at the player (1); missed it lands on its back; one blow kills it", map = m => { Set(m, 3, 1, 'S'); for (int y = 1; y <= 7; y++) Set(m, 18, y, '#'); for (int x = 12; x <= 18; x++) Set(m, x, 7, '#'); }, width = 30,
+                run = c => WallLizardCase(c) },
+            new Scenario { name = "new creature marmot: seeing the player it whistles (the tell) and the nearest hawk dives at them; killed before the whistle ends, no hawk comes; one blow", map = m => { Set(m, 3, 1, 'S'); }, width = 40,
+                run = c => MarmotCase(c) },
             new Scenario { name = "emberdeep: mine rats run at the player and bite; one blow kills each", map = m => { Set(m, 3, 1, 'S'); }, width = 26,
                 run = c => MineRatCase(c) },
             new Scenario { name = "emberdeep: the miner's pick is used, not worn - one blow breaks a cell of any rock (in front, above, below), 1 damage; the hammer breaks rock too", map = m => { Set(m, 3, 1, 'S'); }, width = 26,
@@ -6654,6 +6660,92 @@ namespace Gloomdelve
             jc.TakeDamage(new DamageInfo(1, DamageType.Whip, c.p, Vector2.zero, "test"));
             yield return c.Frames(2);
             c.Expect(jc.Dead, "one blow kills it");
+        }
+
+        static IEnumerator GoatCase(Ctx c)
+        {
+            c.run.health = c.run.maxHealth = 20;
+            bool ok = false;
+            // ---- across a gap on the same level: it paws, charges and pulls up at the edge
+            var g = c.Spawn<MountainGoat>("goat", 18, 3);
+            c.Expect(g != null, "a goat on its ledge");
+            if (g == null) yield break;
+            c.p.godMode = true;
+            c.Teleport(24.5f, 3f); c.Bot(Seq((900, F())));
+            int paw = 0;
+            yield return Until(c, () => { if (g.Now == MountainGoat.State.Paw) paw++; return g.Charges > 0 && g.Now == MountainGoat.State.Rest; }, 400, r => ok = r);
+            yield return c.Frames(30);
+            c.Expect(ok && paw >= 30 && g.pos.y > 2.9f && g.pos.x < 20.2f, $"it paws first ({paw} frames), charges and pulls up at the edge (x {g.pos.x:0.0}, y {g.pos.y:0.0})");
+            g.Despawn();
+            c.p.godMode = false;
+            yield return c.Frames(5);
+            // ---- on open ground: the charge hits and throws hard
+            var g2 = c.Spawn<MountainGoat>("goat", 9, 1);
+            if (g2 == null) yield break;
+            c.Teleport(5.5f, 1f); c.Bot(Seq((900, F())));
+            float fling = 0f;
+            yield return Until(c, () => { fling = Mathf.Max(fling, Mathf.Abs(c.p.vel.x)); return c.run.health < 20; }, 400, r => ok = r);
+            yield return c.Frames(3);
+            fling = Mathf.Max(fling, Mathf.Abs(c.p.vel.x));
+            c.Expect(ok, $"the charge costs 1 (health {c.run.health})");
+            ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "creature_goat.png"));
+            // ---- two blows kill it
+            c.p.godMode = true;
+            yield return c.Frames(40);
+            g2.TakeDamage(new DamageInfo(1, DamageType.Whip, c.p, Vector2.zero, "test"));
+            yield return c.Frames(30);
+            g2.TakeDamage(new DamageInfo(1, DamageType.Whip, c.p, Vector2.zero, "test"));
+            yield return c.Frames(2);
+            c.p.godMode = false;
+            c.Expect(g2.Dead, "two blows kill it");
+        }
+
+        static IEnumerator WallLizardCase(Ctx c)
+        {
+            c.run.health = c.run.maxHealth = 20;
+            bool ok = false;
+            var lz = c.Spawn<WallLizard>("walllizard", 17, 6);
+            c.Expect(lz != null && lz.On == WallLizard.Surface.Wall, $"a wall lizard on the rock face ({(lz != null ? lz.On.ToString() : "none")})");
+            if (lz == null) yield break;
+            c.Teleport(15.5f, 1f); c.Bot(Seq((900, F())));
+            int tell = 0;
+            yield return Until(c, () => { if (lz.Now == WallLizard.State.Tell) tell++; return c.run.health < 20; }, 400, r => ok = r);
+            c.Expect(ok && tell >= 25, $"its frill fans out first ({tell} frames), then the spring bites (health {c.run.health})");
+            ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "creature_walllizard.png"));
+            yield return Until(c, () => lz.Now == WallLizard.State.Down, 120, r => ok = r);
+            c.Expect(ok && lz.On == WallLizard.Surface.Ground, $"after the spring it lies on its back on the ground ({lz.Now}, {lz.On})");
+            lz.TakeDamage(new DamageInfo(1, DamageType.Whip, c.p, Vector2.zero, "test"));
+            yield return c.Frames(2);
+            c.Expect(lz.Dead, "one blow kills it");
+        }
+
+        static IEnumerator MarmotCase(Ctx c)
+        {
+            c.run.health = c.run.maxHealth = 20;
+            bool ok = false;
+            // the hawk circles far off: on its own it would not dive at the player
+            var h = c.Spawn<Hawk>("hawk", 26, 7);
+            var m = c.Spawn<Marmot>("marmot", 8, 1);
+            c.Expect(h != null && m != null, "a hawk circling far off, a marmot on watch");
+            if (h == null || m == null) yield break;
+            c.p.godMode = true;
+            c.Teleport(13.5f, 1f); c.Bot(Seq((900, F())));
+            int whistle = 0; bool dived = false;
+            yield return Until(c, () => { if (m.Whistling) whistle++; if (h.Diving) dived = true; return dived; }, 400, r => ok = r);
+            c.Expect(ok && whistle >= 40 && m.Calls == 1 && h.Called == 1, $"it whistles first ({whistle} frames), then the hawk dives (calls {m.Calls}, hawk called {h.Called})");
+            ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "creature_marmot.png"));
+            // ---- killed while it whistles: no hawk
+            m.Despawn();
+            yield return Until(c, () => h.CanAnswer, 300, r => ok = r);
+            var m2 = c.Spawn<Marmot>("marmot", 9, 1);
+            if (m2 == null) yield break;
+            int called = h.Called;
+            yield return Until(c, () => m2.Whistling, 200, r => ok = r);
+            yield return c.Frames(10);
+            m2.TakeDamage(new DamageInfo(1, DamageType.Whip, c.p, Vector2.zero, "test"));
+            yield return c.Frames(80);
+            c.p.godMode = false;
+            c.Expect(ok && m2.Dead && h.Called == called, $"killed while it whistles, one blow, and no hawk comes (dead {m2.Dead}, hawk called {h.Called - called})");
         }
 
         static IEnumerator SporeAntCase(Ctx c)

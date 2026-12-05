@@ -664,6 +664,108 @@ namespace Gloomdelve.EditorTools
             return q;
         }
 
+        // ------------------------------------------------------------- Sunfall: the mountain goat, the wall lizard, the marmot
+        static readonly Color32 GtFur = C(236, 228, 210), GtFurD = C(196, 184, 160), GtFurL = C(252, 248, 238), GtHorn = C(128, 116, 104),
+            GtHornD = C(92, 82, 74), GtHoof = C(58, 48, 44), GtEye = C(40, 30, 24), GtNose = C(150, 110, 100), GtOl = C(30, 24, 22);
+
+        /// <summary>The mountain goat (20 x 16 drawn, 22 x 18 outlined, facing right): a shaggy cream goat, a beard, curled
+        /// grey horns. 0 / 1 walking, 2 pawing with its horns down (the tell), 3 charging, stretched out, horns first.</summary>
+        static Px GoatPx(int f)
+        {
+            var p = new Px(22, 16);
+            int a = f == 1 ? 1 : 0;
+            bool down = f >= 2;
+            // legs
+            if (f == 3) { p.Line(4, 4, 1, 1, GtFurD); p.Line(6, 4, 4, 0, GtFur); p.Line(13, 4, 16, 1, GtFurD); p.Line(14, 4, 17, 2, GtFur); p.Set(1, 0, GtHoof); p.Set(4, 0, GtHoof); p.Set(16, 0, GtHoof); p.Set(17, 1, GtHoof); }
+            else
+            {
+                p.Rect(4 + a, 1, 2, 4, GtFurD); p.Rect(6 - a, 1, 2, 4, GtFur);
+                p.Rect(12 - a, 1, 2, 4, GtFurD); p.Rect(f == 2 ? 15 : 14 + a, f == 2 ? 2 : 1, 2, 4, GtFur);
+                p.Rect(4 + a, 0, 2, 1, GtHoof); p.Rect(6 - a, 0, 2, 1, GtHoof); p.Rect(12 - a, 0, 2, 1, GtHoof); p.Rect(f == 2 ? 15 : 14 + a, f == 2 ? 1 : 0, 2, 1, GtHoof);
+            }
+            // the body: shaggy, a fringe hanging under it
+            p.Ellipse(9.5f, 7f, 7f, 3.2f, GtFur); p.Ellipse(9f, 8.4f, 5.6f, 1.4f, GtFurL);
+            for (int x = 4; x <= 14; x += 2) p.Set(x, 4, GtFurD);
+            p.Set(2, 8, GtFurD); p.Set(2, 9, GtFur);                                    // the tail, a tuft
+            // the head: up while it walks, low and forward on the tell and the charge
+            float hx = down ? 18f : 16.5f, hy = down ? 5.5f : 11f;
+            p.Line(14, 8, (int)hx - 1, (int)hy, GtFur); p.Line(14, 9, (int)hx - 1, (int)hy + 1, GtFur); p.Line(15, 8, (int)hx, (int)hy, GtFurD);   // the neck
+            p.Ellipse(hx, hy, 2.5f, 2.1f, GtFurL);
+            p.Ellipse(hx + 2f, hy - 0.7f, 1.5f, 1.2f, GtFur);                           // the muzzle
+            p.Set((int)(hx + 2.5f), (int)(hy - 0.5f), GtNose);
+            p.Set((int)hx, (int)hy + 1, GtEye);
+            p.Line((int)hx + 1, (int)hy - 2, (int)hx + 1, (int)hy - 4 + (down ? 1 : 0), GtFurD);  // the beard
+            // the horns, curled back (forward when it lowers its head)
+            if (down) { p.Line((int)hx - 1, (int)hy + 2, (int)hx + 2, (int)hy + 4, GtHorn); p.Line((int)hx + 2, (int)hy + 4, 21, (int)hy + 2, GtHornD); p.Line((int)hx, (int)hy + 2, (int)hx + 2, (int)hy + 3, GtHornD); }
+            else { p.Line((int)hx - 1, (int)hy + 2, (int)hx - 3, (int)hy + 4, GtHorn); p.Line((int)hx - 3, (int)hy + 4, (int)hx - 4, (int)hy + 2, GtHornD); p.Set((int)hx, (int)hy + 2, GtHornD); }
+            var q = Padded(p, 1);
+            q.Outline(GtOl);
+            return q;
+        }
+
+        static readonly Color32 LzB = C(110, 150, 70), LzD = C(70, 104, 50), LzL = C(170, 200, 110), LzBelly = C(220, 214, 150),
+            LzFrill = C(230, 70, 50), LzFrillL = C(255, 170, 90), LzEye = C(250, 220, 80), LzOl = C(22, 30, 18);
+
+        /// <summary>The wall lizard (18 x 7 drawn, 20 x 9 outlined), drawn on the ground facing right, belly down (the game
+        /// turns it onto walls and roofs): 0 / 1 crawling, 2 its red throat frill fanned out, mouth open (the tell),
+        /// 3 springing, legs out.</summary>
+        static Px WallLizardPx(int f)
+        {
+            var p = new Px(18, 7);
+            int a = f == 1 ? 1 : 0;
+            // the tail, long and tapering
+            p.Line(0, 2, 5, 2, LzD); p.Line(2, 3, 6, 3, LzB);
+            // the body, the head
+            p.Ellipse(9f, 3f, 3.6f, 1.6f, LzB); p.Line(7, 4, 11, 4, LzL); p.Line(7, 2, 11, 2, LzBelly);
+            p.Ellipse(14f, 3.2f, 2.2f, 1.4f, LzB); p.Set(16, 3, LzB); p.Set(14, 4, LzEye); p.Set(15, 4, LzOl);
+            // legs
+            if (f == 3) { p.Line(7, 2, 5, 0, LzD); p.Line(11, 2, 13, 0, LzD); p.Line(7, 4, 5, 6, LzB); p.Line(11, 4, 13, 6, LzB); }
+            else { p.Line(7, 1, 6 + a * 2, 0, LzD); p.Line(11, 1, 12 - a * 2, 0, LzD); }
+            if (f == 2)
+            {
+                // the frill fanned out round the throat, the mouth open
+                p.Ellipse(12.5f, 3f, 1.4f, 3f, LzFrill); p.Set(12, 3, LzFrillL); p.Set(12, 1, LzFrillL); p.Set(12, 5, LzFrillL);
+                p.Ellipse(14.5f, 3.4f, 1.8f, 1.2f, LzB); p.Set(15, 4, LzEye);
+                p.Set(16, 2, LzOl); p.Set(17, 3, LzFrill);
+            }
+            var q = Padded(p, 1);
+            q.Outline(LzOl);
+            return q;
+        }
+
+        static readonly Color32 MmB = C(150, 104, 62), MmD = C(108, 72, 44), MmL = C(196, 150, 100), MmBelly = C(232, 206, 160),
+            MmNose = C(60, 40, 36), MmTooth = C(250, 248, 236), MmOl = C(28, 20, 16);
+
+        /// <summary>The marmot (12 x 14 drawn, 14 x 16 outlined, facing right), stood up on its hind legs: 0 / 1 standing
+        /// (breathing), 2 whistling - paws at its mouth, cheeks round (the tell), 3 biting, leaning in.</summary>
+        static Px MarmotPx(int f)
+        {
+            var p = new Px(12, 14);
+            int br = f == 1 ? 1 : 0;
+            bool lean = f == 3;
+            float bx = lean ? 6.5f : 5.5f, by = 5f;
+            p.Rect(3, 0, 2, 2, MmD); p.Rect(6, 0, 2, 2, MmD);                             // hind feet
+            p.Line(1, 1, 2, 4, MmD);                                                    // the tail
+            p.Ellipse(bx, by, 3.6f + br * 0.2f, 4.6f, MmB); p.Ellipse(bx + 0.8f, by - 0.3f, 2f, 3.4f, MmBelly);
+            float hx = lean ? 8.5f : 6.5f, hy = lean ? 9.5f : 10.5f;
+            p.Disc(hx, hy, 2.6f, MmB); p.Ellipse(hx + 1.6f, hy - 0.8f, 1.4f, 1.2f, MmL);
+            p.Set((int)hx - 1, (int)hy + 2, MmD); p.Set((int)hx + 1, (int)hy + 2, MmD);   // the ears
+            p.Set((int)hx + 1, (int)hy + 1, MmOl);                                      // the eye
+            p.Set((int)(hx + 2.8f), (int)hy - 1, MmNose);
+            if (f == 2)
+            {
+                // cheeks round, mouth a small "o", both paws up at it
+                p.Disc(hx + 1.6f, hy - 1f, 1.7f, MmL); p.Set((int)hx + 3, (int)hy - 1, MmOl); p.Set((int)hx + 3, (int)hy - 2, MmOl);
+                p.Line((int)bx + 1, (int)by + 2, (int)hx + 2, (int)hy - 3, MmD); p.Line((int)bx + 2, (int)by + 1, (int)hx + 3, (int)hy - 3, MmD);
+                p.Set(11, (int)hy + 1, MmTooth); p.Set(11, (int)hy + 3, MmTooth);       // the shrill note
+            }
+            else if (lean) { p.Set((int)hx + 2, (int)hy - 2, MmTooth); p.Set((int)hx + 3, (int)hy - 2, MmOl); p.Line((int)bx + 2, (int)by + 1, 11, (int)by + 2, MmD); }
+            else p.Line((int)bx + 2, (int)by + 2, (int)bx + 3, (int)by + 1, MmD);        // paws folded
+            var q = Padded(p, 1);
+            q.Outline(MmOl);
+            return q;
+        }
+
         // ------------------------------------------------------------------------------------------------------- saving
         static void CritterArt(Vector2 pv)
         {
@@ -690,6 +792,9 @@ namespace Gloomdelve.EditorTools
             for (int f = 0; f < 4; f++) { var w = JellyCapPx(f); Save(w, $"Sprites/Enemies/jellycap_{f}", PBottom(w, 1)); }
             Save(JellyLashPx(), "Center/jellylash", new Vector2(0.5f, 1f));          // (with the effects: no shading on its edges, which would show as a seam between cells)
             for (int f = 0; f < 4; f++) { var w = SporeAntPx(f); Save(w, $"Sprites/Enemies/sporeant_{f}", PBottom(w, 1)); }
+            for (int f = 0; f < 4; f++) { var w = GoatPx(f); Save(w, $"Sprites/Enemies/goat_{f}", PBottom(w, 1)); }
+            for (int f = 0; f < 4; f++) { var w = WallLizardPx(f); Save(w, $"Sprites/Enemies/walllizard_{f}", PBottom(w, 1)); }
+            for (int f = 0; f < 4; f++) { var w = MarmotPx(f); Save(w, $"Sprites/Enemies/marmot_{f}", PBottom(w, 1)); }
             Save(SoundRingPx(1), "Center/soundwave", PCenter);
             for (int f = 0; f < 4; f++) Save(BellSnailPx(f), $"Sprites/Enemies/bellsnail_{f}", new Vector2(0.5f, 1f - 0.6f / (12f / 16f)));   // (its foot at the roof: body 0.6 tall)
         }
@@ -726,6 +831,9 @@ namespace Gloomdelve.EditorTools
             for (int f = 0; f < 4; f++) JellyCapPx(f).Save(P($"l_jellycap_{f}"));
             JellyLashPx().Save(P("l_jellylash"));
             for (int f = 0; f < 4; f++) AutoShade(SporeAntPx(f)).Save(P($"l_sporeant_{f}"));
+            for (int f = 0; f < 4; f++) AutoShade(GoatPx(f)).Save(P($"m_goat_{f}"));
+            for (int f = 0; f < 4; f++) AutoShade(WallLizardPx(f)).Save(P($"m_walllizard_{f}"));
+            for (int f = 0; f < 4; f++) AutoShade(MarmotPx(f)).Save(P($"m_marmot_{f}"));
             UnityEditor.EditorApplication.Exit(0);
         }
     }

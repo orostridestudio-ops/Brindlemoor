@@ -860,6 +860,10 @@ namespace Gloomdelve.EditorTools
                 sunfall.roomsX = 4; sunfall.roomsY = 4;
             }
             sunfall.tiles = ts["Sunfall"];
+            // (05/12: the borrowed creatures go, one for one by weight - the mountain goat for the snake, the marmot for
+            // the cinder toad, the wall lizard for the bat: as many creatures as before)
+            sunfall.groundEnemies = new[] { new WeightedId("goat", 1f), new WeightedId("marmot", 1f) };
+            sunfall.ceilingEnemies = new[] { new WeightedId("walllizard", 1f) };
             EditorUtility.SetDirty(sunfall);
 
             var frost = LoadOrCreate<AreaConfig>(G + "Data/Area5_Frost.asset", out bool newFrost);
@@ -2527,6 +2531,12 @@ namespace Gloomdelve.EditorTools
                     cr.sprite = ArtGenerator.S("Sprites/Props/ghostchain"); cr.sharedMaterial = spriteMat; cr.sortingOrder = 13;
                     e.chain = cr;
                 }));
+            Reg("goat", Make<MountainGoat>("MountainGoat", "Enemies", "mountain goat", new Vector2(0.9f, 0.85f), ArtGenerator.S("Sprites/Enemies/goat_0"), null, 14,
+                (e, go, sr) => { e.maxHealth = 2; e.goldDrop = 100; e.knockbackScale = 2.4f; e.frames = Frames("goat_", 4); e.bloodColor = new Color(0.7f, 0.2f, 0.2f); }));
+            Reg("walllizard", Make<WallLizard>("WallLizard", "Enemies", "wall lizard", new Vector2(0.8f, 0.4f), ArtGenerator.S("Sprites/Enemies/walllizard_0"), null, 14,
+                (e, go, sr) => { e.flipWithFacing = false; e.maxHealth = 1; e.goldDrop = 50; e.frames = Frames("walllizard_", 4); e.bloodColor = new Color(0.4f, 0.6f, 0.2f); }));
+            Reg("marmot", Make<Marmot>("Marmot", "Enemies", "marmot", new Vector2(0.6f, 0.8f), ArtGenerator.S("Sprites/Enemies/marmot_0"), null, 14,
+                (e, go, sr) => { e.maxHealth = 1; e.goldDrop = 50; e.frames = Frames("marmot_", 4); e.bloodColor = new Color(0.6f, 0.2f, 0.15f); }));
             Reg("hawk", Make<Hawk>("Hawk", "Enemies", "hawk", new Vector2(0.6f, 0.5f), ArtGenerator.S("Sprites/Enemies/hawk_0"), anims["hawk_fly"], 14,
                 (e, go, sr) => { e.contactDamage = 2; e.goldDrop = 100; e.animFly = anims["hawk_fly"]; e.animDive = anims["hawk_dive"]; e.bloodColor = new Color(0.6f, 0.2f, 0.15f); }));
             Reg("tree", Make<Scenery>("Tree", "Level", "tree", new Vector2(1f, 2.5f), ArtGenerator.S("Sprites/Props/tree_0"), null, -6,

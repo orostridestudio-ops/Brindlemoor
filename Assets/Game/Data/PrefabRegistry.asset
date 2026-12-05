@@ -368,6 +368,12 @@ MonoBehaviour:
     prefab: {fileID: 5714298268017565794, guid: d3c038879dec8a94d9a496efa6f655be, type: 3}
   - id: ghost
     prefab: {fileID: 2738361407194520858, guid: 2913b5c07dcebf44e83affd95bc20b5a, type: 3}
+  - id: goat
+    prefab: {fileID: 7659495387618973697, guid: 5f30a61073895704dba3ac70c708ae8c, type: 3}
+  - id: walllizard
+    prefab: {fileID: 7177800389652007245, guid: 033b0adbbcf94f84e9df9d1788a09cd5, type: 3}
+  - id: marmot
+    prefab: {fileID: 2632176174340224431, guid: 0f8da710af16d684bbd152661649d411, type: 3}
   - id: hawk
     prefab: {fileID: 282029270680871591, guid: 864923d5074fbb4498626ef3dcbdef4b, type: 3}
   - id: tree

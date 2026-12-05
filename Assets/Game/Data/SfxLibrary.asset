@@ -671,6 +671,20 @@ MonoBehaviour:
     pitchJitter: 0.06
     minInterval: 0.03
     hearRange: 0
+  - id: goat_bleat
+    clips:
+    - {fileID: 8300000, guid: 155a4936c8ef8544199b10c9a7be1183, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: marmot_whistle
+    clips:
+    - {fileID: 8300000, guid: 7ae47612aa3c2c14a96f8c8ded503931, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
   - id: cat_meow
     clips:
     - {fileID: 8300000, guid: 474155aff57060448ade2126be3bfbc7, type: 3}

@@ -162,6 +162,9 @@ namespace Gloomdelve
             Place("Sunfall Cliffs",
                 "The open face of the mountain, and a long way down. Nothing here can be crossed on foot: a chest by the first gate holds the glider. " +
                 "Jump, then hold the jump button while you fall.");
+            One("Mountain Goat", "goat", "Sure-footed and short-tempered. On its level it lowers its horns and paws the rock, then charges - and throws you hard, off the ledge if you stood near one. It pulls up at any edge itself. Into a wall, it is dazed. Two blows.");
+            One("Wall Lizard", "walllizard", "Clings to the rock beside the climb. Pass in reach and its red frill fans out - then it springs at where you were. Missed, it lands on its back for a moment. One blow.");
+            One("Marmot", "marmot", "Stands watch on a ledge. Seen, it puts its paws to its mouth and whistles - and the nearest hawk dives at you. Kill it before the whistle ends. Close up, it bites. One blow.");
             One("Hawk", "hawk", "Circles its perch, dives at whoever is below it, and climbs away again. Strike it at the bottom of the dive.");
             One("Storm Hawk", "stormhawk",
                 "It circles out of reach. It dives - miss you, and it sits on the ground for a moment: strike then. It shoots fans of feathers, drops rocks that can be thrown back, " +
