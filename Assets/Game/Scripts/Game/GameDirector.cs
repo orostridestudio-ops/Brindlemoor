@@ -176,6 +176,7 @@ namespace Gloomdelve
             else if (ending && EndingScene.Entrance(world.Grid, out var comeHome)) spawnAt = comeHome;
             else if (run.inVillage && VillageClock.testHour >= 0 && VillageClock.Street(world.Grid, out var street)) { spawnAt = street; onStreet = true; }      // (looking at the village from the command line)
             else if (run.inVillage && backFromTutorial && GateSpot(out var byGate)) { spawnAt = byGate; onStreet = true; }
+            else if (!run.inVillage && StartInShop && Level.hasShop && Level.shopRects.Count > 0) spawnAt = new Vector2(Level.shopRects[0].x + 5f, Level.shopRects[0].y + 1f);      // (looking at a shop from the command line)
             else if (run.inVillage && !run.wakeInBed)
             {
                 // from the menu the player stands downstairs at home, a few steps from the door (the level's own
@@ -387,6 +388,9 @@ namespace Gloomdelve
         static int shotEvery = -1, shotCount;
         static string shotDir;
         const int shotMax = 110;
+
+        // "-startInShop" on the command line (with -areaTest): the level starts in its shop, where there is one
+        static bool StartInShop => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-startInShop") >= 0;
 
         void DebugShots()
         {

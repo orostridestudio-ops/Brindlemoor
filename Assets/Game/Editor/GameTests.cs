@@ -968,6 +968,48 @@ namespace Gloomdelve.EditorTools
                 bool same = a.entrance == b.entrance && a.exit == b.exit && a.spawns.Count == b.spawns.Count && Ascii(a, "") == Ascii(b, "");
                 Check("same seed -> identical level", same);
             }
+            // every wall that can be climbed shows its honey: each honey cell of a generated level has its coat (the
+            // coat lives inside the wall's cell, where the generator clears what is not bound to a tile - it once
+            // cleared every coat, and the climbable walls looked like plain wax)
+            {
+                int cells = 0, bare = 0, levels = 0;
+                foreach (var hst in cfg.stages)
+                {
+                    if (hst == null || hst.kind != LevelKind.Area || hst.area == null || hst.area.honeyWallChance <= 0f) continue;
+                    foreach (int seed in new[] { 11, 202, 3033 })
+                    {
+                        var d = LevelFactory.Create(cfg, hst, seed, 0);
+                        levels++;
+                        var coats = new HashSet<Vector2Int>();
+                        foreach (var sp in d.spawns) if (sp.id == "honeycoat") coats.Add(sp.cell);
+                        for (int y = 0; y < d.grid.Height; y++)
+                            for (int x = 0; x < d.grid.Width; x++)
+                                if (d.grid.IsHoney(x, y)) { cells++; if (!coats.Contains(new Vector2Int(x, y))) bare++; }
+                    }
+                }
+                Check("honey walls: every honey cell of a generated level has its coat (climbable walls look it)", levels > 0 && cells > 0 && bare == 0,
+                    $"{bare} of {cells} honey cells bare in {levels} levels");
+            }
+            // nothing an area puts in its levels is lost for standing inside a wall: the generator clears spawns in solid
+            // cells (what is bound to its tile excepted), so a thing placed there never shows (the shop's sign was lost
+            // in nearly every shop, the honey coats in every level)
+            {
+                var lost = new SortedDictionary<string, int>();
+                int levels = 0;
+                foreach (var ast in cfg.stages)
+                {
+                    if (ast == null || ast.kind != LevelKind.Area || ast.area == null) continue;
+                    foreach (int seed in new[] { 11, 202, 3033 })
+                    {
+                        var d = LevelFactory.Create(cfg, ast, seed, 0);
+                        levels++;
+                        foreach (var sp in d.droppedInWalls) { string k = $"{sp.id} in {d.grid.Get(sp.cell.x, sp.cell.y)}"; lost.TryGetValue(k, out int n); lost[k] = n + 1; }
+                    }
+                }
+                var said = new List<string>(); foreach (var kv in lost) said.Add($"{kv.Key} x{kv.Value}");
+                Check("spawns: nothing an area puts down is cleared for standing inside a wall", levels > 0 && lost.Count == 0,
+                    lost.Count == 0 ? $"{levels} levels" : $"{string.Join(", ", said)} in {levels} levels");
+            }
             // the same seed makes the same level whatever blueprints the save knows: only the shelves differ
             {
                 string Layout(LevelData d)

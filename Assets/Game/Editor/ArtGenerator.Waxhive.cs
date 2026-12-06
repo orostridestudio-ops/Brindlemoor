@@ -198,31 +198,53 @@ namespace Gloomdelve.EditorTools
             p.Set((int)(x1 + r * 0.8f), (int)(hy + r * 0.2f), C(20, 14, 10));
         }
 
+        /// <summary>Pixels of air the honey on a wall runs out past the cell's edge, each side (HoneyCoat's frames are this much wider than a cell).</summary>
+        public const int HoneyRim = 4;
+
         static void WaxhiveArt()
         {
             Color32 ol = C(30, 18, 8);
             Color32 yellow = C(244, 192, 52), black = C(42, 32, 26), fuzz = C(196, 140, 62);
 
-            // honey glaze on a wall of comb: 0 the left face, 1 the right, 2 both (drawn over the tile; foot pivot)
-            for (int f = 0; f < 3; f++)
+            // honey on a wall of comb: 0 the left face, 1 the right, 2 both (drawn over the tile; foot pivot). Darker and
+            // redder than the wax, glossy, and it runs out past the edge of the wall in a wavy rim with drops hanging
+            // from it - so a wall that can be climbed reads apart from plain wax at a glance. Each frame is the cell
+            // with HoneyRim pixels of air either side.
             {
-                var p = new Px(16, 16);
-                for (int side = 0; side < 2; side++)
+                Color32 hOl = C(56, 22, 6), hDeep = C(150, 58, 8), hMid = C(206, 98, 14), hLit = C(240, 146, 30);
+                Color32 hGlint = C(255, 236, 170), hWhite = C(255, 252, 230);
+                int fw = HoneyRim + 16 + HoneyRim;
+                Px Face(int side)
                 {
-                    if (f == 0 && side == 1 || f == 1 && side == 0) continue;
-                    for (int y = 0; y < 16; y++)
+                    var p = new Px(fw, 16);
+                    // i: how far into the cell from its open face (below 0: out in the air); r: the row from the top
+                    void Put(int i, int r, Color32 c)
                     {
-                        int w = 3 + (int)(Mathf.Sin(y * 0.7f + side * 2f) * 1.2f + 0.6f);
-                        for (int i = 0; i < w; i++)
-                        {
-                            int x = side == 0 ? i : 15 - i;
-                            Color32 col = i == 0 ? C(255, 226, 120, 230) : i == w - 1 ? C(196, 112, 20, 190) : C(240, 164, 40, 200);
-                            p.Set(x, y, col);
-                        }
+                        int x = side == 0 ? HoneyRim + i : HoneyRim + 15 - i;
+                        if (x >= 0 && x < fw && r >= 0 && r < 16) p.Set(x, 15 - r, c);
                     }
-                    foreach (int y in new[] { 3, 10 }) { int x = side == 0 ? 1 : 14; p.Set(x, y, C(255, 250, 210, 240)); p.Set(x, y + 1, C(255, 240, 180, 230)); }
+                    for (int r = 0; r < 16; r++)
+                    {
+                        int bulge = 1 + (int)Mathf.Round(1.2f + 1.2f * Mathf.Sin(r * 0.55f + side * 1.7f));     // 1..3 px out
+                        int thick = 5 + (int)Mathf.Round(Mathf.Sin(r * 0.8f + side));
+                        for (int i = -bulge; i < thick; i++)
+                            Put(i, r, i == -bulge ? hOl : i == -bulge + 1 ? hLit : i >= thick - 1 ? hDeep : hMid);
+                    }
+                    for (int r = 2; r < 13; r++) Put(1, r, r % 5 != 0 ? hGlint : hWhite);       // the long streak of light
+                    foreach (var (i, r) in new[] { (3, 4), (2, 11), (6, 7) }) Put(i, r, hWhite);
+                    foreach (var (i, r0, len) in new[] { (-1, 12, 4), (-2, 5, 3) })               // drops hanging off the rim
+                    {
+                        for (int k = 0; k < len - 1; k++) Put(i, r0 + k, hMid);
+                        Put(i, r0 + len - 1, hDeep);
+                    }
+                    return p;
                 }
-                Save(p, $"Sprites/Traps/honeycoat_{f}", PFoot);
+                var left = Face(0); var right = Face(1);
+                var both = new Px(fw, 16);
+                for (int k = 0; k < both.c.Length; k++) both.c[k] = right.c[k].a > 0 ? right.c[k] : left.c[k];
+                Save(left, "Sprites/Traps/honeycoat_0", PFoot);
+                Save(right, "Sprites/Traps/honeycoat_1", PFoot);
+                Save(both, "Sprites/Traps/honeycoat_2", PFoot);
             }
 
             // honey puddle on the floor

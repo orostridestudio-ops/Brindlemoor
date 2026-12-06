@@ -661,6 +661,10 @@ namespace Gloomdelve
             // ---------------------------------------------------------------- 7. traps from markers
             var trapDir = new Dictionary<int, int>();
             var spawns = data.spawns;
+            // the cells a room's markers put something in (an altar, a crystal, a shopkeeper, a rope spot...): no trap
+            // is laid over them, or what they hold is lost to it
+            var held = new HashSet<Vector2Int>();
+            foreach (var m in markers) if (m.ch != '^' && m.ch != 'A' && m.ch != 'f' && m.ch != 'v') held.Add(m.cell);
             float risk(RoomKind k) => k == RoomKind.Side || k == RoomKind.Idol || k == RoomKind.Vault ? area.sideRoomRiskMultiplier : 1f;
             foreach (var m in markers)
             {
@@ -677,7 +681,7 @@ namespace Gloomdelve
                         break;
                     case 'f':
                         if (area.flameVents && rng.Chance(p * area.flameVentShare)) g.SetRaw(c.x, c.y, TileType.VentBlock);
-                        else if (area.spikes && rng.Chance(0.3f) && g.IsEmpty(c.x, c.y + 1)) g.SetRaw(c.x, c.y + 1, TileType.Spikes);
+                        else if (area.spikes && rng.Chance(0.3f) && g.IsEmpty(c.x, c.y + 1) && !held.Contains(new Vector2Int(c.x, c.y + 1))) g.SetRaw(c.x, c.y + 1, TileType.Spikes);
                         break;
                     case 'v':
                         if (rng.Chance(Mathf.Clamp01(area.ceilingHazardChance * scale * risk(m.kind))) && g.IsSolid(c.x, c.y + 1))
@@ -702,7 +706,7 @@ namespace Gloomdelve
                     if (InShop(x, y)) continue;
                     var k = KindAt(x, y);
                     float rk = risk(k);
-                    if (area.spikes && g.IsEmpty(x, y) && g.Get(x, y - 1) == TileType.Dirt && g.IsEmpty(x, y + 1) &&
+                    if (area.spikes && g.IsEmpty(x, y) && g.Get(x, y - 1) == TileType.Dirt && g.IsEmpty(x, y + 1) && !held.Contains(new Vector2Int(x, y)) &&
                         rng.Chance(area.spikeDensity * scale * rk))
                         g.SetRaw(x, y, TileType.Spikes);
                     else if (area.arrowTraps && g.Get(x, y) == TileType.Dirt && rng.Chance(area.arrowTrapDensity * scale * rk))
@@ -792,8 +796,18 @@ namespace Gloomdelve
             }
             if (data.hasShop)
             {
+                // the sign hangs from the shop's ceiling, on the side the shop opens to: the open cell under the roof
+                // nearest that side's wall
                 var sr = data.shopRects[0];
-                spawns.Add(new SpawnPoint("shopsign", new Vector2Int(sr.x + (mirrorShop(kinds, mirror, rx, ry) ? 1 : RW - 2), sr.y + RH - 3)));
+                bool openLeft = mirrorShop(kinds, mirror, rx, ry);
+                var at = new Vector2Int(-1, -1);
+                for (int i = 1; i < RW - 1 && at.x < 0; i++)
+                {
+                    int x = openLeft ? sr.x + i : sr.x + RW - 1 - i;
+                    for (int y = sr.y + RH - 2; y > sr.y && at.x < 0; y--)
+                        if (g.IsEmpty(x, y) && g.IsSolid(x, y + 1)) at = new Vector2Int(x, y);
+                }
+                if (at.x >= 0) spawns.Add(new SpawnPoint("shopsign", at));
             }
 
             // extra wandering enemies in path rooms
@@ -1270,7 +1284,7 @@ namespace Gloomdelve
                 if (hostile)
                     foreach (var r in d.shopRects) if (r.Contains(c)) return true;
                 // (what lives in its own cell of rock or ice - a vent, thin ice, a block of ice - stays: it is not "in a wall")
-                if (!g.IsEmpty(c.x, c.y) && !(prefab is ITileBound) && sp.id != "arrowtrap" && sp.id != "flamevent" && sp.id != "crumble") return true;
+                if (!g.IsEmpty(c.x, c.y) && !(prefab is ITileBound) && sp.id != "arrowtrap" && sp.id != "flamevent" && sp.id != "crumble") { d.droppedInWalls.Add(sp); return true; }
                 return false;
             });
         }

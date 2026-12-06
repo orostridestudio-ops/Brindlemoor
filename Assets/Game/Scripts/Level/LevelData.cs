@@ -31,6 +31,8 @@ namespace Gloomdelve
         public Vector2Int exit;
         public Vector2Int? goal;                 // final level: Heartstone altar cell
         public readonly List<SpawnPoint> spawns = new List<SpawnPoint>();
+        /// <summary>What the generator took out for standing inside a wall (not bound to its tile): tests look at it.</summary>
+        public readonly List<SpawnPoint> droppedInWalls = new List<SpawnPoint>();
         public readonly List<RectInt> shopRects = new List<RectInt>();
         public readonly List<string> signs = new List<string>();
         public int[,] roomTypes;                 // procedural levels only

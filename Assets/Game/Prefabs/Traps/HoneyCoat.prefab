@@ -81,12 +81,12 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 3
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -1993033648, guid: 1a6f37ca33ea2f6448ba1c9aa9714b05, type: 3}
+  m_Sprite: {fileID: 769787409, guid: 1a6f37ca33ea2f6448ba1c9aa9714b05, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 1.5, y: 1}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -142,6 +142,6 @@ MonoBehaviour:
   flipWithFacing: 0
   artFacesLeft: 0
   frames:
-  - {fileID: -1993033648, guid: 1a6f37ca33ea2f6448ba1c9aa9714b05, type: 3}
-  - {fileID: 571462910, guid: 1a6f37ca33ea2f6448ba1c9aa9714b05, type: 3}
-  - {fileID: -1002271975, guid: 1a6f37ca33ea2f6448ba1c9aa9714b05, type: 3}
+  - {fileID: 769787409, guid: 1a6f37ca33ea2f6448ba1c9aa9714b05, type: 3}
+  - {fileID: 762619987, guid: 1a6f37ca33ea2f6448ba1c9aa9714b05, type: 3}
+  - {fileID: 491175494, guid: 1a6f37ca33ea2f6448ba1c9aa9714b05, type: 3}

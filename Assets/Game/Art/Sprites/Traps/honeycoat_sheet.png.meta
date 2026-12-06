@@ -128,7 +128,7 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 16
+        width: 24
         height: 16
       alignment: 9
       pivot: {x: 0.5, y: 0}
@@ -138,8 +138,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: b17406bee3332de45ab5e1ea8f3461cf
-      internalID: -1993033648
+      spriteID: 88a674e22a52cf541b6d7a4d64176d34
+      internalID: 769787409
       vertices: []
       indices: 
       edges: []
@@ -148,9 +148,9 @@ TextureImporter:
       name: honeycoat_1
       rect:
         serializedVersion: 2
-        x: 18
+        x: 26
         y: 0
-        width: 16
+        width: 24
         height: 16
       alignment: 9
       pivot: {x: 0.5, y: 0}
@@ -160,8 +160,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 47134f456f873514ab780f35ee4a618b
-      internalID: 571462910
+      spriteID: 4985de8d3541115458db7da754c8dae4
+      internalID: 762619987
       vertices: []
       indices: 
       edges: []
@@ -170,9 +170,9 @@ TextureImporter:
       name: honeycoat_2
       rect:
         serializedVersion: 2
-        x: 36
+        x: 52
         y: 0
-        width: 16
+        width: 24
         height: 16
       alignment: 9
       pivot: {x: 0.5, y: 0}
@@ -182,8 +182,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 5ef8a5c5030bd5a4b97d451e71ddf100
-      internalID: -1002271975
+      spriteID: 5de0310461885c44f8df742d2caade87
+      internalID: 491175494
       vertices: []
       indices: 
       edges: []
@@ -192,7 +192,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: d7b26123dfcf15f488f3e1aed2f80ee0
+    spriteID: 9685e98e333f1e648be8e0b5f92f72c9
     internalID: 0
     vertices: []
     indices: 
@@ -202,9 +202,9 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      honeycoat_0: -1993033648
-      honeycoat_1: 571462910
-      honeycoat_2: -1002271975
+      honeycoat_0: 769787409
+      honeycoat_1: 762619987
+      honeycoat_2: 491175494
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -4195,38 +4195,6 @@
             ]
         },
         {
-            "sheet": "Sprites/Traps/honeycoat_sheet",
-            "frames": [
-                {
-                    "name": "honeycoat_0",
-                    "x": 0,
-                    "y": 0,
-                    "w": 16,
-                    "h": 16,
-                    "px": 0.5,
-                    "py": 0.0
-                },
-                {
-                    "name": "honeycoat_1",
-                    "x": 18,
-                    "y": 0,
-                    "w": 16,
-                    "h": 16,
-                    "px": 0.5,
-                    "py": 0.0
-                },
-                {
-                    "name": "honeycoat_2",
-                    "x": 36,
-                    "y": 0,
-                    "w": 16,
-                    "h": 16,
-                    "px": 0.5,
-                    "py": 0.0
-                }
-            ]
-        },
-        {
             "sheet": "Sprites/Bosses/waxmoth_sheet",
             "frames": [
                 {
@@ -6655,6 +6623,38 @@
                     "h": 80,
                     "px": 0.5,
                     "py": 0.4000000059604645
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Traps/honeycoat_sheet",
+            "frames": [
+                {
+                    "name": "honeycoat_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 24,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "honeycoat_1",
+                    "x": 26,
+                    "y": 0,
+                    "w": 24,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "honeycoat_2",
+                    "x": 52,
+                    "y": 0,
+                    "w": 24,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.0
                 }
             ]
         }

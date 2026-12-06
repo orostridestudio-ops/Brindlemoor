@@ -113,6 +113,28 @@ namespace Gloomdelve
                     SceneChange.To(GameConst.SceneGame);
                     return;
                 }
+            // "-areaTest <area> <level>": straight into that level of the area named (its asset name or shown name, any
+            // case), as generated in a run - for looking at an area's real levels (use with -saveDir)
+            for (int i = 0; i + 2 < args.Length; i++)
+                if (args[i] == "-areaTest" && !areaArgUsed && int.TryParse(args[i + 2], out int lvl))
+                {
+                    areaArgUsed = true;
+                    string want = args[i + 1].ToLowerInvariant();
+                    int at = -1;
+                    for (int s = 0; s < config.stages.Length && at < 0; s++)
+                    {
+                        var st = config.stages[s];
+                        if (st == null || st.kind != LevelKind.Area || st.area == null || st.levelNumber != lvl) continue;
+                        if (st.area.name.ToLowerInvariant().Contains(want) || st.area.displayName.ToLowerInvariant().Contains(want)) at = s;
+                    }
+                    if (at < 0) break;
+                    var run = RunSession.NewRun(RunSession.RandomSeed(), false, config.player);
+                    RunPlan.UseWholeCatalogue(run, config);
+                    run.stageIndex = at;
+                    run.inVillage = false;
+                    SceneChange.To(GameConst.SceneGame);
+                    return;
+                }
             // "-shrineTest": the two little dolls in the bag, straight into the second level of the first area (the doll
             // shrine's room is there while the dolls are carried) - for trying the shrine (use with -saveDir)
             for (int i = 0; i < args.Length; i++)
@@ -422,7 +444,7 @@ namespace Gloomdelve
             SceneChange.ThroughLoading(GameConst.SceneGame);
         }
 
-        static bool bossTestArgUsed, loadingShotUsed, tutorialArgUsed, geodeArgUsed, shrineArgUsed;
+        static bool bossTestArgUsed, loadingShotUsed, tutorialArgUsed, geodeArgUsed, shrineArgUsed, areaArgUsed;
 
         /// <summary>Writes a Challenge row's best time, and shows the dark plate it sits on (so it reads over the
         /// row's banner) only when there is one.</summary>

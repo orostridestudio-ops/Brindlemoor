@@ -107,7 +107,7 @@ namespace Gloomdelve
                 var wet = new List<Vector2Int>();
                 for (int y = p.yMin; y <= p.yMax; y++)
                     for (int x = p.xMin; x <= p.xMax; x++)
-                        if (g.PoolAt(x, y) == i && !g.IsSolid(x, y) && y + 0.5f < p.low && !taken.Contains(new Vector2Int(x, y))) wet.Add(new Vector2Int(x, y));
+                        if (g.PoolAt(x, y) == i && g.IsEmpty(x, y) && y + 0.5f < p.low && !taken.Contains(new Vector2Int(x, y))) wet.Add(new Vector2Int(x, y));
                 float depth = Mathf.Min(p.low, p.yMax + 1) - p.yMin;          // (at low tide)
                 int cols = p.xMax - p.xMin + 1;
                 if (wet.Count < 6 || depth < 1.3f) continue;
