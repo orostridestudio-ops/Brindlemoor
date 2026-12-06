@@ -20,6 +20,7 @@ namespace Gloomdelve
         public PauseMenu pauseMenu;
         public ResultsScreen results;
         public TransitionScreen transition;
+        [Tooltip("The three cards before each area of a run: which way next (RunPlan.Choice).")] public AreaChoiceScreen areaChoice;
         public EquipmentWheel gearWheel;
         public InventoryScreen inventory;
         [Tooltip("The Field Guide, open (read from the bag's KEY ITEMS).")] public CodexScreen codex;
@@ -166,7 +167,7 @@ namespace Gloomdelve
             // the level after this one is built in the background while this one is played
             // (in the village that is the first level of the run)
             int aheadAt = run.inVillage ? at : at + 1;
-            if (!ScenarioRunner.Active && !run.isTutorial && run.stageOrder != null && aheadAt < run.stageOrder.Length)
+            if (!ScenarioRunner.Active && !run.isTutorial && run.stageOrder != null && aheadAt < run.stageOrder.Length && RunPlan.Settled(config, run, aheadAt))      // (an area still to be picked is built once it is)
                 LevelFactory.Pregenerate(config, config.stages[Mathf.Clamp(run.stageOrder[aheadAt], 0, config.stages.Length - 1)].Named(run.stageNames[aheadAt]), run.seed, run.inVillage ? run.stageIndex : run.stageIndex + 1);
             int spawnCount = world.EntityCount;
             var spawnAt = new Vector2(Level.entrance.x + 0.5f, Level.entrance.y);
@@ -629,17 +630,12 @@ namespace Gloomdelve
         public void SwitchBoss(int catalogueStage)
         {
             if (Run == null || !Run.bossPractice || catalogueStage < 0 || catalogueStage >= config.stages.Length) return;
-            Time.timeScale = 1f;
-            RunSession.NewBossPractice(catalogueStage, config.player);
-            SceneManager.LoadScene(GameConst.SceneGame);
+            SceneChange.To(GameConst.SceneGame, () => RunSession.NewBossPractice(catalogueStage, config.player));
         }
 
         public void BackToBossList()
         {
-            Time.timeScale = 1f;
-            MainMenuController.OpenBossListOnLoad = true;
-            RunSession.Clear();
-            SceneManager.LoadScene(GameConst.SceneMenu);
+            SceneChange.To(GameConst.SceneMenu, () => { MainMenuController.OpenBossListOnLoad = true; RunSession.Clear(); });
         }
 
         /// <summary>What hurt the player last (tests).</summary>
@@ -689,24 +685,29 @@ namespace Gloomdelve
             {
                 // the first time through the gate a new climber learns the way first: the tutorial (the village's run
                 // waits meanwhile, and is taken up again after it)
-                if (ScreenFade.Busy) return;
+                if (SceneChange.Busy) return;
                 Sfx.Play("gate_open", p.pos);
-                ScreenFade.Through(() => GoToTutorial(run), 0.22f, 0.18f, 0.35f);
+                GoToTutorial(run);
                 return;
             }
             if (run.inVillage)
             {
                 QuestLog.Notify(QuestTrigger.Enter, "gate");      // (the first run's quest: out of the gate)
                 // out of the village gate: the night on the mountain begins (the first level was built meanwhile)
-                // ... through the same short fade as a house door, not a hard cut
-                if (ScreenFade.Busy) return;
-                Sfx.Play("gate_open", p.pos);
-                ScreenFade.Through(() =>
+                if (SceneChange.Busy || (areaChoice != null && areaChoice.IsOpen)) return;
+                void OutOfTheGate()
                 {
-                    run.inVillage = false;
-                    Time.timeScale = 1f;
-                    SceneManager.LoadScene(GameConst.SceneGame);
-                }, 0.22f, 0.18f, 0.35f);
+                    Sfx.Play("gate_open", p.pos);
+                    SceneChange.To(GameConst.SceneGame, () => run.inVillage = false);
+                }
+                // the run's first area: one of three, picked at the gate
+                int first = RunPlan.ChoiceAt(config, run, run.stageIndex);
+                if (first >= 0 && areaChoice != null)
+                {
+                    areaChoice.Show(first, RunPlan.Offers(config, run, first), a => { if (a != null) RunPlan.Choose(config, run, first, a); OutOfTheGate(); });
+                    return;
+                }
+                OutOfTheGate();
                 return;
             }
             if (run.bossPractice && !BossAlive) { ShowPracticeResult(); return; }      // boss test: nothing beyond the arena
@@ -761,14 +762,27 @@ namespace Gloomdelve
         void ContinueToNextStage()
         {
             var run = Run;
-            run.stageIndex++;
-            if (run.stageIndex >= run.stageOrder.Length)
+            // through a boss arena's door: which area next, one of three (RunPlan.Choice)
+            int slot = RunPlan.ChoiceAt(config, run, run.stageIndex + 1);
+            if (slot >= 0 && areaChoice != null)
+            {
+                areaChoice.Show(slot, RunPlan.Offers(config, run, slot), a => { if (a != null) RunPlan.Choose(config, run, slot, a); GoToNextStage(); });
+                return;
+            }
+            GoToNextStage();
+        }
+
+        void GoToNextStage()
+        {
+            var run = Run;
+            if (run.stageIndex + 1 >= run.stageOrder.Length)
             {
                 // Should not happen (the final stage ends with Victory) – treat as victory.
+                run.stageIndex++;
                 Victory();
                 return;
             }
-            SceneManager.LoadScene(GameConst.SceneGame);
+            SceneChange.To(GameConst.SceneGame, () => run.stageIndex++);
         }
 
         void Victory()
@@ -878,8 +892,7 @@ namespace Gloomdelve
             {
                 hud.ShowMessage("Ouch! Try again.");
                 yield return new WaitForSecondsRealtime(0.6f);
-                RunSession.NewRun(run.seed, true, config.player);
-                SceneManager.LoadScene(GameConst.SceneGame);
+                SceneChange.To(GameConst.SceneGame, () => RunSession.NewRun(run.seed, true, config.player));
                 yield break;
             }
             if (run.bossPractice)
@@ -887,8 +900,7 @@ namespace Gloomdelve
                 // boss test: straight back into the same fight
                 hud.ShowMessage("Again!");
                 yield return new WaitForSecondsRealtime(0.6f);
-                RunSession.NewBossPractice(run.stageOrder[0], config.player);
-                SceneManager.LoadScene(GameConst.SceneGame);
+                SceneChange.To(GameConst.SceneGame, () => RunSession.NewBossPractice(run.stageOrder[0], config.player));
                 yield break;
             }
             if (AutoTest.Active)
@@ -906,8 +918,7 @@ namespace Gloomdelve
         void NextAutoRun()
         {
             if (!AutoTest.NextSeed()) { AutoTest.Finish(); return; }
-            RunSession.NewRun(AutoTest.CurrentSeed, false, config.player);
-            SceneManager.LoadScene(GameConst.SceneGame);
+            SceneChange.To(GameConst.SceneGame, () => RunSession.NewRun(AutoTest.CurrentSeed, false, config.player));
         }
 
         // ------------------------------------------------------------------ menu actions
@@ -928,27 +939,22 @@ namespace Gloomdelve
         /// </summary>
         public void RestartRun(bool sameSeed, bool toVillage = true)
         {
-            if (ScreenFade.Busy) return;        // already on the way home
+            if (SceneChange.Busy) return;        // already on the way
             var old = Run;
-            Time.timeScale = 1f;
             if (old != null && old.bossPractice)        // in a boss test "new run" means: this boss again
             {
-                RunSession.NewBossPractice(old.stageOrder[0], config.player);
-                SceneManager.LoadScene(GameConst.SceneGame);
+                SceneChange.To(GameConst.SceneGame, () => RunSession.NewBossPractice(old.stageOrder[0], config.player));
                 return;
             }
-            RunSession.NewRun(sameSeed && old != null ? old.seed : RunSession.RandomSeed(), false, config.player);
-            if (!toVillage && RunSession.Current.inVillage)
+            int seed = sameSeed && old != null ? old.seed : RunSession.RandomSeed();
+            if (!toVillage)
             {
-                if (LoadingScreen.Busy) return;
-                RunSession.Current.inVillage = false;
-                LoadingScreen.Load(GameConst.SceneGame);
+                // straight into the first level, behind the loading screen
+                SceneChange.ThroughLoading(GameConst.SceneGame, () => { var r = RunSession.NewRun(seed, false, config.player); r.inVillage = false; });
                 return;
             }
-            RunSession.Current.wakeInBed = true;        // the night is over: wake in bed
-            if (ScenarioRunner.Active || AutoTest.Active) { SceneManager.LoadScene(GameConst.SceneGame); return; }
-            // the screen goes dark slowly, and it is morning in Brindlemoor when it clears
-            ScreenFade.Through(() => SceneManager.LoadScene(GameConst.SceneGame), 0.7f, 0.45f, 1.1f);
+            // the night is over: the screen goes dark slowly, and it is morning in Brindlemoor (in bed) when it clears
+            SceneChange.To(GameConst.SceneGame, 0.7f, 0.45f, 1.1f, () => RunSession.NewRun(seed, false, config.player).wakeInBed = true);
         }
 
         /// <summary>The tutorial's last lesson: its gate stays shut until the chest has been opened (the Field Guide in it goes into the bag).</summary>
@@ -967,7 +973,7 @@ namespace Gloomdelve
         /// <summary>The tutorial's pause screen: enough of this - home to the village. The book is handed over as if it had been found.</summary>
         public void SkipTutorial()
         {
-            if (Run == null || !Run.isTutorial || LoadingScreen.Busy) return;
+            if (Run == null || !Run.isTutorial || SceneChange.Busy) return;
             if (Paused) { Paused = false; pauseMenu.Hide(); }
             ReturnFromTutorial();
         }
@@ -1060,29 +1066,28 @@ namespace Gloomdelve
             villageBeforeTutorial = village;
             villageBeforeTutorialSlot = SaveSystem.Slot;
             TutorialRespawns = 0;
-            RunSession.NewRun(1, true, config.player);
-            Time.timeScale = 1f;
-            SceneManager.LoadScene(GameConst.SceneGame);
+            SceneChange.To(GameConst.SceneGame, () => RunSession.NewRun(1, true, config.player));
         }
 
         /// <summary>The tutorial is over (done or skipped): the save is past it, the Field Guide is in the bag, and the
         /// player is home by the village gate - where Glim says goodbye and the first run becomes the task.</summary>
         void ReturnFromTutorial()
         {
+            if (SceneChange.Busy) return;
             SaveSystem.MarkTutorialDone();
             Codex.Give();                        // (walked past the chest: the book comes along all the same)
-            Time.timeScale = 1f;
             var home = villageBeforeTutorialSlot == SaveSystem.Slot ? villageBeforeTutorial : null;
             villageBeforeTutorial = null; villageBeforeTutorialSlot = -1;
-            if (home != null) RunSession.Resume(home);
-            else RunSession.NewRun(RunSession.RandomSeed(), false, config.player);
-            var run = RunSession.Current;
-            run.wakeInBed = false;
-            run.finished = false;
-            backFromTutorial = run.inVillage;
-            if (ScenarioRunner.Active || AutoTest.Active) { SceneManager.LoadScene(GameConst.SceneGame); return; }
-            if (ScreenFade.Busy) return;
-            ScreenFade.Through(() => SceneManager.LoadScene(GameConst.SceneGame), 0.5f, 0.3f, 0.6f);
+            // (the run is switched in the dark: until then the tutorial's own run is the one being played)
+            SceneChange.To(GameConst.SceneGame, () =>
+            {
+                if (home != null) RunSession.Resume(home);
+                else RunSession.NewRun(RunSession.RandomSeed(), false, config.player);
+                var run = RunSession.Current;
+                run.wakeInBed = false;
+                run.finished = false;
+                backFromTutorial = run.inVillage;
+            });
         }
 
         /// <summary>Which way is into the village from its gate (+1 or -1).</summary>
@@ -1122,7 +1127,7 @@ namespace Gloomdelve
         /// </summary>
         public void GiveUp()
         {
-            if (!CanGiveUp || ScreenFade.Busy) return;
+            if (!CanGiveUp || SceneChange.Busy) return;
             var run = Run;
             Ended = true;
             run.finished = true;
@@ -1136,12 +1141,10 @@ namespace Gloomdelve
             RestartRun(false, true);
         }
 
-        public void QuitToMenu()
-        {
-            Time.timeScale = 1f;
-            RunSession.Clear();
-            SceneManager.LoadScene(GameConst.SceneMenu);
-        }
+        public void QuitToMenu() => SceneChange.To(GameConst.SceneMenu, RunSession.Clear);
+
+        /// <summary>Out to the title screen at a pace of its own (after the ending's names).</summary>
+        public void QuitToMenu(float outTime, float hold, float inTime) => SceneChange.To(GameConst.SceneMenu, outTime, hold, inTime, RunSession.Clear);
 
         public static void QuitGame()
         {

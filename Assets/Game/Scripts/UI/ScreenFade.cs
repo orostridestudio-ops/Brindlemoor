@@ -52,6 +52,7 @@ namespace Gloomdelve
             for (float t = 0f; t < outTime; t += Time.unscaledDeltaTime) { SetAlpha(t / outTime); yield return null; }
             SetAlpha(1f);
             change?.Invoke();
+            yield return null; yield return null;          // (a scene changed meanwhile is loaded and has drawn its first frame in the dark)
             yield return new WaitForSecondsRealtime(hold);
             for (float t = 0f; t < inTime; t += Time.unscaledDeltaTime) { SetAlpha(1f - t / inTime); yield return null; }
             SetAlpha(0f);

@@ -100,6 +100,9 @@ namespace Gloomdelve
         public int seed, stageIndex;
         public int[] stageOrder;
         public string[] stageNames;
+        [Tooltip("The run picks its areas as it goes (RunPlan.Choice), and how many it has picked. A save from before there was any choosing has neither: its run keeps the way it was drawn.")]
+        public bool pickAreas;
+        public int areasChosen;
         public bool inVillage;
         public float extraTime;
         public int lootMisses;

@@ -146,6 +146,15 @@ namespace Gloomdelve.EditorTools
             NoteDrawn(p, rel);
         }
 
+        /// <summary>The pivot of a thing that stands on the floor: centred, at the lowest row drawn on.</summary>
+        static Vector2 Standing(Px p)
+        {
+            for (int y = 0; y < p.h; y++)
+                for (int x = 0; x < p.w; x++)
+                    if (p.c[y * p.w + x].a > 0) return new Vector2(0.5f, y / (float)p.h);
+            return new Vector2(0.5f, 0f);
+        }
+
         /// <summary>The part of the sheet that is drawn on (see IconFrames).</summary>
         static void NoteDrawn(Px p, string rel)
         {
@@ -3130,17 +3139,18 @@ namespace Gloomdelve.EditorTools
             VillageArt();       // the street fronts and the rooms (ArtGenerator.Village.cs)
             {
                 // village-only wares: the Healer's draught (a red flask) and the Lamplighter's oil (a brass can)
+                // (set on a shelf like any other item, so they stand on the floor: the pivot at the bottom of the drawing)
                 var p = new Px(16, 16);
                 Color32 glass = C(200, 220, 235), red = C(214, 60, 70), redL = C(250, 130, 130), cork = C(150, 110, 70), ol = C(22, 14, 20);
                 p.Rect(5, 2, 6, 8, ol); p.Rect(6, 3, 4, 6, red); p.Set(6, 7, redL); p.Set(6, 6, redL);
                 p.Rect(7, 10, 2, 3, ol); p.Rect(7, 10, 2, 2, glass); p.Rect(6, 13, 4, 2, cork);
-                Save(p, d + "ware_vigor", PCenter);
+                Save(p, d + "ware_vigor", Standing(p));
                 p = new Px(16, 16);
                 Color32 brass = C(214, 170, 80), brassD = C(150, 108, 44), flame = C(255, 220, 120);
                 p.Rect(4, 2, 8, 7, ol); p.Rect(5, 3, 6, 5, brass); p.Rect(5, 3, 6, 1, brassD); p.Rect(9, 4, 1, 3, brassD);
                 p.Rect(11, 6, 3, 1, brassD); p.Rect(13, 7, 1, 2, brassD);                    // spout
                 p.Rect(7, 9, 2, 2, brassD); p.Set(7, 12, flame); p.Set(8, 12, flame); p.Set(8, 13, C(255, 150, 60));
-                Save(p, d + "ware_lampoil", PCenter);
+                Save(p, d + "ware_lampoil", Standing(p));
             }
         }
 
@@ -3375,6 +3385,7 @@ namespace Gloomdelve.EditorTools
         static void UiArt()
         {
             WaypointArt();
+            AreaCards();
             const string d = "UI/";
             {
                 // the Field Guide: a bound book, a mountain stamped on its cover, a ribbon

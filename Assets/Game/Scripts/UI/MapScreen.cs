@@ -191,6 +191,7 @@ namespace Gloomdelve
             title.alignment = TMPro.TextAlignmentOptions.Center;
             title.raycastTarget = false;
             title.text = dir.Stage != null && !string.IsNullOrEmpty(dir.Stage.displayName) ? "Map  -  " + dir.Stage.displayName : "Map";
+            PopupMotion.On(root).fadeTime = 0.15f;       // unfolds the way every screen comes up, quickly (it is only held open)
             root.SetActive(false);
         }
 

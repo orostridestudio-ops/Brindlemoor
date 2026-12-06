@@ -9,7 +9,7 @@ namespace Gloomdelve
     /// The loading screen between the menu and the game: the screen fades to a snowy night with the game's name,
     /// one tip and a line that fills, stays for a moment (the level is loaded behind it and only starts once the
     /// screen is about to lift), then fades away. Lives in the menu scene and survives scene changes.
-    /// Use LoadingScreen.Load(scene) instead of SceneManager.LoadScene. Test runs skip it.
+    /// Reached through SceneChange.ThroughLoading. Test runs skip it.
     /// </summary>
     public class LoadingScreen : MonoBehaviour
     {
@@ -45,14 +45,14 @@ namespace Gloomdelve
             cover.SetActive(false);
         }
 
-        public static void Load(string scene)
+        /// <summary>Covers the screen, runs 'before' (the change, unseen), loads the scene behind it and lifts (SceneChange).</summary>
+        public static void Load(string scene, System.Action before = null)
         {
-            if (Instance == null || ScenarioRunner.Active || AutoTest.Active) { SceneManager.LoadScene(scene); return; }
-            if (Instance.busy) return;
-            Instance.StartCoroutine(Instance.Run(scene));
+            if (Instance == null || Instance.busy) return;
+            Instance.StartCoroutine(Instance.Run(scene, before));
         }
 
-        IEnumerator Run(string scene)
+        IEnumerator Run(string scene, System.Action before)
         {
             busy = true;
             cover.SetActive(true);
@@ -62,6 +62,8 @@ namespace Gloomdelve
             SetFill(0f);
             for (float t = 0f; t < 0.25f; t += Time.unscaledDeltaTime) { group.alpha = t / 0.25f; yield return null; }
             group.alpha = 1f;
+            Time.timeScale = 1f;
+            before?.Invoke();
 
             string shots = ShotDir;
             var op = SceneManager.LoadSceneAsync(scene);

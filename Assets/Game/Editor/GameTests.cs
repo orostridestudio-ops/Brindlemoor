@@ -725,6 +725,31 @@ namespace Gloomdelve.EditorTools
                     Check("village: Pip's Oddments (every consumable for a climb) is the door next to the player's own house",
                         HandcraftedLevel.StreetOrder.Length == 6 && HandcraftedLevel.StreetOrder[5] == Villagers.IndexOf("peddler"));
                     {
+                        // every ware stands on its shelf: the pivot of its picture is within two pixels of the lowest row drawn on (the
+                        // outline row may tuck into the floor), so it neither sinks nor floats (a centred pivot sank half a tile)
+                        var off = new List<string>();
+                        var sheets = new Dictionary<string, Texture2D>();
+                        foreach (var o in cfg.shop.offers)
+                        {
+                            var sp = o.icon;
+                            if (sp == null) { off.Add(o.id + " (no picture)"); continue; }
+                            string path = AssetDatabase.GetAssetPath(sp.texture);
+                            if (!sheets.TryGetValue(path, out var tex))
+                            {
+                                tex = new Texture2D(2, 2);
+                                tex.LoadImage(File.ReadAllBytes(path));
+                                sheets[path] = tex;
+                            }
+                            var r = sp.rect; int low = -1;
+                            for (int y = 0; y < (int)r.height && low < 0; y++)
+                                for (int x = 0; x < (int)r.width; x++)
+                                    if (tex.GetPixel((int)r.x + x, (int)r.y + y).a > 0f) { low = y; break; }
+                            if (low < 0 || Mathf.Abs(sp.pivot.y - low) > 2.5f) off.Add($"{o.id} (pivot {sp.pivot.y:0.#}px, drawing starts {low}px)");
+                        }
+                        foreach (var t in sheets.Values) UnityEngine.Object.DestroyImmediate(t);
+                        Check("shop: every ware's picture stands on the shelf (its pivot within 2 pixels of the lowest row drawn on)", off.Count == 0, string.Join(", ", off));
+                    }
+                    {
                         // blueprints: the mountain's shelves carry a villager's ware only once its blueprint is bought;
                         // their two consumables are drawn from bombs, ropes and the known consumable blueprints
                         Villagers.testRescued = new HashSet<string>();

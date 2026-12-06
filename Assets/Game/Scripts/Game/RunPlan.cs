@@ -11,13 +11,16 @@ namespace Gloomdelve
     /// marked lateBoss is fought when the area comes third or fourth, the other when it comes first or second.
     /// To add an area: add its block of stages to GameConfig.stages - it joins the draw by itself.
     /// </summary>
-    public static class RunPlan
+    public static partial class RunPlan
     {
         /// <summary>Fills run.stageOrder / run.stageNames if the run has no plan yet.</summary>
         public static void Ensure(RunState run, GameConfig cfg)
         {
             if (run.stageOrder != null && run.stageOrder.Length > 0) return;
             Build(cfg, run.seed, out run.stageOrder, out run.stageNames);
+            // a run planned here picks its areas as it goes (RunPlan.Choice); the draw above fills the slots meanwhile
+            run.pickAreas = cfg.areasPerRun > 0;
+            run.areasChosen = 0;
         }
 
         /// <summary>Every stage of the catalogue in its written order (editor play-tests and debug starts).</summary>

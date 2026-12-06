@@ -44,6 +44,7 @@ PASS  chests: the mountain's loot chest is plain wood; the camp's, the Field Gui
 PASS  blueprints: the lesser piece of each area is open, the stronger has a stall; every blueprint has its price  
 PASS  mending charm: +1 health at the start of a level, once a level, never past the limit, nothing without it  4->5 (again 5), next level 6, full 10
 PASS  village: Pip's Oddments (every consumable for a climb) is the door next to the player's own house  
+PASS  shop: every ware's picture stands on the shelf (its pivot within 2 pixels of the lowest row drawn on)  
 PASS  blueprints: with none known a shelf draws its two consumables from bombs, ropes and pebbles, and has no villager's equipment; known ones join the draw  consumables seen bombs,pebbles,ropes then ropes,lampoil,bombs,pebbles; locked on a shelf: - / -; blade True
 PASS  the loop: a waking after a win has its line, after a death one of several in turn, and any other waking none  
 PASS  the loop: the first death of a save gets its scene - once, and never a win  
@@ -70,4 +71,4 @@ PASS  custom marker spawns its prefab  6 rocks in 6 forced rooms
 PASS  same seed -> identical level  
 PASS  same seed -> same level whatever blueprints are known  0 of 72 levels came out different
 
-71 passed, 0 failed
+72 passed, 0 failed

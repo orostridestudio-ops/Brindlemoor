@@ -112,7 +112,7 @@ namespace Gloomdelve
             won = run; news = newsText ?? "";
             Time.timeScale = 1f;
             // (the new run is made in the dark: until then the hall and its numbers stay as they were)
-            ScreenFade.Through(() => Load(d.config), 1.6f, 0.6f, 1.6f);
+            SceneChange.To(GameConst.SceneGame, 1.6f, 0.6f, 1.6f, () => Prepare(d.config));
             return true;
         }
 
@@ -154,15 +154,15 @@ namespace Gloomdelve
             ui.White(1f);
             yield return new WaitForSecondsRealtime(0.5f);
             PendingTrue = true;
-            Load(d.config);
+            SceneChange.Covered(GameConst.SceneGame, () => Prepare(d.config));        // (the light already covers the screen)
         }
 
-        static void Load(GameConfig cfg)
+        /// <summary>In the dark (or the light), before the village is loaded: the new run, at home.</summary>
+        static void Prepare(GameConfig cfg)
         {
             Pending = true;
             var next = RunSession.NewRun(RunSession.RandomSeed(), false, cfg.player);
             next.inVillage = true;
-            SceneManager.LoadScene(GameConst.SceneGame);
         }
 
         /// <summary>Where Brann stands when the scene opens: on the street, a walk away from its middle, on the mountain's side.</summary>
@@ -569,7 +569,7 @@ namespace Gloomdelve
             roll.alpha = 0f;
             Playing = false;
             // the title screen comes up out of the same dark the names went into: it does not cut in
-            ScreenFade.Through(() => d.QuitToMenu(), 0.5f, 0.35f, 1.6f);
+            d.QuitToMenu(0.5f, 0.35f, 1.6f);
         }
 
         // ================================================================== the first death of a save

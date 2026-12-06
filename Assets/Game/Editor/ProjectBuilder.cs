@@ -3126,7 +3126,7 @@ namespace Gloomdelve.EditorTools
         }
 
         /// <summary>An area's short name, its own colour and its tile set (whose back wall the Challenge row is made of).</summary>
-        static (string, Color, string) ChallengeTheme(AreaConfig area, bool final)
+        internal static (string, Color, string) ChallengeTheme(AreaConfig area, bool final)
         {
             if (final) return ("Sunken Vault", new Color(1f, 0.82f, 0.4f), "Vault");
             string n = area != null ? area.displayName : "";
@@ -3293,6 +3293,7 @@ namespace Gloomdelve.EditorTools
             ui.stages = bossStages.ToArray();
             ui.back = UIBuilder.Button(bp.transform, "Back", "BACK", new Vector2(0.5f, 0f), new Vector2(0, 36), new Vector2(320, 66));
             ui.panel = bp.gameObject;
+            PopupMotion.On(bp.gameObject, bp.rectTransform);
             return ui;
         }
 
@@ -3372,6 +3373,7 @@ namespace Gloomdelve.EditorTools
             var ptr = menu.gameObject.AddComponent<MenuPointer>();
             ptr.pointer = ptrImg.rectTransform; ptr.scope = main.transform;
             menu.mainPanel = main;
+            PopupMotion.On(main);                   // (every screen and panel comes up the same way: PopupMotion)
 
             menu.keysPanel = UIBuilder.KeysPanel(t);
             // boss test: one button per boss stage of the run (area bosses and the final guardian)
@@ -3399,6 +3401,7 @@ namespace Gloomdelve.EditorTools
                 }
                 menu.slotBack = UIBuilder.Button(sp.transform, "Back", "BACK", new Vector2(0.5f, 0f), new Vector2(0, 36), new Vector2(320, 66));
                 menu.slotPanel = sp.gameObject;
+                PopupMotion.On(sp.gameObject, sp.rectTransform);
             }
             menu.settingsPanel = UIBuilder.Settings(t);
             menu.recordsPanel = null;               // (the records are on the Achievements screen, below)
@@ -3408,6 +3411,7 @@ namespace Gloomdelve.EditorTools
                 // name and what earns it in a box beside it
                 var ap = UIBuilder.Panel(t, "AchievementsPanel", new Vector2(0.5f, 0.5f), new Vector2(0, -10), new Vector2(1180, 900));
                 var ach = ap.gameObject.AddComponent<AchievementsPanel>();
+                PopupMotion.On(ap.gameObject, ap.rectTransform);
                 var dimGold = new Color(1f, 0.84f, 0.38f, 0.75f);
                 TMPro.TMP_Text TopLeft(string name, string text, int size, Color c, float x, float y, float w, float h, FontStyle style = FontStyle.Normal)
                 {
@@ -4012,6 +4016,7 @@ namespace Gloomdelve.EditorTools
             var row = UIBuilder.Node(wroot.transform, "Row");
             UIBuilder.Place(UIBuilder.Rect(row), new Vector2(0.5f, 0.5f), new Vector2(0, 70), new Vector2(900, 130));
             wheel.row = (RectTransform)row.transform;
+            { var motion = PopupMotion.On(wroot.gameObject, wheel.row); motion.fadeTime = 0.14f; motion.bodyTime = 0.22f; motion.bodyRise = 14f; motion.bodyStartScale = 0.96f; }
             var slot = UIBuilder.Img(row.transform, "SlotTemplate", UIBuilder.Slot, Color.white, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(112, 112), true);
             UIBuilder.Img(slot.transform, "Icon", ArtGenerator.S("UI/icon_bomb"), Color.white, new Vector2(0.5f, 0.5f), new Vector2(0, 4), new Vector2(80, 80));
             UIBuilder.Label(slot.transform, "Ammo", "4", 28, Color.white, TextAnchor.LowerRight, new Vector2(1f, 0f), new Vector2(-12, 8), new Vector2(90, 34), true, FontStyle.Bold);
@@ -4035,6 +4040,7 @@ namespace Gloomdelve.EditorTools
             UIBuilder.Stretch(iroot.rectTransform);
             inv.root = iroot.gameObject;
             var ipanel = UIBuilder.Panel(iroot.transform, "Panel", new Vector2(0.5f, 0.5f), new Vector2(0, 0), new Vector2(1040, 880));
+            PopupMotion.On(iroot.gameObject, ipanel.rectTransform);
             // the tabs across the top: what is worn, what is used, what is kept for good
             string[] tabNames = { "Wear", "Items", "Key items" };
             inv.tabLabels = new TMPro.TMP_Text[3]; inv.tabFrames = new Image[3];
@@ -4078,6 +4084,7 @@ namespace Gloomdelve.EditorTools
                 UIBuilder.Stretch(cxRoot.rectTransform);
                 cx.root = cxRoot.gameObject;
                 var cxPanel = UIBuilder.Panel(cxRoot.transform, "Panel", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1560, 900));
+                PopupMotion.On(cxRoot.gameObject, cxPanel.rectTransform);
                 UIBuilder.Label(cxPanel.transform, "Title", "FIELD GUIDE", 50, gold, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -58), new Vector2(900, 70), true, FontStyle.Bold);
                 var listBack = UIBuilder.Img(cxPanel.transform, "List", ArtGenerator.S("Center/pixel"), new Color(0f, 0f, 0f, 0.28f), new Vector2(0f, 1f), new Vector2(48, -120), new Vector2(470, 690));
                 listBack.rectTransform.pivot = new Vector2(0f, 1f);
@@ -4150,6 +4157,7 @@ namespace Gloomdelve.EditorTools
                 UIBuilder.Stretch(ocRoot.rectTransform);
                 oc.root = ocRoot.gameObject;
                 var ocPanel = UIBuilder.Panel(ocRoot.transform, "Panel", new Vector2(0.5f, 0.5f), new Vector2(0, -20), new Vector2(1120, 600));
+                PopupMotion.On(ocRoot.gameObject, ocPanel.rectTransform);
                 UIBuilder.Label(ocPanel.transform, "Title", "Blue Ocarina", 46, gold, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -34), new Vector2(800, 64), true, FontStyle.Bold);
                 var ocPic = UIBuilder.Img(ocPanel.transform, "Picture", ArtGenerator.S("Sprites/Village/ocarina"), Color.white, new Vector2(0f, 1f), new Vector2(120, -26), new Vector2(110, 80));      // (level with the title: both centred 66 below the top)
                 ocPic.preserveAspect = true;
@@ -4203,7 +4211,76 @@ namespace Gloomdelve.EditorTools
             trs.title = UIBuilder.Label(trRoot.transform, "Title", "", 64, gold, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0, 200), new Vector2(1600, 90), true, FontStyle.Bold);
             trs.body = UIBuilder.Label(trRoot.transform, "Body", "", 34, Color.white, TextAnchor.UpperLeft, new Vector2(0.5f, 0.5f), new Vector2(0, 20), new Vector2(760, 260));
             trs.hint = UIBuilder.Label(trRoot.transform, "Hint", "", 26, new Color(1, 1, 1, 0.6f), TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0, -230), new Vector2(1200, 50));
+            {
+                var motion = PopupMotion.On(trRoot.gameObject);
+                motion.fadeTime = 0.3f;
+                motion.parts = new[] { trs.title.rectTransform, trs.body.rectTransform, trs.hint.rectTransform };
+                motion.partsStart = 0.12f; motion.partsStep = 0.12f; motion.partTime = 0.35f; motion.partRise = 28f; motion.partStartScale = 1f;
+            }
             dir.transition = trs;
+
+            // which way next: three cards, one for each area offered before an area of the run (RunPlan.Choice)
+            {
+                var acGo = UIBuilder.Node(t, "AreaChoice");
+                UIBuilder.Stretch(UIBuilder.Rect(acGo));
+                var ac = acGo.AddComponent<AreaChoiceScreen>();
+                var acRoot = UIBuilder.Img(acGo.transform, "Root", null, new Color(0.03f, 0.02f, 0.03f, 0.94f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+                UIBuilder.Stretch(acRoot.rectTransform);
+                ac.root = acRoot.gameObject;
+                ac.title = UIBuilder.Label(acRoot.transform, "Title", "", 56, gold, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0, 380), new Vector2(1600, 80), true, FontStyle.Bold);
+                ac.hint = UIBuilder.Label(acRoot.transform, "Hint", "", 26, new Color(1, 1, 1, 0.6f), TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0, -400), new Vector2(1200, 50));
+                const int n = 3;
+                // a card: the parchment (UI/areacard_back, at 5 screen pixels to its pixel), the area's emblem in the
+                // upper part, its name below that, well clear of the scrolls in the bottom corners
+                const float scale = 5f;
+                var cardSize = new Vector2(ArtGenerator.CardBackW, ArtGenerator.CardBackH + 6) * scale;      // (cut in nine: any height; a little taller than drawn, room for the name)
+                var back = ArtGenerator.S("UI/areacard_back");
+                ac.cards = new Button[n]; ac.banners = new Image[n]; ac.names = new TMPro.TMP_Text[n];
+                for (int i = 0; i < n; i++)
+                {
+                    var card = UIBuilder.Button(acRoot.transform, "Card" + i, "", new Vector2(0.5f, 0.5f), new Vector2((i - 1) * (cardSize.x + 60), 0), cardSize, out var cardLabel);
+                    cardLabel.gameObject.SetActive(false);
+                    var img = card.GetComponent<Image>();
+                    img.sprite = back; img.type = Image.Type.Sliced; img.pixelsPerUnitMultiplier = 100f / (16f * scale);      // (the canvas counts 100 to a unit, the picture 16)
+                    // the card in focus lifts to full light; the others sit a little dimmed
+                    var cb = card.colors;
+                    cb.normalColor = new Color(0.62f, 0.6f, 0.58f);
+                    cb.highlightedColor = new Color(0.9f, 0.88f, 0.84f);
+                    cb.selectedColor = new Color(1f, 0.96f, 0.82f);
+                    cb.pressedColor = new Color(1f, 1f, 1f);
+                    cb.disabledColor = new Color(0.4f, 0.4f, 0.4f, 0.6f);
+                    card.colors = cb;
+                    ac.cards[i] = card;
+                    float emblem = ArtGenerator.EmblemSize * scale;
+                    ac.banners[i] = UIBuilder.Img(card.transform, "Emblem", null, Color.white, new Vector2(0.5f, 1f), new Vector2(0, -9 * scale), new Vector2(emblem, emblem));
+                    ac.banners[i].raycastTarget = false;
+                    ac.banners[i].preserveAspect = true;
+                    ac.names[i] = UIBuilder.Label(card.transform, "Name", "", 26, new Color(0.27f, 0.18f, 0.13f), TextAnchor.MiddleCenter, new Vector2(0.5f, 0f), new Vector2(0, 17.5f * scale - 25f), new Vector2(cardSize.x - 16, 50), false, FontStyle.Bold);
+                    if (ac.names[i] is TMPro.TextMeshProUGUI tn) { tn.enableAutoSizing = true; tn.fontSizeMin = 16; tn.fontSizeMax = 26; tn.enableWordWrapping = false; }
+                }
+                {
+                    // the dark, then the three cards rising into place one after another
+                    var motion = PopupMotion.On(acRoot.gameObject);
+                    motion.fadeTime = 0.4f;
+                    motion.parts = System.Array.ConvertAll(ac.cards, b => (RectTransform)b.transform);
+                    motion.partsStart = 0f; motion.partsStep = 0.1f; motion.partTime = 0.55f; motion.partRise = 70f; motion.partStartScale = 0.86f;
+                }
+                // each area's emblem, by its name (the area assets as they are on disk: the catalogue's own references
+                // are not to be trusted this deep into a rebuild)
+                var bNames = new List<string>(); var bSprites = new List<Sprite>();
+                foreach (var guid in AssetDatabase.FindAssets("t:AreaConfig"))
+                {
+                    var area = AssetDatabase.LoadAssetAtPath<AreaConfig>(AssetDatabase.GUIDToAssetPath(guid));
+                    if (area == null || bNames.Contains(area.displayName)) continue;
+                    var (_, _, set) = ChallengeTheme(area, false);
+                    var sp = !string.IsNullOrEmpty(set) ? ArtGenerator.S("UI/areacard_" + set.ToLowerInvariant()) : null;
+                    bNames.Add(area.displayName); bSprites.Add(sp);
+                }
+                ac.bannerAreas = bNames.ToArray(); ac.bannerSprites = bSprites.ToArray();
+                Debug.Log($"[AreaChoice] {bNames.Count} areas, {bSprites.FindAll(x => x != null).Count} emblems");
+                dir.areaChoice = ac;
+                ac.root.SetActive(false);
+            }
 
             // a villager's shop (and the elder's work on the bags): a screen with the wares in a list - in the village
             // nothing is laid out on the floor
@@ -4214,6 +4291,7 @@ namespace Gloomdelve.EditorTools
                 var vsRoot = UIBuilder.Dimmer(vsGo.transform, "Root");
                 vs.root = vsRoot.gameObject;
                 var vsPanel = UIBuilder.Panel(vsRoot.transform, "Panel", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(980, 368));
+                PopupMotion.On(vsRoot.gameObject, vsPanel.rectTransform);
                 vs.panel = vsPanel.rectTransform;
                 var vp = vsPanel.transform;
                 Color ember = new Color(1f, 0.72f, 0.36f);
@@ -4253,6 +4331,7 @@ namespace Gloomdelve.EditorTools
             var pm = pauseGo.AddComponent<PauseMenu>();
             var proot = UIBuilder.Dimmer(pauseGo.transform, "Root");
             pm.root = proot.gameObject;
+            PopupMotion.On(proot.gameObject);
             var pmain = UIBuilder.Panel(proot.transform, "MainPanel", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(760, 610));
             UIBuilder.Label(pmain.transform, "Title", "PAUSED", 56, gold, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -60), new Vector2(700, 80), true, FontStyle.Bold);
             Vector2 pb = new Vector2(480, 64);
@@ -4271,6 +4350,7 @@ namespace Gloomdelve.EditorTools
             pm.confirmYesButton = UIBuilder.Button(pconfirm.transform, "Yes", "BACK TO VILLAGE", new Vector2(0.5f, 1f), new Vector2(0, -276), pb);
             pm.confirmNoButton = UIBuilder.Button(pconfirm.transform, "No", "KEEP GOING", new Vector2(0.5f, 1f), new Vector2(0, -354), pb);
             pm.confirmPanel = pconfirm.gameObject;
+            PopupMotion.On(pconfirm.gameObject, pconfirm.rectTransform);
             pconfirm.gameObject.SetActive(false);
             // the list of bosses, inside the game: another boss without going out to the title screen
             {
@@ -4281,6 +4361,7 @@ namespace Gloomdelve.EditorTools
             }
             pm.infoText = UIBuilder.Label(pmain.transform, "Info", "", 22, new Color(1, 1, 1, 0.75f), TextAnchor.MiddleCenter, new Vector2(0.5f, 0f), new Vector2(0, 46), new Vector2(720, 90));
             pm.mainPanel = pmain.gameObject;
+            PopupMotion.On(pmain.gameObject, pmain.rectTransform);
             pm.keysPanel = UIBuilder.KeysPanel(proot.transform);
             pm.settingsPanel = UIBuilder.Settings(proot.transform);
             dir.pauseMenu = pm;
@@ -4327,6 +4408,12 @@ namespace Gloomdelve.EditorTools
             rs.newRunButton = UIBuilder.Button(rp.transform, "NewRun", "NEW RUN", bottom, new Vector2(-340, 60), new Vector2(320, 76), out rs.newRunLabel);
             rs.retrySeedButton = UIBuilder.Button(rp.transform, "RetrySeed", "SAME SEED", bottom, new Vector2(0, 60), new Vector2(320, 76));
             rs.menuButton = UIBuilder.Button(rp.transform, "Menu", "MAIN MENU", bottom, new Vector2(340, 60), new Vector2(320, 76));
+            {
+                var motion = PopupMotion.On(rroot.gameObject, rp.rectTransform);
+                motion.fadeTime = 0.3f; motion.bodyTime = 0.42f; motion.bodyRise = 40f; motion.bodyStartScale = 0.9f; motion.holdInput = true;
+                motion.parts = new[] { (RectTransform)rs.statGold.transform.parent, (RectTransform)rs.statTime.transform.parent, (RectTransform)rs.statKills.transform.parent, (RectTransform)rs.statLevels.transform.parent };
+                motion.partsStart = 0.22f; motion.partsStep = 0.08f; motion.partTime = 0.26f; motion.partRise = 0f; motion.partStartScale = 0.85f;
+            }
             dir.results = rs;
             {
                 // an achievement earned: a board slides down from the top of the screen (AchievementToast)

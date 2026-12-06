@@ -163,7 +163,7 @@ namespace Gloomdelve
         /// <summary>A run of this area from the level picked on through its boss (or the boss alone).</summary>
         void StartAt(List<int> levels, int from, int boss)
         {
-            if (LoadingScreen.Busy) return;
+            if (SceneChange.Busy) return;
             int seed = int.TryParse(seedText, out int s) ? s : RunSession.RandomSeed();
             var order = new List<int>();
             if (levels != null) { bool on = false; foreach (int i in levels) { if (i == from) on = true; if (on) order.Add(i); } }
@@ -179,7 +179,7 @@ namespace Gloomdelve
             }
             run.stageIndex = 0;
             run.inVillage = false;
-            SceneManager.LoadScene(GameConst.SceneGame);
+            SceneChange.To(GameConst.SceneGame);
         }
     }
 #endif

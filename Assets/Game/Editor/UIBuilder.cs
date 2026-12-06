@@ -268,6 +268,7 @@ namespace Gloomdelve.EditorTools
             var p = Panel(parent, "SettingsPanel", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(760, 700));
             Label(p.transform, "Title", "SETTINGS", 46, Gold, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -50), new Vector2(700, 70));
             var sp = p.gameObject.AddComponent<SettingsPanel>();
+            PopupMotion.On(p.gameObject, p.rectTransform);
             sp.master = Slider(p.transform, "Master", "Master", new Vector2(0, -120), out sp.masterValue);
             sp.music = Slider(p.transform, "Music", "Music", new Vector2(0, -190), out sp.musicValue);
             sp.sfx = Slider(p.transform, "Sfx", "Effects", new Vector2(0, -260), out sp.sfxValue);
@@ -297,6 +298,7 @@ namespace Gloomdelve.EditorTools
             Label(head.transform, "Keyboard", "KEYBOARD", 18, dim, TextAnchor.MiddleCenter, new Vector2(1f, 0.5f), new Vector2(keyX + 80f, 0), new Vector2(160, 30), false);
             Label(head.transform, "Gamepad", "GAMEPAD", 18, dim, TextAnchor.MiddleCenter, new Vector2(1f, 0.5f), new Vector2(padX + 70f, 0), new Vector2(140, 30), false);
             var kp = p.gameObject.AddComponent<KeyBindPanel>();
+            PopupMotion.On(p.gameObject, p.rectTransform);
             kp.rows = new Button[slots.Length];
             kp.keyTexts = new TMP_Text[slots.Length];
             // the window the rows are seen through, and the column of rows that slides in it

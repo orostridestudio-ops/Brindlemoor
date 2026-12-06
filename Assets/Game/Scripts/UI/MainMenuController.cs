@@ -110,7 +110,7 @@ namespace Gloomdelve
                     RunPlan.UseWholeCatalogue(run, config);
                     run.stageIndex = at;
                     run.inVillage = false;
-                    SceneManager.LoadScene(GameConst.SceneGame);
+                    SceneChange.To(GameConst.SceneGame);
                     return;
                 }
             // "-shrineTest": the two little dolls in the bag, straight into the second level of the first area (the doll
@@ -128,7 +128,7 @@ namespace Gloomdelve
                     RunPlan.UseWholeCatalogue(run, config);
                     run.stageIndex = at;
                     run.inVillage = false;
-                    SceneManager.LoadScene(GameConst.SceneGame);
+                    SceneChange.To(GameConst.SceneGame);
                     return;
                 }
             // "-villageTest H": straight into the village street as it is at hour H (0-23), for looking at its light
@@ -140,7 +140,7 @@ namespace Gloomdelve
                     for (int k = 0; k + 1 < args.Length; k++) if (args[k] == "-villageMinute" && int.TryParse(args[k + 1], out int vm)) VillageClock.testMinute = Mathf.Clamp(vm, 0, 59);
                     for (int k = 0; k + 1 < args.Length; k++) if (args[k] == "-villageX" && float.TryParse(args[k + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float vx)) VillageClock.testX = vx;
                     RunSession.NewRun(12345, false, config.player);
-                    SceneManager.LoadScene(GameConst.SceneGame);
+                    SceneChange.To(GameConst.SceneGame);
                     return;
                 }
             if (ScenarioRunner.Active) { StartCoroutine(ScenarioStart()); return; }
@@ -150,7 +150,7 @@ namespace Gloomdelve
             if (AutoTest.Active)
             {
                 RunSession.NewRun(AutoTest.CurrentSeed, false, config.player);
-                SceneManager.LoadScene(GameConst.SceneGame);
+                SceneChange.To(GameConst.SceneGame);
             }
         }
 
@@ -328,7 +328,7 @@ namespace Gloomdelve
                 Achievements.ResetTestState();
             }
             RunSession.NewRun(1, true, config.player);
-            SceneManager.LoadScene(GameConst.SceneGame);
+            SceneChange.To(GameConst.SceneGame);
         }
 
         void Update()
@@ -397,19 +397,19 @@ namespace Gloomdelve
         /// <summary>Goes on with the run saved in the slot being played: the level it had reached, from its start.</summary>
         void ContinueRun()
         {
-            if (LoadingScreen.Busy) return;
+            if (SceneChange.Busy) return;
             var saved = SaveSystem.SavedRun;
             if (saved == null) { StartRun(); return; }
             var run = RunSession.Restore(saved, config);
             RunPlan.Ensure(run, config);
             int at = Mathf.Clamp(run.stageIndex, 0, run.stageOrder.Length - 1);
-            LevelFactory.Pregenerate(config, config.stages[Mathf.Clamp(run.stageOrder[at], 0, config.stages.Length - 1)].Named(run.stageNames[at]), run.seed, run.stageIndex);
-            LoadingScreen.Load(GameConst.SceneGame);
+            if (RunPlan.Settled(config, run, at)) LevelFactory.Pregenerate(config, config.stages[Mathf.Clamp(run.stageOrder[at], 0, config.stages.Length - 1)].Named(run.stageNames[at]), run.seed, run.stageIndex);
+            SceneChange.ThroughLoading(GameConst.SceneGame);
         }
 
         void StartRun()
         {
-            if (LoadingScreen.Busy) return;
+            if (SceneChange.Busy) return;
             // a new game begins at home in the village: the elder wants a word, and the first trip out of the gate is
             // the tutorial (GameDirector.OnPlayerEnterExit)
             if (SaveSystem.TutorialDone) Codex.Give();       // (a save older than the Field Guide gets the book it would have found)
@@ -417,9 +417,9 @@ namespace Gloomdelve
             // the first level is built behind the loading screen
             var run = RunSession.Current;
             RunPlan.Ensure(run, config);
-            if (run.stageOrder != null && run.stageOrder.Length > 0)
+            if (run.stageOrder != null && run.stageOrder.Length > 0 && RunPlan.Settled(config, run, 0))      // (a first area still to be picked at the gate is built then)
                 LevelFactory.Pregenerate(config, config.stages[Mathf.Clamp(run.stageOrder[0], 0, config.stages.Length - 1)].Named(run.stageNames[0]), run.seed, 0);
-            LoadingScreen.Load(GameConst.SceneGame);
+            SceneChange.ThroughLoading(GameConst.SceneGame);
         }
 
         static bool bossTestArgUsed, loadingShotUsed, tutorialArgUsed, geodeArgUsed, shrineArgUsed;
@@ -456,9 +456,9 @@ namespace Gloomdelve
         /// <summary>Boss test: straight into this boss's arena with a fresh explorer.</summary>
         public void StartBossPractice(int stageIndex)
         {
-            if (LoadingScreen.Busy) return;
+            if (SceneChange.Busy) return;
             RunSession.NewBossPractice(stageIndex, config.player);
-            LoadingScreen.Load(GameConst.SceneGame);
+            SceneChange.ThroughLoading(GameConst.SceneGame);
         }
 
         void ShowTitle(bool on)
@@ -469,9 +469,9 @@ namespace Gloomdelve
 
         void StartTutorial()
         {
-            if (LoadingScreen.Busy) return;
+            if (SceneChange.Busy) return;
             RunSession.NewRun(1, true, config.player);
-            LoadingScreen.Load(GameConst.SceneGame);
+            SceneChange.ThroughLoading(GameConst.SceneGame);
         }
 
         void Open(GameObject panel, Selectable first)

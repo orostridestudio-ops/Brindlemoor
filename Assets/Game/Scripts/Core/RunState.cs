@@ -14,6 +14,10 @@ namespace Gloomdelve
         /// <summary>This run's stages as indices into GameConfig.stages, and the name each has in this run. Filled by RunPlan.</summary>
         public int[] stageOrder;
         public string[] stageNames;
+        /// <summary>This run picks its areas as it goes, one of three before each (RunPlan.Choice); areasChosen counts the
+        /// slots picked so far. A plan made some other way (test picker, Challenge, an old save) does not.</summary>
+        public bool pickAreas;
+        public int areasChosen;
         public bool isTutorial;
         /// <summary>Boss test from the main menu: the run is just one boss arena. Dying starts it again, winning goes
         /// back to the boss list, and nothing is written to the records.</summary>
@@ -353,7 +357,7 @@ namespace Gloomdelve
         {
             var s = new RunSave
             {
-                active = true, seed = r.seed, stageIndex = r.stageIndex, stageOrder = r.stageOrder, stageNames = r.stageNames,
+                active = true, seed = r.seed, stageIndex = r.stageIndex, stageOrder = r.stageOrder, stageNames = r.stageNames, pickAreas = r.pickAreas, areasChosen = r.areasChosen,
                 inVillage = r.inVillage, extraTime = r.extraTime, lootMisses = r.lootMisses, damageTaken = r.damageTaken,
                 health = r.health, maxHealth = r.maxHealth, bombs = r.bombs, ropes = r.ropes, gold = r.gold, totalTime = r.totalTime,
                 equipped = r.equipped, previousEquipped = r.previousEquipped,
@@ -373,7 +377,7 @@ namespace Gloomdelve
             RunCounter++;
             var r = new RunState
             {
-                seed = s.seed, stageIndex = s.stageIndex, stageOrder = s.stageOrder, stageNames = s.stageNames,
+                seed = s.seed, stageIndex = s.stageIndex, stageOrder = s.stageOrder, stageNames = s.stageNames, pickAreas = s.pickAreas, areasChosen = s.areasChosen,
                 inVillage = s.inVillage, extraTime = s.extraTime, lootMisses = s.lootMisses, damageTaken = s.damageTaken, perksApplied = true,
                 health = s.health, maxHealth = s.maxHealth, bombs = s.bombs, ropes = s.ropes, gold = s.gold, totalTime = s.totalTime,
                 shopkeeperWanted = s.shopkeeperWanted, shopkeeperDead = s.shopkeeperDead, kills = s.kills, bossKills = s.bossKills, levelsCompleted = s.levelsCompleted,

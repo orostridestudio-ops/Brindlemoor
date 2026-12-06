@@ -463,6 +463,8 @@ namespace Gloomdelve
 
             new Scenario { name = "keyboard keys can be changed: the new key works, a key in use swaps, defaults come back", map = m => { Set(m, 3, 1, 'S'); },
                 run = c => KeyChangeCase(c) },
+            new Scenario { name = "choosing the way: before each area of a run three areas not yet been to are offered (the same for the same seed), picked on the cards by key input, written into the run's plan; an area is never in a run twice, the third and fourth fight the late boss, and a plan not made to choose is left alone", map = m => { Set(m, 3, 1, 'S'); },
+                run = c => AreaChoiceCase(c) },
 
             new Scenario { name = "long fall onto a bounce mushroom: thrown high, no fall damage, higher with jump held", map = m => { Set(m, 3, 1, 'S'); },
                 run = c => BounceCapCase(c) },
@@ -1369,8 +1371,8 @@ namespace Gloomdelve
             yield return new WaitForSecondsRealtime(0.3f);
             c.run.deathCause = c.p.DeathCause;
             c.dir.results.ShowRunEnd(c.run, false, "NEW FASTEST WIN!", 1);
-            yield return new WaitForSecondsRealtime(0.3f);
-            c.Expect(c.dir.results.root.activeSelf, "results visible");
+            for (int i = 0; i < 60 && c.dir.results.Appearing; i++) yield return new WaitForSecondsRealtime(0.05f);       // (the picture of it come up in full)
+            c.Expect(c.dir.results.root.activeSelf && !c.dir.results.Appearing, "results visible");
             var rs = c.dir.results;
             var back = rs.menuButton != null ? rs.menuButton.GetComponentInChildren<TMPro.TMP_Text>() : null;
             c.Expect(!rs.retrySeedButton.gameObject.activeSelf && rs.newRunLabel.text == "NEW RUN" && back != null && back.text == "BACK TO VILLAGE",
@@ -1637,7 +1639,7 @@ namespace Gloomdelve
                 var keptRescued = Villagers.testRescued; Villagers.testRescued = new HashSet<string>(); Villagers.ResetTestState();
                 Villagers.GiveKey(Villagers.KeyPouch);
                 inv.SetTab(InventoryScreen.TabKeys);
-                c.Expect(inv.EntryCount == 1, $"the key items tab shows the Ember Pouch ({inv.EntryCount})");
+                c.Expect(inv.EntryCount == 2, $"the key items tab shows the Ember Pouch and the map, which every save has ({inv.EntryCount})");
                 yield return new WaitForSecondsRealtime(0.2f);
                 ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "inventory_keys.png"));
                 yield return new WaitForSecondsRealtime(0.2f);
@@ -3169,6 +3171,81 @@ namespace Gloomdelve
             c.Expect(hud.introGroup.alpha > 0.9f && hud.bannerGroup.alpha < 0.01f, "a new title card clears the banner");
             ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "title_card.png"));
             yield return new WaitForSecondsRealtime(0.3f);
+        }
+
+        static IEnumerator AreaChoiceCase(Ctx c)
+        {
+            var cfg = c.dir.config;
+            var run = c.run;
+            var keepOrder = run.stageOrder; var keepNames = run.stageNames; bool keepPick = run.pickAreas; int keepChosen = run.areasChosen;
+            RunPlan.Build(cfg, 4242, out run.stageOrder, out run.stageNames);
+            run.seed = 4242; run.pickAreas = true; run.areasChosen = 0;
+            int len = run.stageOrder.Length;
+            var screen = c.dir.areaChoice;
+            c.Expect(screen != null, "the game scene has the choosing screen");
+            if (screen == null) yield break;
+
+            // ---- the first area: three offered, all different, the same for the same seed
+            var slots = RunPlan.Slots(cfg, run);
+            c.Expect(slots.Count == cfg.areasPerRun && RunPlan.ChoiceAt(cfg, run, 0) == 0, $"a run of {cfg.areasPerRun} areas; its first stage waits for the first pick (slots {slots.Count}, choice at 0: {RunPlan.ChoiceAt(cfg, run, 0)})");
+            var offers = RunPlan.Offers(cfg, run, 0);
+            var again = RunPlan.Offers(cfg, run, 0);
+            bool distinct = offers.Count == 3 && offers[0] != offers[1] && offers[1] != offers[2] && offers[0] != offers[2];
+            bool same = again.Count == offers.Count && again.TrueForAll(a => offers.Contains(a));
+            c.Expect(distinct && same, $"three different areas are offered, the same ones each time for the same seed ({string.Join(", ", offers.ConvertAll(a => a.displayName))})");
+            c.Expect(!RunPlan.Settled(cfg, run, 0) && !RunPlan.Settled(cfg, run, 1), "an area not yet picked is not built ahead");
+
+            // ---- on the cards, by key input: right once, then jump
+            var prevBg = InputSystem.settings.backgroundBehavior;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            var kb = InputSystem.AddDevice<Keyboard>("ScenarioKeys");
+            AreaConfig picked = null;
+            AreaChoiceScreen.DrivenByTest = true;
+            screen.Show(0, offers, a => { picked = a; RunPlan.Choose(cfg, run, 0, a); });
+            yield return new WaitForSecondsRealtime(0.5f);
+            c.Expect(screen.IsOpen && Time.timeScale == 0f && screen.Focused == 0, $"the cards are up, the game stands still, the first card in focus (open {screen.IsOpen}, focus {screen.Focused}, time scale {Time.timeScale})");
+            ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "area_choice.png"));
+            yield return Keys(kb, 0.15f, Key.RightArrow);
+            yield return Keys(kb, 0.15f);
+            int focus = screen.Focused;
+            yield return Keys(kb, 0.15f, Key.Space);
+            yield return Keys(kb, 0.2f);
+            AreaChoiceScreen.DrivenByTest = false;
+            InputSystem.RemoveDevice(kb);
+            InputSystem.settings.backgroundBehavior = prevBg;
+            if (screen.IsOpen) screen.Pick(focus < 0 ? 0 : focus);
+            slots = RunPlan.Slots(cfg, run);
+            c.Expect(focus == 1 && picked == offers[1] && !screen.IsOpen && Time.timeScale > 0f, $"right moves to the second card, jump picks it, and the game goes on (focus {focus}, picked {(picked != null ? picked.displayName : "none")})");
+            c.Expect(slots[0].area == offers[1] && run.areasChosen == 1 && RunPlan.Settled(cfg, run, 0) && run.stageNames[0] == "1-1", $"the pick is the run's first area (first area {slots[0].area.displayName}, picked {run.areasChosen}, name {run.stageNames[0]})");
+
+            // ---- the rest of the run: through each boss door, three not yet been to
+            bool fresh = true, lateOk = true;
+            for (int s = 1; s < slots.Count; s++)
+            {
+                int start = RunPlan.Slots(cfg, run)[s].start;
+                if (RunPlan.ChoiceAt(cfg, run, start) != s) fresh = false;
+                var o = RunPlan.Offers(cfg, run, s);
+                var before = RunPlan.Slots(cfg, run);
+                for (int k = 0; k < s; k++) if (o.Contains(before[k].area)) fresh = false;
+                RunPlan.Choose(cfg, run, s, o[o.Count - 1]);
+                var now = RunPlan.Slots(cfg, run)[s];
+                if (now.area != o[o.Count - 1]) fresh = false;
+                // the third and fourth area fight the late boss where the area has one
+                var boss = cfg.stages[run.stageOrder[now.start + now.count - 1]];
+                bool hasLate = false;
+                foreach (var st in cfg.stages) if (st.area == now.area && st.kind == LevelKind.Boss && st.lateBoss) hasLate = true;
+                if (boss.kind != LevelKind.Boss || (s >= 2 && hasLate && !boss.lateBoss) || (s < 2 && boss.lateBoss)) lateOk = false;
+            }
+            slots = RunPlan.Slots(cfg, run);
+            var areas = new HashSet<AreaConfig>(); foreach (var sl in slots) areas.Add(sl.area);
+            c.Expect(fresh && run.areasChosen == slots.Count && areas.Count == slots.Count && run.stageOrder.Length == len, $"each boss door offers three areas not yet been to; an area is never in the run twice (areas {areas.Count} of {slots.Count}, plan {run.stageOrder.Length} of {len})");
+            c.Expect(lateOk, "the third and fourth areas fight their late boss, the first two the other");
+            c.Expect(RunPlan.ChoiceAt(cfg, run, slots[1].start) == -1, "a slot once picked is not offered again");
+
+            // ---- a plan not made to choose (the test picker, a Challenge, an old save) is left alone
+            run.pickAreas = false; run.areasChosen = 0;
+            c.Expect(RunPlan.ChoiceAt(cfg, run, 0) == -1 && RunPlan.Settled(cfg, run, 0), "a plan not made to choose never asks");
+            run.stageOrder = keepOrder; run.stageNames = keepNames; run.pickAreas = keepPick; run.areasChosen = keepChosen;
         }
 
         static IEnumerator Keys(Keyboard kb, float wait, params Key[] down)
@@ -12770,7 +12847,7 @@ namespace Gloomdelve
             {
                 RunSession.NewRun(1, true, dir.config.player);
                 RunSession.Current.bombs = 4; RunSession.Current.ropes = 4;
-                SceneManager.LoadScene(GameConst.SceneGame);
+                SceneChange.To(GameConst.SceneGame);
             }
             else
             {
