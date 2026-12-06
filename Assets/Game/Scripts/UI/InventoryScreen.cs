@@ -304,7 +304,7 @@ namespace Gloomdelve
                     {
                         icon = mailIcon, under = "Worn", marked = false,
                         name = Demon.MailName,
-                        desc = "A coat of dark rings, traded from the guest who stands in the street at midnight. Every blow that reaches you does one less damage - but always at least one. It cost two hearts, for good. Always worn, never lost.",
+                        desc = "A coat of dark rings, traded from the guest who stands in the street at midnight. Every blow that reaches you does one less damage - but always at least one. It cost one heart, for good. Always worn, never lost.",
                     });
                 // the two little dolls from the dog's basket: kept for good
                 if (Villagers.HasKey(Villagers.KeyDolls))

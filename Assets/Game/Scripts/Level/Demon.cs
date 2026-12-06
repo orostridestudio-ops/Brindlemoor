@@ -7,7 +7,7 @@ namespace Gloomdelve
     /// The Midnight Guest: a demon who stands in Brindlemoor's street by the gate - only when the player comes into
     /// the village between half past eleven at night and half past twelve, by their own clock (VillageClock.Midnight),
     /// and gone again when that hour is over. Spoken to, he talks; asked, he trades: his mail (a key item, Villagers.KeyMail)
-    /// for two of the player's hearts, for ever. Worn, it takes one off every blow - never below one
+    /// for one of the player's hearts, for ever. Worn, it takes one off every blow - never below one
     /// (PlayerController.TakeDamage). He sells it once.
     /// </summary>
     public class Demon : Entity, IInteractable, ISpeaker, IInteractChoices
@@ -15,15 +15,15 @@ namespace Gloomdelve
         [Tooltip("Picture of his mail (its row in his shop).")] public Sprite mailIcon;
 
         public const string Name = "The Midnight Guest";
-        /// <summary>What the mail costs: hearts off the player's most, for good.</summary>
-        public const int HeartPrice = 2;
+        /// <summary>What the mail costs: hearts off the player's most, for good (one truth: Villagers.MailHearts).</summary>
+        public const int HeartPrice = Villagers.MailHearts;
         public const string MailName = "Midnight Mail";
         public const string MailText = "One less damage from every blow, never below one.";
 
         const string Lines =
             "Midnight in Brindlemoor. The one hour the stone forgets to watch. " +
             "I have something for a climber who keeps coming back - a coat of rings that takes the bite out of every blow. " +
-            "Not for gold. Two of your hearts, and they stay with me for good.";
+            "Not for gold. One of your hearts, and it stays with me for good.";
         const string DoneLines = "It suits you. Wear it well - you paid enough for it.";
 
         float t, gone = -1f;
@@ -49,7 +49,7 @@ namespace Gloomdelve
             hud.ShowTalk(Name, Villagers.HasKey(Villagers.KeyMail) ? DoneLines : Lines, 0f, null);
         }
 
-        /// <summary>His shop: the mail, for two hearts (VillageShopPanel takes the hearts).</summary>
+        /// <summary>His shop: the mail, for one heart (VillageShopPanel takes the hearts).</summary>
         public void OpenShop()
         {
             var dir = GameDirector.Instance;

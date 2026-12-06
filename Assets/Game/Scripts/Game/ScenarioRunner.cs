@@ -371,7 +371,7 @@ namespace Gloomdelve
             new Scenario { name = "ui stress: big numbers, every piece of equipment in the bag, every stall's longest wares, long seeds - no text runs out of its frame, over another or is cut short",
                 map = m => { Set(m, 3, 1, 'S'); },
                 run = c => UiStressCase(c) },
-            new Scenario { name = "midnight: from half past eleven to half past twelve a demon stands in the village; he trades his mail for two hearts for good; worn, a blow does one less damage but always at least one; his hour over, he goes",
+            new Scenario { name = "midnight: from half past eleven to half past twelve a demon stands in the village; he trades his mail for one heart for good; worn, a blow does one less damage but always at least one; his hour over, he goes",
                 map = m => { Set(m, 3, 1, 'S'); },
                 run = c => DemonCase(c) },
             new Scenario { name = "quests: the elder's quest leads to his hall, he speaks before he gives, and the pouch comes on a card", map = m => { Set(m, 3, 1, 'S'); },
@@ -10296,22 +10296,22 @@ namespace Gloomdelve
             c.Expect(hud.TalkUp, "Talk: he speaks");
             for (int i = 0; i < 40 && hud.TalkUp; i++) { c.Bot(Seq((1, F(act: true)), (4, F()), (6000, F()))); yield return c.Frames(6); }
             yield return c.Frames(10);
-            // down to Trade, then the button: his shop, the mail for two hearts
+            // down to Trade, then the button: his shop, the mail for one heart
             c.Bot(Seq((1, F(down: true)), (3, F()), (1, F(act: true)), (6000, F())));
             for (int i = 0; i < 60 && (c.dir.villageShop == null || !c.dir.villageShop.IsOpen); i++) yield return new WaitForSecondsRealtime(0.05f);      // (an open shop stops the game's clock: wait by the real one)
             var shop = c.dir.villageShop;
-            c.Expect(shop != null && shop.IsOpen && shop.Count == 1 && shop.At(0).hearts == Demon.HeartPrice, "Trade: his shop opens, one row - the mail, for two hearts");
+            c.Expect(shop != null && shop.IsOpen && shop.Count == 1 && shop.At(0).hearts == Demon.HeartPrice, "Trade: his shop opens, one row - the mail, for one heart");
             int max0 = c.run.maxHealth;
             bool bought = shop != null && shop.Buy(0);
-            c.Expect(bought && Villagers.HasKey(Villagers.KeyMail) && c.run.maxHealth == max0 - Demon.HeartPrice, $"bought: the mail is his no more, and the most health is two less ({max0} -> {c.run.maxHealth})");
+            c.Expect(bought && Villagers.HasKey(Villagers.KeyMail) && c.run.maxHealth == max0 - Demon.HeartPrice, $"bought: the mail is his no more, and the most health is one less ({max0} -> {c.run.maxHealth})");
             c.Expect(shop != null && !shop.Buy(0) && c.run.maxHealth == max0 - Demon.HeartPrice, "it is sold once: a second time takes nothing");
             ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "demon_shop.png"));
             yield return new WaitForSecondsRealtime(0.3f);
             if (shop != null) shop.Close();
             yield return new WaitForSecondsRealtime(0.2f);
-            // a new run starts two hearts short, for good
+            // a new run starts one heart short, for good
             var cfg = c.dir.config.player;
-            c.Expect(RunSession.StartHealth(cfg) == cfg.startHealth - Villagers.MailHearts, $"every run from now on starts with two hearts fewer ({RunSession.StartHealth(cfg)} of {cfg.startHealth})");
+            c.Expect(RunSession.StartHealth(cfg) == cfg.startHealth - Villagers.MailHearts, $"every run from now on starts with one heart fewer ({RunSession.StartHealth(cfg)} of {cfg.startHealth})");
             // worn: a blow of 2 does 1, a blow of 1 still does 1, a blow of 3 does 2
             c.p.godMode = false;
             int Hit(int amount)
