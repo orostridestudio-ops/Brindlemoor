@@ -29,7 +29,7 @@ namespace Gloomdelve
         float age;
         /// <summary>Seconds it does not touch the player yet (a wave that starts inside the body of the boss that threw it).</summary>
         [System.NonSerialized] public float harmless;
-        float life;
+        protected float life;
 
         public override void OnSpawn()
         {

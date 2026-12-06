@@ -152,6 +152,7 @@ MonoBehaviour:
   canPickUp: 1
   breakSpeed: -1
   impactSfx: thud
+  leavesCrust: 0
   isHeartstone: 0
   value: 400
   glow: {r: 1, g: 0.85, b: 0.3, a: 1}

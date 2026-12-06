@@ -51,7 +51,7 @@ namespace Gloomdelve
                 bool left = Mathf.Abs(d.entrance.x - c.x) <= Mathf.Abs(d.entrance.x - x1);
                 int cx = left ? c.x : x1 + 1 - TileGrid.CartWidth;
                 for (int k = 0; k < TileGrid.CartWidth; k++) g.SetRaw(cx + k, c.y, TileType.CartDeck);
-                d.spawns.Add(new SpawnPoint("railcart", new Vector2Int(cx, c.y), 0, i));
+                d.spawns.Add(new SpawnPoint(string.IsNullOrEmpty(area.cartId) ? "railcart" : area.cartId, new Vector2Int(cx, c.y), 0, i));
             }
 
             var taken = new HashSet<Vector2Int>();

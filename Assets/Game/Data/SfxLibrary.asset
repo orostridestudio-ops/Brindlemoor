@@ -636,6 +636,20 @@ MonoBehaviour:
     pitchJitter: 0.06
     minInterval: 0.03
     hearRange: 0
+  - id: lava_hiss
+    clips:
+    - {fileID: 8300000, guid: e79189993873b284590850027cddd92b, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: lava_burst
+    clips:
+    - {fileID: 8300000, guid: 18502217c103dc944bcdf6c1af0a84b8, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
   - id: ice_crack
     clips:
     - {fileID: 8300000, guid: efb0611f464903b40ba4fd0c5c5632df, type: 3}
@@ -1648,6 +1662,9 @@ MonoBehaviour:
     volume: 0.55
   - id: waxhive
     clip: {fileID: 8300000, guid: 3b00acd1bf8fdda41bc96beb21b3fd61, type: 3}
+    volume: 0.55
+  - id: caldera
+    clip: {fileID: 8300000, guid: 7c0c0ee366988cf45b776bcff45a61ae, type: 3}
     volume: 0.55
   - id: vault
     clip: {fileID: 8300000, guid: 0dd3f3fa89d4f81499debf42bd30adc5, type: 3}

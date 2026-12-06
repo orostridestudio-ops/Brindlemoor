@@ -238,6 +238,20 @@ MonoBehaviour:
     prefab: {fileID: 7189647453647152784, guid: fb3f98134c367ba438257073c1694856, type: 3}
   - id: elderbark
     prefab: {fileID: 3255545363415386968, guid: c43f0883dada4a74cab0d2ef85fe72a7, type: 3}
+  - id: lavaview
+    prefab: {fileID: 6714564440709183429, guid: ce6aef76fd9125849b9c9fd110e367de, type: 3}
+  - id: lavacrust
+    prefab: {fileID: 1431706967779423121, guid: cbb919ef1235dfb4993ed915ce90df87, type: 3}
+  - id: lavavent
+    prefab: {fileID: 2815288456924071107, guid: 8c6c8b2a9ee398246bd16d668354d2db, type: 3}
+  - id: raft
+    prefab: {fileID: 8345105033943915036, guid: 8e5448d966233814e9f488811875fafe, type: 3}
+  - id: magmaglob
+    prefab: {fileID: 7504710319673527381, guid: ac9ba50a6426634498246a2a5d4073ef, type: 3}
+  - id: salamander
+    prefab: {fileID: 7512051483916686874, guid: 776b104ebbbe1fc42a186ffa9617b18b, type: 3}
+  - id: scorpion
+    prefab: {fileID: 4686329002697732041, guid: 2575ca04dad1ff3408db3e13f7046afa, type: 3}
   - id: honeycoat
     prefab: {fileID: 4659132423464042493, guid: 6d9047e2dacd4df4ea0653b8be07d966, type: 3}
   - id: honeypuddle
@@ -260,6 +274,22 @@ MonoBehaviour:
     prefab: {fileID: 4609712873184487578, guid: 078f6f7949716c249ad8653e7b2138f1, type: 3}
   - id: soldierbee
     prefab: {fileID: 4014376387485300067, guid: e2e0f4d7f178ab84db331e07c3a1eeb6, type: 3}
+  - id: lavabomb
+    prefab: {fileID: 1569896797248120248, guid: 70e9bf9e8b47ce94f82797df274766d8, type: 3}
+  - id: lavamark
+    prefab: {fileID: 7595774238043115257, guid: 5be19c9355921544ca0522e3384dcab8, type: 3}
+  - id: cindertortoise
+    prefab: {fileID: 5249791571933361332, guid: 60b741468282f564ba6e3fc1f8241e75, type: 3}
+  - id: magmawave
+    prefab: {fileID: 369380858724815252, guid: 902201c8a65a7f244b420d8294de9172, type: 3}
+  - id: ashember
+    prefab: {fileID: 7871054340374493830, guid: a2910f2be8f1ad74d9190088084f7d1f, type: 3}
+  - id: starbolt
+    prefab: {fileID: 7460172388034612335, guid: b3535fa61c1c6534ab37771137113a8f, type: 3}
+  - id: ashshade
+    prefab: {fileID: 6976676817637016981, guid: 7be92af044453014d9da44f5c770348c, type: 3}
+  - id: ashwing
+    prefab: {fileID: 7293451118455865517, guid: 4bb7095ba3e447f498ca9892dd834682, type: 3}
   - id: hivequeen
     prefab: {fileID: 7335452141335233929, guid: 261f81cf31e602f4cb69698cc50bead5, type: 3}
   - id: waxmoth
@@ -418,6 +448,8 @@ MonoBehaviour:
     prefab: {fileID: 2635122054344712088, guid: 8addfc941b3be62439138a52aaca5dd7, type: 3}
   - id: flare
     prefab: {fileID: 1479481737916663755, guid: 165cdea735f22c24db18d2470815bef3, type: 3}
+  - id: frostflask
+    prefab: {fileID: 4795889121769194022, guid: 720095f7a96d094458e9db2bdc610cfc, type: 3}
   - id: pebbleshot
     prefab: {fileID: 5271112908577177235, guid: c9614eef6685a67438894efb7aef5bae, type: 3}
   - id: heart

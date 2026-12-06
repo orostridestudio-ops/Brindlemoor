@@ -104,6 +104,8 @@ namespace Gloomdelve
 
         // Per-step events
         public bool landed, jumpedThisStep, grabbedThisStep, hitSpikes, hitWall;
+        /// <summary>The feet went into lava this step (Cinderfall Caldera): it burns and throws the body up out of it.</summary>
+        public bool hitLava;
         public bool gliding;
         /// <summary>In the water (most of the body under its surface): swimming, not walking. splashed: came in this step.</summary>
         public bool swimming, splashed;
@@ -123,7 +125,7 @@ namespace Gloomdelve
     {
         public static void Step(ref MotorState s, in MotorInput i, TileGrid g, MotorStats st, float dt)
         {
-            s.landed = s.jumpedThisStep = s.grabbedThisStep = s.hitSpikes = s.hitWall = s.stroked = false;
+            s.landed = s.jumpedThisStep = s.grabbedThisStep = s.hitSpikes = s.hitWall = s.stroked = s.hitLava = false;
             s.landImpact = 0f; s.fallDistance = 0f;
 
             s.jumpBuffer = Mathf.Max(0f, s.jumpBuffer - dt);
@@ -152,7 +154,7 @@ namespace Gloomdelve
                 bool wet = s.pos.y + st.height * (s.swimming ? 0.3f : 0.5f) < surf;
                 if (wet && !s.swimming) s.splashed = true;
                 s.swimming = wet;
-                if (wet) { StepSwim(ref s, i, g, st, dt, surf); return; }
+                if (wet) { StepSwim(ref s, i, g, st, dt, surf); Lava(ref s, g); return; }
             }
 
             switch (s.mode)
@@ -164,6 +166,13 @@ namespace Gloomdelve
                 case MotorMode.Vine: StepVine(ref s, i, g, st, dt); break;
                 case MotorMode.Cling: StepCling(ref s, i, g, st, dt); break;
             }
+            Lava(ref s, g);
+        }
+
+        /// <summary>The feet in lava: flagged for the controller (it burns, PlayerController) and the route check (never).</summary>
+        static void Lava(ref MotorState s, TileGrid g)
+        {
+            if (g.InLava(s.pos.x, s.pos.y + 0.15f)) s.hitLava = true;
         }
 
         static float JumpMult(in MotorInput i) => i.jumpMult > 0f ? i.jumpMult : 1f;

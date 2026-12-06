@@ -87,6 +87,7 @@ namespace Gloomdelve
             for (int i = 0; i < g.PoolCount; i++)
             {
                 var pool = g.GetPool(i);
+                if (pool.lava) continue;            // (lava draws itself: LavaView)
                 for (int x = pool.xMin; x <= pool.xMax; x++)
                 {
                     int y = pool.yMin;

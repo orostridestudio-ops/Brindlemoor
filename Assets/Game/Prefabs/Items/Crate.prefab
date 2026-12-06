@@ -60,6 +60,7 @@ MonoBehaviour:
   canPickUp: 1
   breakSpeed: 10
   impactSfx: thud
+  leavesCrust: 1
   breakOnWhip: 1
   debrisColor: {r: 0.6, g: 0.42, b: 0.24, a: 1}
   breakSfx: crate_break

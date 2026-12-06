@@ -335,7 +335,26 @@ namespace Gloomdelve
                 "She drops honey over you and to either side (step into a gap, and mind the puddles), calls her workers and looses a fan of stingers. Wounded, she stoops twice.");
             One("The Waxmoth", "waxmoth",
                 "A wax-moth grub as long as a cart, met by those who reach the hive late in a climb. When it rears and eats its way into the comb, the floor cracks under you a moment later: get off the crack before it bursts up. It lies dazed after - strike it. It spits sticky silk that slows. " +
-                "Halfway down it spins a cocoon and comes out a moth: it swoops (it sits spent on the floor after) and sheds wing dust that sinks - inside it left and right swap.");
+                "It has two lives. When the grub's strength runs out it spins a cocoon nothing can hurt and comes out a moth at full strength: it swoops (it sits spent on the floor after) and sheds wing dust that sinks - inside it left and right swap.");
+
+            Place("Cinderfall Caldera",
+                "The mountain's heart: a crater of black basalt, and lava where the floor should be. Here the way goes up, not down: you start at the bottom and climb.\n\n" +
+                "Lava costs two hearts and throws you up out of it - land on stone, or it takes two more. Anything thrown in is gone in a puff: a rock, pot or crate leaves a crust to stand on that sinks a few breaths later, a bomb goes off where it went in. " +
+                "Where a river of lava is too wide to jump, a pumice raft is the way over. Obsidian Boots halve what lava costs you; a Fire Cloak keeps lava vents and burning ground off you, though not a fall into the lava. Frost flasks freeze a bridge over it. " +
+                "Ember bats and fire toads have come up from the mines.");
+            Info("Lava", null, "Not a trap, but worse than one. Fall in and it costs two and throws you up out of it: steer for the bank. Creatures that cannot bear it burn at once. A thrown rock, pot or crate leaves a crust to stand on for a few breaths; a frost flask a bridge three cells wide for a while longer; a bomb goes off at the surface.");
+            Info("Lava Vent", "lavavent", "Trap. A crack in the floor that glows and bubbles a while - then throws a column of lava straight up (2). Off it while it bubbles. It lights a bomb. A Fire Cloak keeps it off you.");
+            Info("Pumice Raft", "raft", "Not a trap: a way across. A slab of light, holed rock riding half-sunk in a river of lava, red where the lava licks it. Step on and it carries you to the far bank; left empty, it drifts back.");
+            One("Fire Salamander", "salamander", "It drifts under the lava where nothing reaches it. Then its head comes up, its throat swells - and it spits a glob of magma in an arc at where you stood: step off. While its head is out, one blow.");
+            One("Magma Scorpion", "scorpion", "Plates of basalt and a molten sting. It walks its floor; come near and it stops, draws its tail up high and the sting blazes - then strikes forward over its head. Step back. Lava does not burn it. Two blows.");
+            One("The Cinder Tortoise", "cindertortoise",
+                "A tortoise as big as a cottage with a volcano on its back. Its shell turns every blow: only its head counts, when it lies on the floor. It rears a foot and stomps - a wave runs along the floor both ways: jump it. " +
+                "Its crater glows and marks light up round you: step off them before the lava bombs come down. After an eruption it lies spent, head on the floor - strike it then. " +
+                "Its crater empty, it walks to the lava at the side of its hall and drinks, head down: strike it there too. Stand close in front of it and it pulls its head into its shell - then its neck shoots out along the floor: step back. Its neck lies on the floor after: strike it. " +
+                "A bomb hurts it any time. Wounded, it stomps twice and throws more bombs.");
+            One("Ashwing", "ashwing",
+                "A bird of flame, met by those who reach the caldera late in a climb. It circles over you. When it shivers in the air it stoops at you and skims the floor, leaving fire: run on along the floor, and strike it where it sits after, in front of its fire. " +
+                "It draws its wings back and throws a fan of embers where you stand: keep running. White-hot, it climbs high and follows you along the hall; when it stops, a mark glows under it - get off it, it falls like a stone, and jump the wave of flame its crash sends both ways. It sits where it fell: strike it. It has two lives: when its strength runs out it falls into a heap of ash nothing can hurt, and a moment on it is reborn burning blue, at full strength and with moves all its own: a starfall onto every other cell around you (step into a gap, then back), a lance the length of the hall (a line of sparks shows the height - low, jump it; high, stay down), and three shades of blue fire that stoop head first one after another before it does (run off each). It comes down spent after each: strike it.");
 
             Place("The Sunken Vault",
                 "The last hall, under all the others: bare stone, no traps, nothing alive but its keeper. The Sunstone is here - in his chest.");
@@ -370,6 +389,7 @@ namespace Gloomdelve
             { "Timber Prop", "Sprites/Traps/timberpost_0" }, { "Gas Pocket", "Sprites/Traps/gaspocket_0" }, { "Ore Cart", "Sprites/Traps/orecart" }, { "Winch Lift", "Sprites/Traps/winch_0" }, { "Tripwire Charge", "Sprites/Traps/tripcharge_0" },
             { "Iron Door", "Sprites/Traps/powerdoor" }, { "Switch", "Sprites/Traps/switch_1" }, { "Rail Cart", "Sprites/Traps/railcart" }, { "Arc Coil", "Sprites/Traps/coilpost_1" }, { "Fast Belt", "Sprites/Props/conveyor_0" },
             { "Honey Wall", "Sprites/Traps/honeycoat_2" }, { "Honey Puddle", "Sprites/Traps/honeypuddle" }, { "Full Comb", "Sprites/Traps/dripcomb_0" },
+            { "Lava", "Sprites/Traps/lavatop_0" }, { "Lava Vent", "Sprites/Traps/lavavent_1" }, { "Pumice Raft", "Sprites/Traps/raft" },
         };
 
         /// <summary>Which tiles each place is built of (the name of its tile set).</summary>
@@ -377,7 +397,7 @@ namespace Gloomdelve
         {
             { "The Mountain", "Sunfall" }, { "Mossroot Caverns", "Mossroot" }, { "Emberdeep Mines", "Emberdeep" }, { "Sunfall Cliffs", "Sunfall" },
             { "Frostdeep Hollows", "Frost" }, { "Sporegloom", "Sporegloom" }, { "Gearworks", "Gearworks" }, { "Sandsunk Tombs", "Sandsunk" },
-            { "Shardlight Geode", "Geode" }, { "Drowned Grotto", "Grotto" }, { "Briarwood Canopy", "Briarwood" }, { "Waxhive", "Waxhive" }, { "The Sunken Vault", "Vault" },
+            { "Shardlight Geode", "Geode" }, { "Drowned Grotto", "Grotto" }, { "Briarwood Canopy", "Briarwood" }, { "Waxhive", "Waxhive" }, { "Cinderfall Caldera", "Caldera" }, { "The Sunken Vault", "Vault" },
         };
     }
 }

@@ -250,6 +250,22 @@ Chia weight dưới đất với rắn: rắn 1 + rùa 1 trên cùng suất đ�
 
 ---
 
+## 14. Bò cạp dung nham và kỳ nhông lửa — Cinderfall Caldera — **đã duyệt, đã làm** (06/12)
+
+Khu mới, nên không thay con nào: quái đất cóc lửa 1,5 + bò cạp 1,5, quái trần dơi lửa (cóc và dơi lửa là con của Emberdeep
+đã bị thay ở đó, nay về Caldera). Kỳ nhông lửa không nằm trong bảng quái: đặt theo lượt riêng trong hồ dung nham rộng từ 3 ô
+(`salamanderChance` 0,6). Bỏ hẳn hình người (golem xỉ bị loại khi duyệt).
+
+- **Bò cạp dung nham** (`MagmaScorpion.cs`): những tấm bazan nối bằng đường nứt đỏ, đuôi cong trên lưng với kim nóng chảy.
+  Đi tuần qua lại như rắn. Người chơi tới trong tầm thì dừng, giơ đuôi thật cao, kim rực sáng, càng mở (báo 0,5 s) rồi
+  chích tới trước qua đầu, mất 1. Lùi ra là né. Dung nham không đốt nó. 2 máu. Không sát thương do chạm.
+- **Kỳ nhông lửa** (`Salamander.cs`): trôi chậm dưới mặt dung nham, không gì chạm tới (trừ vụ nổ). Người chơi trong tầm
+  7,5 ô thì ngoi đầu 0,3 s, phồng họng 0,5 s (báo trước) rồi khạc một cục magma vòng cầu rơi đúng chỗ người chơi vừa
+  đứng, mất 1: bước đi là né. Nghỉ 2,4 s. Lúc ló đầu thì một nhát là chết.
+- Kịch bản: "caldera: a fire salamander drifts under the lava ..." (né được và đánh được cả hai con).
+
+---
+
 ## Chờ duyệt (thứ tự)
 
 (Trước mỗi ý tưởng: đối chiếu các quái/bẫy đã có của khu để không trùng.)

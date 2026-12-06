@@ -60,6 +60,7 @@ namespace Gloomdelve
             E('i', "Băng mỏng", "Ô băng mỏng (Frostdeep; chướng ngại băng mỏng gate_ice): đứng được nhưng đứng lâu trên một ô thì vỡ (0,9 s), chạy qua liên tục thì không sao; vỡ rồi 8 s đóng băng lại. Đặt trên vực (gai '~' bên dưới).", "Terrain", new Color(0.45f, 0.8f, 0.92f), true),
             E('d', "Cửa sắt", "Một ô của cửa sắt (Gearworks; chướng ngại cửa điện gate_power): cột 'd' liền nhau là một cửa. Đặt trong vách bedrock, phía trên cửa phải có đủ đá cho cửa kéo lên. Công tắc 'k' mở cửa vài giây.", "Terrain", new Color(0.55f, 0.5f, 0.45f), true),
             E('_', "Ray xe goòng", "Một ô ray qua vực (Gearworks): hàng '_' liền nhau là một ray (dài hơn 3 ô), xe goòng rộng 3 ô chờ ở đầu gần người chơi. Đặt ngang mặt sàn hai bờ, vực gai '~' bên dưới.", "Special", new Color(0.75f, 0.6f, 0.35f)),
+            E('u', "Lava", "Một ô lava (Cinderfall Caldera): các ô 'u' liền nhau là một vũng, mặt lava sát đỉnh hàng cao nhất. Rơi vào mất 2 máu (giày obsidian: 1) và bị hất lên. Bên dưới tự thành bedrock. Chướng ngại lava gate_lava: ray '_' ngang mặt sàn, sông lava 'u' bên dưới, đi bè đá bọt qua.", "Hazards", new Color(1f, 0.42f, 0.1f)),
             E('k', "Công tắc", "Công tắc trên sàn (Gearworks): nối với máy gần nhất trong phòng (ưu tiên cửa sắt, rồi băng chuyền, rồi cuộn Tesla). Băng chuyền nối công tắc là băng nhanh chạy ra phía công tắc (lối vào kho phụ).", "Special", new Color(1f, 0.8f, 0.3f)),
             E('g', "Túi khí mỏ", "Một túi khí trong đá (Emberdeep): lửa (đuốc, lỗ phun lửa, bom) làm nó nổ như bom, phá cả đá vụn. Đặt trong đống đá vụn của phòng gate_bomb thì hết bom vẫn qua được bằng lửa - kèm đuốc 't' ở phía gần.", "Terrain", new Color(0.7f, 0.78f, 0.35f), true),
             E('t', "Đuốc mỏ", "Một cây đuốc gắn trên vách (Emberdeep): gỡ xuống cầm, ném được, châm túi khí. Đặt ở ô trống có sàn bên dưới.", "Special", new Color(1f, 0.6f, 0.25f)),
@@ -195,6 +196,7 @@ namespace Gloomdelve
             if (t.HasTag("gate_vine") && (Count('~') == 0 || Count('J') == 0)) Warn("Phòng gate_vine nên có vực gai '~' và dây leo ngang 'J' phía trên.");
             if (t.HasTag("gate_power") && (Count('d') == 0 || Count('k') < 2)) Warn("Phòng gate_power nên có cửa sắt 'd' trong vách bedrock và công tắc 'k' ở cả hai phía.");
             if (Count('L') % 3 != 0 || (Count('L') > 0 && Count('l') == 0)) Warn("Sàn tời 'L' đi theo bộ 3 ô liền nhau, kèm một ô 'l' ở hàng trên cùng cột với ô trái nhất.");
+            if (t.HasTag("gate_lava") && (Count('u') == 0 || Count('_') == 0)) Warn("Phòng gate_lava nên có ray '_' ngang mặt sàn và sông lava 'u' bên dưới.");
             if (t.HasTag("gate_ice") && (Count('~') == 0 || Count('i') == 0)) Warn("Phòng gate_ice nên có hàng băng mỏng 'i' phủ trên vực gai '~'.");
             foreach (var tag in t.tags)
                 if (tag.StartsWith("gate_") && !t.types.Contains(1)) Warn($"Phòng {tag} chỉ được đặt vào phòng loại 1 (trái-phải).");

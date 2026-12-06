@@ -30,6 +30,8 @@ namespace Gloomdelve
         public virtual bool Attacking => melee == MeleePhase.Strike;
         public override int ContactDamage => stunTimer > 0f || !Attacking ? 0 : contactDamage;
         public virtual DamageType ContactType => DamageType.Contact;
+        /// <summary>Lava does not burn it (a fire salamander lives in it; a boss of the Caldera wades in it). The rest burn (LavaView).</summary>
+        public virtual bool LavaProof => false;
 
         /// <summary>
         /// Called when the player lands on this creature's head, before the stomp counts. Return true to cancel the

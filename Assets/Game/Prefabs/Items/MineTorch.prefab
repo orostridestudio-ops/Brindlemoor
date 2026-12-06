@@ -150,6 +150,7 @@ MonoBehaviour:
   canPickUp: 1
   breakSpeed: -1
   impactSfx: thud
+  leavesCrust: 0
   burnTime: 25
   reach: 1
   lightColor: {r: 1, g: 0.66, b: 0.32, a: 1}

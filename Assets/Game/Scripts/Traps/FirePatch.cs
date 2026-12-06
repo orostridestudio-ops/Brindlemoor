@@ -13,8 +13,11 @@ namespace Gloomdelve
         public float lifetime = 4.5f;
         [Tooltip("Seconds it only glows before it burns (0 = burns at once).")] public float warn = 0f;
         public int damage = 1;
+        [Tooltip("Shown on the floor while it only glows (a mark where something will land: the Cinder Tortoise's lava bombs). Empty = nothing shown.")] public Sprite warnSprite;
 
         float life, warnT;
+        Sprite fireSprite;
+        SpriteAnimator flameAnim;
 
         public override bool IsHazard => true;
         public bool Burning => warnT <= 0f;
@@ -23,6 +26,7 @@ namespace Gloomdelve
         {
             base.OnSpawn();
             life = lifetime; warnT = warn;
+            if (sr != null && fireSprite == null) { fireSprite = sr.sprite; flameAnim = sr.GetComponent<SpriteAnimator>(); }
         }
 
         public void Arm(float warning, float burnTime)
@@ -57,6 +61,16 @@ namespace Gloomdelve
         {
             base.LateUpdate();
             if (sr == null) return;
+            bool marking = warnT > 0f && warnSprite != null;
+            if (flameAnim != null) flameAnim.enabled = !marking;
+            if (marking)
+            {
+                // the mark: it pulses, brighter as it comes
+                sr.enabled = true; sr.sprite = warnSprite;
+                sr.transform.localScale = Vector3.one * (0.85f + 0.15f * Mathf.Sin(Time.time * 14f));
+                return;
+            }
+            if (warnSprite != null && sr.sprite == warnSprite) { sr.sprite = fireSprite; sr.transform.localScale = Vector3.one; }
             sr.enabled = warnT <= 0f;
             float k = Mathf.Clamp01(life / 0.5f);
             sr.transform.localScale = new Vector3(1f, 0.6f + 0.4f * k + Mathf.Sin(Time.time * 18f + pos.x) * 0.06f, 1f);

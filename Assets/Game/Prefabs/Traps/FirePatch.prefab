@@ -54,6 +54,7 @@ MonoBehaviour:
   lifetime: 4.5
   warn: 0
   damage: 1
+  warnSprite: {fileID: 0}
 --- !u!114 &8593580388417049765
 MonoBehaviour:
   m_ObjectHideFlags: 0

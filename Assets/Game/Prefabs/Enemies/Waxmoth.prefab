@@ -47,7 +47,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Gloomdelve.Waxmoth
   displayName: The Waxmoth
   size: {x: 3.2, y: 1.5}
-  maxHealth: 36
+  maxHealth: 18
   flipWithFacing: 1
   artFacesLeft: 0
   contactDamage: 2
@@ -72,6 +72,7 @@ MonoBehaviour:
   counterTime: 0.5
   counterFxScale: 2
   counterFxOnBody: 0
+  shockId: shockwave
   restScale: 0.7
   restScaleLow: 0.75
   crawlSpeed: 1.2

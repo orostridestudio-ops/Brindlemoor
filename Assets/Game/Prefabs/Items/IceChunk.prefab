@@ -59,6 +59,7 @@ MonoBehaviour:
   canPickUp: 1
   breakSpeed: -1
   impactSfx: thud
+  leavesCrust: 0
   shatterSpeed: 6
 --- !u!1 &8235954702409931978
 GameObject:

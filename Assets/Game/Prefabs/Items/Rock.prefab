@@ -151,6 +151,7 @@ MonoBehaviour:
   canPickUp: 1
   breakSpeed: -1
   impactSfx: thud
+  leavesCrust: 1
 --- !u!114 &6984383835367289180
 MonoBehaviour:
   m_ObjectHideFlags: 0

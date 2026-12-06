@@ -13,7 +13,7 @@ namespace Gloomdelve.EditorTools
         const int SR = 22050;
 
         public static readonly List<string> SfxIds = new List<string>();
-        public static readonly List<string> MusicIds = new List<string> { "title", "village", "mossroot", "emberdeep", "sunfall", "frostdeep", "sporegloom", "gearworks", "sandsunk", "geode", "grotto", "briarwood", "waxhive", "vault", "boss" };
+        public static readonly List<string> MusicIds = new List<string> { "title", "village", "mossroot", "emberdeep", "sunfall", "frostdeep", "sporegloom", "gearworks", "sandsunk", "geode", "grotto", "briarwood", "waxhive", "caldera", "vault", "boss" };
 
         // ------------------------------------------------------------------ helpers
 
@@ -209,6 +209,9 @@ namespace Gloomdelve.EditorTools
             Sfx("moth_burst", 0.55f, b => { NoiseBurst(b, 0, 0.4f, 0.9f, 0.25f, 0.08f, 1.5f); Tone(b, 0, 0.35f, 120, 45, Sin, 0.7f); for (int i = 0; i < 4; i++) Tone(b, 0.03f + i * 0.05f, 0.05f, 800 - i * 120, 500, Tri, 0.12f); }, 0.75f);
             Sfx("moth_wings", 0.4f, b => { for (int i = 0; i < 4; i++) NoiseBurst(b, i * 0.09f, 0.08f, 0.4f, 0.35f, 0.5f, 0.7f); }, 0.5f);
             Sfx("moth_spit", 0.3f, b => { NoiseBurst(b, 0, 0.2f, 0.5f, 0.6f, 0.5f, 1.4f); Tone(b, 0, 0.14f, 500, 250, Tri, 0.2f); }, 0.55f);
+            // Cinderfall Caldera: lava hissing on what falls in, a vent bursting, the salamander, the scorpion's tail
+            Sfx("lava_hiss", 0.45f, b => { NoiseBurst(b, 0, 0.42f, 0.55f, 0.85f, 0.65f, 0.9f); Tone(b, 0, 0.18f, 220, 90, Sin, 0.25f); }, 0.55f);
+            Sfx("lava_burst", 0.6f, b => { Tone(b, 0, 0.5f, 70, 40, Sin, 0.8f); NoiseBurst(b, 0, 0.55f, 0.8f, 0.3f, 0.25f, 1.4f); for (int i = 0; i < 5; i++) Tone(b, 0.05f + i * 0.07f, 0.05f, 420 - i * 40, 260, Sin, 0.18f); }, 0.75f);
             // Frostdeep made over: thin ice cracking and breaking, a block of ice sliding, a gust, the snow fox
             Sfx("ice_crack", 0.25f, b => { for (int i = 0; i < 3; i++) { Tone(b, i * 0.05f, 0.03f, 2400 - i * 300, 1500, Tri, 0.25f); NoiseBurst(b, i * 0.05f, 0.04f, 0.35f, 0.85f, 0.7f, 2f); } }, 0.55f);
             Sfx("ice_break", 0.5f, b => { NoiseBurst(b, 0, 0.4f, 0.8f, 0.8f, 0.4f, 1.6f); for (int i = 0; i < 6; i++) Tone(b, 0.02f + i * 0.04f, 0.05f, 2600 - i * 250, 1800, Tri, 0.18f); Tone(b, 0, 0.2f, 180, 80, Sin, 0.35f); }, 0.7f);

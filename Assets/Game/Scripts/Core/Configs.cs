@@ -90,6 +90,7 @@ namespace Gloomdelve
         [Tooltip("Added to how high a rope is thrown and how long it hangs, in tiles (the Grappling Hook).")] public int ropeBonus;
         [Tooltip("Added to the climbing speed on ladders and ropes (0.5 = half as fast again: the Climbing Gloves).")] public float climbBonus;
         [Tooltip("Above 0: flame vents and burning ground do not hurt the wearer (the Fire Cloak).")] public float fireGuard;
+        [Tooltip("Health a fall into lava costs less (the Obsidian Boots: 1, so lava costs 1 instead of 2). Never below 1.")] public float lavaGuard;
         [Tooltip("Added to the swimming speed (0.6 = 60% faster: the Flippers).")] public float swimBonus;
         [Tooltip("Added to how long the breath lasts under water (2 = three times as long: the Diving Helm).")] public float breathBonus;
         [Tooltip("Above 0: brambles do not hurt the wearer and a snapjaw bites 1 less (the Briar Gloves).")] public float thornGuard;
@@ -106,17 +107,17 @@ namespace Gloomdelve
             whipRangeBonus += o.whipRangeBonus; blastRadiusBonus += o.blastRadiusBonus;
             iceGrip = Mathf.Max(iceGrip, o.iceGrip); coldResist += o.coldResist; sporeResist += o.sporeResist; lightBonus += o.lightBonus; beltGrip += o.beltGrip; shieldPierce += o.shieldPierce; sandGrip += o.sandGrip; goldWard += o.goldWard; shardWard += o.shardWard; mimicSight += o.mimicSight; pebbleBonus += o.pebbleBonus;
             stompBonus += o.stompBonus; headGuard += o.headGuard; fallBonus += o.fallBonus; lookBonus += o.lookBonus; revive = Mathf.Max(revive, o.revive);
-            mend += o.mend; venomGuard += o.venomGuard; ropeBonus += o.ropeBonus; climbBonus += o.climbBonus; fireGuard += o.fireGuard;
+            mend += o.mend; venomGuard += o.venomGuard; ropeBonus += o.ropeBonus; climbBonus += o.climbBonus; fireGuard += o.fireGuard; lavaGuard += o.lavaGuard;
             swimBonus += o.swimBonus; breathBonus += o.breathBonus;
             thornGuard += o.thornGuard; vineReach += o.vineReach; honeyGuard += o.honeyGuard; honeyClimb += o.honeyClimb; icePick += o.icePick; sparkWrench += o.sparkWrench;
         }
 
         public void Clear()
         {
-            jumpBonus = 0f; whipDamageBonus = 0; whipRangeBonus = 0f; blastRadiusBonus = 0f; iceGrip = 0f; coldResist = 0f; sporeResist = 0f; lightBonus = 0f; beltGrip = 0f; shieldPierce = 0f; sandGrip = 0f; goldWard = 0f; shardWard = 0f; mimicSight = 0f; pebbleBonus = 0; stompBonus = 0; headGuard = 0f; fallBonus = 0f; lookBonus = 0f; revive = 0; mend = 0; venomGuard = 0f; ropeBonus = 0; climbBonus = 0f; fireGuard = 0f; swimBonus = 0f; breathBonus = 0f; thornGuard = 0f; vineReach = 0f; honeyGuard = 0f; honeyClimb = 0f; icePick = 0f; sparkWrench = 0f;
+            jumpBonus = 0f; whipDamageBonus = 0; whipRangeBonus = 0f; blastRadiusBonus = 0f; iceGrip = 0f; coldResist = 0f; sporeResist = 0f; lightBonus = 0f; beltGrip = 0f; shieldPierce = 0f; sandGrip = 0f; goldWard = 0f; shardWard = 0f; mimicSight = 0f; pebbleBonus = 0; stompBonus = 0; headGuard = 0f; fallBonus = 0f; lookBonus = 0f; revive = 0; mend = 0; venomGuard = 0f; ropeBonus = 0; climbBonus = 0f; fireGuard = 0f; lavaGuard = 0f; swimBonus = 0f; breathBonus = 0f; thornGuard = 0f; vineReach = 0f; honeyGuard = 0f; honeyClimb = 0f; icePick = 0f; sparkWrench = 0f;
         }
 
-        public bool IsZero => jumpBonus == 0f && whipDamageBonus == 0 && whipRangeBonus == 0f && blastRadiusBonus == 0f && iceGrip == 0f && coldResist == 0f && sporeResist == 0f && lightBonus == 0f && beltGrip == 0f && shieldPierce == 0f && sandGrip == 0f && goldWard == 0f && shardWard == 0f && mimicSight == 0f && pebbleBonus == 0 && stompBonus == 0 && headGuard == 0f && fallBonus == 0f && lookBonus == 0f && revive == 0 && mend == 0 && venomGuard == 0f && ropeBonus == 0 && climbBonus == 0f && fireGuard == 0f && swimBonus == 0f && breathBonus == 0f && thornGuard == 0f && vineReach == 0f && honeyGuard == 0f && honeyClimb == 0f && icePick == 0f && sparkWrench == 0f;
+        public bool IsZero => jumpBonus == 0f && whipDamageBonus == 0 && whipRangeBonus == 0f && blastRadiusBonus == 0f && iceGrip == 0f && coldResist == 0f && sporeResist == 0f && lightBonus == 0f && beltGrip == 0f && shieldPierce == 0f && sandGrip == 0f && goldWard == 0f && shardWard == 0f && mimicSight == 0f && pebbleBonus == 0 && stompBonus == 0 && headGuard == 0f && fallBonus == 0f && lookBonus == 0f && revive == 0 && mend == 0 && venomGuard == 0f && ropeBonus == 0 && climbBonus == 0f && fireGuard == 0f && lavaGuard == 0f && swimBonus == 0f && breathBonus == 0f && thornGuard == 0f && vineReach == 0f && honeyGuard == 0f && honeyClimb == 0f && icePick == 0f && sparkWrench == 0f;
     }
 
     /// <summary>

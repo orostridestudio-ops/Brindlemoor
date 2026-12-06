@@ -50,6 +50,7 @@ namespace Gloomdelve
             bool hasEntrance = false, hasExit = false;
             int houses = 0, rooms = 0;      // (the villagers' doors are numbered along the street by StreetOrder)
             var water = new HashSet<Vector2Int>();
+            var lava = new List<Vector2Int>();             // lava cells (Cinderfall Caldera)
             var basin = new HashSet<Vector2Int>();
 
             for (int ry = 0; ry < H; ry++)
@@ -108,6 +109,7 @@ namespace Gloomdelve
                         case '~': d.spawns.Add(new SpawnPoint("quicksand", cell)); break;          // a cell of quicksand in the floor (the Dune Queen's chamber)
                         case 'a': water.Add(cell); break;                                           // water (Drowned Grotto)
                         case ':': basin.Add(cell); break;                                           // dry, but water may rise into it
+                        case '!': lava.Add(cell); break;                                            // lava (Cinderfall Caldera)
                         case 'C': d.spawns.Add(new SpawnPoint("cocoon", cell)); break;             // a cocoon on its thread (the Broodmother's den)
                         case 'R': d.spawns.Add(new SpawnPoint("pavement", cell)); break;           // the paved street (put it in the second cell of the row)
                         case 'L': d.spawns.Add(new SpawnPoint("streetlamp", cell)); break;         // lamp post, a string of lights running on to the next
@@ -156,6 +158,7 @@ namespace Gloomdelve
                     else if (t == TileType.VentBlock)
                         d.spawns.Add(new SpawnPoint("flamevent", new Vector2Int(x, y), 0, (x * 3 + y) % 7));
                 }
+            if (lava.Count > 0) Caldera.LayLava(d, lava);
             if (water.Count > 0)
             {
                 float tide = 0f;

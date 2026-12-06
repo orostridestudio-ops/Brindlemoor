@@ -60,6 +60,7 @@ MonoBehaviour:
   canPickUp: 1
   breakSpeed: -1
   impactSfx: thud
+  leavesCrust: 0
   burnTime: 30
   fadeTime: 4
 --- !u!114 &6771741231609534805

@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Gloomdelve
 {
     /// <summary>
-    /// Gearworks: a flat iron cart on a rail across a pit (TileGrid.RailDef). Its deck is part of the grid
+    /// Gearworks: a flat iron cart on a rail across a pit (and, the same thing, the Caldera's pumice raft on a lava river: AreaConfig.cartId) (TileGrid.RailDef). Its deck is part of the grid
     /// (TileType.CartDeck, TileGrid.CartWidth cells, plus the next cell while it is between two): stand on it, walk on it.
     /// Step on and after 'boardDelay' it rolls to the far end of its rail at 'speed', carrying whoever stands on it; there it stops. Left empty, after 'waitTime' it rolls back to the end
     /// nearer the player, so it is always waiting where the player comes to it. The route check rides it just so
@@ -17,6 +17,8 @@ namespace Gloomdelve
         [Tooltip("Seconds after someone steps on before it rolls.")] public float boardDelay = 0.3f;
         [Tooltip("Seconds it waits at an end, empty, before it rolls back towards the player.")] public float waitTime = 1.5f;
         public Sprite railSprite;
+        [Tooltip("Sounds: rolling (now and then), stopping at an end, setting off.")] public string rollSfx = "gear_grind", stopSfx = "metal_clank", startSfx = "switch";
+        [Tooltip("How far it bobs up and down as it goes (the Caldera's pumice raft riding the lava); 0 = not at all (the iron cart).")] public float bob = 0f;
 
         /// <summary>The route check's numbers (LevelValidator: K.Ride).</summary>
         public const float Speed = 2.5f, BoardDelay = 0.3f;
@@ -119,6 +121,7 @@ namespace Gloomdelve
             base.LateUpdate();
             // the rail lies still while the cart rolls along it
             for (int i = 0; i < rails.Count; i++) if (rails[i] != null) rails[i].position = new Vector3(def.x0 + i + 0.5f, def.row, 0f);
+            if (bob > 0f) transform.position += new Vector3(0f, Mathf.Sin(Time.time * 2.3f + def.x0) * bob, 0f);
         }
 
         public override void Tick(float dt)
@@ -161,19 +164,19 @@ namespace Gloomdelve
                 if (e is PlayerController pc) pc.Ride(dx);
                 else e.pos.x += dx;
             }
-            if (World.Frame % 12 == 0) Sfx.Play("gear_grind", pos, 0.25f, 1.6f);
+            if (World.Frame % 12 == 0) Sfx.Play(rollSfx, pos, 0.25f, 1.6f);
             if (Mathf.Approximately(x, target))
             {
                 x = target; moving = 0; wait = 0f; riderSince = playerOn; board = 0f;
                 LayDeck();
-                Sfx.Play("metal_clank", pos, 0.6f, 1.2f);
+                Sfx.Play(stopSfx, pos, 0.6f, 1.2f);
             }
         }
 
         void Roll(int dir)
         {
             moving = dir;
-            Sfx.Play("switch", pos, 0.5f, 0.8f);
+            Sfx.Play(startSfx, pos, 0.5f, 0.8f);
         }
 
         /// <summary>Nothing breaks it.</summary>

@@ -80,6 +80,8 @@ namespace Gloomdelve
             ("The Elderbark", "boss_elderbark", "elderbark", "Timber!"),
             ("The Hive Queen", "boss_hivequeen", "hivequeen", "Long Live the Queen"),
             ("The Waxmoth", "boss_waxmoth", "waxmoth", "Lights Out"),
+            ("The Cinder Tortoise", "boss_cindertortoise", "cindertortoise", "Slow and Steady"),
+            ("Ashwing", "boss_ashwing", "ashwing", "Ashes to Ashes"),
             ("Eclipse King", "boss_eclipse_king", "eclipseking", "Totality"),
         };
 

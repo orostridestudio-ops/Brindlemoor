@@ -163,6 +163,7 @@ MonoBehaviour:
   counterTime: 0.5
   counterFxScale: 1.7
   counterFxOnBody: 0
+  shockId: shockwave
   restScale: 0.7
   restScaleLow: 0.75
   walkSpeed: 2.6

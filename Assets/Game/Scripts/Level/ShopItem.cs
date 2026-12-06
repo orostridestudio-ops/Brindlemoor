@@ -199,6 +199,12 @@ namespace Gloomdelve
                 if (!run.gear.Contains(FlareGear.Id)) run.gear.Add(FlareGear.Id);
                 return;
             }
+            if (o.id == FrostFlaskGear.OfferId)                                                         // the Caldera's frost flasks: the gear, and two to throw
+            {
+                run.AddResource(FrostFlaskGear.AmmoId, o.amount);
+                if (!run.gear.Contains(FrostFlaskGear.Id)) run.gear.Add(FrostFlaskGear.Id);
+                return;
+            }
             if (!string.IsNullOrEmpty(o.resource)) run.AddResource(o.resource, o.amount);
             if (o.isUpgrade) run.AddUpgrade(o);
         }

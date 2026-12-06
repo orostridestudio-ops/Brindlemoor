@@ -102,6 +102,10 @@ MonoBehaviour:
   honeyPuddleChance: 0.03
   dripcombChance: 0.03
   hiveBeetleChance: 0.015
+  lavaPitChance: 0
+  lavaVentChance: 0
+  salamanderChance: 0
+  cartId: 
   gustVentChance: 0
   snowdriftChance: 0
   foxInDriftChance: 0

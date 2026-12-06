@@ -99,7 +99,7 @@ namespace Gloomdelve.EditorTools
                         foreach (var sp in d.spawns)
                         {
                             if (sp.id == "powerdoor") for (int k = 0; k < Mathf.Max(1, sp.param); k++) kept.Add(new Vector2Int(sp.cell.x, sp.cell.y + k));
-                            if (sp.id == "railcart") for (int k = 0; k < TileGrid.CartWidth; k++) kept.Add(new Vector2Int(sp.cell.x + k, sp.cell.y));
+                            if (sp.id == "railcart" || sp.id == "raft") for (int k = 0; k < TileGrid.CartWidth; k++) kept.Add(new Vector2Int(sp.cell.x + k, sp.cell.y));
                             // (a winch lift its deck at the foot of its shaft, a gas pocket its cell, a timber prop the loose roof over its span)
                             if (sp.id == "winchlift") { for (int k = 0; k < WinchLift.Width; k++) kept.Add(new Vector2Int(sp.cell.x + k, sp.cell.y)); lifts++; }
                             if (sp.id == "gaspocket") { kept.Add(sp.cell); gasPockets++; }
@@ -334,7 +334,7 @@ namespace Gloomdelve.EditorTools
             {
                 bool hostile = sp.id == "snake" || sp.id == "bat" || sp.id == "spider" || sp.id == "toad" || sp.id == "brute" || sp.id == "emberbat" || sp.id == "hawk"
                     || sp.id == "penguin" || sp.id == "yeti" || sp.id == "frostbat" || sp.id == "puffshroom" || sp.id == "lurecap" || sp.id == "moth" || sp.id == "sentry" || sp.id == "drone" || sp.id == "beetle"
-                    || sp.id == "leech" || sp.id == "flyingsquirrel" || sp.id == "hedgehog" || sp.id == "stingerbee" || sp.id == "hivebeetle" || sp.id == "kobold" || sp.id == "gearbat" || sp.id == "bellsnail" || sp.id == "walrus" || sp.id == "templecat" || sp.id == "jellycap" || sp.id == "sporeant" || sp.id == "goat" || sp.id == "walllizard" || sp.id == "marmot" || sp.id == "mossturtle";
+                    || sp.id == "leech" || sp.id == "flyingsquirrel" || sp.id == "hedgehog" || sp.id == "stingerbee" || sp.id == "hivebeetle" || sp.id == "kobold" || sp.id == "gearbat" || sp.id == "bellsnail" || sp.id == "walrus" || sp.id == "templecat" || sp.id == "jellycap" || sp.id == "sporeant" || sp.id == "goat" || sp.id == "walllizard" || sp.id == "marmot" || sp.id == "mossturtle" || sp.id == "scorpion" || sp.id == "salamander";
                 if (hostile && Math.Abs(sp.cell.x - e.x) <= cfg.enemySafeRadius && Math.Abs(sp.cell.y - e.y) <= cfg.enemySafeRadius)
                     list.Add($"{sp.id} spawns {sp.cell} near entrance");
                 if ((sp.id == "stalactite" || sp.id == "crusher") && Math.Abs(sp.cell.x - e.x) <= 1 && sp.cell.y >= e.y)
@@ -367,7 +367,8 @@ namespace Gloomdelve.EditorTools
                         case TileType.VentBlock: c = 'f'; break;
                         case TileType.Rubble: c = '%'; break;
                     }
-                    if (c == '.' && g.IsWater(x, y)) c = '~';                // water at low tide (Drowned Grotto)
+                    if (c == '.' && g.IsLava(x, y)) c = 'L';                 // lava (Cinderfall Caldera)
+                    else if (c == '.' && g.IsWater(x, y)) c = '~';                // water at low tide (Drowned Grotto)
                     else if (c == '.' && g.PoolAt(x, y) >= 0) c = ':';       // where the tide reaches
                     chars[x, y] = c;
                 }
@@ -376,6 +377,7 @@ namespace Gloomdelve.EditorTools
                 ["snake"] = 's', ["bat"] = 'b', ["spider"] = 'x', ["toad"] = 't', ["brute"] = 'r', ["emberbat"] = 'e', ["shopkeeper"] = 'K',
                 ["shopitem"] = 'S', ["rock"] = 'o', ["pot"] = 'u', ["crate"] = 'c', ["gold_small"] = 'g', ["gold_big"] = 'G', ["gem"] = '*',
                 ["idol"] = 'I', ["stalactite"] = 'v', ["crusher"] = 'w', ["heartstone"] = 'Y',
+                ["scorpion"] = 'z', ["salamander"] = 'n', ["lavavent"] = 'V', ["raft"] = 'R',
                 ["piranha"] = 'p', ["jelly"] = 'j', ["crab"] = 'k', ["whirlpool"] = 'W',
             };
             foreach (var sp in d.spawns) if (map.TryGetValue(sp.id, out char c) && g.InBounds(sp.cell.x, sp.cell.y)) chars[sp.cell.x, sp.cell.y] = c;

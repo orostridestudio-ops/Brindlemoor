@@ -658,6 +658,79 @@ XX~~~~~XXX
 .E..I...H.
 ##########
 
+# Lava gate (Cinderfall Caldera): a river of lava ('u') too wide to jump, a rail ('_') over it level with the banks.
+# The pumice raft waits at the end nearer you: step on and it carries you across (AreaConfig.cartId "raft").
+[gate_lava_a] types=1 tags=gate_lava weight=2
+XXXXXXXXXX
+X..B.....X
+X........X
+..........
+..........
+..........
+#________#
+XuuuuuuuuX
+
+[gate_lava_b] types=1 tags=gate_lava weight=2
+XXXXXXXXXX
+X.....B..X
+X........X
+..........
+..........
+.E........
+##_______#
+XXuuuuuuuX
+
+# Cinderfall Caldera: lava let into the floor ('u', bedrock goes under it) - pools a jump wide, a stone between two.
+[c1_lavafloor] types=1,0 areas=13 weight=6
+##########
+#??####??#
+#..B..B..#
+..........
+..........
+..........
+.E......T.
+##uuu#uuu#
+
+[c1_lavapool] types=1,0 areas=13 weight=5
+##########
+#????????#
+#.B....B.#
+..........
+..........
+.I......T.
+.E.#..#...
+###uuuu###
+
+[c1_lavastones] types=1,0 areas=13 weight=4
+##########
+#??#..#??#
+#..B..B..#
+..........
+..........
+..........
+.I..#...E.
+#uu###uu##
+
+[c3_lavaclimb] types=3 areas=13 weight=4
+###....###
+#........#
+#.==..==.#
+#........#
+..........
+...=..=...
+.E......T.
+##uu##uu##
+
+[c2_lavadrop] types=2 areas=13 weight=3
+##########
+#??####??#
+#..B..B..#
+..........
+..........
+..........
+...I..E...
+#uu#..#uu#
+
 # Emberdeep: a winch lift up to a vault. Strike the winch on the deck and it carries you up the shaft to the gold on
 # the ledges (too high to jump); left empty it comes back down to you.
 [m_liftvault] types=0,1 areas=2 weight=2

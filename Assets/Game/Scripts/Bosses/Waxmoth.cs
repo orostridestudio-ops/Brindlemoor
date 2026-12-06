@@ -5,13 +5,14 @@ namespace Gloomdelve
     /// <summary>
     /// Waxhive's second boss (fought when the hive comes late in a run): the Waxmoth, a wax-moth grub as long as a
     /// cart that has eaten its way through the comb. It fights in two forms.
-    /// The grub (above half health), moves in random order (never the same twice running):
+    /// It has two lives, each with a full health bar. The grub, moves in random order (never the same twice running):
     /// - Burrow (twice as often): it rears (the tell) and eats its way down into the comb. The floor under the player
     ///   cracks and spits wax a moment (the warning), then it bursts up there (2) and lies dazed: the opening.
-    ///   Below three quarters health it burrows twice running.
+    ///   Below half of its bar it burrows twice running.
     /// - Silk: it rears and lobs three threads of sticky silk, onto the player and to either side (1, and they slow
     ///   whoever they hit): a step into a gap.
-    /// At half health it spins a cocoon and comes out a moth (the cocoon can be struck meanwhile). The moth:
+    /// When the grub's bar runs out it spins a cocoon (nothing hurts the cocoon: it is the change) and comes out a
+    /// moth with the bar full again; only when the moth's runs out is it dead. The moth:
     /// - Swoop (twice as often): it draws up and shivers (the tell), then swoops down at where the player stood (2)
     ///   and sits on the floor fanning its wings, spent: the opening. Dust puffs off it where it lands.
     /// - Dust: it flies over the hall shedding clouds of wing dust that sink slowly; inside one left and right are
@@ -74,7 +75,7 @@ namespace Gloomdelve
         public override bool IsStompable => stompable && !Hidden;
         public override bool CanBeHitByItems => !Dead && !Hidden;
 
-        public void BurrowNow() { if (moth) return; burrowsLeft = HealthFraction < 0.75f ? 2 : 1; StartBurrow(burrowTell); }
+        public void BurrowNow() { if (moth) return; burrowsLeft = HealthFraction < 0.5f ? 2 : 1; StartBurrow(burrowTell); }
         public void SilkNow() { state = State.SilkTell; timer = silkTell; Tell(); Sfx.Play("moth_hiss", pos, 1f); }
         public void SwoopNow() { if (moth) StartSwoop(); }
         public void DustNow() { if (moth) StartDust(Target); }
@@ -134,7 +135,6 @@ namespace Gloomdelve
                 case State.Crawl:
                     if (p != null && Mathf.Abs(p.pos.x - pos.x) > 0.6f) facing = p.pos.x > pos.x ? 1 : -1;
                     vel.x = p != null && Mathf.Abs(p.pos.x - pos.x) > 2.5f ? facing * crawlSpeed : 0f;
-                    if (HealthFraction <= 0.5f) { StartMolt(); break; }
                     if (timer <= 0f && p != null && !holdMoves)
                     {
                         if (NextMove(0, 0, 1) < 2) BurrowNow();
@@ -221,6 +221,7 @@ namespace Gloomdelve
                     if (timer <= 0f)
                     {
                         moth = true;
+                        health = maxHealth;      // its second life: the bar full again
                         state = State.Climb;
                         Fx.Debris(Center, DustC, 20);
                         Fx.Shake(0.4f);
@@ -399,8 +400,17 @@ namespace Gloomdelve
 
         public override bool TakeDamage(in DamageInfo d)
         {
-            if (Hidden) return false;
+            if (Hidden || state == State.Molt) return false;      // (the cocoon: nothing hurts it)
             return base.TakeDamage(d);
+        }
+
+        /// <summary>The grub's bar run out: into the cocoon, to come out a moth.</summary>
+        protected override bool SecondLife(in DamageInfo d)
+        {
+            if (moth || state == State.Molt) return false;
+            health = 0;
+            StartMolt();
+            return true;
         }
 
         protected override void OnGreedyStomp(PlayerController p, int away)

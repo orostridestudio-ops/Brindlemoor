@@ -21,6 +21,7 @@ namespace Gloomdelve
         public bool canPickUp = true;
         [Tooltip(">0: breaks when it hits something faster than this.")] public float breakSpeed = -1f;
         public string impactSfx = "thud";
+        [Tooltip("Thrown into lava it leaves a crust to stand on for a few seconds (a rock, pot, crate): Cinderfall Caldera.")] public bool leavesCrust;
 
         [NonSerialized] public PlayerController holder;
         [NonSerialized] public Entity thrower;
@@ -71,6 +72,17 @@ namespace Gloomdelve
         }
 
         protected virtual float CurrentGravity => gravity;
+
+        /// <summary>It went into lava (LavaView; 'surfaceRow' is the row of the lava's top): gone in a puff - a rock,
+        /// pot or crate leaving a crust over the lava where it went in.</summary>
+        public virtual void FellInLava(int surfaceRow)
+        {
+            if (Dead) return;
+            if (leavesCrust) LavaCrust.Lay(World, Mathf.FloorToInt(Center.x), surfaceRow, 1, false);
+            else Sfx.Play("lava_hiss", pos, 0.6f);
+            Fx.Sparks(new Vector2(pos.x, surfaceRow + 0.9f), new Color(1f, 0.55f, 0.15f), 6, 3f);
+            Despawn();
+        }
 
         public override void Tick(float dt)
         {

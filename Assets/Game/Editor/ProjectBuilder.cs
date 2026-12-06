@@ -417,6 +417,7 @@ namespace Gloomdelve.EditorTools
             const string bo = "Sprites/Bosses/";
             Anim("venom_fly", F(bo + "venom_0", bo + "venom_1"), 10f);
             Anim("shock_run", F(bo + "shock_0", bo + "shock_1"), 12f);
+            Anim("magmawave_run", F(bo + "magmawave_0", bo + "magmawave_1", bo + "magmawave_2"), 14f);
             Anim("broodmother_idle", F(bo + "broodmother_0"), 1); Anim("broodmother_walk", F(bo + "broodmother_3", bo + "broodmother_4", bo + "broodmother_5", bo + "broodmother_6"), 10f); Anim("broodmother_jump", F(bo + "broodmother_1"), 1); Anim("broodmother_fall", F(bo + "broodmother_2"), 1);
             Anim("forgebrute_walk", F(bo + "forgebrute_0", bo + "forgebrute_1"), 4f); Anim("forgebrute_charge", F(bo + "forgebrute_2"), 1); Anim("forgebrute_dazed", F(bo + "forgebrute_3"), 1);
             Anim("yetiking_idle", F(bo + "yetiking_0"), 1); Anim("yetiking_throw", F(bo + "yetiking_1"), 1); Anim("yetiking_crouch", F(bo + "yetiking_2"), 1); Anim("yetiking_slide", F(bo + "yetiking_3"), 1);
@@ -475,7 +476,7 @@ namespace Gloomdelve.EditorTools
         {
             var result = new Dictionary<string, TileSet>();
             // "Village" is the Frost art used in the open: the snow of Brindlemoor under the night sky
-            foreach (var setName in new[] { "Mossroot", "Emberdeep", "Vault", "Sunfall", "Frost", "Sporegloom", "Gearworks", "Sandsunk", "Geode", "Grotto", "Briarwood", "Waxhive", "Village" })
+            foreach (var setName in new[] { "Mossroot", "Emberdeep", "Vault", "Sunfall", "Frost", "Sporegloom", "Gearworks", "Sandsunk", "Geode", "Grotto", "Briarwood", "Waxhive", "Caldera", "Village" })
             {
                 string area = setName == "Village" ? "Frost" : setName;
                 string d = "Tiles/" + area + "/";
@@ -730,6 +731,14 @@ namespace Gloomdelve.EditorTools
             if (shop.Find("firecloak") == null)
                 shop.offers.Add(new ShopOffer { id = "firecloak", displayName = "Fire Cloak", price = 700, isUpgrade = true, slot = "body",
                     description = "flame vents and burning ground do not hurt you", modifiers = new StatModifiers { fireGuard = 1f } });
+            shop.Find("firecloak").description = "flame vents, lava vents and burning ground do not hurt you";
+            // Cinderfall Caldera: lava costs 1 less, and a bridge to throw
+            if (shop.Find("obsidianboots") == null)
+                shop.offers.Add(new ShopOffer { id = "obsidianboots", displayName = "Obsidian Boots", price = 650, isUpgrade = true, slot = "feet",
+                    description = "soles of volcanic glass: lava does 1 less damage", modifiers = new StatModifiers { lavaGuard = 1f } });
+            if (shop.Find(FrostFlaskGear.OfferId) == null)
+                shop.offers.Add(new ShopOffer { id = FrostFlaskGear.OfferId, displayName = "Frost Flasks", price = 450, resource = FrostFlaskGear.AmmoId, amount = 2,
+                    description = "two flasks to throw: into lava, each freezes a bridge three cells wide for 8 seconds" });
             if (shop.Find(Villagers.KeyLetter) == null)
                 shop.offers.Add(new ShopOffer { id = Villagers.KeyLetter, displayName = "Lost Letter", price = 750, resource = Villagers.KeyLetter, amount = 1,
                     description = "yours for good. A level that holds a caged villager tells you so, and your map marks the cage" });
@@ -755,6 +764,7 @@ namespace Gloomdelve.EditorTools
             icons["beekeeperveil"] = "Sprites/Items/beekeeperveil"; icons["combhooks"] = "Sprites/Items/combhooks";
             icons["icepick"] = "Sprites/Items/icepick"; icons["sparkwrench"] = "Sprites/Items/sparkwrench"; icons["minerspick"] = "Sprites/Items/minerspick";
             icons["pebblepouch"] = "Sprites/Items/pebblepouch";
+            icons["obsidianboots"] = "Sprites/Items/obsidianboots"; icons[FrostFlaskGear.OfferId] = "Sprites/Items/frostflask";
             icons[Story.Paper] = "Sprites/Items/paper";
             icons[MapScreen.ItemId] = "Sprites/Items/map";
             icons["pebbles"] = "Sprites/Items/pebbles";
@@ -1205,6 +1215,40 @@ namespace Gloomdelve.EditorTools
             hive.tiles = ts["Waxhive"];
             EditorUtility.SetDirty(hive);
 
+            // Cinderfall Caldera: the inside of a volcano, climbed from the bottom up. Lava in pools and pits (things
+            // thrown in leave a crust to stand on), lava vents in the floors, rivers of lava crossed on a pumice raft
+            // (its gate); the fire toad and the ember bat (out of Emberdeep), the fire salamander in the lava, the
+            // magma scorpion on the floors.
+            var caldera = LoadOrCreate<AreaConfig>(G + "Data/Area13_Caldera.asset", out bool newCaldera);
+            if (newCaldera)
+            {
+                caldera.displayName = "Cinderfall Caldera"; caldera.areaNumber = 13; caldera.musicId = "caldera";
+                caldera.cameraBackground = new Color(0.1f, 0.03f, 0.02f);
+                caldera.items = new[] { new WeightedId("rock", 3f), new WeightedId("pot", 1.5f), new WeightedId("crate", 1.5f) };
+                caldera.spikes = true; caldera.arrowTraps = true; caldera.stalactites = false; caldera.crushers = false; caldera.flameVents = false;
+                caldera.goldVeinChance = 0.025f; caldera.gemVeinChance = 0.008f; caldera.treasureChancePath = 0.35f; caldera.treasureChanceSide = 0.7f;
+                caldera.shopChanceByLevel = new[] { 1f, 0.6f, 0.5f };
+                caldera.roomsX = 5; caldera.roomsY = 6;
+                caldera.pathAcross = false; caldera.pathUp = 2f; caldera.pathSide = 3f; caldera.pathDown = 0.3f; caldera.pathStartBottom = true;
+                caldera.branchDensity = 0.22f; caldera.layoutVersion = 4;
+            }
+            // (tuned in code, not in the inspector: these are set again on every build)
+            caldera.requiredGear = Caldera.LavaGate; caldera.gatesByLevel = new[] { 1, 1, 2 };
+            caldera.cartId = "raft";
+            caldera.groundEnemies = new[] { new WeightedId("toad", 1.5f), new WeightedId("scorpion", 1.5f) };
+            caldera.ceilingEnemies = new[] { new WeightedId("emberbat", 1f) };
+            caldera.groundEnemyChance = 0.45f; caldera.ceilingEnemyChance = 0.35f; caldera.extraEnemiesPerRoom = 0.2f;
+            caldera.spikeDensity = 0.02f; caldera.arrowTrapDensity = 0.01f; caldera.ceilingHazardChance = 0f;
+            caldera.lavaPitChance = 0.3f; caldera.lavaVentChance = 0.035f; caldera.salamanderChance = 0.6f;
+            caldera.shopFeatured = new[] { "firecloak", "obsidianboots", FrostFlaskGear.OfferId };
+            // the light of the lava from below, smoke and embers in the air
+            caldera.ambientColor = new Color(1f, 0.6f, 0.45f); caldera.ambientIntensity = 0.45f;
+            caldera.torchColor = new Color(1f, 0.55f, 0.25f); caldera.torchChance = 0.04f;
+            caldera.ambientParticles = AmbientParticles.Embers; caldera.ambientParticleCount = 45;
+            caldera.backdropTint = new Color(0.46f, 0.22f, 0.18f);
+            caldera.tiles = ts["Caldera"];
+            EditorUtility.SetDirty(caldera);
+
             var vault = LoadOrCreate<AreaConfig>(G + "Data/Area3_Vault.asset", out bool newVault);
             if (newVault)
             {
@@ -1425,6 +1469,17 @@ namespace Gloomdelve.EditorTools
             }
             gFlare.icon = ArtGenerator.S("Sprites/Items/flarepack");       // (the bundle: the lying flare is too small a picture for the HUD)
             EditorUtility.SetDirty(gFlare);
+            // the Caldera's frost flasks: bought there, two at a time (never part of the starting gear)
+            var gFrost = LoadOrCreate<EquipmentDef>(G + "Data/Gear_FrostFlask.asset", out bool newFrostFlask);
+            if (newFrostFlask || string.IsNullOrEmpty(gFrost.id))
+            {
+                gFrost.id = FrostFlaskGear.Id; gFrost.displayName = "Frost Flask";
+                gFrost.description = InputTokens("Use: throw a frost flask.  UP + use: throw it high.  Into lava, it freezes a bridge three cells wide for 8 seconds.");
+                gFrost.terrainHint = "Lava too wide to jump: freeze a bridge over it.";
+                gFrost.ammoLabel = "flask(s)";
+            }
+            gFrost.icon = ArtGenerator.S("Sprites/Items/frostflask");
+            EditorUtility.SetDirty(gFrost);
             // the Miner's Pick: a blueprint at Hilde's, bought for a climb (ShopOffer.gear puts it in the wheel)
             var gPick = LoadOrCreate<EquipmentDef>(G + "Data/Gear_MinersPick.asset", out bool newPick);
             if (newPick || string.IsNullOrEmpty(gPick.id))
@@ -1438,7 +1493,7 @@ namespace Gloomdelve.EditorTools
             gPick.inHand = ArtGenerator.S("Sprites/Items/minerspick_long");     // (upright, like the hammer's: HammerSwing turns it from the foot of its haft)
             EditorUtility.SetDirty(gPick);
             // Built-in gear first; equipment a designer added to the list by hand is kept.
-            var gearList = new List<EquipmentDef> { gBomb, gRope, gGlide, gRecall, gSling, gHammer, gFlare, gPick };
+            var gearList = new List<EquipmentDef> { gBomb, gRope, gGlide, gRecall, gSling, gHammer, gFlare, gPick, gFrost };
             if (cfg.equipment != null) foreach (var extra in cfg.equipment) if (extra != null && !gearList.Contains(extra)) gearList.Add(extra);
             cfg.equipment = gearList.ToArray();
             cfg.roomTemplates = AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/RoomTemplates.txt");
@@ -1620,9 +1675,22 @@ namespace Gloomdelve.EditorTools
                 list.AddRange(add);
                 cfg.stages = list.ToArray();
             }
+            // ... and the Cinderfall Caldera: three levels and the Cinder Tortoise's crater.
+            if (!System.Array.Exists(cfg.stages, st => st.area == caldera))
+            {
+                var list = new List<StageDef>(cfg.stages);
+                int blocks = 1; AreaConfig prevA = null;
+                foreach (var st in list) if ((st.kind == LevelKind.Area || st.kind == LevelKind.Boss) && !st.lateBoss && st.area != prevA) { blocks++; prevA = st.area; }
+                var add = new List<StageDef>();
+                for (int lv = 1; lv <= 3; lv++) add.Add(new StageDef { displayName = $"{blocks}-{lv}", kind = LevelKind.Area, area = caldera, levelNumber = lv });
+                add.Add(new StageDef { displayName = $"{blocks}-4", kind = LevelKind.Boss, area = caldera, levelNumber = 4,
+                    handcrafted = AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/Levels/Boss_Caldera.txt") });
+                list.AddRange(add);
+                cfg.stages = list.ToArray();
+            }
             // The areas' second, harder bosses: fought when the area comes third or fourth in a run (RunPlan.Fight).
             // Written at the end of the catalogue, so the stages of runs saved before them keep their numbers.
-            foreach (var (area, arena) in new[] { (moss, "Boss_Mossfang"), (ember, "Boss_Cindermaw"), (frost, "Boss_Rimecaller"), (sunfall, "Boss_Thunderhorn"), (spore, "Boss_Mycelord"), (gear, "Boss_Foreman"), (sand, "Boss_TombKing"), (geode, "Boss_Cantor"), (grotto, "Boss_Kraken"), (briar, "Boss_Elderbark"), (hive, "Boss_Waxmoth") })
+            foreach (var (area, arena) in new[] { (moss, "Boss_Mossfang"), (ember, "Boss_Cindermaw"), (frost, "Boss_Rimecaller"), (sunfall, "Boss_Thunderhorn"), (spore, "Boss_Mycelord"), (gear, "Boss_Foreman"), (sand, "Boss_TombKing"), (geode, "Boss_Cantor"), (grotto, "Boss_Kraken"), (briar, "Boss_Elderbark"), (hive, "Boss_Waxmoth"), (caldera, "Boss_Ashwing") })
             {
                 if (System.Array.Exists(cfg.stages, st => st.area == area && st.kind == LevelKind.Boss && st.lateBoss)) continue;
                 var list = new List<StageDef>(cfg.stages);
@@ -1703,6 +1771,15 @@ namespace Gloomdelve.EditorTools
             ["Ghost"] = (new Color(0.7f, 0.92f, 1f), 3.2f, 0.9f, 0.15f, true, true, new Vector2(0f, 0.5f)),
             ["SunStake"] = (new Color(1f, 0.82f, 0.35f), 3f, 1.1f, 0.25f, true, true, new Vector2(0f, 1f)),
             ["FlameVent"] = (new Color(1f, 0.5f, 0.15f), 5.5f, 1.9f, 0.3f, false, false, new Vector2(0f, 1f)),
+            ["Ashwing"] = (new Color(1f, 0.6f, 0.25f), 6f, 1.3f, 0.3f, false, true, new Vector2(0f, 0.8f)),
+            ["CinderTortoise"] = (new Color(1f, 0.5f, 0.2f), 4.5f, 0.8f, 0.25f, true, true, new Vector2(0f, 3.5f)),
+            ["LavaBomb"] = (new Color(1f, 0.5f, 0.15f), 2.4f, 1f, 0.3f, false, true, Vector2.zero),
+            ["MagmaWave"] = (new Color(1f, 0.5f, 0.15f), 2.6f, 1f, 0.3f, false, true, new Vector2(0f, 0.5f)),
+            ["LavaMark"] = (new Color(1f, 0.5f, 0.15f), 2f, 0.9f, 0.35f, false, true, new Vector2(0f, 0.3f)),
+            ["LavaVent"] = (new Color(1f, 0.45f, 0.12f), 4.5f, 1.6f, 0.3f, false, false, new Vector2(0f, 1.2f)),
+            ["Salamander"] = (new Color(1f, 0.55f, 0.2f), 2.2f, 0.6f, 0.2f, false, true, new Vector2(0f, 0.4f)),
+            ["MagmaScorpion"] = (new Color(1f, 0.5f, 0.15f), 2f, 0.5f, 0.2f, false, true, new Vector2(0f, 0.6f)),
+            ["MagmaGlob"] = (new Color(1f, 0.55f, 0.15f), 2f, 0.8f, 0.3f, false, true, Vector2.zero),
             ["Gem"] = (new Color(0.4f, 1f, 0.6f), 2.2f, 0.75f, 0.2f, true, true, new Vector2(0f, 0.2f)),
             // Shardlight Geode: the crystals are its lamps
             ["ResonantCrystal"] = (new Color(0.5f, 0.95f, 1f), 3.6f, 0.85f, 0.15f, true, true, new Vector2(0f, 0.5f)),
@@ -2307,6 +2384,48 @@ namespace Gloomdelve.EditorTools
                     e.frames = new[] { ArtGenerator.S("Sprites/Bosses/elderbark_0"), ArtGenerator.S("Sprites/Bosses/elderbark_1"), ArtGenerator.S("Sprites/Bosses/elderbark_2") };
                     e.bloodColor = new Color(0.6f, 0.45f, 0.25f);
                 }));
+            // Cinderfall Caldera: the lava, its crust and the frost bridge, the vents, the pumice raft, the fire
+            // salamander and its magma, the magma scorpion
+            Reg(Caldera.ViewId, Make<LavaView>("Lava", "Traps", "lava", new Vector2(1f, 1f), ArtGenerator.S("Center/unit_square_foot"), null, 30,
+                (e, go, sr) =>
+                {
+                    e.flipWithFacing = false;
+                    // four columns (the pattern runs over four cells) of four frames
+                    e.topFrames = new Sprite[16]; e.bodyFrames = new Sprite[16];
+                    for (int i = 0; i < 16; i++) { e.topFrames[i] = ArtGenerator.S("Sprites/Traps/lavatop_" + i); e.bodyFrames[i] = ArtGenerator.S("Sprites/Traps/lava_" + i); }
+                }));
+            Reg("lavacrust", Make<LavaCrust>("LavaCrust", "Traps", "a crust on the lava", new Vector2(1f, 1f), ArtGenerator.S("Sprites/Traps/lavacrust_0"), null, 32,
+                (e, go, sr) =>
+                {
+                    e.flipWithFacing = false;
+                    e.crustFrames = new[] { ArtGenerator.S("Sprites/Traps/lavacrust_0"), ArtGenerator.S("Sprites/Traps/lavacrust_1"), ArtGenerator.S("Sprites/Traps/lavacrust_2") };
+                    e.frostFrames = new[] { ArtGenerator.S("Sprites/Traps/frostbridge_0"), ArtGenerator.S("Sprites/Traps/frostbridge_1") };
+                }));
+            Reg("lavavent", Make<LavaVent>("LavaVent", "Traps", "a lava vent", new Vector2(0.8f, 0.3f), ArtGenerator.S("Sprites/Traps/lavavent_0"), null, 8,
+                (e, go, sr) =>
+                {
+                    e.flipWithFacing = false;
+                    e.crackFrames = new[] { ArtGenerator.S("Sprites/Traps/lavavent_0"), ArtGenerator.S("Sprites/Traps/lavavent_1") };
+                    e.bubbles = ArtGenerator.S("Sprites/Traps/lavabubbles");
+                    e.columnFrames = new[] { ArtGenerator.S("Sprites/Traps/lavacolumn_0"), ArtGenerator.S("Sprites/Traps/lavacolumn_1") };
+                }));
+            Reg("raft", Make<RailCart>("Raft", "Traps", "a pumice raft", new Vector2(3f, 1f), ArtGenerator.S("Sprites/Traps/raft"), null, 29,   // (under the lava, top and body: it rides sunk to its middle)
+                (e, go, sr) => { e.flipWithFacing = false; e.railSprite = null; e.bob = 0.06f; e.rollSfx = "lava_hiss"; e.stopSfx = "thud"; e.startSfx = "lava_hiss"; }));
+            Reg("magmaglob", Make<BossShot>("MagmaGlob", "Enemies", "a lump of magma", new Vector2(0.4f, 0.4f), ArtGenerator.S("Sprites/Enemies/magmaglob"), null, 32,
+                (e, go, sr) => { e.flipWithFacing = false; e.lifetime = 3f; e.burstColor = new Color(1f, 0.5f, 0.15f); }));
+            Reg("salamander", Make<Salamander>("Salamander", "Enemies", "fire salamander", new Vector2(0.9f, 0.6f), ArtGenerator.S("Sprites/Enemies/salamander_0"), null, 33,
+                (e, go, sr) =>
+                {
+                    e.maxHealth = 1; e.contactDamage = 0; e.goldDrop = 80; e.bloodColor = new Color(1f, 0.55f, 0.2f);
+                    e.frames = new Sprite[4]; for (int i = 0; i < 4; i++) e.frames[i] = ArtGenerator.S("Sprites/Enemies/salamander_" + i);
+                }));
+            Reg("scorpion", Make<MagmaScorpion>("MagmaScorpion", "Enemies", "magma scorpion", new Vector2(1.1f, 0.7f), ArtGenerator.S("Sprites/Enemies/scorpion_0"), null, 14,
+                (e, go, sr) =>
+                {
+                    e.maxHealth = 2; e.goldDrop = 100; e.speed = 1.1f; e.biteRange = 1.7f; e.biteWindup = 0.5f; e.biteTime = 0.2f; e.biteLunge = 3f; e.biteRecover = 1f;
+                    e.bloodColor = new Color(1f, 0.5f, 0.2f);
+                    e.frames = new Sprite[4]; for (int i = 0; i < 4; i++) e.frames[i] = ArtGenerator.S("Sprites/Enemies/scorpion_" + i);
+                }));
             // Waxhive: the honey glaze, puddles and the full comb, its creatures, the Hive Queen with her honey and
             // stingers, the Waxmoth with its silk and its wing dust
             Reg("honeycoat", Make<HoneyCoat>("HoneyCoat", "Traps", "honey", new Vector2(1f, 1f), ArtGenerator.S("Sprites/Traps/honeycoat_0"), null, 3,
@@ -2331,6 +2450,44 @@ namespace Gloomdelve.EditorTools
                 (e, go, sr) => { e.maxHealth = 2; e.goldDrop = 100; e.heartDropChance = 0.03f; e.animCrawl = anims["honeygrub_crawl"]; e.animRoll = anims["honeygrub_roll"]; e.bloodColor = new Color(0.95f, 0.75f, 0.3f); }));
             Reg("soldierbee", Make<SoldierBee>("SoldierBee", "Enemies", "soldier bee", new Vector2(0.75f, 0.7f), ArtGenerator.S("Sprites/Enemies/soldierbee_0"), anims["soldierbee_fly"], 14,
                 (e, go, sr) => { e.maxHealth = 2; e.goldDrop = 100; e.heartDropChance = 0.03f; e.animFly = anims["soldierbee_fly"]; e.animPlunge = anims["soldierbee_plunge"]; e.bloodColor = new Color(0.95f, 0.75f, 0.3f); }));
+            // Cinderfall Caldera: the Cinder Tortoise with its lava bombs and their marks; Ashwing and its embers
+            Reg("lavabomb", Make<BossShot>("LavaBomb", "Enemies", "a lava bomb", new Vector2(0.7f, 0.7f), ArtGenerator.S("Sprites/Bosses/lavabomb"), null, 32,
+                (e, go, sr) => { e.flipWithFacing = false; e.fall = 30f; e.lifetime = 3f; e.damage = 2; e.burstColor = new Color(1f, 0.5f, 0.15f); }));
+            Reg("lavamark", Make<FirePatch>("LavaMark", "Traps", "lava", new Vector2(0.9f, 0.75f), null, null, 8,
+                (e, g, s) =>
+                {
+                    e.flipWithFacing = false; e.damage = 1; e.lifetime = 1.1f;
+                    e.warnSprite = ArtGenerator.S("Sprites/Bosses/lavamark");
+                    s.sprite = ArtGenerator.S("Sprites/Traps/flame_0");
+                    var fa = s.gameObject.AddComponent<SpriteAnimator>();
+                    fa.initial = anims["flame"];
+                }));
+            Reg("cindertortoise", Make<CinderTortoise>("CinderTortoise", "Enemies", "The Cinder Tortoise", new Vector2(5.4f, 3.6f), ArtGenerator.S("Sprites/Bosses/cindertortoise_0"), null, 15,
+                (e, go, sr) =>
+                {
+                    e.maxHealth = 16; e.contactDamage = 0; e.shockId = "magmawave"; e.goldDrop = 0; e.heartDropChance = 0f; e.rewardId = "heartvessel"; e.stompable = true;
+                    e.frames = new Sprite[8]; for (int i = 0; i < 8; i++) e.frames[i] = ArtGenerator.S("Sprites/Bosses/cindertortoise_" + i);
+                    e.animCounter = null; e.counterFx = anims["cfx_buck"]; e.counterMotion = Boss.CounterMotion.Buck; e.counterFxScale = 2.4f;
+                    e.bloodColor = new Color(1f, 0.55f, 0.2f);
+                }));
+            Reg("magmawave", Make<MagmaWave>("MagmaWave", "Enemies", "shockwave", new Vector2(0.6f, 1.2f), ArtGenerator.S("Sprites/Bosses/magmawave_0"), anims["magmawave_run"], 32,
+                (e, go, sr) => { e.flipWithFacing = false; e.flipByVelocity = true; e.damage = 2; e.lifetime = 3f; e.burstColor = new Color(1f, 0.5f, 0.15f); sr.sharedMaterial = unlitMat; }));
+            Reg("ashember", Make<BossShot>("AshEmber", "Enemies", "an ember", new Vector2(0.3f, 0.3f), ArtGenerator.S("Sprites/Bosses/ashember"), null, 32,
+                (e, go, sr) => { e.flipWithFacing = false; e.lifetime = 2.5f; e.burstColor = new Color(1f, 0.6f, 0.2f); sr.sharedMaterial = unlitMat; }));
+            // reborn Ashwing: the stars of its starfall, and the shade of blue fire that splits off it (its own diving picture, half seen)
+            Reg("starbolt", Make<BossShot>("Starbolt", "Enemies", "a falling star", new Vector2(0.6f, 0.8f), ArtGenerator.S("Sprites/Bosses/starbolt"), null, 32,
+                (e, go, sr) => { e.flipWithFacing = false; e.damage = 2; e.lifetime = 2f; e.burstColor = new Color(0.55f, 0.8f, 1f); sr.sharedMaterial = unlitMat; }));
+            Reg("ashshade", Make<AshShade>("AshShade", "Enemies", "a shade of blue fire", new Vector2(1.6f, 1.2f), ArtGenerator.S("Sprites/Bosses/ashwingreborn_2"), null, 14,
+                (e, go, sr) => { e.flipWithFacing = false; e.damage = 2; e.lifetime = 4f; e.unbreakable = true; e.burstColor = new Color(0.55f, 0.8f, 1f); sr.color = new Color(0.7f, 0.85f, 1f, 0.55f); sr.sharedMaterial = unlitMat; }));
+            Reg("ashwing", Make<Ashwing>("Ashwing", "Enemies", "Ashwing", new Vector2(2.4f, 1.6f), ArtGenerator.S("Sprites/Bosses/ashwing_0"), null, 15,
+                (e, go, sr) =>
+                {
+                    e.maxHealth = 18; e.contactDamage = 2; e.shockId = "magmawave"; e.goldDrop = 0; e.heartDropChance = 0f; e.rewardId = "heartvessel"; e.stompable = true;      // (18 a life, two lives)
+                    e.frames = new Sprite[6]; for (int i = 0; i < 6; i++) e.frames[i] = ArtGenerator.S("Sprites/Bosses/ashwing_" + i);
+                    e.rebornFrames = new Sprite[6]; for (int i = 0; i < 6; i++) e.rebornFrames[i] = ArtGenerator.S("Sprites/Bosses/ashwingreborn_" + i);
+                    e.animCounter = null; e.counterFx = anims["cfx_gust"]; e.counterMotion = Boss.CounterMotion.Flap; e.counterFxScale = 2.2f;
+                    e.bloodColor = new Color(1f, 0.6f, 0.2f);
+                }));
             Reg("hivequeen", Make<HiveQueen>("HiveQueen", "Enemies", "The Hive Queen", new Vector2(2.6f, 2.3f), ArtGenerator.S("Sprites/Bosses/hivequeen_0"), null, 15,
                 (e, go, sr) =>
                 {
@@ -2345,7 +2502,7 @@ namespace Gloomdelve.EditorTools
             Reg("waxmoth", Make<Waxmoth>("Waxmoth", "Enemies", "The Waxmoth", new Vector2(3.2f, 1.5f), ArtGenerator.S("Sprites/Bosses/waxmoth_0"), null, 15,
                 (e, go, sr) =>
                 {
-                    e.maxHealth = 36; e.contactDamage = 2; e.goldDrop = 0; e.heartDropChance = 0f; e.rewardId = "heartvessel"; e.stompable = true;
+                    e.maxHealth = 18; e.contactDamage = 2; e.goldDrop = 0; e.heartDropChance = 0f; e.rewardId = "heartvessel"; e.stompable = true;      // (18 a life: the grub, then the moth)
                     var fr = new Sprite[9];
                     for (int i = 0; i < fr.Length; i++) fr[i] = ArtGenerator.S("Sprites/Bosses/waxmoth_" + i);
                     e.frames = fr;
@@ -2543,7 +2700,7 @@ namespace Gloomdelve.EditorTools
             Reg("mossturtle", Make<MossTurtle>("MossTurtle", "Enemies", "moss turtle", new Vector2(0.85f, 0.6f), ArtGenerator.S("Sprites/Enemies/mossturtle_0"), null, 14,
                 (e, go, sr) => { e.maxHealth = 2; e.goldDrop = 50; e.frames = Frames("mossturtle_", 4); e.speed = 0.5f; e.biteRange = 1.0f; e.biteWindup = 0.45f; e.biteLunge = 3.5f; e.bloodColor = new Color(0.35f, 0.5f, 0.25f); }));
             Reg("turtleshell", Make<TurtleShell>("TurtleShell", "Items", "a moss turtle in its shell", new Vector2(0.75f, 0.45f), ArtGenerator.S("Sprites/Enemies/turtleshell_0"), null, 12,
-                (e, go, sr) => { e.shutSprite = ArtGenerator.S("Sprites/Enemies/turtleshell_0"); e.peekSprite = ArtGenerator.S("Sprites/Enemies/turtleshell_1"); e.groundFriction = 3f; e.bounce = 0.2f; e.throwDamage = 1; }));
+                (e, go, sr) => { e.shutSprite = ArtGenerator.S("Sprites/Enemies/turtleshell_0"); e.peekSprite = ArtGenerator.S("Sprites/Enemies/turtleshell_1"); e.groundFriction = 3f; e.bounce = 0.2f; e.throwDamage = 1; e.leavesCrust = true; }));
             Reg("hawk", Make<Hawk>("Hawk", "Enemies", "hawk", new Vector2(0.6f, 0.5f), ArtGenerator.S("Sprites/Enemies/hawk_0"), anims["hawk_fly"], 14,
                 (e, go, sr) => { e.contactDamage = 2; e.goldDrop = 100; e.animFly = anims["hawk_fly"]; e.animDive = anims["hawk_dive"]; e.bloodColor = new Color(0.6f, 0.2f, 0.15f); }));
             Reg("tree", Make<Scenery>("Tree", "Level", "tree", new Vector2(1f, 2.5f), ArtGenerator.S("Sprites/Props/tree_0"), null, -6,
@@ -2554,13 +2711,13 @@ namespace Gloomdelve.EditorTools
                 (e, go, sr) => { e.maxHealth = 6; e.contactDamage = 3; e.animIdle = anims["keeper_idle"]; e.animAngry = anims["keeper_angry"]; e.goldDrop = 300; e.stompable = true; }));
 
             // items
-            Reg("rock", Make<Item>("Rock", "Items", "rock", new Vector2(0.45f, 0.35f), ArtGenerator.S(I("rock")), null, 12, (e, g, s) => { e.flipWithFacing = false; }));
+            Reg("rock", Make<Item>("Rock", "Items", "rock", new Vector2(0.45f, 0.35f), ArtGenerator.S(I("rock")), null, 12, (e, g, s) => { e.flipWithFacing = false; e.leavesCrust = true; }));
             Reg("pot", Make<Breakable>("Pot", "Items", "pot", new Vector2(0.55f, 0.6f), ArtGenerator.S(I("pot")), null, 12,
-                (e, g, s) => { e.breakSpeed = 7.5f; e.flipWithFacing = false; e.debrisColor = new Color(0.72f, 0.42f, 0.26f); }));
+                (e, g, s) => { e.breakSpeed = 7.5f; e.flipWithFacing = false; e.leavesCrust = true; e.debrisColor = new Color(0.72f, 0.42f, 0.26f); }));
             Reg("crate", Make<Breakable>("Crate", "Items", "crate", new Vector2(0.7f, 0.65f), ArtGenerator.S(I("crate")), null, 12,
                 (e, g, s) =>
                 {
-                    e.breakSpeed = 10f; e.flipWithFacing = false; e.breakSfx = "crate_break"; e.debrisColor = new Color(0.6f, 0.42f, 0.24f);
+                    e.breakSpeed = 10f; e.flipWithFacing = false; e.leavesCrust = true; e.breakSfx = "crate_break"; e.debrisColor = new Color(0.6f, 0.42f, 0.24f);
                     e.contents = new[] { new WeightedId("bombbag", 3f), new WeightedId("ropepile", 3f), new WeightedId("gold_big", 2f), new WeightedId("gem", 1f), new WeightedId("heart", 2f), new WeightedId("pebbles", 2.5f) };
                 }));
             Reg("arrow", Make<Arrow>("Arrow", "Items", "arrow", new Vector2(0.6f, 0.2f), ArtGenerator.S(I("arrow")), null, 12, (e, g, s) => { e.damageSpeed = 5f; e.bounce = 0.2f; }));
@@ -2598,6 +2755,8 @@ namespace Gloomdelve.EditorTools
                 (e, g, s) => { e.itemId = "pebbles"; e.resource = Res.Pebbles; e.label = "PEBBLES"; e.value = 3; e.sfx = "pickup"; e.textColor = new Color(0.86f, 0.84f, 0.8f); e.flipWithFacing = false; }));
             Reg(FlareGear.Id, Make<Flare>("Flare", "Items", "flare", new Vector2(0.35f, 0.25f), ArtGenerator.S(I("flare")), null, 12,
                 (e, g, s) => { e.flipWithFacing = false; e.bounce = 0.3f; e.throwDamage = 0; e.impactSfx = "thud"; s.sharedMaterial = unlitMat; }));
+            Reg(FrostFlaskGear.Id, Make<FrostFlask>("FrostFlask", "Items", "a frost flask", new Vector2(0.35f, 0.4f), ArtGenerator.S("Sprites/Items/frostflask"), null, 12,
+                (e, g, s) => { e.flipWithFacing = false; e.bounce = 0f; e.throwDamage = 0; e.canPickUp = false; }));
             Reg("pebbleshot", Make<PebbleShot>("PebbleShot", "Items", "pebble", new Vector2(0.2f, 0.2f), ArtGenerator.S(I("pebble")), null, 12,
                 (e, g, s) => { e.flipWithFacing = false; e.throwDamage = 1; e.damageSpeed = 4f; e.bounce = 0f; e.canPickUp = false; }));
             Reg("heart", Make<Pickup>("Heart", "Items", "heart", new Vector2(0.5f, 0.45f), ArtGenerator.S(I("heart")), null, 11,
@@ -2984,6 +3143,7 @@ namespace Gloomdelve.EditorTools
                 case "Drowned Grotto": return ("Grotto", new Color(0.4f, 0.9f, 0.85f), "Grotto");
                 case "Briarwood Canopy": return ("Briarwood", new Color(0.6f, 0.9f, 0.4f), "Briarwood");
                 case "Waxhive": return ("Waxhive", new Color(1f, 0.75f, 0.3f), "Waxhive");
+                case "Cinderfall Caldera": return ("Caldera", new Color(1f, 0.45f, 0.18f), "Caldera");
                 default: return (n, new Color(0.85f, 0.85f, 0.85f), null);
             }
         }

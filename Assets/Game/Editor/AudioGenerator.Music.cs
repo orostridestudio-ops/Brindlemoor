@@ -622,6 +622,19 @@ namespace Gloomdelve.EditorTools
                     Play(s, HornI, Melody(s, 7, 0.45f, 4, 16, 53), 0.1f);
                 });
 
+            // Cinderfall Caldera: heat and weight. E harmonic minor, slow; a low pad like the mountain breathing, bells
+            // struck on the bars like cooling rock, a pulsing bass, a horn calling over the lava.
+            Song("caldera", 84, 16, 4, HarmonicMinor,
+                new[] { Ch(0, Min), Ch(1, Maj), Ch(0, Min), Ch(-4, Maj), Ch(-7, Min), Ch(1, Maj), Ch(-5, Maj), Ch(-1, Dom7) },
+                0.06f, 0.3f, 0.78f, 2600f, 0.6f, 199, s =>
+                {
+                    Hold(s, PadI(0.9f, 1.6f, 700f), -12, 0.07f);
+                    for (int bar = 0; bar < s.bars; bar++) Bell(s.b, s.T(bar * 4), 1.6f, s.Hz(ChordRoot(s, bar)), 0.08f, 2f);
+                    BassLine(s, 0, -24, 0.42f);
+                    Arp(s, MarimbaI(0.25f), 1f, new[] { 0, 1, 2, 1 }, -12, 0.06f);
+                    Play(s, HornI, Melody(s, 3, 0.4f, 4, 16, 67), 0.17f);
+                });
+
             // The Sunken Vault: an old, solemn place of stone. C minor, a choir, low bells on the bars, a slow horn.
             Song("vault", 76, 16, -9, HarmonicMinor,
                 new[] { Ch(0, Min), Ch(-4, Maj), Ch(-7, Min), Ch(-5, Maj), Ch(0, Min), Ch(-4, Maj), Ch(-2, Maj), Ch(-5, Dom7) },

@@ -73,6 +73,7 @@ MonoBehaviour:
   counterTime: 0.5
   counterFxScale: 1.4
   counterFxOnBody: 0
+  shockId: shockwave
   restScale: 0.7
   restScaleLow: 0.75
   actionGap: 1.3

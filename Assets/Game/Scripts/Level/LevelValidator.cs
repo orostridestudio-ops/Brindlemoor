@@ -158,6 +158,8 @@ namespace Gloomdelve
             public bool noVines;
             /// <summary>Honey does not stick (proving a honey gate cannot be crossed without clinging).</summary>
             public bool noHoney;
+            /// <summary>No riding the carts / rafts (proving a lava gate cannot be crossed without its raft).</summary>
+            public bool noRide;
         }
 
         public static Options DefaultOptions(PlayerConfig cfg) => new Options
@@ -212,6 +214,7 @@ namespace Gloomdelve
             noGear.glide = false;
             noGear.noVines = d.gateGear == "vine";
             noGear.noHoney = d.gateGear == "honey";
+            noGear.noRide = d.gateGear == Caldera.LavaGate;
             var o = WithGear(d, baseOptions);
             var grid = GearGrid(d, o);
             var start = MotorState.At(new Vector2(d.entrance.x + 0.5f, d.entrance.y));
@@ -463,6 +466,7 @@ namespace Gloomdelve
         static bool SimulateRide(TileGrid g, MotorState s, int dir, Options o, out MotorState end, List<MotorInput> record)
         {
             end = s;
+            if (o.noRide) return false;
             int row = Mathf.FloorToInt(s.pos.y - 0.02f), cx = Mathf.FloorToInt(s.pos.x);
             int ri = g.RailBeside(cx, row, dir);
             if (ri < 0) ri = g.RailBeside(cx + dir, row, dir);
@@ -473,7 +477,7 @@ namespace Gloomdelve
             float deckL = dir > 0 ? r.x0 : r.x1 + 1 - TileGrid.CartWidth;
             float middle = deckL + TileGrid.CartWidth * 0.5f;
             var neutral = new MotorInput { speedMult = o.speedMult, jumpMult = o.jumpMult, glide = o.glide, grip = o.grip, noVines = o.noVines, noHoney = o.noHoney };
-            bool Bad(in MotorState st) => st.hitSpikes || st.pos.y < row + 0.9f || (st.landed && st.fallDistance >= o.fallLimit);
+            bool Bad(in MotorState st) => st.hitSpikes || st.hitLava || st.pos.y < row + 0.9f || (st.landed && st.fallDistance >= o.fallLimit);
 
             // on to the deck, to its middle
             int f = 0, boarded = -1;
@@ -688,7 +692,7 @@ namespace Gloomdelve
 
                 record?.Add(i);
                 PlayerMotor.Step(ref s, i, g, o.stats, GameConst.Dt);
-                if (s.hitSpikes) return false;
+                if (s.hitSpikes || s.hitLava) return false;
                 if (g.HasThinIce)
                 {
                     // never long on one cell of thin ice (it would break), never resting on it

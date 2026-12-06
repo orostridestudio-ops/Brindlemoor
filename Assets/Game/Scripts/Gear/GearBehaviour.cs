@@ -55,6 +55,7 @@ namespace Gloomdelve
             Register(Story.HammerGear, new HammerGear());
             Register(FlareGear.Id, new FlareGear());
             Register(PickGear.Id, new PickGear());
+            Register(FrostFlaskGear.Id, new FrostFlaskGear());
             // New gear: add a Register line here.
         }
 

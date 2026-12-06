@@ -86,6 +86,9 @@ namespace Gloomdelve
         /// <summary>In the middle of its counter-attack animation.</summary>
         public bool Countering => counterT > 0f;
 
+        [Tooltip("The shot its shockwaves are (Shockwave): the plain one, or one of its own (the Caldera's magma wave).")]
+        public string shockId = "shockwave";
+
         [Header("Tempo")]
         [Tooltip("Every pause between two moves is multiplied by this (1 = the pauses as written in each boss). The openings a boss gives - stuck, dazed, grounded - and the warnings before a move are not touched: the fight gets denser, not less fair.")]
         public float restScale = 0.7f;
@@ -248,8 +251,16 @@ namespace Gloomdelve
 
         protected override void OnHurt(in DamageInfo d) { Sfx.Play("boss_hurt", pos, 0.8f, Random.Range(0.9f, 1.1f)); }
 
+        /// <summary>
+        /// A boss with a second life (the Waxmoth's moth, Ashwing reborn) is not dead when its first health bar runs
+        /// out: it goes into its change (health 0, nothing can hurt it meanwhile) and comes back with the bar full.
+        /// Returns true when the blow was taken that way (it is not killed).
+        /// </summary>
+        protected virtual bool SecondLife(in DamageInfo d) => false;
+
         protected override void Die(in DamageInfo d)
         {
+            if (SecondLife(d)) return;
             Sfx.Play("boss_death", pos);
             var dir = GameDirector.Instance;
             var w = World;
@@ -386,9 +397,11 @@ namespace Gloomdelve
         /// <summary>Two shots that run along the floor to the left and right of the boss: jump over them.</summary>
         protected void Shockwave(float speed, Color tint)
         {
-            float y = pos.y + 0.2f, hw = size.x * 0.5f + 0.3f;
-            FireShot(new Vector2(pos.x - hw, y), new Vector2(-speed, 0f), "shockwave", tint);
-            FireShot(new Vector2(pos.x + hw, y), new Vector2(speed, 0f), "shockwave", tint);
+            // (a boss with a wave of its own - shockId - keeps its colours, and it runs along the floor itself)
+            bool own = shockId != "shockwave";
+            float y = pos.y + (own ? 0.02f : 0.2f), hw = size.x * 0.5f + 0.3f;
+            FireShot(new Vector2(pos.x - hw, y), new Vector2(-speed, 0f), shockId, own ? (Color?)null : tint);
+            FireShot(new Vector2(pos.x + hw, y), new Vector2(speed, 0f), shockId, own ? (Color?)null : tint);
             Fx.Dust(pos, 10);
         }
 

@@ -150,6 +150,7 @@ MonoBehaviour:
   canPickUp: 1
   breakSpeed: -1
   impactSfx: thud
+  leavesCrust: 1
   wakeTime: 3.5
   peekTime: 0.9
   turtleId: mossturtle

@@ -517,6 +517,7 @@ namespace Gloomdelve
             var torchMarks = new List<Vector2Int>();        // 't': a mine torch in its bracket (Emberdeep)
             var liftMarks = new List<Vector2Int>();         // 'L': the deck of a winch lift at the foot of its shaft (Emberdeep)
             var liftTops = new List<Vector2Int>();          // 'l': the row a winch lift stops at on top (Emberdeep)
+            var lavaMarks = new List<Vector2Int>();         // 'u': a cell of lava (Cinderfall Caldera)
             var data = new LevelData
             {
                 name = req.name, kind = LevelKind.Area, seed = req.seed, grid = g, grip = area.groundGrip,
@@ -564,6 +565,7 @@ namespace Gloomdelve
                                 case 't': tt = TileType.Empty; torchMarks.Add(new Vector2Int(gx, gy)); break;         // mine torch (Emberdeep)
                                 case 'L': tt = TileType.CartDeck; liftMarks.Add(new Vector2Int(gx, gy)); break;       // winch lift deck (Emberdeep)
                                 case 'l': tt = TileType.Empty; liftTops.Add(new Vector2Int(gx, gy)); break;           // winch lift top (Emberdeep)
+                                case 'u': tt = TileType.Empty; lavaMarks.Add(new Vector2Int(gx, gy)); break;          // lava (Cinderfall Caldera)
                                 default: if (custom.TryGetValue(ch, out var cmTile)) tt = cmTile.tile; break;
                             }
                             g.SetRaw(gx, gy, tt);
@@ -1086,6 +1088,8 @@ namespace Gloomdelve
             Works.Fill(data, area, rng, InShop, scale, doorCells, railCells, switchMarks);
             // ---------------------------------------------------------------- 9n. Emberdeep: timber props, gas pockets, torches, ore carts, lifts, tripwires
             Mine.Fill(data, area, rng, InShop, scale, gasMarks, torchMarks, liftMarks, liftTops);
+            // ---------------------------------------------------------------- 9o. Cinderfall Caldera: lava, lava pits, vents, salamanders (rafts: Works)
+            Caldera.Fill(data, area, rng, InShop, scale, lavaMarks);
 
             // ---------------------------------------------------------------- 10. safety + cleanup
             SafetyPass(data, cfg, area);

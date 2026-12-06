@@ -143,6 +143,16 @@ namespace Gloomdelve
         [Tooltip("Chance of a hive beetle dug into each plain floor spot - on top of the ones the ground-enemy table brings, so the other enemies keep their numbers. 0 = none.")]
         [Range(0, 0.1f)] public float hiveBeetleChance = 0f;
 
+        [Header("Cinderfall Caldera")]
+        [Tooltip("Chance of a lava pit let into each long plain floor (eight cells or more): two to four cells wide, one deep. Lava laid by the room templates ('u') is there whatever this is. 0 = none.")]
+        [Range(0, 0.5f)] public float lavaPitChance = 0f;
+        [Tooltip("Chance of a lava vent on each plain floor spot with room over it (it glows, then throws a column of lava three cells high). 0 = none.")]
+        [Range(0, 0.3f)] public float lavaVentChance = 0f;
+        [Tooltip("Chance of a fire salamander in each lava pool three cells wide or more. 0 = none.")]
+        [Range(0, 1)] public float salamanderChance = 0f;
+        [Tooltip("What rides the rails the room templates lay ('_'): the Gearworks' iron cart (railcart), or the Caldera's pumice raft (raft). Empty = railcart.")]
+        public string cartId = "";
+
         [Header("Frostdeep Hollows")]
         [Tooltip("Chance of a gust vent in each cell of wall with plain floor running four cells or more in front of it (it blows whoever is there away from the wall, on a beat). 0 = none.")]
         [Range(0, 0.3f)] public float gustVentChance = 0f;

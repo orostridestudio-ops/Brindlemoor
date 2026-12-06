@@ -191,6 +191,8 @@ namespace Gloomdelve
             /// <summary>Where in its tide it starts (0..1): pools side by side do not rise together.</summary>
             public float phase;
             public int xMin, xMax, yMin, yMax;
+            /// <summary>Lava, not water (Cinderfall Caldera): nobody swims in it, it burns whoever falls in. It never has a tide.</summary>
+            public bool lava;
         }
 
         byte[] basin;           // 0 = no pool here, else the pool's index + 1
@@ -201,12 +203,12 @@ namespace Gloomdelve
         public void SetPool(int i, Pool p) => pools[i] = p;
 
         /// <summary>A new pool over these basin cells (they must not belong to another), its surface at its low tide.</summary>
-        public int AddPool(System.Collections.Generic.IList<UnityEngine.Vector2Int> cells, float low, float high, float period, float phase)
+        public int AddPool(System.Collections.Generic.IList<UnityEngine.Vector2Int> cells, float low, float high, float period, float phase, bool lava = false)
         {
             if (basin == null) basin = new byte[Width * Height];
             if (pools.Count >= 254 || cells == null || cells.Count == 0) return -1;
             int idx = pools.Count;
-            var p = new Pool { level = low, low = low, high = Math.Max(low, high), period = period, phase = phase, xMin = int.MaxValue, yMin = int.MaxValue, xMax = int.MinValue, yMax = int.MinValue };
+            var p = new Pool { level = low, low = low, high = Math.Max(low, high), period = lava ? 0f : period, phase = phase, lava = lava, xMin = int.MaxValue, yMin = int.MaxValue, xMax = int.MinValue, yMax = int.MinValue };
             foreach (var c in cells)
             {
                 if (!InBounds(c.x, c.y)) continue;
@@ -250,12 +252,31 @@ namespace Gloomdelve
 
         /// <summary>The height of the water's surface over this cell (its pool's level - or, where the water fills its
         /// column up to rock or to a pocket of air, the top of that), or -infinity where no pool is.</summary>
-        public float SurfaceAt(int x, int y)
+        public float SurfaceAt(int x, int y) => Surface(x, y, false);
+
+        /// <summary>The height of the lava's surface over this cell, as SurfaceAt is for water; -infinity where no lava is.</summary>
+        public float LavaSurfaceAt(int x, int y) => Surface(x, y, true);
+
+        float Surface(int x, int y, bool lava)
         {
             int p = PoolAt(x, y);
-            if (p < 0) return float.NegativeInfinity;
+            if (p < 0 || pools[p].lava != lava) return float.NegativeInfinity;
             float level = pools[p].level;
             return IsSolid(x, y) ? level : Math.Min(level, RunTop(x, y));
+        }
+
+        /// <summary>The level has lava somewhere.</summary>
+        public bool HasLava { get { for (int i = 0; i < pools.Count; i++) if (pools[i].lava) return true; return false; } }
+
+        /// <summary>This cell is (mostly) lava.</summary>
+        public bool IsLava(int x, int y) => !IsSolid(x, y) && y + 0.5f < LavaSurfaceAt(x, y);
+
+        /// <summary>The point lies in lava.</summary>
+        public bool InLava(float x, float y)
+        {
+            if (basin == null) return false;
+            int cx = (int)Math.Floor(x), cy = (int)Math.Floor(y);
+            return !IsSolid(cx, cy) && y < LavaSurfaceAt(cx, cy);
         }
 
         /// <summary>This cell is (mostly) under water now.</summary>

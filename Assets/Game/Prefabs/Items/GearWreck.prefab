@@ -165,6 +165,7 @@ MonoBehaviour:
   canPickUp: 1
   breakSpeed: -1
   impactSfx: thud
+  leavesCrust: 0
   fuse: 2
   radius: 1.6
   animLit: {fileID: 11400000, guid: e29afe50957b98b4c8edd6f802f1181b, type: 2}

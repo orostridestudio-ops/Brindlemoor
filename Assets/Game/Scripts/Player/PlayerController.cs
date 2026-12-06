@@ -410,6 +410,7 @@ namespace Gloomdelve
                 TakeDamage(new DamageInfo(Mathf.Max(1, cfg.spikeDamage), DamageType.Spikes, null,
                     new Vector2(away * 3f, cfg.spikeBounce), "spikes"));
             }
+            if (motor.hitLava) Burn();
         }
 
         // ------------------------------------------------------------------ dash
@@ -804,7 +805,7 @@ namespace Gloomdelve
             if (invuln > 0f && !bypass) return false;
             int amount = d.amount;
             // a Fire Cloak: a flame vent or burning ground does nothing (a beam of light is not fire)
-            if (d.type == DamageType.Fire && Run.stats.fireGuard > 0f && (d.source is FlameVent || d.source is FirePatch))
+            if (d.type == DamageType.Fire && Run.stats.fireGuard > 0f && (d.source is FlameVent || d.source is FirePatch || d.source is LavaVent))
             {
                 Fx.Smoke(Center, 2);
                 if (World.Frame % 20 == 0) Sfx.Play("fizzle", pos, 0.6f);
@@ -879,6 +880,29 @@ namespace Gloomdelve
             motor.jumping = false;
             vel = motor.vel;
             Fx.Shake(0.15f);
+        }
+
+        /// <summary>
+        /// The feet went into lava (Cinderfall Caldera): it burns (PlayerConfig.lavaDamage, less with Obsidian Boots) and
+        /// always throws the body up out of it - also while invulnerable, or it would sink - with the fall forgotten.
+        /// </summary>
+        void Burn()
+        {
+            if (IsDead) return;
+            Fx.Sparks(new Vector2(pos.x, pos.y + 0.2f), new Color(1f, 0.55f, 0.15f), 10, 5f);
+            Sfx.Play("lava_hiss", pos, 0.8f);
+            if (!godMode)
+            {
+                int dmg = Mathf.Max(1, cfg.lavaDamage - Mathf.RoundToInt(Run != null ? Run.stats.lavaGuard : 0f));
+                int away = motor.vel.x > 0.5f ? -1 : motor.vel.x < -0.5f ? 1 : -facing;
+                TakeDamage(new DamageInfo(dmg, DamageType.Fire, null, new Vector2(away * 2f, cfg.lavaBounce), "lava"));
+            }
+            if (IsDead) return;
+            motor.mode = MotorMode.Normal;
+            motor.vel.y = Mathf.Max(motor.vel.y, cfg.lavaBounce);
+            motor.grounded = false;
+            motor.apexY = pos.y;
+            vel = motor.vel;
         }
 
         /// <summary>Thrown straight up by something springy (bounce mushroom): the fall so far is forgotten, so no fall damage.</summary>

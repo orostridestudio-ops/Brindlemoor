@@ -579,8 +579,23 @@ namespace Gloomdelve
             new Scenario { name = "bosses: the hive queen can be beaten on an open floor - running off as she stoops clears her dive (twice when wounded) and her sting stuck in the floor is struck, a step into a gap clears her honey, running in under her clears her stingers, her brood is two workers, never more than three", map = ThunderhornMap, width = 32,
                 run = c => HiveQueenCase(c) },
 
-            new Scenario { name = "bosses: the waxmoth can be beaten on an open floor - getting off the crack clears its burst (twice when wounded) and it lies dazed to be struck, a step into a gap clears its silk; at half health a cocoon and a moth whose swoop is run off and who sits spent to be struck, its wing dust sinks and swaps left and right", map = ThunderhornMap, width = 32,
+            new Scenario { name = "bosses: the waxmoth can be beaten on an open floor - getting off the crack clears its burst (twice when wounded) and it lies dazed to be struck, a step into a gap clears its silk; its first bar out, a cocoon nothing hurts and a moth with a full bar whose swoop is run off and who sits spent to be struck, its wing dust sinks and swaps left and right", map = ThunderhornMap, width = 32,
                 run = c => WaxmothCase(c) },
+
+            new Scenario { name = "caldera: lava costs 2 and throws the player up out of it (obsidian boots: 1), and the route check's way over a lava pit, replayed by key input, never touches it", map = LavaPitMap, width = 26,
+                run = c => LavaCase(c) },
+            new Scenario { name = "caldera: thrown in lava a rock leaves a crust to stand on that sinks after 5 s, a frost flask a bridge three cells wide for 8 s, a bomb goes off at the surface, a snake burns and a magma scorpion does not", map = LavaLakeMap, width = 26,
+                run = c => LavaThrowCase(c) },
+            new Scenario { name = "caldera: a lava vent glows and bubbles (the tell), then throws a column that costs 2; the fire cloak keeps it off; it lights a bomb", map = m => { Set(m, 3, 1, 'S'); }, width = 26,
+                run = c => LavaVentCase(c) },
+            new Scenario { name = "caldera: a pumice raft waits at the near end, carries the player over a river of lava too wide to jump (the route check's ride, replayed by key input), and rolls back empty", map = RaftMap, width = 26,
+                run = c => RaftCase(c) },
+            new Scenario { name = "caldera: a fire salamander drifts under the lava where nothing reaches it, rises, swells its throat and spits magma in an arc at where the player stood (a step clears it) and is struck with its head out; a magma scorpion raises its tail, stings for 1, and two blows kill it", map = LavaLakeMap, width = 26,
+                run = c => CalderaEnemyCase(c) },
+            new Scenario { name = "bosses: the cinder tortoise can be beaten on an open floor - its shell turns blows, a jump clears its stomp's wave (twice when wounded), stepping off the marks clears its lava bombs and it lies spent to be struck, with its crater empty it walks to a side pool to drink and is struck there too, and close in front of it a step back clears its snap and its neck on the floor is struck", map = TortoiseMap, width = 32,
+                run = c => CinderTortoiseCase(c) },
+            new Scenario { name = "bosses: ashwing can be beaten on an open floor - running on clears its dive and skim (twice when wounded), it sits on the floor to be struck in front of its fire trail, which burns out, running on clears its embers, off the mark and over the wave clears its meteor and it is struck where it fell; its first bar out it falls to ash that nothing hurts and is reborn blue with a full bar and moves of its own - a step into a gap and back clears its starfall, a jump its low lance and the floor its high one, running off three shades stooping head first and then the bird clears its shades, and it is struck after each - and its second bar out it is dead", map = ThunderhornMap, width = 32,
+                run = c => AshwingCase(c) },
 
             new Scenario { name = "bosses: thunderhorn left to fight on its own (the gear chest by the entrance) never stands still for long", map = ThunderhornMap, width = 32,
                 run = c => ThunderhornFreeCase(c) },
@@ -5781,7 +5796,7 @@ namespace Gloomdelve
             for (int pass = 0; pass < 2; pass++)
             {
                 yield return Settle(pass == 0 ? 11.5f : 20.5f, pass == 0 ? 18f : 10f);
-                if (pass == 1) b.health = Mathf.CeilToInt(b.maxHealth * 0.7f);
+                if (pass == 1) b.health = Mathf.CeilToInt(b.maxHealth * 0.4f);
                 int h0 = c.run.health, bh = b.health, cracks = 0;
                 b.BurrowNow();
                 bool cracking = false, dazed = false, struck = false, hiddenHit = false; string log = "";
@@ -5837,18 +5852,25 @@ namespace Gloomdelve
                 c.Expect(most == b.silkShots && c.run.health == h0 && !c.p.Slowed, $"it lobs {b.silkShots} threads of silk, and a step into a gap clears them (most {most}, health {h0} -> {c.run.health})");
             }
 
-            // ---- at half health it spins a cocoon (struck meanwhile) and comes out a moth
+            // ---- the grub's bar runs out: not dead - a cocoon nothing hurts, and out of it a moth with the bar full
             yield return Settle(11.5f, 19f);
             {
-                b.health = b.maxHealth / 2;
-                bool molted = false;
+                b.health = 1;
+                b.TakeDamage(new DamageInfo(1, DamageType.Whip, c.p, Vector2.zero, "the blade"));
+                c.Expect(!b.Dead && b.Molting && b.health == 0, $"its first bar run out, the grub is not dead: it spins a cocoon (dead {b.Dead}, cocoon {b.Molting}, health {b.health})");
+                bool molted = false, hurt = false;
                 for (int i = 0; i < 300 && !b.Moth; i++)
                 {
                     c.run.health = Mathf.Max(c.run.health, 8);
                     yield return new WaitForFixedUpdate();
-                    if (b.Molting) { if (!molted) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_waxmoth_cocoon.png")); molted = true; }
+                    if (b.Molting)
+                    {
+                        if (!molted) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_waxmoth_cocoon.png"));
+                        molted = true;
+                        if (b.TakeDamage(new DamageInfo(1, DamageType.Whip, c.p, Vector2.zero, "the blade"))) hurt = true;
+                    }
                 }
-                c.Expect(molted && b.Moth, $"at half health it spins a cocoon and comes out a moth (cocoon {molted}, moth {b.Moth})");
+                c.Expect(molted && !hurt && b.Moth && !b.Dead && b.health == b.maxHealth, $"nothing hurts the cocoon, and out of it comes a moth with its bar full (hurt {hurt}, moth {b.Moth}, health {b.health}/{b.maxHealth})");
             }
 
             // ---- the swoop: running off as it swoops clears it; spent on the floor after, it is struck
@@ -6020,6 +6042,699 @@ namespace Gloomdelve
             int backAt = -1;
             for (int i = 0; i < 300 && backAt < 0; i++) { yield return new WaitForFixedUpdate(); if (cart.AtEnd == -1) backAt = i; }
             c.Expect(backAt > 60 && backAt < 230, $"empty, it rolls back to the player's side after its wait (there after {backAt} frames)");
+        }
+
+        // ================================================================== Cinderfall Caldera
+
+        /// <summary>A floor two cells deep (rows 1-2), a lava pit four cells wide let into it at x 11-14.</summary>
+        static void LavaPitMap(char[,] m)
+        {
+            int w = m.GetLength(0);
+            for (int x = 1; x < w - 1; x++) { Set(m, x, 1, '#'); Set(m, x, 2, x >= 11 && x <= 14 ? '!' : '#'); }
+            Set(m, 3, 3, 'S'); Set(m, w - 2, 3, 'G');
+        }
+
+        /// <summary>A floor two cells deep (rows 1-2), a lake of lava ten cells wide let into it at x 8-17.</summary>
+        static void LavaLakeMap(char[,] m)
+        {
+            int w = m.GetLength(0);
+            for (int x = 1; x < w - 1; x++) { Set(m, x, 1, '#'); Set(m, x, 2, x >= 8 && x <= 17 ? '!' : '#'); }
+            Set(m, 3, 3, 'S'); Set(m, w - 2, 3, 'G');
+        }
+
+        /// <summary>A floor two cells deep (rows 1-2) with a river of lava at x 10-17 (the lava in row 1, the rail at row 2).</summary>
+        static void RaftMap(char[,] m)
+        {
+            int w = m.GetLength(0);
+            for (int x = 1; x < w - 1; x++) for (int y = 1; y <= 2; y++) Set(m, x, y, (x >= 10 && x <= 17) ? (y == 1 ? '!' : '.') : '#');
+            Set(m, 3, 3, 'S'); Set(m, w - 2, 3, 'G');
+        }
+
+        /// <summary>The Cinder Tortoise's crater: a floor (row 1) with a lava pool three cells wide at either end.</summary>
+        static void TortoiseMap(char[,] m)
+        {
+            int w = m.GetLength(0);
+            for (int x = 1; x < w - 1; x++) Set(m, x, 1, x <= 3 || x >= w - 4 ? '!' : '#');
+            Set(m, 6, 2, 'S'); Set(m, w - 7, 2, 'G');
+        }
+
+        static IEnumerator LavaCase(Ctx c)
+        {
+            c.run.health = c.run.maxHealth = 10;
+            var g = c.world.Grid;
+            c.Expect(g.IsLava(12, 2) && !g.IsLava(10, 2) && c.Count<LavaView>() == 1, "a lava pit at x 11-14, drawn by its view");
+
+            // ---- dropped in, it costs 2 and throws the player up and out (steered to the bank on the way up)
+            IEnumerator Dip(int want, string what)
+            {
+                c.Teleport(12.5f, 4.5f);
+                c.Bot(Seq((200, F())));
+                int h0 = c.run.health, after = -1, hitAt = -1;
+                float top = 0f;
+                for (int i = 0; i < 150; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    if (hitAt < 0 && c.run.health < h0) { hitAt = i; after = c.run.health; c.Bot(Seq((70, F(x: -1)), (60, F()))); }
+                    if (hitAt >= 0) top = Mathf.Max(top, c.p.pos.y);
+                }
+                c.Expect(hitAt >= 0 && h0 - after == want && top > 3.8f && c.p.pos.x < 11f && Mathf.Abs(c.p.pos.y - 3f) < 0.05f,
+                    $"{what}: it costs {want} and throws the player up out of it (health {h0} -> {after}, rose to {top:0.00}, came down at {c.p.pos.x:0.00},{c.p.pos.y:0.00})");
+                if (hitAt == 0) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "caldera_lava.png"));
+            }
+            yield return Dip(2, "lava");
+            yield return c.Frames(120);
+            c.run.stats.lavaGuard = 1f;
+            yield return Dip(1, "with obsidian boots");
+            c.run.stats.lavaGuard = 0f;
+            yield return c.Frames(120);
+
+            // ---- the route check's way over the pit never touches the lava, and the same keys clear it in the game
+            var o = LevelValidator.DefaultOptions(c.world.config.player); o.grip = 1f;
+            var path = LevelValidator.FindPath(g.Clone(), MotorState.At(new Vector2(6.5f, 3f)), o, s => LevelValidator.IsAtCell(s, new Vector2Int(19, 3)), out _);
+            c.Expect(path != null, "the route check finds a way over the pit");
+            if (path == null) yield break;
+            c.Teleport(6.5f, 3f);
+            c.Bot(Seq((20, F())));
+            yield return c.Frames(20);
+            int hb = c.run.health;
+            var keys = LevelValidator.ToFrames(path);
+            keys.AddRange(Seq((30, F())));
+            c.Bot(keys);
+            yield return c.Frames(keys.Count);
+            c.Expect(c.run.health == hb && Mathf.Abs(c.p.pos.x - 19.5f) < 0.6f, $"its keys jump the pit untouched (at {c.p.pos.x:0.00},{c.p.pos.y:0.00}, health {hb} -> {c.run.health})");
+        }
+
+        static IEnumerator LavaThrowCase(Ctx c)
+        {
+            c.run.health = c.run.maxHealth = 10;
+            var g = c.world.Grid;
+            c.Teleport(4.5f, 3f);
+            c.Bot(Seq((2000, F())));
+            yield return c.Frames(10);
+
+            // ---- a rock: a crust in its cell; it holds the player; 5 s on it sinks
+            var rock = c.Spawn<Item>("rock", 9, 4);
+            yield return c.Frames(45);
+            bool crust = g.Get(9, 2) == TileType.CartDeck && c.Count<LavaCrust>() == 1;
+            c.Expect(rock is object && rock.Dead && crust, $"a rock thrown in is gone and leaves a crust in its cell (crust {crust})");
+            c.Teleport(9.5f, 3.4f);
+            int h0 = c.run.health;
+            yield return c.Frames(40);
+            c.Expect(c.run.health == h0 && Mathf.Abs(c.p.pos.y - 3f) < 0.05f, $"the crust holds whoever stands on it (at {c.p.pos.x:0.00},{c.p.pos.y:0.00}, health {h0} -> {c.run.health})");
+            ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "caldera_crust.png"));
+            c.Teleport(4.5f, 3f);
+            yield return c.Frames(240);
+            c.Expect(g.IsLava(9, 2) && g.Get(9, 2) == TileType.Empty && c.Count<LavaCrust>() == 0, "after 5 s the crust sinks and the lava is back");
+
+            // ---- a frost flask: a bridge three cells wide, gone after 8 s
+            var flask = c.Spawn<FrostFlask>("frostflask", 13, 4);
+            yield return c.Frames(45);
+            int frozen = 0; for (int x = 11; x <= 15; x++) if (g.Get(x, 2) == TileType.CartDeck) frozen++;
+            c.Expect(flask is object && flask.Dead && frozen == 3 && g.Get(12, 2) == TileType.CartDeck && g.Get(14, 2) == TileType.CartDeck,
+                $"a frost flask thrown in freezes a bridge three cells wide where it went in ({frozen} cells)");
+            ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "caldera_frostbridge.png"));
+            yield return c.Frames(300);
+            c.Expect(g.Get(13, 2) == TileType.CartDeck, "the bridge still holds at 5 s");
+            yield return c.Frames(200);
+            c.Expect(g.IsLava(13, 2) && g.Get(13, 2) == TileType.Empty && c.Count<LavaCrust>() == 0, "after 8 s the bridge is gone");
+
+            // ---- a snake falling in burns; a magma scorpion does not
+            var snake = c.Spawn<Snake>("snake", 15, 4);
+            var scorpion = c.Spawn<MagmaScorpion>("scorpion", 10, 4);
+            yield return c.Frames(60);
+            c.Expect(snake is object && snake.Dead, "a snake that falls in burns");
+            c.Expect(scorpion != null && !scorpion.Dead, "a magma scorpion in the lava does not");
+            if (scorpion != null) scorpion.Despawn();
+
+            // ---- a bomb goes off at the surface
+            var bomb = c.Spawn<Bomb>("bomb", 15, 4);
+            int hb = c.run.health;
+            yield return c.Frames(40);
+            c.Expect(bomb is object && bomb.Dead && c.run.health == hb && !g.IsSolid(15, 3), $"a bomb thrown in goes off where it went in (gone {bomb is object && bomb.Dead})");
+        }
+
+        static IEnumerator LavaVentCase(Ctx c)
+        {
+            c.run.health = c.run.maxHealth = 10;
+            var vent = c.Spawn<LavaVent>("lavavent", 12, 1, 0);
+            c.Expect(vent != null, "a lava vent in the floor");
+            if (vent == null) yield break;
+
+            // ---- standing on it: first it wakes (the tell), then the column costs 2
+            c.Teleport(12.5f, 1f);
+            c.Bot(Seq((600, F())));
+            int h0 = c.run.health, hitAt = -1, wokeAt = -1, after = -1;
+            for (int i = 0; i < 300 && hitAt < 0; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                if (vent.Waking && wokeAt < 0) { wokeAt = i; ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "caldera_vent_waking.png")); }
+                if (c.run.health < h0) { hitAt = i; after = c.run.health; }
+            }
+            c.Expect(wokeAt >= 0 && hitAt - wokeAt >= 35 && h0 - after == 2, $"it glows a while first, then its column costs 2 (woke at {wokeAt}, hit at {hitAt}, health {h0} -> {after})");
+
+            // ---- the fire cloak keeps it off
+            for (int i = 0; i < 300 && (vent.Erupting || vent.Waking); i++) yield return new WaitForFixedUpdate();
+            yield return c.Frames(30);
+            c.run.stats.fireGuard = 1f;
+            c.Teleport(12.5f, 1f);
+            c.Bot(Seq((400, F())));
+            int hc = c.run.health; bool through = false;
+            for (int i = 0; i < 300; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                if (vent.Erupting && Mathf.Abs(c.p.pos.x - 12.5f) < 0.5f) through = true;
+                if (through && !vent.Erupting) break;
+            }
+            c.Expect(through && c.run.health == hc, $"with the fire cloak the column passes through the player harmless (stood in it {through}, health {hc} -> {c.run.health})");
+            c.run.stats.fireGuard = 0f;
+
+            // ---- it lights a bomb
+            c.Teleport(4.5f, 1f);
+            for (int i = 0; i < 300 && (vent.Erupting || vent.Waking); i++) yield return new WaitForFixedUpdate();
+            var bomb = c.Spawn<Bomb>("bomb", 12, 1);
+            bool gone = false;
+            for (int i = 0; i < 420 && !gone; i++) { yield return new WaitForFixedUpdate(); gone = bomb == null || bomb.Dead; }
+            c.Expect(gone, "a bomb left on it is lit by its column and goes off");
+        }
+
+        static IEnumerator RaftCase(Ctx c)
+        {
+            c.run.health = c.run.maxHealth = 10;
+            var g = c.world.Grid;
+            int ri = g.AddRail(2, 10, 17);
+            var raft = c.Spawn<RailCart>("raft", 10, 2, ri);
+            c.Expect(ri >= 0 && raft != null && raft.bob > 0f && g.Get(10, 2) == TileType.CartDeck && g.IsLava(13, 1),
+                "a rail over the river of lava, the raft's deck three cells at its left end");
+            if (raft == null) yield break;
+            c.Teleport(6.5f, 3f);
+            c.Bot(Seq((30, F())));
+            yield return c.Frames(30);
+            c.Expect(raft.AtEnd == -1 && !raft.Moving, "with the player on the left, it waits at the left end");
+
+            // ---- nothing but the raft gets over: the route check finds no way without it, and rides it with it
+            var o = LevelValidator.DefaultOptions(c.world.config.player); o.grip = 1f;
+            var bare = g.Clone(); Works.TakeCarts(bare);
+            var noRide = o; noRide.noRide = true;
+            var none = LevelValidator.FindPath(bare, MotorState.At(new Vector2(6.5f, 3f)), noRide, s => LevelValidator.IsAtCell(s, new Vector2Int(20, 3)), out _);
+            c.Expect(none == null, "without the raft the river is not crossed (no jump clears it)");
+            var path = LevelValidator.FindPath(bare, MotorState.At(new Vector2(6.5f, 3f)), o, s => LevelValidator.IsAtCell(s, new Vector2Int(20, 3)), out _);
+            c.Expect(path != null, $"the route check finds the way over on the raft ({(path != null ? path.Count : 0)} frames)");
+            if (path == null) yield break;
+            int h0 = c.run.health;
+            var keys = LevelValidator.ToFrames(path);
+            keys.AddRange(Seq((40, F())));
+            c.Bot(keys);
+            bool rode = false;
+            for (int i = 0; i < keys.Count; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                if (raft.Moving && c.p.pos.x > 10f && c.p.pos.x < 18f && c.p.grounded) rode = true;
+                if (i == path.Count / 2) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "caldera_raft.png"));
+            }
+            c.Expect(rode && Mathf.Abs(c.p.pos.x - 20.5f) < 0.6f && Mathf.Abs(c.p.pos.y - 3f) < 0.05f && c.run.health == h0,
+                $"the player rides it over the lava and walks off on the far side (at {c.p.pos.x:0.00},{c.p.pos.y:0.00}, rode {rode}, health {h0} -> {c.run.health})");
+
+            // ---- left empty, it goes back to the side the player goes to
+            c.Teleport(5.5f, 3f);
+            c.Bot(Seq((300, F())));
+            int backAt = -1;
+            for (int i = 0; i < 300 && backAt < 0; i++) { yield return new WaitForFixedUpdate(); if (raft.AtEnd == -1) backAt = i; }
+            c.Expect(backAt > 60 && backAt < 230, $"empty, it goes back to the player's side after its wait (there after {backAt} frames)");
+        }
+
+        static IEnumerator CalderaEnemyCase(Ctx c)
+        {
+            c.run.health = c.run.maxHealth = 10;
+            // ---- the salamander: under the lava, out of reach and drifting while the player is far off
+            var sal = c.Spawn<Salamander>("salamander", 12, 2);
+            c.Expect(sal != null, "a fire salamander in the lake");
+            if (sal == null) yield break;
+            c.Teleport(2.5f, 3f);
+            c.Bot(Seq((60, F())));
+            float x0 = sal.pos.x;
+            yield return c.Frames(60);
+            bool untouched = !sal.TakeDamage(new DamageInfo(1, DamageType.Thrown, null, Vector2.zero, "a rock"));
+            c.Expect(sal.Now == Salamander.State.Under && Mathf.Abs(sal.pos.x - x0) > 0.3f && untouched && !sal.Dead,
+                $"far off it stays under, drifting, and nothing thrown reaches it (moved {Mathf.Abs(sal.pos.x - x0):0.00}, untouched {untouched})");
+
+            // ---- in sight: it rises, swells its throat (the tell) and spits magma in an arc; a step clears it
+            c.Teleport(19.5f, 3f);
+            c.Bot(Seq((30, F())));
+            int h0 = c.run.health, spat0 = sal.Spat;
+            bool puffed = false, stepped = false, arced = false;
+            float glob0 = float.NaN;
+            for (int i = 0; i < 240; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                if (sal.Now == Salamander.State.Puff) { if (!puffed) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "caldera_salamander.png")); puffed = true; }
+                if (sal.Spat > spat0 && !stepped) { stepped = true; c.Bot(Seq((22, F(x: 1)), (60, F()))); }
+                foreach (var e in c.world.Entities)
+                    if (e is BossShot s && !s.Dead && s.owner == sal) { if (float.IsNaN(glob0)) glob0 = s.pos.y; else if (s.pos.y > glob0 + 0.8f) arced = true; }
+                if (stepped && i > 200) break;
+            }
+            c.Expect(puffed && stepped && arced && c.run.health == h0, $"it swells its throat, then spits magma in an arc; a step clears it (puffed {puffed}, spat {sal.Spat - spat0}, arced {arced}, health {h0} -> {c.run.health})");
+
+            // ---- with its head out, it is struck
+            bool killed = false;
+            for (int i = 0; i < 400 && !killed; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                if (sal.Exposed) killed = sal.TakeDamage(new DamageInfo(1, DamageType.Thrown, null, Vector2.zero, "a rock")) && sal.Dead;
+            }
+            c.Expect(killed, "with its head out of the lava, one blow kills it");
+            ClearFight(c);
+
+            // ---- the magma scorpion: raises its tail (the tell), stings for 1, two blows kill it
+            c.Teleport(19.5f, 3f);
+            c.Bot(Seq((400, F())));
+            var sc = c.Spawn<MagmaScorpion>("scorpion", 21, 3, 0, null, -1);
+            c.Expect(sc != null, "a magma scorpion on the far bank");
+            if (sc == null) yield break;
+            int hs = c.run.health, toldAt = -1, stungAt = -1;
+            for (int i = 0; i < 300 && stungAt < 0; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                if (sc.Telling && toldAt < 0) { toldAt = i; ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "caldera_scorpion.png")); }
+                if (c.run.health < hs) stungAt = i;
+            }
+            c.Expect(toldAt >= 0 && stungAt - toldAt >= 25 && hs - c.run.health == 1, $"it raises its tail first, then stings for 1 (tell at {toldAt}, sting at {stungAt}, health {hs} -> {c.run.health})");
+            c.p.godMode = true;
+            yield return c.Frames(40);
+            for (int k = 0; k < 4 && !sc.Dead; k++)
+            {
+                int dir = sc.pos.x >= c.p.pos.x ? 1 : -1;
+                c.Bot(Seq((1, F(x: dir, atk: true)), (24, F())));
+                yield return c.Frames(25);
+            }
+            c.Expect(sc.Dead, "two blows of the blade kill it");
+            c.p.godMode = false;
+        }
+
+        static IEnumerator CinderTortoiseCase(Ctx c)
+        {
+            c.run.health = c.run.maxHealth = 10;
+            c.Bot(Seq((10, F())));
+            c.Teleport(10.5f, 2f);
+            var b = c.Spawn<CinderTortoise>("cindertortoise", 20, 2);
+            c.Expect(b != null, "the cinder tortoise spawned");
+            if (b == null) yield break;
+            b.holdMoves = true;
+            yield return c.Frames(60);
+            ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_cindertortoise_idle.png"));
+            IEnumerator Settle(float px)
+            {
+                for (int i = 0; i < 900 && b.Now != CinderTortoise.State.Walk; i++) yield return new WaitForFixedUpdate();
+                foreach (var e in c.world.Entities) if (!e.Dead && e != b && (e is Enemy || e is BossShot || e is FirePatch)) e.Despawn();
+                c.Bot(Seq((10, F())));
+                c.run.health = Mathf.Max(c.run.health, 8);
+                c.Teleport(px, 2f);
+                yield return c.Frames(60);
+            }
+            int cd = 0, swings = 0;
+            void Strike()
+            {
+                if (--cd > 0) return;
+                float d = b.pos.x - c.p.pos.x;
+                if (Mathf.Abs(d) < b.size.x * 0.5f + 1.1f) { swings++; cd = 20; c.Bot(Seq((1, F(x: d > 0 ? 1 : -1, atk: true)), (18, F()))); }
+                else c.Bot(Seq((1, F(x: d > 0 ? 1 : -1))));
+            }
+            bool Burning() { foreach (var e in c.world.Entities) if (e is FirePatch f && !f.Dead && f.Burning) return true; return false; }
+
+            // ---- its shell turns blows
+            yield return Settle(b.pos.x - b.size.x * 0.5f - 0.7f);
+            {
+                int bh = b.health, blocks = b.ShellBlocks;
+                c.Bot(Seq((1, F(x: 1, atk: true)), (24, F()), (1, F(x: 1, atk: true)), (24, F())));
+                yield return c.Frames(50);
+                c.Expect(b.ShellBlocks > blocks && b.health == bh, $"its shell turns the blade (turned {b.ShellBlocks - blocks}, health {bh} -> {b.health})");
+            }
+
+            // ---- the stomp: a jump clears the wave along the floor (wounded: two stomps)
+            for (int pass = 0; pass < 2; pass++)
+            {
+                yield return Settle(b.pos.x - 8f);
+                if (pass == 1) b.health = b.maxHealth / 2 - 1;
+                int h0 = c.run.health, waves = 0;
+                b.StompNow();
+                var jumped = new HashSet<BossShot>();
+                for (int i = 0; i < 300; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    foreach (var e in c.world.Entities)
+                    {
+                        if (!(e is BossShot s) || s.Dead || s.displayName != "shockwave" || jumped.Contains(s)) continue;
+                        if (Mathf.Sign(c.p.pos.x - s.pos.x) != Mathf.Sign(s.vel.x)) { jumped.Add(s); continue; }       // running the other way
+                        if (Mathf.Abs(s.pos.x - c.p.pos.x) < 1.5f) { jumped.Add(s); waves++; c.Bot(Seq((1, F(jp: true, jh: true)), (24, F(jh: true)), (10, F()))); }      // (a full jump, timed: the magma wave's crest is 1.2 high, a jump tops out at about 1.6)
+                    }
+                    if (i == 30 && pass == 0) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_cindertortoise_stomp.png"));
+                    if (b.Now == CinderTortoise.State.Walk && i > 60) break;
+                }
+                int want = pass == 0 ? 1 : 2;
+                c.Expect(waves == want && c.run.health == h0, $"a jump clears the wave of its stomp, {want} time(s) (waves met {waves}, health {h0} -> {c.run.health})");
+                b.health = b.maxHealth;
+            }
+
+            // ---- the snap: close in front of its head it draws its head in, then bites along the floor - a step
+            // back clears it, and its neck lies on the floor after, to be struck; standing still it bites for 2
+            for (int pass = 0; pass < 2; pass++)
+            {
+                yield return Settle(b.pos.x - b.size.x * 0.5f - 1.2f);
+                int h0 = c.run.health, bh = b.health;
+                b.SnapNow();
+                bool told = false, snapped = false, struck = false, neck = false;
+                for (int i = 0; i < 200; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    if (b.SnapTelling && !told)
+                    {
+                        told = true;
+                        if (pass == 0) { ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_cindertortoise_snap_tell.png")); c.Bot(Seq((22, F(x: -1)), (1, F()))); }
+                    }
+                    if (b.Snapping) snapped = true;
+                    if (b.NeckDown)
+                    {
+                        if (!neck && pass == 0) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_cindertortoise_snap.png"));
+                        neck = true;
+                        if (pass == 0) { Strike(); if (b.health < bh) struck = true; }
+                    }
+                    if (neck && b.Now == CinderTortoise.State.Walk) break;
+                }
+                if (pass == 0)
+                {
+                    c.Expect(told && snapped && c.run.health == h0, $"close in front of it, it draws its head in and snaps - a step back clears it (health {h0} -> {c.run.health})");
+                    c.Expect(neck && struck, $"its neck lies on the floor after the snap and is struck there (health {bh} -> {b.health})");
+                }
+                else c.Expect(snapped && h0 - c.run.health == 2, $"standing still in front of it, its snap bites for 2 (health {h0} -> {c.run.health})");
+                b.health = b.maxHealth;
+            }
+
+            // ---- the eruption: stepping off the marks clears the bombs; spent, its head is struck (wounded: five bombs,
+            // then its crater is empty and it drinks at a side pool - struck there too)
+            for (int pass = 0; pass < 2; pass++)
+            {
+                // it stands at x 17, the player at 10: every mark (every 3 cells round the player, x 4-16) lands on the floor
+                b.pos = new Vector2(17.5f, b.FloorY); b.vel = Vector2.zero;
+                yield return Settle(10.5f);
+                if (pass == 1) b.health = b.maxHealth / 2 - 1;
+                int h0 = c.run.health, bh = b.health, marks = 0, bombs = 0;
+                float target = c.p.pos.x - 1.5f;
+                b.EruptNow();
+                bool stepping = false, spent = false, struckSpent = false, drank = false, struckDrinking = false;
+                for (int i = 0; i < 900; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    int m = 0; foreach (var e in c.world.Entities) if (e is FirePatch f && !f.Dead && f.warnSprite != null) m++;
+                    marks = Mathf.Max(marks, m);
+                    int n = 0; foreach (var e in c.world.Entities) if (e is BossShot s && !s.Dead && s.displayName == "a lava bomb") n++;
+                    bombs = Mathf.Max(bombs, n);
+                    if (m > 0) stepping = true;
+                    if (stepping && !spent) { float d = target - c.p.pos.x; c.Bot(Seq((1, F(x: Mathf.Abs(d) < 0.12f ? 0 : (d > 0 ? 1 : -1))))); }
+                    if (i == 40 && pass == 0) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_cindertortoise_marks.png"));
+                    if (b.Spent)
+                    {
+                        if (!spent && pass == 0) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_cindertortoise_spent.png"));
+                        if (!spent) c.Expect(c.run.health == h0, $"stepping off the marks clears its lava bombs (marks {marks}, bombs {bombs}, health {h0} -> {c.run.health})");
+                        spent = true;
+                        if (!Burning()) Strike();
+                        if (b.health < bh) struckSpent = true;
+                    }
+                    if (b.Drinking)
+                    {
+                        if (!drank) { ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_cindertortoise_drink.png")); bh = b.health; }
+                        drank = true; Strike();
+                        if (b.health < bh) struckDrinking = true;
+                    }
+                    if (spent && b.Now == CinderTortoise.State.Walk) break;
+                }
+                int want = pass == 0 ? b.bombs : b.bombsLow;
+                c.Expect(marks == want && bombs == want, $"it marks {want} spots and throws a bomb on each (marks {marks}, bombs {bombs})");
+                c.Expect(spent && struckSpent, $"spent, its head on the floor is struck (swings {swings})");
+                if (pass == 1) c.Expect(drank && struckDrinking && b.Ammo == b.ammo, $"its crater empty, it drinks at a side pool and is struck there (drank {drank}, struck {struckDrinking}, crater {b.Ammo})");
+                b.health = b.maxHealth;
+            }
+            b.Despawn();
+            ClearFight(c);
+        }
+
+        static IEnumerator AshwingCase(Ctx c)
+        {
+            c.run.health = c.run.maxHealth = 10;
+            c.Bot(Seq((10, F())));
+            c.Teleport(9.5f, 1f);
+            var b = c.Spawn<Ashwing>("ashwing", 18, 1);
+            c.Expect(b != null, "ashwing spawned");
+            if (b == null) yield break;
+            b.holdMoves = true;
+            yield return c.Frames(60);
+            ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_ashwing_idle.png"));
+            IEnumerator Settle(Ashwing w, float px)
+            {
+                for (int i = 0; i < 600 && w.Now != Ashwing.State.Hover; i++) yield return new WaitForFixedUpdate();
+                foreach (var e in c.world.Entities) if (!e.Dead && e != w && (e is Enemy || e is BossShot || e is FirePatch)) e.Despawn();
+                c.Bot(Seq((10, F())));
+                c.run.health = Mathf.Max(c.run.health, 8);
+                c.Teleport(px, 1f);
+                yield return c.Frames(80);
+            }
+            int cd = 0, swings = 0;
+            void Strike(Ashwing w)
+            {
+                if (--cd > 0) return;
+                float d = w.pos.x - c.p.pos.x;
+                if (Mathf.Abs(d) < w.size.x * 0.5f + 1.1f) { swings++; cd = 20; c.Bot(Seq((1, F(x: d > 0 ? 1 : -1, atk: true)), (18, F()))); }
+                else c.Bot(Seq((1, F(x: d > 0 ? 1 : -1))));
+            }
+            IEnumerator Dives(int want, string what)
+            {
+                yield return Settle(b, 16f);
+                int h0 = c.run.health, bh = b.health, dives = 0, fires = 0;
+                b.DiveNow();
+                bool diving = false, rested = false, struck = false;
+                for (int i = 0; i < 900; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    if (b.Diving && !diving)
+                    {
+                        // out of the way: on away from it, past the end of its skim - its fire is left behind it, the
+                        // player stands in front of it where it settles
+                        dives++;
+                        int away = c.p.pos.x >= b.pos.x ? 1 : -1;
+                        c.Bot(Seq((48, F(x: away)), (1, F())));
+                    }
+                    diving = b.Diving;
+                    fires = Mathf.Max(fires, c.Count<FirePatch>());
+                    if (b.Resting)
+                    {
+                        if (!rested && want == 1) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_ashwing_rest.png"));
+                        rested = true;
+                        Strike(b);
+                        if (b.health < bh) struck = true;
+                    }
+                    if (b.Now == Ashwing.State.Hover && rested) break;
+                }
+                c.Expect(dives == want && c.run.health == h0, $"{what}: running on clears its dive and its skim, {want} time(s) (dives {dives}, health {h0} -> {c.run.health})");
+                c.Expect(fires >= 2 && c.Count<FirePatch>() == 0, $"its skim leaves a trail of fire that burns out (flames {fires})");
+                c.Expect(rested && struck, $"it sits on the floor after the dive and is struck there (health {bh} -> {b.health}, swings {swings})");
+            }
+            yield return Dives(1, "at full health");
+
+            // ---- the ember fan: running on along the floor clears it
+            yield return Settle(b, 10.5f);
+            {
+                int h0 = c.run.health, most = 0;
+                b.FanNow();
+                bool ran = false;
+                for (int i = 0; i < 150; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    int n = 0; foreach (var e in c.world.Entities) if (e is BossShot s && !s.Dead && s.displayName == "an ember") n++;
+                    most = Mathf.Max(most, n);
+                    // it circles over the player: on along the floor from the tell on - the fan goes where the player was
+                    if (b.Now == Ashwing.State.FanTell && !ran) { ran = true; c.Bot(Seq((70, F(x: c.p.pos.x < 16f ? 1 : -1)), (10, F()))); }
+                    if (i == 40) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_ashwing_fan.png"));
+                }
+                c.Expect(most == b.embers && c.run.health == h0, $"it throws {b.embers} embers in a fan, and running on along the floor clears them (most {most}, health {h0} -> {c.run.health})");
+            }
+
+            // ---- the meteor: up high it follows the player, stops over a mark and falls straight down; running off
+            // the mark clears it, a jump clears the wave of flame, and it sits on the floor after to be struck
+            yield return Settle(b, 16f);
+            {
+                int h0 = c.run.health, bh = b.health, waves = 0;
+                b.MeteorNow();
+                bool tracked = false, locked = false, fell = false, rested = false, struck = false; int airUntil = 0;
+                var jumped = new HashSet<BossShot>();
+                for (int i = 0; i < 400; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    if (b.MeteorTelling) tracked = true;
+                    if (b.MeteorLocked && !locked)
+                    {
+                        locked = true;
+                        ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_ashwing_meteor_mark.png"));
+                        int away = c.p.pos.x < 16f ? -1 : 1;
+                        if (Mathf.Abs(c.p.pos.x - b.pos.x) > 0.3f) away = c.p.pos.x > b.pos.x ? 1 : -1;
+                        c.Bot(Seq((44, F(x: away)), (1, F())));      // (well clear: its wave starts from the edge of where it falls)
+                    }
+                    if (b.Falling) fell = true;
+                    foreach (var e in c.world.Entities)
+                    {
+                        if (!(e is BossShot s) || s.Dead || s.displayName != "shockwave" || jumped.Contains(s)) continue;
+                        if (Mathf.Sign(c.p.pos.x - s.pos.x) != Mathf.Sign(s.vel.x)) { jumped.Add(s); continue; }
+                        if (Mathf.Abs(s.pos.x - c.p.pos.x) < 1.5f) { jumped.Add(s); waves++; airUntil = i + 26; c.Bot(Seq((1, F(jp: true, jh: true)), (24, F(jh: true)), (10, F()))); }      // (a full jump, timed: the magma wave's crest is 1.2 high, a jump tops out at about 1.6)
+                    }
+                    if (fell && b.Resting && i >= airUntil)      // (not while in the jump over its wave)
+                    {
+                        if (!rested) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_ashwing_meteor.png"));
+                        rested = true;
+                        Strike(b);
+                        if (b.health < bh) struck = true;
+                    }
+                    if (rested && b.Now == Ashwing.State.Hover) break;
+                }
+                c.Expect(tracked && locked && fell && c.run.health == h0, $"its meteor: off the mark before it falls, and over its wave of flame ({waves} jumped), untouched (health {h0} -> {c.run.health})");
+                c.Expect(rested && struck, $"it sits on the floor after the meteor and is struck there (health {bh} -> {b.health})");
+                b.health = b.maxHealth;
+            }
+
+            // ---- its first bar runs out: not dead - a heap of ash nothing hurts, and out of it, 3 s on, it is reborn
+            // white and blue with the bar full
+            yield return Settle(b, 12.5f);
+            {
+                b.health = 1;
+                b.TakeDamage(new DamageInfo(1, DamageType.Whip, c.p, Vector2.zero, "the blade"));
+                c.Expect(!b.Dead && b.Ashen && b.Burned && b.health == 0, $"its first bar run out, it is not dead: it falls into a heap of ash (dead {b.Dead}, ash {b.Ashen}, health {b.health})");
+                ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_ashwing_ash.png"));
+                c.Teleport(b.pos.x - b.size.x * 0.5f - 0.9f, 1f);
+                bool hurt = false;
+                for (int i = 0; i < 260 && !b.Reborn; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    if (b.Ashen) { Strike(b); if (b.health != 0) hurt = true; }
+                }
+                yield return c.Frames(4);
+                var spr = b.GetComponentInChildren<SpriteRenderer>();
+                bool blue = spr != null && spr.sprite != null && spr.sprite.name.StartsWith("ashwingreborn");
+                c.Expect(!hurt && b.Reborn && !b.Dead && b.health == b.maxHealth && blue, $"nothing hurts the heap, and it is reborn white and blue with its bar full (hurt {hurt}, reborn {b.Reborn}, health {b.health}/{b.maxHealth}, picture {(spr != null && spr.sprite != null ? spr.sprite.name : "none")})");
+                ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_ashwing_reborn.png"));
+            }
+            // ---- reborn, its own moves (none of the first life's). Starfall: marks on every other cell about the player,
+            // stars down onto them, then onto the cells between - step one cell into a gap, then one back; spent, it
+            // comes down to the floor and is struck
+            b.holdMoves = true;
+            yield return Settle(b, 16f);
+            {
+                int h0 = c.run.health, bh = b.health, lastWave = 0, cell = 0, stars = 0;
+                float target = float.NaN;
+                bool rested = false, struck = false;
+                b.StarfallNow();
+                for (int i = 0; i < 900; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    if (b.Now == Ashwing.State.StarFall && b.StarWave != lastWave)
+                    {
+                        lastWave = b.StarWave;
+                        if (lastWave == 1) { cell = b.StarCell; target = cell + 1.5f; ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_ashwing_starfall.png")); }
+                        else target = cell + 0.5f;
+                    }
+                    int n = 0;
+                    foreach (var e in c.world.Entities) if (!e.Dead && e is BossShot && e.displayName == "a falling star") n++;
+                    stars = Mathf.Max(stars, n);
+                    if (b.Resting) { rested = true; Strike(b); if (b.health < bh) struck = true; }
+                    else if (!float.IsNaN(target))
+                    {
+                        float d = target - c.p.pos.x;
+                        c.Bot(Seq((1, Mathf.Abs(d) > 0.12f ? F(x: d > 0 ? 1 : -1) : F())));
+                    }
+                    if (rested && b.Now == Ashwing.State.Hover) break;
+                }
+                c.Expect(lastWave == 2 && stars >= 5 && c.run.health == h0, $"reborn, its starfall: a step into a gap and a step back clear both falls (falls {lastWave}, stars at once {stars}, health {h0} -> {c.run.health})");
+                c.Expect(rested && struck, $"spent after the starfall it comes down to the floor and is struck (health {bh} -> {b.health})");
+            }
+
+            // ---- the lance: low along the floor (jump it), then at head height (stay on the floor); it lands at the
+            // far end after and is struck there
+            yield return Settle(b, 16f);
+            {
+                int h0 = c.run.health, bh = b.health, passes = 0, jumps = 0;
+                bool was = false, rested = false, struck = false, telling = false;
+                b.LanceNow();
+                b.SetLanceLow(true);
+                for (int i = 0; i < 900; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    if (b.Lancing && !was) { passes++; if (passes == 1) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_ashwing_lance.png")); }
+                    if (b.LanceTelling && !telling && passes == 1) b.SetLanceLow(false);      // (the second pass: at head height)
+                    telling = b.LanceTelling;
+                    was = b.Lancing;
+                    if (b.Lancing && b.LanceIsLow)
+                    {
+                        float ahead = (c.p.pos.x - b.pos.x) * b.facing;
+                        if (ahead > 0f && ahead < 3.9f && jumps < passes) { jumps++; c.Bot(Seq((1, F(jp: true, jh: true)), (24, F(jh: true)), (10, F()))); }
+                    }
+                    if (b.Resting) { rested = true; Strike(b); if (b.health < bh) struck = true; }
+                    if (rested && b.Now == Ashwing.State.Hover) break;
+                }
+                c.Expect(passes == 2 && jumps == 1 && c.run.health == h0, $"its lance: a jump clears the low one, standing on the floor the high one (passes {passes}, jumps {jumps}, health {h0} -> {c.run.health})");
+                c.Expect(rested && struck, $"it lands at the far end after the lance and is struck there (health {bh} -> {b.health})");
+            }
+
+            // ---- the shades: three split off and hang about the player; one by one they stoop head first at where
+            // the player is, then the bird - running off each clears it; the shades burst on the floor, the bird sits
+            // where it came down and is struck
+            yield return Settle(b, 16f);
+            {
+                int h0 = c.run.health, bh = b.health, seen = 0, ran = 0, shadeCount = 0, headFirst = 0, angled = 0;
+                bool rested = false, struck = false, shot = false;
+                var all = new List<AshShade>();
+                var moving = new Dictionary<AshShade, int>();
+                b.TwinNow();
+                for (int i = 0; i < 1200; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    foreach (var sh in b.Shades) if (sh is object && !all.Contains(sh)) all.Add(sh);
+                    shadeCount = Mathf.Max(shadeCount, all.Count);
+                    if (b.Stoops > seen)
+                    {
+                        // the one just sent: run off from it (the shades, then the bird)
+                        seen = b.Stoops;
+                        float fromX = seen <= all.Count ? all[seen - 1].pos.x : b.pos.x;
+                        int away = Mathf.Abs(c.p.pos.x - fromX) < 0.3f ? (c.p.pos.x < 16f ? 1 : -1) : (c.p.pos.x > fromX ? 1 : -1);
+                        ran++;
+                        c.Bot(Seq((seen <= all.Count ? 22 : 30, F(x: away)), (1, F())));
+                        if (seen == 2 && !shot) { shot = true; ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_ashwing_twin.png")); }
+                    }
+                    // head first: the beak in the picture points along its flight
+                    foreach (var sh in all)
+                    {
+                        if (sh.Dead || sh.Waiting) continue;
+                        // (the picture is turned as it is drawn, frames that come between steps: the first steps of its
+                        // stoop it may not have been drawn yet)
+                        moving[sh] = moving.TryGetValue(sh, out int k) ? k + 1 : 1;
+                        if (moving[sh] <= 3) continue;
+                        var r = sh.GetComponentInChildren<SpriteRenderer>();
+                        if (r == null) continue;
+                        float rz = r.transform.localEulerAngles.z;
+                        float beak = r.flipX ? 180f - sh.artAngle + rz : sh.artAngle + rz;
+                        float fly = Mathf.Atan2(sh.vel.y, sh.vel.x) * Mathf.Rad2Deg;
+                        angled++;
+                        if (Mathf.Abs(Mathf.DeltaAngle(beak, fly)) < 8f) headFirst++;
+                    }
+                    if (b.Resting) { rested = true; Strike(b); if (b.health < bh) struck = true; }
+                    if (rested && b.Now == Ashwing.State.Hover) break;
+                }
+                bool burst = all.Count > 0 && all.TrueForAll(x => x.Dead);
+                c.Expect(shadeCount == 3 && ran == 4 && burst && c.run.health == h0, $"its shades: three, then the bird, stoop one by one, running off each clears it, and the shades burst (shades {shadeCount}, stoops run from {ran}, burst {burst}, health {h0} -> {c.run.health})");
+                c.Expect(angled > 0 && headFirst == angled, $"a shade stoops head first, its beak along its flight ({headFirst} of {angled} frames)");
+                c.Expect(rested && struck, $"the bird sits where it came down and is struck (health {bh} -> {b.health})");
+            }
+            // ---- its second bar out, it is dead
+            {
+                b.health = 1;
+                b.TakeDamage(new DamageInfo(1, DamageType.Whip, c.p, Vector2.zero, "the blade"));
+                c.Expect(b.Dead, $"its second bar run out, it is dead (dead {b.Dead})");
+            }
+            ClearFight(c);
         }
 
         static IEnumerator BeltSwitchCase(Ctx c)
@@ -9051,7 +9766,7 @@ namespace Gloomdelve
                 }
             }
             int traps = 0; foreach (var pg in Codex.Pages) if (pg.info && !pg.place) traps++;
-            c.Expect(Codex.Pages.Count >= 58 && places == 13 && traps >= 19 && missing == "", $"the book has {Codex.Pages.Count} pages over {places} places, {traps} of them on traps and the like, every creature with its picture{missing}");
+            c.Expect(Codex.Pages.Count >= 58 && places == 14 && traps >= 19 && missing == "", $"the book has {Codex.Pages.Count} pages over {places} places, {traps} of them on traps and the like, every creature with its picture{missing}");
             // the chest
             var ch = c.Spawn<Chest>("codexchest", 8, 1, 0, Codex.Key);
             c.Expect(ch != null && ch.gearId == Codex.Key, "the chest that holds it spawned");
@@ -9130,10 +9845,10 @@ namespace Gloomdelve
             c.dir.OpenCodex();
             yield return new WaitForSecondsRealtime(0.15f);
             c.Expect(book.IsOpen && book.SelectedName == "Snake" && book.SelectedKnown && book.ShownName == "Snake" && book.killsText.text.EndsWith(" 2"), $"now its page is written, and says how many ({book.ShownName}, {book.killsText.text})");
-            book.Move(3);
+            book.Move(4);           // (snake, moss turtle, bat, spider: the boss)
             yield return new WaitForSecondsRealtime(0.2f);
             c.Expect(book.SelectedName == "Broodmother" && !book.SelectedKnown, "the boss of the place is still unknown");
-            book.Move(-3);
+            book.Move(-4);
             yield return new WaitForSecondsRealtime(0.1f);
             ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "codex.png"));
             yield return new WaitForSecondsRealtime(0.2f);

@@ -293,6 +293,7 @@ namespace Gloomdelve.EditorTools
             public bool ashlar; // walls of big dressed blocks with sand drifted on top instead of small bricks (the tombs)
             public bool canopy; // up in the trees: living bark under moss, cut heartwood, a back wall of leaves (Briarwood)
             public bool comb;   // wax comb, its cells capped or full of honey, and old comb for the back wall (Waxhive)
+            public bool basalt; // columns of basalt with an ashy top (Cinderfall Caldera)
         }
 
         static readonly Pal Moss = new Pal
@@ -401,6 +402,7 @@ namespace Gloomdelve.EditorTools
 
         static void AllTiles()
         {
+            TileSetArt("Caldera", Basalt, 197);
             TileSetArt("Waxhive", Hive, 181);
             TileSetArt("Briarwood", Briar, 167);
             TileSetArt("Grotto", Grotto, 149);
@@ -500,7 +502,7 @@ namespace Gloomdelve.EditorTools
             string dir = "Tiles/" + name + "/";
             for (int v = 0; v < 2; v++)
                 for (int m = 0; m < 16; m++)
-                    Save(p.comb ? Comb(m, v, p, seed) : p.canopy ? IslandStone(m, v, p, seed) : p.ashlar ? Ashlar(m, v, p, seed) : p.style == 2 ? Brick(m, v, p, seed) : Earth(m, v, p, seed), $"{dir}dirt_{m:00}_{v}", PCenter);
+                    Save(p.basalt ? BasaltGround(m, v, p) : p.comb ? Comb(m, v, p, seed) : p.canopy ? IslandStone(m, v, p, seed) : p.ashlar ? Ashlar(m, v, p, seed) : p.style == 2 ? Brick(m, v, p, seed) : Earth(m, v, p, seed), $"{dir}dirt_{m:00}_{v}", PCenter);
             for (int m = 0; m < 16; m++) Save(Bedrock(m, p, seed), $"{dir}bedrock_{m:00}", PCenter);
             for (int m = 0; m < 16; m++) Save(Brick(m, 0, p, seed + 5), $"{dir}brick_{m:00}", PCenter);
             for (int v = 0; v < 4; v++) Save(p.comb ? Comb(0, v, p, seed + 40, true) : p.canopy ? Foliage(v, p, seed) : Background(v, p, seed), $"{dir}bg_{v}", PCenter);
@@ -1255,6 +1257,7 @@ namespace Gloomdelve.EditorTools
             GrottoArt();
             BriarwoodArt();
             WaxhiveArt();
+            CalderaArt();
             FrostdeepArt();
             LateBossArt();
             SpiritArt();
@@ -4122,7 +4125,9 @@ namespace Gloomdelve.EditorTools
         {
             var files = Directory.GetFiles(Path.Combine(Directory.GetCurrentDirectory(), Root), "*.png", SearchOption.AllDirectories);
             System.Array.Sort(files);
-            const int cell = 84, cols = 16, scale = 4;
+            const int cell = 84, scale = 4;
+            // (16 across; more once the sheet would be taller than a texture may be - 8192 without a graphics device)
+            int cols = Mathf.Max(16, Mathf.CeilToInt(files.Length / (float)(8192 / cell)));
             int rows = (files.Length + cols - 1) / cols;
             var sheet = new Texture2D(cols * cell, rows * cell, TextureFormat.RGBA32, false);
             var bg = new Color32[sheet.width * sheet.height];

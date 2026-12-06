@@ -63,6 +63,14 @@ namespace Gloomdelve
             timer = Mathf.Min(timer, UnityEngine.Random.Range(World.config.chainFuseMin, World.config.chainFuseMax));
         }
 
+        /// <summary>Into lava: it goes off where it went in.</summary>
+        public override void FellInLava(int surfaceRow)
+        {
+            if (Dead) return;
+            World.Explode(new Vector2(Center.x, surfaceRow + 0.8f), radius, owner, generation);
+            Despawn();
+        }
+
         /// <summary>Flame vents light bombs.</summary>
         public void Ignite()
         {

@@ -30,6 +30,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 92d75f5cd2e58e14781fb9289f1d5b6b, type: 2}
   - {fileID: 11400000, guid: b862bc21f4cacbc4c8a7054eba2cc899, type: 2}
   - {fileID: 11400000, guid: f7f723f25a82fa04b8f82d889549c4f4, type: 2}
+  - {fileID: 11400000, guid: 03bbeed2d87b11149904b2359e963f07, type: 2}
   stages:
   - displayName: 1-1
     kind: 0
@@ -372,6 +373,36 @@ MonoBehaviour:
     area: {fileID: 11400000, guid: 5729edfb17537234e80686c86db0f87f, type: 2}
     levelNumber: 4
     handcrafted: {fileID: 4900000, guid: cc75a391e43da4c4fbf54be3b2a3182c, type: 3}
+    lateBoss: 1
+  - displayName: 12-1
+    kind: 0
+    area: {fileID: 11400000, guid: 3669ec2879a211c49852bef7ab6df812, type: 2}
+    levelNumber: 1
+    handcrafted: {fileID: 0}
+    lateBoss: 0
+  - displayName: 12-2
+    kind: 0
+    area: {fileID: 11400000, guid: 3669ec2879a211c49852bef7ab6df812, type: 2}
+    levelNumber: 2
+    handcrafted: {fileID: 0}
+    lateBoss: 0
+  - displayName: 12-3
+    kind: 0
+    area: {fileID: 11400000, guid: 3669ec2879a211c49852bef7ab6df812, type: 2}
+    levelNumber: 3
+    handcrafted: {fileID: 0}
+    lateBoss: 0
+  - displayName: 12-4
+    kind: 3
+    area: {fileID: 11400000, guid: 3669ec2879a211c49852bef7ab6df812, type: 2}
+    levelNumber: 4
+    handcrafted: {fileID: 4900000, guid: 7260ecdffbd8be84db4ae46bce47f2c1, type: 3}
+    lateBoss: 0
+  - displayName: 
+    kind: 3
+    area: {fileID: 11400000, guid: 3669ec2879a211c49852bef7ab6df812, type: 2}
+    levelNumber: 4
+    handcrafted: {fileID: 4900000, guid: 84e871eeb4272d442abd2eaea7006a40, type: 3}
     lateBoss: 1
   areasPerRun: 4
   firstAreaFixed: 0
