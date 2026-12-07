@@ -53,7 +53,7 @@ namespace Gloomdelve
             count = kind == AmbientParticles.None ? 0 : Mathf.Clamp(area.ambientParticleCount, 0, poolSize);
             cam = Camera.main;
             // snow under the open sky catches the light of the lamps and the moon: it shows everywhere, not only where a light falls
-            openSky = area != null && (area.outdoor || area.openAir);
+            openSky = area != null && area.UnderSky;
             bool glow = kind == AmbientParticles.Embers || kind == AmbientParticles.Spirits || (kind == AmbientParticles.Snow && openSky);
             switch (kind)
             {

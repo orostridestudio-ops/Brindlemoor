@@ -122,8 +122,8 @@ namespace Gloomdelve
             torches.Clear();
             torchRoot = new GameObject("Torches").transform;
             torchRoot.SetParent(transform, false);
-            // (an open-air area has no wall to hang a torch on: its daylight does instead)
-            if (area == null || area.openAir || (!lit && area.torchChance <= 0f) || torchFrames == null || torchFrames.Length == 0) return;
+            // (an area under the open sky has no wall to hang a torch on - its boss hall neither: its daylight does instead)
+            if (area == null || area.UnderSky || (!lit && area.torchChance <= 0f) || torchFrames == null || torchFrames.Length == 0) return;
 
             var g = level.grid;
             var placed = new List<Vector2Int>();

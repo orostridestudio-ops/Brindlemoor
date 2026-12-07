@@ -119,6 +119,24 @@ namespace Gloomdelve.EditorTools
             finally { EditorUtility.ClearProgressBar(); }
         }
 
+        /// <summary>The colour most of a picture's bottom row is (its file under Art/), for what goes on below it.</summary>
+        static Color BottomColour(string rel)
+        {
+            var tex = new Texture2D(2, 2);
+            tex.LoadImage(System.IO.File.ReadAllBytes(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "Assets/Game/Art/" + rel + ".png")));
+            var count = new Dictionary<Color32, int>();
+            for (int x = 0; x < tex.width; x++)
+            {
+                Color32 c = tex.GetPixel(x, 0);
+                if (c.a == 0) continue;
+                count[c] = count.TryGetValue(c, out int n) ? n + 1 : 1;
+            }
+            UnityEngine.Object.DestroyImmediate(tex);
+            Color32 best = new Color32(0, 0, 0, 255); int most = -1;
+            foreach (var kv in count) if (kv.Value > most) { most = kv.Value; best = kv.Key; }
+            return best;
+        }
+
         public static void BatchBuildEverything()
         {
             BuildEverything();
@@ -3731,6 +3749,7 @@ namespace Gloomdelve.EditorTools
             sky.layers = new[] { SkySr("Range", "Sky/range", -38), SkySr("Mountains", "Sky/mountains", -37), SkySr("Hills", "Sky/hills", -35) };
             sky.parallax = new[] { 0.04f, 0.1f, 0.24f };
             sky.layerHeight = new[] { 0.8f, -0.6f, -3.0f };
+            sky.layerBase = new[] { BottomColour("Sky/range"), BottomColour("Sky/mountains"), BottomColour("Sky/hills") };
             sky.clouds = new[]
             {
                 SkySr("Cloud0", "Sky/cloud_0", -36), SkySr("Cloud1", "Sky/cloud_1", -36), SkySr("Cloud2", "Sky/cloud_0", -36),

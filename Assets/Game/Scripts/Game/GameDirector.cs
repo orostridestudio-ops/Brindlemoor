@@ -117,7 +117,9 @@ namespace Gloomdelve
             if (sky != null)
             {
                 sky.gameObject.SetActive(Stage.area != null && Stage.area.outdoor);
-                sky.Setup(Level.Height);
+                // (a boss hall: the far land low on the horizon, as it stands behind the village street)
+                bool onGround = !run.inVillage && (Stage.kind == LevelKind.Boss || Stage.kind == LevelKind.Final);
+                sky.Setup(Level.Height, onGround ? Level.entrance.y : -1f);
                 sky.SetTint(Stage.area != null ? Stage.area.skyTint : Color.white);
             }
             if (caveBackdrop != null)

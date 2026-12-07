@@ -19,6 +19,8 @@ namespace Gloomdelve
         public bool outdoor;
         [Tooltip("Open air (Briarwood Canopy): no earth between the rooms. Earth is kept only as islands - a top face and two rows under it, an underside - everything else opens to a forest backdrop; no back wall, no border but the floor.")]
         public bool openAir;
+        /// <summary>Its levels lie under the open sky (the cliffs of Sunfall, the canopy of Briarwood): no walls to hang a torch on.</summary>
+        public bool UnderSky => outdoor || openAir;
         [Tooltip("Empty sky rows added above the rooms (outdoor only).")]
         public int skyRows = 7;
         [Range(0, 1)] public float treeChance = 0.25f;

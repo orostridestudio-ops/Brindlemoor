@@ -18,6 +18,10 @@ namespace Gloomdelve
         [Tooltip("Sun disc: stays at a fixed spot of the view.")] public SpriteRenderer sun;
         public Vector2 sunViewPos = new Vector2(0.55f, 0.5f);
         public SpriteRenderer[] clouds;
+        [Tooltip("The colour of each layer's bottom row: below the picture the layer goes on in it, down past the view - its foot is never seen cut off (a low camera, a short boss hall).")]
+        public Color[] layerBase;
+        SpriteRenderer[] bases;
+        Color tint = Color.white;
         public float cloudSpeed = 0.35f;
 
         float levelMidY;
@@ -41,14 +45,38 @@ namespace Gloomdelve
             }
             if (stars != null) stars.gameObject.SetActive(night);
             if (layers != null) foreach (var l in layers) if (l != null) l.color = c;
+            tint = c;
+            if (bases != null) for (int i = 0; i < bases.Length; i++) if (bases[i] != null) bases[i].color = layerBase[i] * c;
             if (clouds != null) foreach (var l in clouds) if (l != null) l.color = c;
         }
         float[] cloudX;
 
-        public void Setup(float levelHeight) { levelMidY = levelHeight * 0.5f; }
+        /// <summary>How far below the street of the village the middle of its level lies: the height at which the far
+        /// land stands as seen from the village (low on the horizon, under an open sky).</summary>
+        public const float StreetAboveMiddle = 35.5f;
+
+        /// <summary>The far land rises and sinks with the camera about the middle of the level - or, given the ground
+        /// a level is played on (the village street, an open-air boss hall), stands as it does behind the village.</summary>
+        public void Setup(float levelHeight, float groundY = -1f) { levelMidY = groundY >= 0f ? groundY - StreetAboveMiddle : levelHeight * 0.5f; }
 
         void Start()
         {
+            // under each layer: one plain sheet of its bottom colour, drawn just behind it
+            if (layers != null && layerBase != null)
+            {
+                var px = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 4, 4), new Vector2(0.5f, 1f), 4f);
+                bases = new SpriteRenderer[layers.Length];
+                for (int i = 0; i < layers.Length && i < layerBase.Length; i++)
+                {
+                    if (layers[i] == null) continue;
+                    var go = new GameObject("Base");
+                    go.transform.SetParent(transform, false);
+                    var r = go.AddComponent<SpriteRenderer>();
+                    r.sprite = px; r.sharedMaterial = layers[i].sharedMaterial; r.sortingOrder = layers[i].sortingOrder;
+                    r.color = layerBase[i] * tint;
+                    bases[i] = r;
+                }
+            }
             cloudX = new float[clouds != null ? clouds.Length : 0];
             for (int i = 0; i < cloudX.Length; i++) cloudX[i] = i * 9f + Random.value * 4f;
         }
@@ -82,6 +110,13 @@ namespace Gloomdelve
                 float off = Mathf.Repeat(cp.x * p, tileW);
                 float y = (i < layerHeight.Length ? layerHeight[i] : -2f) - dy * (1f + i);
                 l.transform.localPosition = new Vector3(-off, y, 0f);
+                if (bases != null && i < bases.Length && bases[i] != null)
+                {
+                    // its top a hair inside the picture's bottom row, reaching down past the bottom of the view
+                    float foot = y + l.sprite.bounds.min.y + 0.5f / 16f;
+                    bases[i].transform.localPosition = new Vector3(0f, foot, 0f);
+                    bases[i].transform.localScale = new Vector3(w * 2f + 4f, Mathf.Max(1f, foot + h + 2f), 1f);
+                }
             }
 
             for (int i = 0; clouds != null && i < clouds.Length; i++)
