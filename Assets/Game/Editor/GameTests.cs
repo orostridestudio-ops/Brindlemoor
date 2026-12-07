@@ -1016,6 +1016,36 @@ namespace Gloomdelve.EditorTools
                 Check("mirrormere: the two lake shores have the same holes in every level, and neither can be broken", levels > 0 && odd == 0 && broke == 0,
                     $"{odd} cells differ, {broke} breakable, in {levels} levels{where}");
             }
+            // the moon koi's leap, out of either world's lake towards a player on either side, never takes it through rock
+            {
+                int leaps = 0, inRock = 0;
+                string where = "";
+                var koi = cfg.prefabs.Get(Mirrormere.KoiId) as MoonKoi;
+                foreach (var mst in cfg.stages)
+                {
+                    if (koi == null || mst == null || mst.kind != LevelKind.Area || mst.area == null || !mst.area.mirrorWorld) continue;
+                    for (int seed = 1; seed <= 40; seed++)
+                    {
+                        var d = LevelFactory.Create(cfg, mst, seed * 97 + 5, 0);
+                        var mi = d.grid.mirror;
+                        if (mi == null) continue;
+                        foreach (var sp in d.spawns)
+                        {
+                            if (sp.id != Mirrormere.KoiId) continue;
+                            var spot = new Vector2(sp.cell.x + (sp.param >= 2 ? 1f : 0.5f), sp.cell.y);
+                            foreach (bool below in new[] { false, true })
+                                foreach (float dx in new[] { -1f, 1f })
+                                {
+                                    leaps++;
+                                    string hit = MoonKoi.LeapThroughRock(d.grid, mi, spot, below, dx, koi);
+                                    if (hit != null) { inRock++; if (where.Length < 160) where += $" {mst.displayName}#{seed}@{sp.cell.x}{(below ? "B" : "A")}{(dx > 0 ? "R" : "L")}:{hit}"; }
+                                }
+                        }
+                    }
+                }
+                Check("mirrormere: the moon koi's leap never goes through rock (either world, either side)", leaps > 0 && inRock == 0,
+                    $"{inRock} of {leaps} leaps in rock{where}");
+            }
             // the Mirrormere's boss halls: the Twin Swan's way out is above, the Reflection's below (it turns the hall
             // over at half its strength and the fight ends down there)
             {

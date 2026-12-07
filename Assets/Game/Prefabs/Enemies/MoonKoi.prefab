@@ -66,12 +66,19 @@ MonoBehaviour:
   - {fileID: 2118777387, guid: b6da9ca99a6d8cd46af18c17a962ee07, type: 3}
   - {fileID: -598559013, guid: b6da9ca99a6d8cd46af18c17a962ee07, type: 3}
   - {fileID: -115488578, guid: b6da9ca99a6d8cd46af18c17a962ee07, type: 3}
+  flopFrames:
+  - {fileID: 1449839562, guid: 5303d67145bd5bd4e82b68b16d737329, type: 3}
+  - {fileID: 1263474370, guid: 5303d67145bd5bd4e82b68b16d737329, type: 3}
+  flopFramesBelow:
+  - {fileID: 833495489, guid: e84c4c7364b9e53489a8c3da3fc66c2c, type: 3}
+  - {fileID: -1134278152, guid: e84c4c7364b9e53489a8c3da3fc66c2c, type: 3}
   ripple: {fileID: 21300000, guid: 710f64cc1cd83c94cb1eb34ff3c3cac1, type: 3}
   senseX: 4.5
   rippleTime: 0.6
   leapSpeed: 13
   rest: 2.2
   fall: 32
+  flopTime: 1.6
 --- !u!1 &3121281059280224648
 GameObject:
   m_ObjectHideFlags: 0

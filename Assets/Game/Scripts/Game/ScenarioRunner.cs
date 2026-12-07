@@ -594,6 +594,8 @@ namespace Gloomdelve
                 map = MirrorPond, width = 26, height = 27, mirror = MirrorWalkInfo, run = c => MirrorGlassCase(c) },
             new Scenario { name = "mirrormere: the moon koi can't be struck under the lake; the lake ripples before it leaps, and stepping back from the gap clears it",
                 map = MirrorPond, width = 26, height = 27, mirror = MirrorWalkInfo, run = c => MirrorKoiCase(c) },
+            new Scenario { name = "mirrormere: a moon koi that comes down on rock lies there flopping (harmless, and a blow lands), then hops back into its gap - it never just vanishes",
+                map = MirrorPond, width = 26, height = 27, mirror = MirrorWalkInfo, run = c => MirrorKoiFlopCase(c) },
             new Scenario { name = "mirrormere: the moon rabbit lifts its pestle, then slams a ring along its floor - a jump clears it, standing hurts 1",
                 map = MirrorPond, width = 26, height = 27, mirror = MirrorWalkInfo, run = c => MirrorRabbitCase(c) },
             new Scenario { name = "mirrormere: the moon lamp above never hurts; its reflection below, the player near, warns with a ring and then gives out a wave like the bell snail's (out of the ring safe, inside 1, nothing with the Moonsilk Veil); a thrown thing breaks the lamp and its reflection goes out",

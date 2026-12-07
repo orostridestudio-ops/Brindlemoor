@@ -728,6 +728,30 @@ namespace Gloomdelve
             }
         }
 
+        static IEnumerator MirrorKoiFlopCase(Ctx c)
+        {
+            var mi = c.world.Grid.mirror;
+            c.run.health = c.run.maxHealth = 10;
+            var k = c.Spawn<MoonKoi>(Mirrormere.KoiId, 17, mi.aLake, param: 2);
+            c.Expect(k != null, "a moon koi under the gap");
+            if (k == null) yield break;
+            // the player to the left of the gap: the koi leaps that way and comes down on the rock beside it
+            yield return MirrorSettle(c, 14.5f, false);
+            c.Bot(Seq((600, F())));
+            int h0 = c.run.health; bool stranded = false;
+            for (int i = 0; i < 400 && !stranded; i++) { yield return new WaitForFixedUpdate(); stranded = k.Stranded; }
+            c.Expect(stranded && !k.Dead, $"the leap came down on rock and the koi lies there (stranded {stranded}, at {k.pos})");
+            if (!stranded) yield break;
+            ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "mirror_koi_flop.png"));
+            yield return c.Frames(20);
+            c.Expect(k.Stranded && !k.Attacking && c.run.health == h0, $"flopping on the rock it bites no one (health {h0} -> {c.run.health})");
+            int hp = k.health;
+            c.Expect(k.TakeDamage(new DamageInfo(1, DamageType.Whip, c.p, Vector2.zero, "test")) && k.health == hp - 1, $"a blow lands on it there ({hp} -> {k.health})");
+            bool under = false;
+            for (int i = 0; i < 400 && !under; i++) { yield return new WaitForFixedUpdate(); under = !k.Stranded && !k.Leaping && !k.Rippling; }
+            c.Expect(under && !k.Dead, $"then it hops back into its gap and is gone under the lake (at {k.pos})");
+        }
+
         static IEnumerator MirrorRabbitCase(Ctx c)
         {
             var mi = c.world.Grid.mirror;

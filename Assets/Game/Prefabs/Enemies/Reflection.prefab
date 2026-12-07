@@ -128,6 +128,8 @@ MonoBehaviour:
   shardWaveEvery: 0.6
   shardHeight: 5.5
   shardFall: 16
+  shardHang: 0.35
+  shardShift: 2
   shardWaves: 3
 --- !u!1 &4543646080145545772
 GameObject:

@@ -53,8 +53,6 @@ MonoBehaviour:
   maxRise: 7
   length: 8
   riseSpeed: 16
-  lifetime: 20
-  blinkTime: 3
   segmentSprite: {fileID: 21300000, guid: ed1c9a97ec2ccaa4499825c820734bd5, type: 3}
   topSprite: {fileID: 21300000, guid: 408a05ebba3109146b1e1502292d4b2a, type: 3}
   bottomSprite: {fileID: 21300000, guid: 41f5628fb75f8c5419714bb4214da77d, type: 3}

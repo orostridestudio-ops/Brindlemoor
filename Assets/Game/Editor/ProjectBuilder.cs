@@ -2510,7 +2510,7 @@ namespace Gloomdelve.EditorTools
             Reg("moonglassbolt", Make<BossShot>("MoonGlassBolt", "Enemies", "a bolt of moonlight", new Vector2(0.35f, 0.35f), ArtGenerator.S("Sprites/Enemies/moonglass_bolt"), null, 32,
                 (e, go, sr) => { e.flipWithFacing = false; e.faceVelocity = true; e.lifetime = 2.5f; e.burstColor = new Color(0.8f, 0.95f, 1f); }));
             Reg("koi", Make<MoonKoi>("MoonKoi", "Enemies", "moon koi", new Vector2(0.9f, 0.55f), ArtGenerator.S("Sprites/Enemies/koi_0"), null, 30003,
-                (e, go, sr) => { e.maxHealth = 2; e.goldDrop = 100; e.stompable = false; e.bloodColor = new Color(0.95f, 0.85f, 0.6f); e.frames = Fr("koi", 3); e.framesBelow = Fr("koibelow", 3); e.ripple = ArtGenerator.S("Sprites/Enemies/koi_ripple"); }));
+                (e, go, sr) => { e.maxHealth = 2; e.goldDrop = 100; e.stompable = false; e.bloodColor = new Color(0.95f, 0.85f, 0.6f); e.frames = Fr("koi", 3); e.framesBelow = Fr("koibelow", 3); e.flopFrames = Fr("koiflop", 2); e.flopFramesBelow = Fr("koibelowflop", 2); e.ripple = ArtGenerator.S("Sprites/Enemies/koi_ripple"); }));
             Reg("moonrabbit", Make<MoonRabbit>("MoonRabbit", "Enemies", "moon rabbit", new Vector2(0.75f, 0.85f), ArtGenerator.S("Sprites/Enemies/moonrabbit_0"), null, 14,
                 (e, go, sr) => { e.maxHealth = 2; e.goldDrop = 80; e.bloodColor = new Color(0.95f, 0.9f, 1f); e.frames = Fr("moonrabbit", 4); e.framesBelow = Fr("moonrabbitbelow", 4); }));
             Reg(Mirrormere.LampId, Make<MoonLamp>("MoonLamp", "Traps", "a moon lamp", new Vector2(0.6f, 1.5f), ArtGenerator.S("Sprites/Traps/moonlamp_0"), null, 6,
