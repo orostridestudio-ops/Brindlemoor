@@ -45,7 +45,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 302a235f95a109a49a1a6f81241f0473, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Gloomdelve.Reflection
-  displayName: The Reflection
+  displayName: Nnarb
   size: {x: 0.6, y: 0.85}
   maxHealth: 36
   flipWithFacing: 1

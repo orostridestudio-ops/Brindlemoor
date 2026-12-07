@@ -9872,7 +9872,7 @@ namespace Gloomdelve
                 }
             }
             int traps = 0; foreach (var pg in Codex.Pages) if (pg.info && !pg.place) traps++;
-            c.Expect(Codex.Pages.Count >= 58 && places == 14 && traps >= 19 && missing == "", $"the book has {Codex.Pages.Count} pages over {places} places, {traps} of them on traps and the like, every creature with its picture{missing}");
+            c.Expect(Codex.Pages.Count >= 58 && places == 15 && traps >= 19 && missing == "", $"the book has {Codex.Pages.Count} pages over {places} places, {traps} of them on traps and the like, every creature with its picture{missing}");
             // the chest
             var ch = c.Spawn<Chest>("codexchest", 8, 1, 0, Codex.Key);
             c.Expect(ch != null && ch.gearId == Codex.Key, "the chest that holds it spawned");

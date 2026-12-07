@@ -25,7 +25,8 @@ namespace Gloomdelve
     ///    swings along over the player; "!" again as it stops and hangs (0.6 s), then cuts the rope and drops straight
     ///    down blade first: 1 harm - step aside;
     ///  - broken mirror: "!", it cuts at the sky of the world below and shards rain down in three waves (from 5.5 cells
-    ///    up at most, in sight), each with a gap 3 cells wide, the next gap never far from the last: 1 harm a shard -
+    ///    up at most, in sight), each shivering under the roof 0.35 s before it falls, each wave with a gap 3 cells
+    ///    wide, the next gap at most 2 cells from the last (so they always overlap by a cell): 1 harm a shard -
     ///    run into the gaps.
     /// In both worlds it dashes away from a blow, as the player can: when the player swings at it or throws something
     /// at it while it stands waiting between moves, it dashes 3 cells, untouchable for the dash, then waits 3 s
@@ -63,7 +64,8 @@ namespace Gloomdelve
         public float ropeTime = 0.3f, climbSpeed = 12f, roofSpeed = 9f, roofChase = 1.2f, hangTime = 0.6f, dropSpeed = 22f;
         [Tooltip("How high it hangs over its floor at most (cells): kept in sight of a player standing there.")] public float hangHeight = 4f;
         [Header("Broken mirror (below)")]
-        public float shardWindup = 0.5f, shardGap = 3f, shardSpacing = 0.8f, shardWaveEvery = 0.6f, shardHeight = 5.5f, shardFall = 16f;
+        public float shardWindup = 0.5f, shardGap = 3f, shardSpacing = 0.8f, shardWaveEvery = 0.6f, shardHeight = 5.5f, shardFall = 16f,
+            shardHang = 0.35f, shardShift = 2f;      // shards shiver under the roof before they fall; the next gap overlaps the last by 1 cell
         public int shardWaves = 3;
 
         enum State { Idle, Run, SlashWindup, Slash, HoldBomb, Throw, Aim, Shoot, Mark, Leap, FlipUp, FlipFall, Recover, Dodge,
@@ -203,7 +205,7 @@ namespace Gloomdelve
                     if (!slashHit && p != null && !p.DashSafe && p.Bounds.Overlaps(SlashRect))
                     {
                         slashHit = true;
-                        p.TakeDamage(new DamageInfo(1, DamageType.Whip, this, new Vector2(facing * 5f, 4f), "the Reflection's blade"));
+                        p.TakeDamage(new DamageInfo(1, DamageType.Whip, this, new Vector2(facing * 5f, 4f), "Nnarb's blade"));
                     }
                     if (t <= 0f) { state = State.Recover; t = Rest(slashRecover + 0.6f); }
                     break;
@@ -299,7 +301,7 @@ namespace Gloomdelve
                     if (!slashHit && p != null && !p.DashSafe && p.Bounds.Overlaps(DashRect))
                     {
                         slashHit = true;
-                        p.TakeDamage(new DamageInfo(1, DamageType.Whip, this, new Vector2(dashDir * 6f, 5f), "the Reflection's dash"));
+                        p.TakeDamage(new DamageInfo(1, DamageType.Whip, this, new Vector2(dashDir * 6f, 5f), "Nnarb's dash"));
                     }
                     break;
                 }
@@ -354,7 +356,7 @@ namespace Gloomdelve
                     if (t <= 0f)
                     {
                         if (shardWave >= shardWaves) { state = State.Recover; t = Rest(1.2f); break; }
-                        if (shardWave > 0) lastGap += Random.Range(-3f, 3f);
+                        if (shardWave > 0) lastGap += Random.Range(-shardShift, shardShift);
                         RainShards(lastGap);
                         shardWave++;
                         t = shardWaveEvery;
@@ -371,7 +373,7 @@ namespace Gloomdelve
                 Fx.Shake(0.3f);
                 Sfx.Play("land", pos, 1f, 0.6f);
                 if (p != null && !p.DashSafe && p.grounded && Mathf.Abs(p.pos.x - pos.x) < landHalfWidth && Mathf.Abs(p.pos.y - pos.y) < 1f)
-                    p.TakeDamage(new DamageInfo(1, DamageType.Stomp, this, new Vector2(Mathf.Sign(p.pos.x - pos.x + 0.01f) * 5f, 5f), "the Reflection's landing"));
+                    p.TakeDamage(new DamageInfo(1, DamageType.Stomp, this, new Vector2(Mathf.Sign(p.pos.x - pos.x + 0.01f) * 5f, 5f), "Nnarb's landing"));
                 state = State.Recover; t = Rest(1f);
             }
             else if (state == State.Drop)
@@ -380,7 +382,7 @@ namespace Gloomdelve
                 if (!slashHit && p != null && !p.DashSafe && p.Bounds.Overlaps(new Rect(pos.x - 0.4f, pos.y - 0.3f, 0.8f, size.y + 0.3f)))
                 {
                     slashHit = true;
-                    p.TakeDamage(new DamageInfo(1, DamageType.Stomp, this, new Vector2(Mathf.Sign(p.pos.x - pos.x + 0.01f) * 5f, 5f), "the Reflection's drop"));
+                    p.TakeDamage(new DamageInfo(1, DamageType.Stomp, this, new Vector2(Mathf.Sign(p.pos.x - pos.x + 0.01f) * 5f, 5f), "Nnarb's drop"));
                 }
                 if (b.landed || grounded)
                 {
@@ -591,6 +593,7 @@ namespace Gloomdelve
                 var s = FireShot(new Vector2(x, top - Random.Range(0f, 0.3f)), new Vector2(0f, -3f), shardId);
                 if (s == null) continue;
                 s.fall = shardFall;
+                s.hang = shardHang;
                 s.lifetime = 3f;
             }
             Sfx.Play("crystal_split", pos, 0.6f, 1.4f);
@@ -608,7 +611,7 @@ namespace Gloomdelve
         protected override void OnGreedyStomp(PlayerController p, int away)
         {
             var throwOff = new Vector2(away * 7f, 11f);
-            if (!p.TakeDamage(new DamageInfo(1, DamageType.Whip, this, throwOff, "the Reflection's blade")))
+            if (!p.TakeDamage(new DamageInfo(1, DamageType.Whip, this, throwOff, "Nnarb's blade")))
                 p.Shove(throwOff, 0.2f);
             Fx.Sparks(new Vector2(pos.x, pos.y + size.y + 0.3f), new Color(0.75f, 0.8f, 1f), 8, 2.5f);
             Fx.Shake(0.3f);

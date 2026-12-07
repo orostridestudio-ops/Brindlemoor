@@ -2593,7 +2593,7 @@ namespace Gloomdelve.EditorTools
                 (e, go, sr) => { e.frame = ArtGenerator.S("Sprites/Bosses/twinswanshadow_0"); }));
             Reg("swanfeather", Make<BossShot>("SwanFeather", "Enemies", "a feather", new Vector2(0.5f, 0.3f), ArtGenerator.S("Sprites/Bosses/swanfeather"), null, 32,
                 (e, go, sr) => { e.flipWithFacing = false; e.faceVelocity = true; e.lifetime = 6f; e.burstColor = new Color(0.9f, 0.95f, 1f); }));
-            Reg("reflection", Make<Reflection>("Reflection", "Enemies", "The Reflection", new Vector2(0.6f, 0.85f), ArtGenerator.S("Sprites/Bosses/reflection_0"), null, 15,
+            Reg("reflection", Make<Reflection>("Reflection", "Enemies", "Nnarb", new Vector2(0.6f, 0.85f), ArtGenerator.S("Sprites/Bosses/reflection_0"), null, 15,
                 (e, go, sr) =>
                 {
                     e.maxHealth = 36; e.contactDamage = 0; e.goldDrop = 0; e.heartDropChance = 0f; e.rewardId = "heartvessel"; e.stompable = true;

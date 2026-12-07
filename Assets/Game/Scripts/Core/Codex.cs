@@ -371,7 +371,7 @@ namespace Gloomdelve
                 "A white swan as big as a boat, swimming the lake in the middle of its hall - and under the lake its shadow swims with it. Blows glance off the swan: only the shadow can be hurt, so the fight is fought from the other side of the lake. " +
                 "It rears and beats its wings: a wind along the floor of its own world drives you away from the lake. It calls out, and a beak of light stabs up out of the floor where you stood - in either world: move on. It shakes, and feathers drift down slantwise over you: weave through. It sings, and every moon lamp in the hall rings and sends out its wave at once: step out of the rings. " +
                 "After each move it rests, drifting to your side of the lake: strike the shadow then - but stomp it a third time in a row and it beats its wings and throws you off. Now and then it dives, and swan and shadow change places.");
-            One("The Reflection", "reflection",
+            One("Nnarb", "reflection",
                 "You, stepped out of the lake - darker. Met by those who reach the Mirrormere late in a climb, in a bare hall. It fights the way you do. It runs in and draws its blade back: step back. It lobs a lit bomb at you: run from the blast. " +
                 "It takes aim with its sling, following you, then holds still: a stone flies - jump or step aside. It leaps onto where you stood: don't be there. Stomp it a third time in a row and it cuts straight up at you. " +
                 "Swing at it while it waits and it dashes away, as you can - strike in the moment after one of its moves. " +

@@ -39874,7 +39874,7 @@ MonoBehaviour:
   - The Cinder Tortoise
   - Ashwing
   - The Twin Swan
-  - The Reflection
+  - Nnarb
   - Eclipse King
   bossBest:
   - {fileID: 759118097}
@@ -66228,7 +66228,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: The Reflection
+  m_text: Nnarb
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 45648663be6d24a47a0e140b16f65ae9, type: 2}
   m_sharedMaterial: {fileID: 2100000, guid: 79acc0964871c2341ad6504c4976c72e, type: 2}

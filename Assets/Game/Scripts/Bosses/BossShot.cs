@@ -29,18 +29,30 @@ namespace Gloomdelve
         float age;
         /// <summary>Seconds it does not touch the player yet (a wave that starts inside the body of the boss that threw it).</summary>
         [System.NonSerialized] public float harmless;
+        /// <summary>Seconds it hangs still and shivers where it was made before it moves (the Reflection's shards show their gap first).</summary>
+        [System.NonSerialized] public float hang;
         protected float life;
+        Vector3 picAt;
+        bool picAtKnown;
 
         public override void OnSpawn()
         {
             base.OnSpawn();
             life = lifetime;
             harmless = 0f;
+            hang = 0f;
             age = 0f;
+            if (sr != null) { if (!picAtKnown) { picAt = sr.transform.localPosition; picAtKnown = true; } sr.transform.localPosition = picAt; }
         }
 
         public override void Tick(float dt)
         {
+            if (hang > 0f)
+            {
+                hang -= dt;
+                if (sr != null) sr.transform.localPosition = picAt + new Vector3(hang > 0f ? Mathf.Sin(Time.time * 70f) * 0.05f : 0f, 0f, 0f);
+                if (hang > 0f) return;
+            }
             life -= dt;
             harmless -= dt;
             if (fall > 0f) vel.y = Mathf.Max(vel.y - fall * dt, -20f);
