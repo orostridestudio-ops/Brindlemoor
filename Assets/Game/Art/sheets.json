@@ -6915,29 +6915,6 @@
             ]
         },
         {
-            "sheet": "Sprites/Traps/moonbeam_sheet",
-            "frames": [
-                {
-                    "name": "moonbeam_0",
-                    "x": 0,
-                    "y": 0,
-                    "w": 16,
-                    "h": 7,
-                    "px": 0.5,
-                    "py": 0.5
-                },
-                {
-                    "name": "moonbeam_1",
-                    "x": 18,
-                    "y": 0,
-                    "w": 16,
-                    "h": 7,
-                    "px": 0.5,
-                    "py": 0.5
-                }
-            ]
-        },
-        {
             "sheet": "Sprites/Traps/moonlampbelow_sheet",
             "frames": [
                 {

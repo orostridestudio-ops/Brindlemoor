@@ -65,13 +65,6 @@ namespace Gloomdelve.EditorTools
             DollShrineArt();
             LastingHeartArt();
             OcarinaUiArt();
-            {
-                // the glint that marks something worth a closer look
-                var p = new Px(7, 7);
-                Color32 g = C(255, 240, 190), gD = C(255, 210, 130, 170);
-                p.Rect(3, 0, 1, 7, gD); p.Rect(0, 3, 7, 1, gD); p.Rect(3, 2, 1, 3, g); p.Rect(2, 3, 3, 1, g);
-                Save(p, d + "glint", PCenter);
-            }
             for (int f = 0; f < 4; f++) Save(FlameFrame(f), d + "fire_" + f, new Vector2(0.5f, 0f));
             foreach (bool icon in new[] { false, true })
             {

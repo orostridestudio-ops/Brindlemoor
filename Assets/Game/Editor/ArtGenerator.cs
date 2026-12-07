@@ -429,6 +429,7 @@ namespace Gloomdelve.EditorTools
             TileSetArt("Emberdeep", Ember, 23);
             TileSetArt("Vault", Vault, 37);
             TileSetArt("Sunfall", Sunfall, 51);
+            CommonTileArt();
             SkyArt();
             AtmosphereArt();
         }
@@ -511,6 +512,22 @@ namespace Gloomdelve.EditorTools
             }
         }
 
+        /// <summary>The tile sets that never have an arrow trap (their areas' arrowTraps is off, and no hall of theirs
+        /// sets one): they get no trap block. ProjectBuilder leaves their TileSet.trapBlock empty and says so loudly
+        /// if such an area is ever given arrow traps.</summary>
+        public static readonly string[] NoArrowTraps = { "Sporegloom", "Geode" };
+
+        /// <summary>The tiles that look the same in every area (drawn without its colours): one picture each, in
+        /// Tiles/Common, that every tile set uses - the back wall of a shop, the flame vent, the gold and gem veins.</summary>
+        static void CommonTileArt()
+        {
+            const string dir = "Tiles/Common/";
+            Save(ShopBackground(), dir + "bg_shop", PCenter);
+            Save(VentBlock(), dir + "ventblock", PCenter);
+            Save(GoldOverlay(51), dir + "gold_overlay", PCenter);
+            Save(GemOverlay(), dir + "gem_overlay", PCenter);
+        }
+
         static void TileSetArt(string name, Pal p, int seed)
         {
             string dir = "Tiles/" + name + "/";
@@ -520,15 +537,11 @@ namespace Gloomdelve.EditorTools
             for (int m = 0; m < 16; m++) Save(Bedrock(m, p, seed), $"{dir}bedrock_{m:00}", PCenter);
             for (int m = 0; m < 16; m++) Save(Brick(m, 0, p, seed + 5), $"{dir}brick_{m:00}", PCenter);
             for (int v = 0; v < 4; v++) Save(p.comb ? Comb(0, v, p, seed + 40, true) : p.canopy ? Foliage(v, p, seed) : Background(v, p, seed), $"{dir}bg_{v}", PCenter);
-            Save(ShopBackground(), dir + "bg_shop", PCenter);
             Save(Platform(p), dir + "platform", PCenter);
             Save(Ladder(p), dir + "ladder", PCenter);
             Save(Spikes(p), dir + "spikes", PCenter);
-            Save(TrapBlock(p), dir + "trapblock", PCenter);
-            Save(VentBlock(), dir + "ventblock", PCenter);
+            if (System.Array.IndexOf(NoArrowTraps, name) < 0) Save(TrapBlock(p), dir + "trapblock", PCenter);
             Save(Rubble(p, seed), dir + "rubble", PCenter);
-            Save(GoldOverlay(seed), dir + "gold_overlay", PCenter);
-            Save(GemOverlay(), dir + "gem_overlay", PCenter);
             for (int i = 0; i < 4; i++) Save(p.canopy ? CanopyFloorDecor(p, i, seed) : DecorFloor(p, i, seed), $"{dir}decor_floor_{i}", PCenter);
             for (int i = 0; i < 3; i++) Save(p.canopy ? CanopyCeilingDecor(p, i, seed) : DecorCeiling(p, i, seed), $"{dir}decor_ceiling_{i}", PCenter);
         }

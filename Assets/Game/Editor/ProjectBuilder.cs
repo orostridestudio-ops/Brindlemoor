@@ -50,6 +50,14 @@ namespace Gloomdelve.EditorTools
                 var font = CreatePixelFont();
                 var sfx = CreateSfxLibrary();
                 var cfg = CreateConfigs(tileSets, sfx);
+                // a tile set without a trap block (ArtGenerator.NoArrowTraps) must never be given an arrow trap
+                foreach (var st in cfg.stages)
+                {
+                    if (st?.area == null || st.area.tiles == null || st.area.tiles.trapBlock != null) continue;
+                    bool hallTrap = st.handcrafted != null && st.handcrafted.text.Split(new[] { "---" }, 2, System.StringSplitOptions.None).Length > 1 &&
+                                    st.handcrafted.text.Split(new[] { "---" }, 2, System.StringSplitOptions.None)[1].Contains("A");
+                    if (st.area.arrowTraps || hallTrap) Debug.LogError($"[Tiles] {st.area.displayName} ({st.displayName}) can have arrow traps but its tile set has no trap block: take it out of ArtGenerator.NoArrowTraps");
+                }
                 EditorUtility.DisplayProgressBar("Brindlemoor", "Prefabs", 0.65f);
                 CreatePrefabs(cfg, font);
                 CreateServicesPrefab(cfg, sfx);
@@ -507,15 +515,15 @@ namespace Gloomdelve.EditorTools
                 for (int m = 0; m < 16; m++) ts.brick[m] = MakeTile(area, $"{d}brick_{m:00}");
                 ts.background = new TileBase[4];
                 for (int v = 0; v < 4; v++) ts.background[v] = MakeTile(area, $"{d}bg_{v}");
-                ts.shopBackground = MakeTile(area, d + "bg_shop");
+                ts.shopBackground = MakeTile("Common", "Tiles/Common/bg_shop");
                 ts.platform = MakeTile(area, d + "platform");
                 ts.ladder = MakeTile(area, d + "ladder");
                 ts.spikes = MakeTile(area, d + "spikes");
-                ts.trapBlock = MakeTile(area, d + "trapblock");
-                ts.ventBlock = MakeTile(area, d + "ventblock");
+                ts.trapBlock = System.Array.IndexOf(ArtGenerator.NoArrowTraps, area) < 0 ? MakeTile(area, d + "trapblock") : null;
+                ts.ventBlock = MakeTile("Common", "Tiles/Common/ventblock");
                 ts.rubble = MakeTile(area, d + "rubble");
-                ts.goldOverlay = MakeTile(area, d + "gold_overlay");
-                ts.gemOverlay = MakeTile(area, d + "gem_overlay");
+                ts.goldOverlay = MakeTile("Common", "Tiles/Common/gold_overlay");
+                ts.gemOverlay = MakeTile("Common", "Tiles/Common/gem_overlay");
                 ts.shade = new TileBase[16];
                 for (int m = 0; m < 16; m++) ts.shade[m] = MakeTile("Common", $"Tiles/Common/shade_{m:00}");
                 ts.decorFloor = new TileBase[4];

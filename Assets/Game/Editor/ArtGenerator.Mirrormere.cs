@@ -71,9 +71,8 @@ namespace Gloomdelve.EditorTools
             for (int i = 0; i < 3; i++) { KeepMirrormere($"{e}moonglass_{i}"); KeepMirrormere($"{e}koi_{i}"); KeepMirrormere($"{e}koibelow_{i}"); }
             for (int i = 0; i < 2; i++) { KeepMirrormere($"{e}koiflop_{i}"); KeepMirrormere($"{e}koibelowflop_{i}"); }      // (stranded on rock: lying, curled)
             for (int i = 0; i < 4; i++) { KeepMirrormere($"{e}moonrabbit_{i}"); KeepMirrormere($"{e}moonrabbitbelow_{i}"); }
-            KeepMirrormere(e + "moonglass_bolt", mid); KeepMirrormere(e + "moonglass_shards", mid); KeepMirrormere(e + "koi_ripple", mid);
+            KeepMirrormere(e + "moonglass_bolt", mid); KeepMirrormere(e + "koi_ripple", mid);
             for (int i = 0; i < 3; i++) { KeepMirrormere($"{t}moonlamp_{i}"); KeepMirrormere($"{t}moonlampbelow_{i}"); }
-            for (int i = 0; i < 2; i++) KeepMirrormere($"{t}moonbeam_{i}", mid);
             KeepMirrormere("Sprites/Items/moonsilkveil", PItem); KeepMirrormere("Sprites/Items/quicksilverlens", PItem);
             // the bosses: the Twin Swan and its shadow (on the water line), its feathers, the Reflection (its body is the
             // left 32 px of each picture - the blade, the sling or the arm reach out to the right: turned on the body)

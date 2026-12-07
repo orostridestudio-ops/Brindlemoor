@@ -404,7 +404,7 @@ namespace Gloomdelve
         static readonly Dictionary<string, string> TrapArt = new Dictionary<string, string>
         {
             { "Arrow Trap", "Tiles/Mossroot/trapblock+Sprites/Traps/arrowtrap_armed" }, { "Stalactite", "Sprites/Traps/stalactite" }, { "Rotten Platform", "Sprites/Traps/crumble" },
-            { "Rock Dropper", "Sprites/Traps/dropper" }, { "Flame Vent", "Tiles/Emberdeep/ventblock" }, { "Crusher", "Sprites/Traps/crusher" },
+            { "Rock Dropper", "Sprites/Traps/dropper" }, { "Flame Vent", "Tiles/Common/ventblock" }, { "Crusher", "Sprites/Traps/crusher" },
             { "Saw", "Sprites/Traps/saw" }, { "Spear Plate", "Sprites/Traps/spear_2" }, { "Resonant Crystal", "Sprites/Traps/crystal_0" }, { "Light Lens", "Sprites/Traps/lens" },
             { "Whirlpool", "Sprites/Traps/whirlpool_0" }, { "Vine", "Sprites/Traps/vinerope" }, { "Bramble", "Sprites/Traps/bramble_0" }, { "Snapjaw", "Sprites/Traps/snapjaw_0" },
             { "Thin Ice", "Sprites/Traps/thinice_0" }, { "Block of Ice", "Sprites/Traps/iceblock" }, { "Snowdrift", "Sprites/Traps/snowdrift" }, { "Gust Vent", "Sprites/Traps/gustvent_1" },

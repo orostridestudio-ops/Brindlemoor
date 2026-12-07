@@ -46,7 +46,7 @@ namespace Gloomdelve.EditorTools
             };
             var q = Padded(FromRows(rows, pal), 2);
             q.Outline(C(20, 14, 20));
-            SaveWithRing(q, d + "mail", new Vector2(0.5f, 2f / q.h));
+            Save(q, d + "mail", new Vector2(0.5f, 2f / q.h));        // (only an icon on the demon's card: no ring)
         }
 
         /// <summary>

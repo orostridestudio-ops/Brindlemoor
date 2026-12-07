@@ -83,16 +83,16 @@ MonoBehaviour:
   ladder: {fileID: 11400000, guid: 7ba3a1141420da04186afbf793c0c2f0, type: 2}
   spikes: {fileID: 11400000, guid: 8f60092895424884fa39f8d208e29a52, type: 2}
   trapBlock: {fileID: 11400000, guid: 1739a64422c2c5242a4312ade772dca6, type: 2}
-  ventBlock: {fileID: 11400000, guid: 1c704c22d20bbef4c8982490771f027f, type: 2}
+  ventBlock: {fileID: 11400000, guid: 99d2e90669b51f846b44b01da3deac1d, type: 2}
   rubble: {fileID: 11400000, guid: 86bff85dea8566d4ab2bc0c862c35826, type: 2}
-  goldOverlay: {fileID: 11400000, guid: 398a45330d13b4a4abfa641f8313e830, type: 2}
-  gemOverlay: {fileID: 11400000, guid: d54eccf1371b4ae4aa53216ce2d2885c, type: 2}
+  goldOverlay: {fileID: 11400000, guid: dc1b790c90da63d469b9248649b0a6ca, type: 2}
+  gemOverlay: {fileID: 11400000, guid: 447303f2eeb952740aa003722a097d78, type: 2}
   background:
   - {fileID: 11400000, guid: 4362d24a813b0194786b37b5526bffbe, type: 2}
   - {fileID: 11400000, guid: c136c9b9a5d628f4388562adeddaa7cf, type: 2}
   - {fileID: 11400000, guid: abe8be123e1328341b0d96f60f1cec44, type: 2}
   - {fileID: 11400000, guid: 1305bee881cea5d4aa0ecbc1b92ed67d, type: 2}
-  shopBackground: {fileID: 11400000, guid: b5c9c711a03b68d44be67edfee5ddc01, type: 2}
+  shopBackground: {fileID: 11400000, guid: ce1bec056021c804ca7b60977b5985a8, type: 2}
   shade:
   - {fileID: 11400000, guid: 253540e6159fcfe4cb2a0feb17aa2fb7, type: 2}
   - {fileID: 11400000, guid: 720c5e896b9584e46a799ce3994c0c34, type: 2}
