@@ -10,7 +10,7 @@ namespace Gloomdelve
     /// </summary>
     public class ShadowHeron : Enemy
     {
-        [Tooltip("Pictures: standing, the stab.")] public Sprite[] frames;
+        [Tooltip("Pictures: standing, the neck drawn back (winding up), the stab.")] public Sprite[] frames;
         [Tooltip("How far the lunge carries it (cells).")] public float lunge = 2.2f;
         [Tooltip("How far its beak reaches past its middle in the stab picture (cells).")] public float beak = 0.75f;
         public float windup = 0.5f;
@@ -114,7 +114,9 @@ namespace Gloomdelve
         protected override void LateUpdate()
         {
             base.LateUpdate();
-            if (frames != null && frames.Length >= 2 && sr != null) sr.sprite = frames[melee == MeleePhase.Strike ? 1 : 0];
+            // standing; the neck drawn back while it winds up; the neck thrust out, beak first, in the strike
+            if (frames != null && frames.Length >= 3 && sr != null)
+                sr.sprite = frames[melee == MeleePhase.Windup ? 1 : melee == MeleePhase.Strike ? 2 : 0];
         }
     }
 }

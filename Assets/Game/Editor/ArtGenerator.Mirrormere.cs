@@ -67,6 +67,7 @@ namespace Gloomdelve.EditorTools
             string e = "Sprites/Enemies/", t = "Sprites/Traps/";
             var mid = new Vector2(0.5f, 0.5f);
             for (int i = 0; i < 2; i++) { KeepMirrormere($"{e}heron_{i}"); KeepMirrormere($"{e}shadowheron_{i}"); KeepMirrormere($"{e}swallow_{i}"); }
+            KeepMirrormere($"{e}shadowheron_2");       // (its strike: neck thrust out, beak first)
             for (int i = 0; i < 3; i++) { KeepMirrormere($"{e}moonglass_{i}"); KeepMirrormere($"{e}koi_{i}"); KeepMirrormere($"{e}koibelow_{i}"); }
             for (int i = 0; i < 2; i++) { KeepMirrormere($"{e}koiflop_{i}"); KeepMirrormere($"{e}koibelowflop_{i}"); }      // (stranded on rock: lying, curled)
             for (int i = 0; i < 4; i++) { KeepMirrormere($"{e}moonrabbit_{i}"); KeepMirrormere($"{e}moonrabbitbelow_{i}"); }

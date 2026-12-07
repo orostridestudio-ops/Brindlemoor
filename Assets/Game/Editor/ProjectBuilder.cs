@@ -2502,7 +2502,7 @@ namespace Gloomdelve.EditorTools
             Reg("heron", Make<Heron>("Heron", "Enemies", "silver heron", new Vector2(0.7f, 1.4f), ArtGenerator.S("Sprites/Enemies/heron_0"), null, 14,
                 (e, go, sr) => { e.maxHealth = 2; e.contactDamage = 0; e.goldDrop = 80; e.stompable = true; e.bloodColor = new Color(0.85f, 0.9f, 1f); e.frames = Fr("heron", 2); }));
             Reg("shadowheron", Make<ShadowHeron>("ShadowHeron", "Enemies", "shadow heron", new Vector2(0.7f, 1.4f), ArtGenerator.S("Sprites/Enemies/shadowheron_0"), null, 14,
-                (e, go, sr) => { e.maxHealth = 2; e.goldDrop = 80; e.bloodColor = new Color(0.45f, 0.35f, 0.85f); e.frames = Fr("shadowheron", 2); }));
+                (e, go, sr) => { e.maxHealth = 2; e.goldDrop = 80; e.bloodColor = new Color(0.45f, 0.35f, 0.85f); e.frames = Fr("shadowheron", 3); }));
             Reg("swallow", Make<MirrorSwallow>("MirrorSwallow", "Enemies", "mirror swallow", new Vector2(0.6f, 0.45f), ArtGenerator.S("Sprites/Enemies/swallow_0"), null, 14,
                 (e, go, sr) => { e.maxHealth = 1; e.goldDrop = 60; e.bloodColor = new Color(0.4f, 0.45f, 0.7f); e.frames = Fr("swallow", 2); }));
             Reg("moonglass", Make<MoonGlass>("MoonGlass", "Enemies", "hanging glass", new Vector2(0.7f, 1.1f), ArtGenerator.S("Sprites/Enemies/moonglass_0"), null, 14,

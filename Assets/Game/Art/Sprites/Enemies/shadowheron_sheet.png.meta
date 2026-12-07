@@ -128,7 +128,7 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 24
+        width: 28
         height: 28
       alignment: 9
       pivot: {x: 0.5, y: 0}
@@ -148,9 +148,9 @@ TextureImporter:
       name: shadowheron_1
       rect:
         serializedVersion: 2
-        x: 26
+        x: 30
         y: 0
-        width: 24
+        width: 32
         height: 28
       alignment: 9
       pivot: {x: 0.5, y: 0}
@@ -162,6 +162,28 @@ TextureImporter:
       bones: []
       spriteID: 44dbb65a75664634fade6fb2cc9a594b
       internalID: -2081600764
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shadowheron_2
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 0
+        width: 42
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b4aaab3c8da8b02428b9dafa3025e4fc
+      internalID: -866370282
       vertices: []
       indices: 
       edges: []
@@ -182,6 +204,7 @@ TextureImporter:
     nameFileIdTable:
       shadowheron_0: 1672496513
       shadowheron_1: -2081600764
+      shadowheron_2: -866370282
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

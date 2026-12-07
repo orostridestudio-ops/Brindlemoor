@@ -130,8 +130,10 @@ namespace Gloomdelve.EditorTools
             {
                 // an asset of its own: the file (or its frame in a sheet) stays as it is; the part drawn on is still noted
                 NoteDrawn(LoadPx(rel), rel);
-                if (ArtSheets.Has(rel)) return;
                 string kept = Root + rel + ".png";
+                // a frame of a sheet stays there - unless a loose file of the same name was put in to replace it:
+                // that file is imported as pixel art like the rest, and Pack gathers it into its sheet in its place
+                if (ArtSheets.Has(rel) && !File.Exists(Path.Combine(Directory.GetCurrentDirectory(), kept))) return;
                 ArtImport.Pending[kept] = new ArtImport.Settings { pivot = pivot, border = border };
                 written.Add(kept);
                 CheckKeptSettings(kept, pivot);

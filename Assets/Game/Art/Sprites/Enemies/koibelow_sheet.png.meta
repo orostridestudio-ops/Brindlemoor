@@ -128,7 +128,7 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 26
+        width: 28
         height: 14
       alignment: 9
       pivot: {x: 0.5, y: 0}
@@ -148,9 +148,9 @@ TextureImporter:
       name: koibelow_1
       rect:
         serializedVersion: 2
-        x: 28
+        x: 30
         y: 0
-        width: 26
+        width: 28
         height: 14
       alignment: 9
       pivot: {x: 0.5, y: 0}
@@ -170,7 +170,7 @@ TextureImporter:
       name: koibelow_2
       rect:
         serializedVersion: 2
-        x: 56
+        x: 60
         y: 0
         width: 30
         height: 26
