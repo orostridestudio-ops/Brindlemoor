@@ -1666,6 +1666,9 @@ MonoBehaviour:
   - id: caldera
     clip: {fileID: 8300000, guid: 7c0c0ee366988cf45b776bcff45a61ae, type: 3}
     volume: 0.55
+  - id: mirrormere
+    clip: {fileID: 8300000, guid: a0a2e0019c76b284a9a6f1aa95268938, type: 3}
+    volume: 0.55
   - id: vault
     clip: {fileID: 8300000, guid: 0dd3f3fa89d4f81499debf42bd30adc5, type: 3}
     volume: 0.55

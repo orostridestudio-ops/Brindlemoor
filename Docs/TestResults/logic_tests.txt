@@ -35,8 +35,8 @@ PASS  challenge: the Field Guide is in the bag with every page open, and nothing
 PASS  challenge: a win is put down in the Challenge list and nowhere else  
 PASS  challenge: out of the fight the save is as it was  
 PASS  challenge: the list is the same whichever save is played  
-PASS  story: a pillar and a part of the hammer find a place to stand in every level  24/24 places, 0 bad, slowest search 245 ms
-PASS  story: what leads to the hammer stands in a side room, off the main path  12/12 levels: 9 walked into, 1 behind a wall (bomb or rope), 2 on the path for want of a side room
+PASS  story: a pillar and a part of the hammer find a place to stand in every level  24/24 places, 0 bad, slowest search 72 ms
+PASS  story: what leads to the hammer stands in a side room, off the main path  12/12 levels: 10 walked into, 1 behind a wall (bomb or rope), 1 on the path for want of a side room
 PASS  map: the Mapmaker sells a spyglass and his lost letter (the compass is open from the start, and every save has the map); a description is shown with a capital letter  
 PASS  money: a boss leaves one ember and five sparks; the blueprints are paid in embers, paper in sparks  
 PASS  story: the Peddler sells paper for an ember, and the mountain's own shelves and chests never carry it  
@@ -70,7 +70,10 @@ PASS  forced template is placed in generated levels  6 rooms in 6 levels, 6 vali
 PASS  custom marker spawns its prefab  6 rocks in 6 forced rooms
 PASS  same seed -> identical level  
 PASS  honey walls: every honey cell of a generated level has its coat (climbable walls look it)  0 of 316 honey cells bare in 9 levels
-PASS  spawns: nothing an area puts down is cleared for standing inside a wall  108 levels
-PASS  same seed -> same level whatever blueprints are known  0 of 72 levels came out different
+PASS  mirrormere: the two lake shores have the same holes in every level, and neither can be broken  0 cells differ, 0 breakable, in 120 levels
+PASS  mirrormere: the Twin Swan's hall has its way out above, the Reflection's below  twin swan above, reflection below
+PASS  mirrormere: the Reflection's feet are where the player's are, standing and running  player's lowest row 1 px into the floor
+PASS  spawns: nothing an area puts down is cleared for standing inside a wall  117 levels
+PASS  same seed -> same level whatever blueprints are known  0 of 78 levels came out different
 
-74 passed, 0 failed
+77 passed, 0 failed

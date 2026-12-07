@@ -635,6 +635,20 @@ namespace Gloomdelve.EditorTools
                     Play(s, HornI, Melody(s, 3, 0.4f, 4, 16, 67), 0.17f);
                 });
 
+            // The Mirrormere: still water under the moon. F lydian, slow and floating; a music-box arpeggio that
+            // answers itself an octave down (its reflection), a wide soft pad, bells on the bars, a flute over the lake.
+            Song("mirrormere", 72, 16, 5, Lydian,
+                new[] { Ch(0, Maj7), Ch(2, Maj), Ch(-3, Min7), Ch(4, Min), Ch(0, Add9), Ch(2, Maj), Ch(7, Sus2), Ch(-5, Sus4) },
+                0.05f, 0.42f, 0.88f, 3400f, 0.55f, 227, s =>
+                {
+                    Arp(s, MarimbaI(0.22f), 0.5f, new[] { 0, 1, 2, 3, 2, 1, 0, 2 }, 12, 0.07f);
+                    Arp(s, MarimbaI(0.22f), 0.5f, new[] { 2, 1, 0, 1, 2, 3, 2, 1 }, -12, 0.045f);
+                    Hold(s, PadI(1.2f, 1.8f, 1400f), 0, 0.06f);
+                    for (int bar = 0; bar < s.bars; bar += 2) Bell(s.b, s.T(bar * 4), 2.2f, s.Hz(ChordRoot(s, bar) + 12), 0.06f, 3f);
+                    BassLine(s, 2, -24, 0.3f);
+                    Play(s, FluteI, Melody(s, 7, 0.35f, 4, 16, 89), 0.14f);
+                });
+
             // The Sunken Vault: an old, solemn place of stone. C minor, a choir, low bells on the bars, a slow horn.
             Song("vault", 76, 16, -9, HarmonicMinor,
                 new[] { Ch(0, Min), Ch(-4, Maj), Ch(-7, Min), Ch(-5, Maj), Ch(0, Min), Ch(-4, Maj), Ch(-2, Maj), Ch(-5, Dom7) },

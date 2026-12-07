@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace Gloomdelve
 {
@@ -21,10 +22,30 @@ namespace Gloomdelve
             foreach (var l in layers) if (l != null) l.color = new Color(c.r, c.g, c.b, l.color.a);
         }
 
+        void OnEnable() { RenderPipelineManager.beginCameraRendering += BeforeCamera; }
+        void OnDisable() { RenderPipelineManager.beginCameraRendering -= BeforeCamera; }
+
         void LateUpdate()
         {
             if (cam == null) cam = GetComponentInParent<Camera>();
-            if (cam == null || layers == null) return;
+            if (cam != null) Place(cam);
+        }
+
+        /// <summary>The Mirrormere's world below is drawn by a camera of its own looking at another part of the level
+        /// (MirrorView): before it draws, the backdrop is put around it too, so the world below has its whole backdrop
+        /// (laid out for the main camera only, it showed a strip of it, cut off straight across). The Quicksilver
+        /// Lens's faint views draw none of it.</summary>
+        void BeforeCamera(ScriptableRenderContext ctx, Camera c)
+        {
+            if (layers == null) return;
+            bool lens = MirrorView.IsLensCamera(c);
+            foreach (var l in layers) if (l != null) l.enabled = !lens;
+            if (!lens && (c == cam || MirrorView.IsSheetCamera(c))) Place(c);
+        }
+
+        void Place(Camera cam)
+        {
+            if (layers == null) return;
             float h = cam.orthographicSize, w = h * cam.aspect;
             var cp = cam.transform.position;
             transform.position = new Vector3(cp.x, cp.y, 0f);

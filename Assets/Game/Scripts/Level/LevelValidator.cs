@@ -246,7 +246,8 @@ namespace Gloomdelve
                 r.exitReachable = r.goalReachable;
             }
             if (d.gatesWanted > 0 && d.gateCount == 0) { r.reason += "no gear gate placed; "; r.ok = false; r.ms = sw.Elapsed.TotalMilliseconds; return r; }
-            if (d.gateCount > 0 && r.exitReachable)
+            // (a mirror gate is a wall from floor to roof of its world: there is no way round it there to look for)
+            if (d.gateCount > 0 && r.exitReachable && d.gateGear != Mirrormere.Gate)
             {
                 // The puzzle must be mandatory: without the gear the exit has to be out of reach.
                 int found = Search(noGearGrid, start, noGear, s => IsAtCell(s, exit), out _, null);

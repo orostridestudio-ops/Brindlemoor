@@ -199,7 +199,10 @@ namespace Gloomdelve
             world.Player = Player;
             Player.input = input;
             Player.godMode = debugGodMode || (EditorPlaytest.Active && EditorPlaytest.GodMode);
-            cameraFollow.SetTarget(Player, new Rect(0f, 0f, Level.Width, Level.Height), config.cameraOrthoSize);
+            // (the Mirrormere: the camera keeps to the world as it is seen, the one below hanging under the lake - MirrorView draws it)
+            var mirror = world.Grid.mirror;
+            cameraFollow.SetTarget(Player, mirror != null ? mirror.VisualBounds(Level.Width) : new Rect(0f, 0f, Level.Width, Level.Height), config.cameraOrthoSize);
+            if (mirror != null && cam != null) MirrorView.Make(cam, mirror, Level.Width, Stage.area != null ? Stage.area.mirrorFace : null);
             // on the street the camera shows from just under the pavement up to the sky (VillageBuilding.StreetBounds):
             // not the cellars and rooms the village keeps below it
             if (onStreet) { float y0 = spawnAt.y - 2.2f; cameraFollow.SetBounds(new Rect(0f, y0, Level.Width, Level.Height - y0)); }

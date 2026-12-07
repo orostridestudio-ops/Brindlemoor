@@ -334,7 +334,8 @@ namespace Gloomdelve.EditorTools
             {
                 bool hostile = sp.id == "snake" || sp.id == "bat" || sp.id == "spider" || sp.id == "toad" || sp.id == "brute" || sp.id == "emberbat" || sp.id == "hawk"
                     || sp.id == "penguin" || sp.id == "yeti" || sp.id == "frostbat" || sp.id == "puffshroom" || sp.id == "lurecap" || sp.id == "moth" || sp.id == "sentry" || sp.id == "drone" || sp.id == "beetle"
-                    || sp.id == "leech" || sp.id == "flyingsquirrel" || sp.id == "hedgehog" || sp.id == "stingerbee" || sp.id == "hivebeetle" || sp.id == "kobold" || sp.id == "gearbat" || sp.id == "bellsnail" || sp.id == "walrus" || sp.id == "templecat" || sp.id == "jellycap" || sp.id == "sporeant" || sp.id == "goat" || sp.id == "walllizard" || sp.id == "marmot" || sp.id == "mossturtle" || sp.id == "scorpion" || sp.id == "salamander";
+                    || sp.id == "leech" || sp.id == "flyingsquirrel" || sp.id == "hedgehog" || sp.id == "stingerbee" || sp.id == "hivebeetle" || sp.id == "kobold" || sp.id == "gearbat" || sp.id == "bellsnail" || sp.id == "walrus" || sp.id == "templecat" || sp.id == "jellycap" || sp.id == "sporeant" || sp.id == "goat" || sp.id == "walllizard" || sp.id == "marmot" || sp.id == "mossturtle" || sp.id == "scorpion" || sp.id == "salamander"
+                    || sp.id == "shadowheron" || sp.id == "swallow" || sp.id == "moonglass" || sp.id == "koi" || sp.id == "moonrabbit";
                 if (hostile && Math.Abs(sp.cell.x - e.x) <= cfg.enemySafeRadius && Math.Abs(sp.cell.y - e.y) <= cfg.enemySafeRadius)
                     list.Add($"{sp.id} spawns {sp.cell} near entrance");
                 if ((sp.id == "stalactite" || sp.id == "crusher") && Math.Abs(sp.cell.x - e.x) <= 1 && sp.cell.y >= e.y)
@@ -989,6 +990,79 @@ namespace Gloomdelve.EditorTools
                 }
                 Check("honey walls: every honey cell of a generated level has its coat (climbable walls look it)", levels > 0 && cells > 0 && bare == 0,
                     $"{bare} of {cells} honey cells bare in {levels} levels");
+            }
+            // the Mirrormere's two lake shores are one another's reflection: a hole in one is a hole in the other, in
+            // every level and after anything is blown up (a hole under one world over rock in the other threw the
+            // player back and forth through the lake for ever)
+            {
+                int levels = 0, odd = 0, broke = 0;
+                string where = "";
+                foreach (var mst in cfg.stages)
+                {
+                    if (mst == null || mst.kind != LevelKind.Area || mst.area == null || !mst.area.mirrorWorld) continue;
+                    for (int seed = 1; seed <= 40; seed++)
+                    {
+                        var d = LevelFactory.Create(cfg, mst, seed * 97 + 5, 0);
+                        var mi = d.grid.mirror;
+                        if (mi == null) continue;
+                        levels++;
+                        for (int x = 0; x < d.grid.Width; x++)
+                        {
+                            if (d.grid.IsSolid(x, mi.aLake) != d.grid.IsSolid(x, mi.bLake)) { odd++; if (where.Length < 60) where += $" {mst.displayName}#{seed}@{x}"; }
+                            if (d.grid.IsDestructible(x, mi.aLake) || d.grid.IsDestructible(x, mi.bLake)) broke++;
+                        }
+                    }
+                }
+                Check("mirrormere: the two lake shores have the same holes in every level, and neither can be broken", levels > 0 && odd == 0 && broke == 0,
+                    $"{odd} cells differ, {broke} breakable, in {levels} levels{where}");
+            }
+            // the Mirrormere's boss halls: the Twin Swan's way out is above, the Reflection's below (it turns the hall
+            // over at half its strength and the fight ends down there)
+            {
+                string Where(string file)
+                {
+                    var ta = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Game/Data/Levels/" + file + ".txt");
+                    if (ta == null) return "missing";
+                    var d = HandcraftedLevel.Parse(ta.text, file, LevelKind.Boss, 1);
+                    var mi = d.grid.mirror;
+                    if (mi == null) return "no mirror";
+                    var door = d.spawns.FirstOrDefault(sp => sp.id == "door_exit");
+                    bool exitB = mi.InB(d.exit.y), doorB = mi.InB(door.cell.y), entryB = mi.InB(d.entrance.y);
+                    return exitB != doorB ? "door apart from exit" : entryB ? "entrance below" : exitB ? "below" : "above";
+                }
+                string swan = Where("Boss_Mirrormere"), refl = Where("Boss_Reflection");
+                Check("mirrormere: the Twin Swan's hall has its way out above, the Reflection's below", swan == "above" && refl == "below",
+                    $"twin swan {swan}, reflection {refl}");
+            }
+            // the Reflection is the player's outline wrapped in one row of glow: every picture of it hangs so its feet are
+            // where the player's are - the lowest row drawn on (the glow) one pixel lower than the player's lowest (it
+            // once stood a pixel tall, and its run sank into the floor)
+            {
+                int Sunk(Sprite sp)
+                {
+                    var tex = new Texture2D(2, 2);
+                    ImageConversion.LoadImage(tex, System.IO.File.ReadAllBytes(AssetDatabase.GetAssetPath(sp.texture)));
+                    var r = sp.rect;
+                    for (int y = 0; y < (int)r.height; y++)
+                        for (int x = 0; x < (int)r.width; x++)
+                            if (tex.GetPixel((int)r.x + x, (int)r.y + y).a > 0f) { UnityEngine.Object.DestroyImmediate(tex); return Mathf.RoundToInt(sp.pivot.y) - y; }
+                    UnityEngine.Object.DestroyImmediate(tex);
+                    return -99;
+                }
+                var reg = AssetDatabase.LoadAssetAtPath<PrefabRegistry>("Assets/Game/Data/PrefabRegistry.asset");
+                var rf = reg != null ? reg.Get("reflection") as Reflection : null;
+                var pl = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Prefabs/Player.prefab");
+                var pc = pl != null ? pl.GetComponent<PlayerController>() : null;
+                int player = pc != null && pc.animIdle != null && pc.animIdle.frames.Length > 0 ? Sunk(pc.animIdle.frames[0]) : -99;
+                var off = new List<string>();
+                if (rf != null)
+                {
+                    var all = new List<Sprite>(); all.Add(rf.frames[0]); for (int i = 2; i < rf.frames.Length; i++) all.Add(rf.frames[i]);
+                    if (rf.runFrames != null) all.AddRange(rf.runFrames);
+                    foreach (var sp in all) { int k = sp != null ? Sunk(sp) : -99; if (k != player + 1) off.Add($"{(sp != null ? sp.name : "none")} {k}"); }
+                }
+                Check("mirrormere: the Reflection's feet are where the player's are, standing and running", rf != null && player > -99 && rf.runFrames != null && rf.runFrames.Length == 4 && off.Count == 0,
+                    off.Count == 0 ? $"player's lowest row {player} px into the floor" : $"player {player}; off: {string.Join(", ", off)}");
             }
             // nothing an area puts in its levels is lost for standing inside a wall: the generator clears spawns in solid
             // cells (what is bound to its tile excepted), so a thing placed there never shows (the shop's sign was lost

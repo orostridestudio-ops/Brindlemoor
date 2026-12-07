@@ -109,6 +109,8 @@ namespace Gloomdelve
         public bool gliding;
         /// <summary>In the water (most of the body under its surface): swimming, not walking. splashed: came in this step.</summary>
         public bool swimming, splashed;
+        /// <summary>Went through the Mirrormere's lake this step, into the other world (MirrorInfo).</summary>
+        public bool mirrored;
         /// <summary>A swimming stroke was taken this step (jump in the water).</summary>
         public bool stroked;
         public float landImpact, fallDistance;
@@ -125,7 +127,8 @@ namespace Gloomdelve
     {
         public static void Step(ref MotorState s, in MotorInput i, TileGrid g, MotorStats st, float dt)
         {
-            s.landed = s.jumpedThisStep = s.grabbedThisStep = s.hitSpikes = s.hitWall = s.stroked = s.hitLava = false;
+            s.landed = s.jumpedThisStep = s.grabbedThisStep = s.hitSpikes = s.hitWall = s.stroked = s.hitLava = s.mirrored = false;
+            float midBefore = s.pos.y + st.height * 0.5f;
             s.landImpact = 0f; s.fallDistance = 0f;
 
             s.jumpBuffer = Mathf.Max(0f, s.jumpBuffer - dt);
@@ -154,7 +157,7 @@ namespace Gloomdelve
                 bool wet = s.pos.y + st.height * (s.swimming ? 0.3f : 0.5f) < surf;
                 if (wet && !s.swimming) s.splashed = true;
                 s.swimming = wet;
-                if (wet) { StepSwim(ref s, i, g, st, dt, surf); Lava(ref s, g); return; }
+                if (wet) { StepSwim(ref s, i, g, st, dt, surf); Lava(ref s, g); Mirror(ref s, g, st, midBefore); return; }
             }
 
             switch (s.mode)
@@ -167,6 +170,22 @@ namespace Gloomdelve
                 case MotorMode.Cling: StepCling(ref s, i, g, st, dt); break;
             }
             Lava(ref s, g);
+            Mirror(ref s, g, st, midBefore);
+        }
+
+        /// <summary>Through the Mirrormere's lake: up out of the other world's, rising as fast as it fell and at least as
+        /// fast as a full jump (MirrorInfo.Cross) - so the player comes up about a tile clear of the shore beside the hole
+        /// and steps onto it (rising only as high as it fell left the feet a hair over the shore, and the way through
+        /// was hard to take); a new fall starts there, so the dive itself never counts as a fall that hurts.</summary>
+        static void Mirror(ref MotorState s, TileGrid g, MotorStats st, float midBefore)
+        {
+            if (g.mirror == null || s.mode != MotorMode.Normal) return;
+            if (!g.mirror.Cross(ref s.pos, ref s.vel, st.height, midBefore, st.jumpVelocity)) return;
+            s.mirrored = true;
+            s.grounded = false;
+            s.jumping = false;
+            s.apexY = s.pos.y;
+            s.fallDistance = 0f;
         }
 
         /// <summary>The feet in lava: flagged for the controller (it burns, PlayerController) and the route check (never).</summary>

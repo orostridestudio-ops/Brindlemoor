@@ -1,0 +1,149 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fba76dd5935fa7a43abf3cc03dde5205, type: 3}
+  m_Name: Area14_Mirrormere
+  m_EditorClassIdentifier: Assembly-CSharp::Gloomdelve.AreaConfig
+  displayName: The Mirrormere
+  areaNumber: 14
+  tiles: {fileID: 11400000, guid: 2620ae925abc2e34b9b08d81d978a022, type: 2}
+  musicId: mirrormere
+  cameraBackground: {r: 0.05, g: 0.05, b: 0.1, a: 1}
+  roomsX: 8
+  roomsY: 2
+  outdoor: 0
+  openAir: 0
+  skyRows: 7
+  treeChance: 0.25
+  pathUp: 0.6
+  pathSide: 3
+  pathDown: 0.6
+  pathStartBottom: 0
+  pathAcross: 1
+  skyTint: {r: 1, g: 1, b: 1, a: 1}
+  branchDensity: 0.17
+  layoutVersion: 1
+  groundGrip: 1
+  groundEnemies:
+  - id: heron
+    weight: 1.5
+  - id: moonrabbit
+    weight: 1.5
+  ceilingEnemies:
+  - id: swallow
+    weight: 1
+  - id: moonglass
+    weight: 1
+  groundEnemyChance: 0.45
+  ceilingEnemyChance: 0.35
+  extraEnemiesPerRoom: 0.2
+  airEnemies: []
+  airEnemiesPerLevel: 0
+  sideRoomRiskMultiplier: 1.4
+  items:
+  - id: rock
+    weight: 3
+  - id: pot
+    weight: 2
+  - id: crate
+    weight: 1
+  itemChance: 0.5
+  treasureChancePath: 0.35
+  treasureChanceSide: 0.7
+  goldVeinChance: 0.025
+  gemVeinChance: 0.01
+  idolRoomChance: 0.35
+  songRoom: 0
+  vaultRoomChance: 0.3
+  spikes: 1
+  arrowTraps: 1
+  stalactites: 0
+  crushers: 0
+  flameVents: 0
+  spikeDensity: 0.02
+  arrowTrapDensity: 0.01
+  ceilingHazardChance: 0
+  markedTrapChance: 0.75
+  bounceCapChance: 0
+  glowPlantChance: 0
+  glowPlantId: glowshroom
+  conveyorChance: 0
+  sawChance: 0
+  quicksandChance: 0
+  spearChance: 0
+  templeCatChance: 0
+  crystalChance: 0
+  lensChance: 0
+  floodRooms: 0
+  floodDryRows: 1
+  shopHigh: 0
+  maxDive: 30
+  poolChance: 0
+  pitChance: 0
+  tideRows: 0
+  tidePeriod: 0
+  piranhaChance: 0
+  jellyChance: 0
+  whirlpoolChance: 0
+  vineChance: 0
+  brambleChance: 0
+  snapjawChance: 0
+  honeyWallChance: 0
+  honeyPuddleChance: 0
+  dripcombChance: 0
+  hiveBeetleChance: 0
+  lavaPitChance: 0
+  lavaVentChance: 0
+  salamanderChance: 0
+  cartId: 
+  mirrorWorld: 1
+  mirrorTiles: {fileID: 11400000, guid: b114c9931f2e5bb4f967dc6d09b3f6ee, type: 2}
+  mirrorFace:
+  - {fileID: 21300000, guid: c860aec7444ce6b46bfe8e61db6f4365, type: 3}
+  - {fileID: 21300000, guid: 18587f7c10e75aa40bd9009d27f4dfed, type: 3}
+  - {fileID: 21300000, guid: 2c50f0864e6382445b27c71922a9efab, type: 3}
+  - {fileID: 21300000, guid: 61ed2259b4b59e24e9590190202190ca, type: 3}
+  mirrorPitChance: 0.3
+  koiChance: 0.35
+  moonLampChance: 0.06
+  gustVentChance: 0
+  snowdriftChance: 0
+  foxInDriftChance: 0
+  iceBlockChance: 0
+  arcCoilChance: 0
+  coilSwitchChance: 0
+  timberChance: 0
+  gasPocketChance: 0
+  oreCartChance: 0
+  tripwireChance: 0
+  ratPackChance: 0
+  flameVentShare: 1
+  perLevelDensityBonus: 0.15
+  requiredGear: 
+  gatesByLevel: 010000000100000002000000
+  grantGear: 
+  ambientColor: {r: 0.72, g: 0.8, b: 1, a: 1}
+  ambientIntensity: 0.5
+  darkBossHall: 0
+  playerLightIntensity: 0.85
+  playerLightRadius: 7.5
+  torchColor: {r: 0.7, g: 0.85, b: 1, a: 1}
+  torchChance: 0.03
+  ambientParticles: 4
+  ambientParticleCount: 30
+  backdropTint: {r: 0.3, g: 0.32, b: 0.46, a: 1}
+  shopChanceByLevel:
+  - 1
+  - 0.6
+  - 0.5
+  shopFeatured:
+  - moonsilkveil
+  - quicksilverlens

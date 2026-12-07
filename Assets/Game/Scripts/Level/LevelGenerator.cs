@@ -1135,6 +1135,8 @@ namespace Gloomdelve
             data.gateCount = gatesPlaced;
             data.gatesWanted = wantGates;
             if (wantGates > 0 && gatesPlaced == 0) data.notes.Add("no room available for a gear gate");
+            // ---------------------------------------------------------------- 11. The Mirrormere: the level and its reflection under the lake
+            if (area.mirrorWorld) Mirrormere.Fold(data, area, req.levelNumber, rng, cfg.enemySafeRadius);
             return data;
         }
 

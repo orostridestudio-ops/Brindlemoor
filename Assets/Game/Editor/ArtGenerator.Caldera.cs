@@ -889,6 +889,7 @@ namespace Gloomdelve.EditorTools
             Save(BadgeFit(CinderTortoisePose(0), C(46, 22, 16)), "UI/ach_boss_cindertortoise", PCenter);
             Save(BadgeFit(AshwingPose(0), C(34, 26, 26)), "UI/ach_boss_ashwing", PCenter);
             CalderaBanner();
+            MirrormereBanner();
         }
 
         /// <summary>A badge of the whole picture: what is drawn of it, a pixel in every 'step', fitted to 22 x 22.</summary>

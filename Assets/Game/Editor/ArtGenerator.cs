@@ -411,6 +411,9 @@ namespace Gloomdelve.EditorTools
 
         static void AllTiles()
         {
+            TileSetArt("Mirrormere", MirrorSilver, 211);
+            TileSetArt("MirrormereBelow", MirrorGlass, 223);
+            MirrorFaceArt();
             TileSetArt("Caldera", Basalt, 197);
             TileSetArt("Waxhive", Hive, 181);
             TileSetArt("Briarwood", Briar, 167);
@@ -1267,6 +1270,7 @@ namespace Gloomdelve.EditorTools
             BriarwoodArt();
             WaxhiveArt();
             CalderaArt();
+            MirrormereArt();
             FrostdeepArt();
             LateBossArt();
             SpiritArt();

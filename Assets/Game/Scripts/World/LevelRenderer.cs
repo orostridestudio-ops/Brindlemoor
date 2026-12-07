@@ -14,18 +14,23 @@ namespace Gloomdelve
 
         TileGrid grid;
         TileSet ts;
+        TileSet below;      // the Mirrormere: the tiles of the world under the lake (band B), when it has its own
         bool[,] shopCells;
+
+        /// <summary>The tile set a row is drawn with: the world below's own in band B of a mirrored level, else the area's.</summary>
+        TileSet T(int y) => below != null && grid.mirror != null && grid.mirror.InB(y) ? below : ts;
 
         int[] surface;
         bool[,] wall;   // outdoor only: cells that have the back wall behind them
 
         int SurfaceAt(int x) => surface == null || surface.Length == 0 ? int.MaxValue : surface[Mathf.Clamp(x, 0, surface.Length - 1)];
 
-        public void Build(LevelData level, TileSet tiles)
+        public void Build(LevelData level, TileSet tiles, TileSet belowTiles = null)
         {
             if (grid != null) grid.TileChanged -= OnTileChanged;
             grid = level.grid;
             ts = tiles;
+            below = belowTiles;
             background.ClearAllTiles(); if (shade != null) shade.ClearAllTiles(); decor.ClearAllTiles(); terrain.ClearAllTiles(); overlay.ClearAllTiles();
             if (ts == null) { Debug.LogError("[LevelRenderer] Missing TileSet"); return; }
 
@@ -133,12 +138,12 @@ namespace Gloomdelve
 
         TileBase BackgroundTile(int x, int y)
         {
-            if (grid.InBounds(x, y) && shopCells != null && shopCells[x, y] && ts.shopBackground != null) return ts.shopBackground;
-            if (ts.background == null || ts.background.Length == 0) return null;
+            if (grid.InBounds(x, y) && shopCells != null && shopCells[x, y] && T(y).shopBackground != null) return T(y).shopBackground;
+            if (T(y).background == null || T(y).background.Length == 0) return null;
             int hsh = Rng.Hash(x * 73 + 11, y * 37 + 5);
             // Mostly variant 0/1, occasionally the detailed ones.
-            int v = (hsh % 10) < 7 ? (hsh % 2) : 2 + (hsh % (ts.background.Length - 2 > 0 ? ts.background.Length - 2 : 1));
-            return ts.background[Mathf.Clamp(v, 0, ts.background.Length - 1)];
+            int v = (hsh % 10) < 7 ? (hsh % 2) : 2 + (hsh % (T(y).background.Length - 2 > 0 ? T(y).background.Length - 2 : 1));
+            return T(y).background[Mathf.Clamp(v, 0, T(y).background.Length - 1)];
         }
 
         void OnTileChanged(int x, int y)
@@ -195,29 +200,29 @@ namespace Gloomdelve
                 case TileType.GemVein:
                 {
                     int v = Rng.Hash(x, y) % 2;
-                    tile = ts.dirt[Mask(x, y) + 16 * v];
-                    if (t == TileType.GoldVein) over = ts.goldOverlay;
-                    else if (t == TileType.GemVein) over = ts.gemOverlay;
+                    tile = T(y).dirt[Mask(x, y) + 16 * v];
+                    if (t == TileType.GoldVein) over = T(y).goldOverlay;
+                    else if (t == TileType.GemVein) over = T(y).gemOverlay;
                     break;
                 }
-                case TileType.Bedrock: tile = ts.bedrock[Mask(x, y)]; break;
-                case TileType.Brick: tile = ts.brick != null && ts.brick.Length == 16 && ts.brick[0] != null ? ts.brick[Mask(x, y)] : ts.bedrock[Mask(x, y)]; break;
-                case TileType.Platform: tile = ts.platform; break;
-                case TileType.Ladder: tile = ts.ladder; break;
-                case TileType.Spikes: tile = ts.spikes; break;
-                case TileType.ArrowTrap: tile = ts.trapBlock; break;
-                case TileType.VentBlock: tile = ts.ventBlock; break;
-                case TileType.Rubble: tile = ts.rubble != null ? ts.rubble : ts.trapBlock; break;
+                case TileType.Bedrock: tile = T(y).bedrock[Mask(x, y)]; break;
+                case TileType.Brick: tile = T(y).brick != null && T(y).brick.Length == 16 && T(y).brick[0] != null ? T(y).brick[Mask(x, y)] : T(y).bedrock[Mask(x, y)]; break;
+                case TileType.Platform: tile = T(y).platform; break;
+                case TileType.Ladder: tile = T(y).ladder; break;
+                case TileType.Spikes: tile = T(y).spikes; break;
+                case TileType.ArrowTrap: tile = T(y).trapBlock; break;
+                case TileType.VentBlock: tile = T(y).ventBlock; break;
+                case TileType.Rubble: tile = T(y).rubble != null ? T(y).rubble : T(y).trapBlock; break;
             }
             terrain.SetTile(p, tile);
             overlay.SetTile(p, over);
-            if (shade != null && ts.shade != null && ts.shade.Length == 16)
+            if (shade != null && T(y).shade != null && T(y).shade.Length == 16)
             {
                 TileBase sh = null;
                 if (!grid.IsSolid(x, y) && HasBackWall(x, y))
                 {
                     int solidSides = ~ShadeMask(x, y) & 15;
-                    if (solidSides != 0) sh = ts.shade[solidSides];
+                    if (solidSides != 0) sh = T(y).shade[solidSides];
                 }
                 shade.SetTile(p, sh);
             }
@@ -227,12 +232,12 @@ namespace Gloomdelve
         {
             if (!grid.IsEmpty(x, y)) return;
             int hsh = Rng.Hash(x * 7 + 3, y * 13 + 1);
-            if ((hsh % 1000) / 1000f > ts.decorChance) return;
-            if (grid.IsSolid(x, y - 1) && ts.decorFloor != null && ts.decorFloor.Length > 0)
-                decor.SetTile(new Vector3Int(x, y, 0), ts.decorFloor[(hsh / 1000) % ts.decorFloor.Length]);
+            if ((hsh % 1000) / 1000f > T(y).decorChance) return;
+            if (grid.IsSolid(x, y - 1) && T(y).decorFloor != null && T(y).decorFloor.Length > 0)
+                decor.SetTile(new Vector3Int(x, y, 0), T(y).decorFloor[(hsh / 1000) % T(y).decorFloor.Length]);
             // the edge above the top row reads as solid, but an open-sky level has nothing there to hang from
-            else if (grid.InBounds(x, y + 1) && grid.IsSolid(x, y + 1) && ts.decorCeiling != null && ts.decorCeiling.Length > 0)
-                decor.SetTile(new Vector3Int(x, y, 0), ts.decorCeiling[(hsh / 1000) % ts.decorCeiling.Length]);
+            else if (grid.InBounds(x, y + 1) && grid.IsSolid(x, y + 1) && T(y).decorCeiling != null && T(y).decorCeiling.Length > 0)
+                decor.SetTile(new Vector3Int(x, y, 0), T(y).decorCeiling[(hsh / 1000) % T(y).decorCeiling.Length]);
         }
 
         void ValidateDecor(int x, int y)

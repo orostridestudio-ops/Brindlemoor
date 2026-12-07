@@ -113,7 +113,7 @@ namespace Gloomdelve
                     SceneChange.To(GameConst.SceneGame);
                     return;
                 }
-            // "-areaTest <area> <level>": straight into that level of the area named (its asset name or shown name, any
+            // "-areaTest <area> <level>": straight into that level of the area named (level 4: its boss, 5: its late boss; the area by its asset name or shown name, any
             // case), as generated in a run - for looking at an area's real levels (use with -saveDir)
             for (int i = 0; i + 2 < args.Length; i++)
                 if (args[i] == "-areaTest" && !areaArgUsed && int.TryParse(args[i + 2], out int lvl))
@@ -124,7 +124,10 @@ namespace Gloomdelve
                     for (int s = 0; s < config.stages.Length && at < 0; s++)
                     {
                         var st = config.stages[s];
-                        if (st == null || st.kind != LevelKind.Area || st.area == null || st.levelNumber != lvl) continue;
+                        // (level 4: the area's boss; 5: its late boss)
+                        if (st == null || st.area == null) continue;
+                        bool fits = lvl <= 3 ? st.kind == LevelKind.Area && st.levelNumber == lvl : st.kind == LevelKind.Boss && st.lateBoss == (lvl == 5);
+                        if (!fits) continue;
                         if (st.area.name.ToLowerInvariant().Contains(want) || st.area.displayName.ToLowerInvariant().Contains(want)) at = s;
                     }
                     if (at < 0) break;

@@ -106,6 +106,12 @@ MonoBehaviour:
   lavaVentChance: 0
   salamanderChance: 0
   cartId: 
+  mirrorWorld: 0
+  mirrorTiles: {fileID: 0}
+  mirrorFace: []
+  mirrorPitChance: 0
+  koiChance: 0
+  moonLampChance: 0
   gustVentChance: 0.05
   snowdriftChance: 0.035
   foxInDriftChance: 0.45

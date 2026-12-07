@@ -1,0 +1,17 @@
+name: The Glass Hall
+boss: reflection
+mirror: yes
+mirrorExit: below
+---
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+X..............................X
+X..............................X
+X..............................X
+X..............................X
+X..............................X
+X..............................X
+X..............................X
+X..............................X
+X..S...............Z........G..X
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX

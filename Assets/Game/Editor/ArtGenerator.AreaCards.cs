@@ -18,7 +18,7 @@ namespace Gloomdelve.EditorTools
         public const int CardBackW = 48, CardBackH = 60, CardBackBorder = 12;
 
         /// <summary>The tile sets of the areas that have an emblem.</summary>
-        public static readonly string[] EmblemSets = { "Mossroot", "Briarwood", "Emberdeep", "Caldera", "Frost", "Geode", "Grotto", "Gearworks", "Sandsunk", "Sporegloom", "Sunfall", "Waxhive" };
+        public static readonly string[] EmblemSets = { "Mossroot", "Briarwood", "Emberdeep", "Caldera", "Frost", "Geode", "Grotto", "Gearworks", "Sandsunk", "Sporegloom", "Sunfall", "Waxhive", "Mirrormere" };
 
         /// <summary>Draws the emblems and the card that are missing.</summary>
         static void AreaCards()
@@ -132,6 +132,7 @@ namespace Gloomdelve.EditorTools
                 case "Sporegloom": top = C(44, 30, 70); bottom = C(18, 12, 32); EmShroom(sign); break;
                 case "Sunfall":    top = C(108, 140, 196); bottom = C(240, 168, 108); EmSunPeak(sign); break;
                 case "Waxhive":    top = C(92, 56, 20); bottom = C(40, 22, 10); EmComb(sign); break;
+                case "Mirrormere": top = C(48, 56, 92); bottom = C(26, 14, 52); EmMirror(sign); break;
                 default:           top = C(60, 60, 60); bottom = C(20, 20, 20); break;
             }
             sign.Outline(C(20, 14, 18));

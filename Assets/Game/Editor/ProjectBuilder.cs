@@ -476,7 +476,7 @@ namespace Gloomdelve.EditorTools
         {
             var result = new Dictionary<string, TileSet>();
             // "Village" is the Frost art used in the open: the snow of Brindlemoor under the night sky
-            foreach (var setName in new[] { "Mossroot", "Emberdeep", "Vault", "Sunfall", "Frost", "Sporegloom", "Gearworks", "Sandsunk", "Geode", "Grotto", "Briarwood", "Waxhive", "Caldera", "Village" })
+            foreach (var setName in new[] { "Mossroot", "Emberdeep", "Vault", "Sunfall", "Frost", "Sporegloom", "Gearworks", "Sandsunk", "Geode", "Grotto", "Briarwood", "Waxhive", "Caldera", "Mirrormere", "MirrormereBelow", "Village" })
             {
                 string area = setName == "Village" ? "Frost" : setName;
                 string d = "Tiles/" + area + "/";
@@ -739,6 +739,13 @@ namespace Gloomdelve.EditorTools
             if (shop.Find(FrostFlaskGear.OfferId) == null)
                 shop.offers.Add(new ShopOffer { id = FrostFlaskGear.OfferId, displayName = "Frost Flasks", price = 450, resource = FrostFlaskGear.AmmoId, amount = 2,
                     description = "two flasks to throw: into lava, each freezes a bridge three cells wide for 8 seconds" });
+            // The Mirrormere: the beams under the lake, and a look at the other world
+            if (shop.Find("moonsilkveil") == null)
+                shop.offers.Add(new ShopOffer { id = "moonsilkveil", displayName = "Moonsilk Veil", price = 600, isUpgrade = true, slot = "body",
+                    description = "the waves of the moon lamps under the Mirrormere's lake do not hurt you", modifiers = new StatModifiers { beamWard = 1f } });
+            if (shop.Find("quicksilverlens") == null)
+                shop.offers.Add(new ShopOffer { id = "quicksilverlens", displayName = "Quicksilver Lens", price = 550, isUpgrade = true, slot = "charm",
+                    description = "the world on the other side of the Mirrormere's lake shows faintly over this one", modifiers = new StatModifiers { mirrorSight = 1f } });
             if (shop.Find(Villagers.KeyLetter) == null)
                 shop.offers.Add(new ShopOffer { id = Villagers.KeyLetter, displayName = "Lost Letter", price = 750, resource = Villagers.KeyLetter, amount = 1,
                     description = "yours for good. A level that holds a caged villager tells you so, and your map marks the cage" });
@@ -764,6 +771,7 @@ namespace Gloomdelve.EditorTools
             icons["beekeeperveil"] = "Sprites/Items/beekeeperveil"; icons["combhooks"] = "Sprites/Items/combhooks";
             icons["icepick"] = "Sprites/Items/icepick"; icons["sparkwrench"] = "Sprites/Items/sparkwrench"; icons["minerspick"] = "Sprites/Items/minerspick";
             icons["pebblepouch"] = "Sprites/Items/pebblepouch";
+            icons["moonsilkveil"] = "Sprites/Items/moonsilkveil"; icons["quicksilverlens"] = "Sprites/Items/quicksilverlens";
             icons["obsidianboots"] = "Sprites/Items/obsidianboots"; icons[FrostFlaskGear.OfferId] = "Sprites/Items/frostflask";
             icons[Story.Paper] = "Sprites/Items/paper";
             icons[MapScreen.ItemId] = "Sprites/Items/map";
@@ -1249,6 +1257,42 @@ namespace Gloomdelve.EditorTools
             caldera.tiles = ts["Caldera"];
             EditorUtility.SetDirty(caldera);
 
+            // The Mirrormere: a moonlit marsh over a lake, and under the lake its reflection, upside down, where the way
+            // goes on (Mirrormere.Fold): sideways, two rows of rooms in each world, in at the left above, out at the
+            // right below. Its gates are walls in one world that are open in the other.
+            var mirror = LoadOrCreate<AreaConfig>(G + "Data/Area14_Mirrormere.asset", out bool newMirror);
+            if (newMirror)
+            {
+                mirror.displayName = "The Mirrormere"; mirror.areaNumber = 14; mirror.musicId = "mirrormere";
+                mirror.cameraBackground = new Color(0.05f, 0.05f, 0.1f);
+                mirror.items = new[] { new WeightedId("rock", 3f), new WeightedId("pot", 2f), new WeightedId("crate", 1f) };
+                mirror.spikes = true; mirror.arrowTraps = true; mirror.stalactites = false; mirror.crushers = false; mirror.flameVents = false;
+                mirror.goldVeinChance = 0.025f; mirror.gemVeinChance = 0.01f; mirror.treasureChancePath = 0.35f; mirror.treasureChanceSide = 0.7f;
+                mirror.shopChanceByLevel = new[] { 1f, 0.6f, 0.5f };
+                mirror.branchDensity = 0.17f; mirror.layoutVersion = 1;
+            }
+            // (tuned in code, not in the inspector: these are set again on every build)
+            mirror.roomsX = 8; mirror.roomsY = 2;
+            mirror.pathAcross = true; mirror.pathUp = 0.6f; mirror.pathSide = 3f; mirror.pathDown = 0.6f; mirror.pathStartBottom = false;
+            mirror.mirrorWorld = true; mirror.mirrorPitChance = 0.3f;
+            mirror.requiredGear = ""; mirror.gatesByLevel = new[] { 1, 1, 2 };
+            mirror.groundEnemies = new[] { new WeightedId("heron", 1.5f), new WeightedId("moonrabbit", 1.5f) };
+            mirror.ceilingEnemies = new[] { new WeightedId("swallow", 1f), new WeightedId("moonglass", 1f) };
+            mirror.shopFeatured = new[] { "moonsilkveil", "quicksilverlens" };
+            mirror.koiChance = 0.35f; mirror.moonLampChance = 0.06f;
+            mirror.groundEnemyChance = 0.45f; mirror.ceilingEnemyChance = 0.35f; mirror.extraEnemiesPerRoom = 0.2f;
+            mirror.spikeDensity = 0.02f; mirror.arrowTrapDensity = 0.01f; mirror.ceilingHazardChance = 0f;
+            // silver moonlight above (the reflection keeps its own violet: its tiles)
+            mirror.ambientColor = new Color(0.72f, 0.8f, 1f); mirror.ambientIntensity = 0.5f;
+            mirror.torchColor = new Color(0.7f, 0.85f, 1f); mirror.torchChance = 0.03f;
+            mirror.ambientParticles = AmbientParticles.Spirits; mirror.ambientParticleCount = 30;
+            mirror.backdropTint = new Color(0.3f, 0.32f, 0.46f);
+            mirror.tiles = ts["Mirrormere"];
+            mirror.mirrorTiles = ts["MirrormereBelow"];
+            mirror.mirrorFace = new Sprite[4];
+            for (int v = 0; v < 4; v++) mirror.mirrorFace[v] = ArtGenerator.S("Tiles/Mirrormere/mirror_" + v);
+            EditorUtility.SetDirty(mirror);
+
             var vault = LoadOrCreate<AreaConfig>(G + "Data/Area3_Vault.asset", out bool newVault);
             if (newVault)
             {
@@ -1688,9 +1732,29 @@ namespace Gloomdelve.EditorTools
                 list.AddRange(add);
                 cfg.stages = list.ToArray();
             }
+            // ... and the Mirrormere: three levels and the Twin Swan's lake.
+            if (!System.Array.Exists(cfg.stages, st => st.area == mirror))
+            {
+                var list = new List<StageDef>(cfg.stages);
+                int blocks = 1; AreaConfig prevA = null;
+                foreach (var st in list) if ((st.kind == LevelKind.Area || st.kind == LevelKind.Boss) && !st.lateBoss && st.area != prevA) { blocks++; prevA = st.area; }
+                for (int lv = 1; lv <= 3; lv++) list.Add(new StageDef { displayName = $"{blocks}-{lv}", kind = LevelKind.Area, area = mirror, levelNumber = lv });
+                cfg.stages = list.ToArray();
+            }
+            // (the Twin Swan's lake follows the Mirrormere's third level - added on its own, for a catalogue that has the
+            // three levels already)
+            if (!System.Array.Exists(cfg.stages, st => st.area == mirror && st.kind == LevelKind.Boss && !st.lateBoss))
+            {
+                var list = new List<StageDef>(cfg.stages);
+                int last = list.FindLastIndex(st => st.area == mirror && st.kind == LevelKind.Area);
+                string block = last >= 0 ? list[last].displayName.Split('-')[0] : "?";
+                list.Insert(last + 1, new StageDef { displayName = $"{block}-4", kind = LevelKind.Boss, area = mirror, levelNumber = 4,
+                    handcrafted = AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/Levels/Boss_Mirrormere.txt") });
+                cfg.stages = list.ToArray();
+            }
             // The areas' second, harder bosses: fought when the area comes third or fourth in a run (RunPlan.Fight).
             // Written at the end of the catalogue, so the stages of runs saved before them keep their numbers.
-            foreach (var (area, arena) in new[] { (moss, "Boss_Mossfang"), (ember, "Boss_Cindermaw"), (frost, "Boss_Rimecaller"), (sunfall, "Boss_Thunderhorn"), (spore, "Boss_Mycelord"), (gear, "Boss_Foreman"), (sand, "Boss_TombKing"), (geode, "Boss_Cantor"), (grotto, "Boss_Kraken"), (briar, "Boss_Elderbark"), (hive, "Boss_Waxmoth"), (caldera, "Boss_Ashwing") })
+            foreach (var (area, arena) in new[] { (moss, "Boss_Mossfang"), (ember, "Boss_Cindermaw"), (frost, "Boss_Rimecaller"), (sunfall, "Boss_Thunderhorn"), (spore, "Boss_Mycelord"), (gear, "Boss_Foreman"), (sand, "Boss_TombKing"), (geode, "Boss_Cantor"), (grotto, "Boss_Kraken"), (briar, "Boss_Elderbark"), (hive, "Boss_Waxmoth"), (caldera, "Boss_Ashwing"), (mirror, "Boss_Reflection") })
             {
                 if (System.Array.Exists(cfg.stages, st => st.area == area && st.kind == LevelKind.Boss && st.lateBoss)) continue;
                 var list = new List<StageDef>(cfg.stages);
@@ -1779,6 +1843,11 @@ namespace Gloomdelve.EditorTools
             ["LavaVent"] = (new Color(1f, 0.45f, 0.12f), 4.5f, 1.6f, 0.3f, false, false, new Vector2(0f, 1.2f)),
             ["Salamander"] = (new Color(1f, 0.55f, 0.2f), 2.2f, 0.6f, 0.2f, false, true, new Vector2(0f, 0.4f)),
             ["MagmaScorpion"] = (new Color(1f, 0.5f, 0.15f), 2f, 0.5f, 0.2f, false, true, new Vector2(0f, 0.6f)),
+            // The Mirrormere: the lamp lights the marsh; the beam under the lake burns cold; the glass and the koi shine
+            ["MoonLamp"] = (new Color(0.75f, 0.85f, 1f), 5f, 1.1f, 0.08f, false, true, new Vector2(0f, 1.3f)),
+            ["MoonBeam"] = (new Color(0.6f, 1f, 0.95f), 2.4f, 0.6f, 0.1f, true, true, new Vector2(0f, 1.3f)),
+            ["MoonGlass"] = (new Color(0.8f, 0.9f, 1f), 2f, 0.5f, 0.1f, false, true, new Vector2(0f, 0.5f)),
+            ["MoonGlassBolt"] = (new Color(0.8f, 0.95f, 1f), 2f, 0.9f, 0.2f, false, true, Vector2.zero),
             ["MagmaGlob"] = (new Color(1f, 0.55f, 0.15f), 2f, 0.8f, 0.3f, false, true, Vector2.zero),
             ["Gem"] = (new Color(0.4f, 1f, 0.6f), 2.2f, 0.75f, 0.2f, true, true, new Vector2(0f, 0.2f)),
             // Shardlight Geode: the crystals are its lamps
@@ -2426,6 +2495,28 @@ namespace Gloomdelve.EditorTools
                     e.bloodColor = new Color(1f, 0.5f, 0.2f);
                     e.frames = new Sprite[4]; for (int i = 0; i < 4; i++) e.frames[i] = ArtGenerator.S("Sprites/Enemies/scorpion_" + i);
                 }));
+            // The Mirrormere: the heron and its shadow, the mirror swallow, the hanging glass and its bolt, the moon
+            // koi, the moon rabbit (each with its look under the lake where it has one), the moon lamp and its beam
+            Sprite[] Fr(string n, int count) { var a = new Sprite[count]; for (int i = 0; i < count; i++) a[i] = ArtGenerator.S($"Sprites/Enemies/{n}_{i}"); return a; }
+            Sprite[] TrFr(string n, int count) { var a = new Sprite[count]; for (int i = 0; i < count; i++) a[i] = ArtGenerator.S($"Sprites/Traps/{n}_{i}"); return a; }
+            Reg("heron", Make<Heron>("Heron", "Enemies", "silver heron", new Vector2(0.7f, 1.4f), ArtGenerator.S("Sprites/Enemies/heron_0"), null, 14,
+                (e, go, sr) => { e.maxHealth = 2; e.contactDamage = 0; e.goldDrop = 80; e.stompable = true; e.bloodColor = new Color(0.85f, 0.9f, 1f); e.frames = Fr("heron", 2); }));
+            Reg("shadowheron", Make<ShadowHeron>("ShadowHeron", "Enemies", "shadow heron", new Vector2(0.7f, 1.4f), ArtGenerator.S("Sprites/Enemies/shadowheron_0"), null, 14,
+                (e, go, sr) => { e.maxHealth = 2; e.goldDrop = 80; e.bloodColor = new Color(0.45f, 0.35f, 0.85f); e.frames = Fr("shadowheron", 2); }));
+            Reg("swallow", Make<MirrorSwallow>("MirrorSwallow", "Enemies", "mirror swallow", new Vector2(0.6f, 0.45f), ArtGenerator.S("Sprites/Enemies/swallow_0"), null, 14,
+                (e, go, sr) => { e.maxHealth = 1; e.goldDrop = 60; e.bloodColor = new Color(0.4f, 0.45f, 0.7f); e.frames = Fr("swallow", 2); }));
+            Reg("moonglass", Make<MoonGlass>("MoonGlass", "Enemies", "hanging glass", new Vector2(0.7f, 1.1f), ArtGenerator.S("Sprites/Enemies/moonglass_0"), null, 14,
+                (e, go, sr) => { e.maxHealth = 1; e.goldDrop = 60; e.stompable = false; e.gravity = 0f; e.flipWithFacing = false; e.bloodColor = new Color(0.85f, 0.95f, 1f); e.frames = Fr("moonglass", 3); }));
+            Reg("moonglassbolt", Make<BossShot>("MoonGlassBolt", "Enemies", "a bolt of moonlight", new Vector2(0.35f, 0.35f), ArtGenerator.S("Sprites/Enemies/moonglass_bolt"), null, 32,
+                (e, go, sr) => { e.flipWithFacing = false; e.faceVelocity = true; e.lifetime = 2.5f; e.burstColor = new Color(0.8f, 0.95f, 1f); }));
+            Reg("koi", Make<MoonKoi>("MoonKoi", "Enemies", "moon koi", new Vector2(0.9f, 0.55f), ArtGenerator.S("Sprites/Enemies/koi_0"), null, 30003,
+                (e, go, sr) => { e.maxHealth = 2; e.goldDrop = 100; e.stompable = false; e.bloodColor = new Color(0.95f, 0.85f, 0.6f); e.frames = Fr("koi", 3); e.framesBelow = Fr("koibelow", 3); e.ripple = ArtGenerator.S("Sprites/Enemies/koi_ripple"); }));
+            Reg("moonrabbit", Make<MoonRabbit>("MoonRabbit", "Enemies", "moon rabbit", new Vector2(0.75f, 0.85f), ArtGenerator.S("Sprites/Enemies/moonrabbit_0"), null, 14,
+                (e, go, sr) => { e.maxHealth = 2; e.goldDrop = 80; e.bloodColor = new Color(0.95f, 0.9f, 1f); e.frames = Fr("moonrabbit", 4); e.framesBelow = Fr("moonrabbitbelow", 4); }));
+            Reg(Mirrormere.LampId, Make<MoonLamp>("MoonLamp", "Traps", "a moon lamp", new Vector2(0.6f, 1.5f), ArtGenerator.S("Sprites/Traps/moonlamp_0"), null, 6,
+                (e, go, sr) => { e.flipWithFacing = false; e.frames = TrFr("moonlamp", 3); }));
+            Reg(Mirrormere.BeamId, Make<MoonBeam>("MoonBeam", "Traps", "a moon lamp's light", new Vector2(0.6f, 1.5f), ArtGenerator.S("Sprites/Traps/moonlampbelow_0"), null, 6,
+                (e, go, sr) => { e.flipWithFacing = false; e.frames = TrFr("moonlampbelow", 3); e.ringMaterial = unlitMat; e.warnSprite = ArtGenerator.S("Center/soundwarn"); e.waveSprite = ArtGenerator.S("Center/soundwave"); }));
             // Waxhive: the honey glaze, puddles and the full comb, its creatures, the Hive Queen with her honey and
             // stingers, the Waxmoth with its silk and its wing dust
             Reg("honeycoat", Make<HoneyCoat>("HoneyCoat", "Traps", "honey", new Vector2(1f, 1f), ArtGenerator.S("Sprites/Traps/honeycoat_0"), null, 3,
@@ -2488,6 +2579,32 @@ namespace Gloomdelve.EditorTools
                     e.animCounter = null; e.counterFx = anims["cfx_gust"]; e.counterMotion = Boss.CounterMotion.Flap; e.counterFxScale = 2.2f;
                     e.bloodColor = new Color(1f, 0.6f, 0.2f);
                 }));
+            // the Mirrormere's bosses: the Twin Swan (only its shadow, in the other world, can be hurt), its feathers;
+            // the Reflection, a dark copy of the player, and its sling stone
+            Reg("twinswan", Make<TwinSwan>("TwinSwan", "Enemies", "The Twin Swan", new Vector2(3f, 2.6f), ArtGenerator.S("Sprites/Bosses/twinswan_0"), null, 15,
+                (e, go, sr) =>
+                {
+                    e.maxHealth = 24; e.contactDamage = 0; e.goldDrop = 0; e.heartDropChance = 0f; e.rewardId = "heartvessel"; e.stompable = false;
+                    e.frame = ArtGenerator.S("Sprites/Bosses/twinswan_0"); e.beamMaterial = unlitMat;
+                    e.animCounter = null; e.counterFx = anims["cfx_gust"]; e.counterMotion = Boss.CounterMotion.Flap; e.counterFxScale = 2f;
+                    e.bloodColor = new Color(0.85f, 0.9f, 1f);
+                }));
+            Reg("twinswanshadow", Make<TwinSwanShadow>("TwinSwanShadow", "Enemies", "the Twin Swan's shadow", new Vector2(3f, 2.6f), ArtGenerator.S("Sprites/Bosses/twinswanshadow_0"), null, 15,
+                (e, go, sr) => { e.frame = ArtGenerator.S("Sprites/Bosses/twinswanshadow_0"); }));
+            Reg("swanfeather", Make<BossShot>("SwanFeather", "Enemies", "a feather", new Vector2(0.5f, 0.3f), ArtGenerator.S("Sprites/Bosses/swanfeather"), null, 32,
+                (e, go, sr) => { e.flipWithFacing = false; e.faceVelocity = true; e.lifetime = 6f; e.burstColor = new Color(0.9f, 0.95f, 1f); }));
+            Reg("reflection", Make<Reflection>("Reflection", "Enemies", "The Reflection", new Vector2(0.6f, 0.85f), ArtGenerator.S("Sprites/Bosses/reflection_0"), null, 15,
+                (e, go, sr) =>
+                {
+                    e.maxHealth = 36; e.contactDamage = 0; e.goldDrop = 0; e.heartDropChance = 0f; e.rewardId = "heartvessel"; e.stompable = true;
+                    e.frames = new Sprite[5]; for (int i = 0; i < 5; i++) e.frames[i] = ArtGenerator.S("Sprites/Bosses/reflection_" + i);
+                    e.runFrames = new Sprite[4]; for (int i = 0; i < 4; i++) e.runFrames[i] = ArtGenerator.S("Sprites/Bosses/reflection_run_" + i);
+                    e.animCounter = null; e.counterFx = anims["cfx_buck"]; e.counterMotion = Boss.CounterMotion.Buck; e.counterFxScale = 1.4f;
+                    e.beamMaterial = unlitMat; e.shardId = "moonglassbolt";
+                    e.bloodColor = new Color(0.45f, 0.35f, 0.7f);
+                }));
+            Reg("reflectionstone", Make<BossShot>("ReflectionStone", "Enemies", "a sling stone", new Vector2(0.3f, 0.3f), ArtGenerator.S("Sprites/Items/pebble"), null, 32,
+                (e, go, sr) => { e.flipWithFacing = false; e.lifetime = 2.5f; e.burstColor = new Color(0.6f, 0.5f, 0.9f); sr.color = new Color(0.55f, 0.45f, 0.85f); }));
             Reg("hivequeen", Make<HiveQueen>("HiveQueen", "Enemies", "The Hive Queen", new Vector2(2.6f, 2.3f), ArtGenerator.S("Sprites/Bosses/hivequeen_0"), null, 15,
                 (e, go, sr) =>
                 {
@@ -3144,6 +3261,7 @@ namespace Gloomdelve.EditorTools
                 case "Briarwood Canopy": return ("Briarwood", new Color(0.6f, 0.9f, 0.4f), "Briarwood");
                 case "Waxhive": return ("Waxhive", new Color(1f, 0.75f, 0.3f), "Waxhive");
                 case "Cinderfall Caldera": return ("Caldera", new Color(1f, 0.45f, 0.18f), "Caldera");
+                case "The Mirrormere": return ("Mirrormere", new Color(0.7f, 0.8f, 1f), "Mirrormere");
                 default: return (n, new Color(0.85f, 0.85f, 0.85f), null);
             }
         }

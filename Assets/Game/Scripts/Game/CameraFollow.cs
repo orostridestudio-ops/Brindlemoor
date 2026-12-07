@@ -31,7 +31,7 @@ namespace Gloomdelve
             hasBounds = true;
             cam.orthographicSize = orthoSize;
             baseSize = orthoSize;
-            current = p != null ? p.Center : levelBounds.center;
+            current = p != null ? MirrorInfo.Seen(p.Center) : levelBounds.center;
             Snap();
         }
 
@@ -42,7 +42,7 @@ namespace Gloomdelve
             if (baseSize > 0f) cam.orthographicSize = baseSize * Mathf.Max(0.5f, zoomOut);
             bounds = r;
             hasBounds = true;
-            if (target != null) current = target.Center;
+            if (target != null) current = MirrorInfo.Seen(target.Center);
             velocity = Vector2.zero;
             lookAheadX = 0f;
             Snap();
@@ -71,11 +71,11 @@ namespace Gloomdelve
         {
             if (target != null)
             {
-                Vector2 goal = (Vector2)target.transform.position + new Vector2(0f, verticalBias);
+                // (the Mirrormere: followed where it is seen - the world below is drawn upside down, so up there is down here)
+                Vector2 goal = MirrorInfo.Seen((Vector2)target.transform.position + new Vector2(0f, verticalBias + target.LookOffset));
                 float wantAhead = Mathf.Abs(target.vel.x) > 1f ? Mathf.Sign(target.vel.x) * lookAhead : lookAheadX * 0.98f;
                 lookAheadX = Mathf.MoveTowards(lookAheadX, wantAhead, Time.deltaTime * 3f);
                 goal.x += lookAheadX;
-                goal.y += target.LookOffset;
                 current = Vector2.SmoothDamp(current, goal, ref velocity, smoothTime, Mathf.Infinity, Time.unscaledDeltaTime > 0 ? Time.deltaTime : 0f);
             }
             Vector2 p = Clamp(current);

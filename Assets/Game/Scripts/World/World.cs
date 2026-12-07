@@ -54,7 +54,7 @@ namespace Gloomdelve
             Grid = level.grid;
             Area = area;
             fxRandom = new System.Random(level.seed);
-            if (levelRenderer != null) levelRenderer.Build(level, area != null ? area.tiles : null);
+            if (levelRenderer != null) levelRenderer.Build(level, area != null ? area.tiles : null, area != null && level.grid.mirror != null ? area.mirrorTiles : null);
         }
 
         public T Spawn<T>(T prefab, Vector2 position, SpawnPoint? sp = null) where T : Entity
@@ -94,6 +94,7 @@ namespace Gloomdelve
                 if (e == null || e.Dead) continue;
                 e.prevPos = e.pos;
                 e.Tick(dt);
+                if (Grid.mirror != null && !(e is PlayerController)) e.MirrorCross();      // (the player's motor does its own)
             }
             ProcessExplosions();
             FlushAdds();

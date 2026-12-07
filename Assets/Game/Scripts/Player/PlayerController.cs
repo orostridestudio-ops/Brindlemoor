@@ -112,6 +112,19 @@ namespace Gloomdelve
         public IInteractable Focus { get; private set; }
         public float InvulnTime => invuln;
         public bool IsStunned => stunTimer > 0f;
+        float heldTimer;
+        /// <summary>Falling through the broken mirror (the Reflection turning its hall over): the picture tumbles - turned
+        /// 'mirrorSpin' degrees, moved 'mirrorOffset' from the feet, mirrored once it is through. Visual only.</summary>
+        [NonSerialized] public bool mirrorPosed, mirrorFlip;
+        [NonSerialized] public float mirrorSpin;
+        [NonSerialized] public Vector3 mirrorOffset;
+
+        /// <summary>Held where they are for a moment, no stars, nothing hurt: the hall is turning over around them.</summary>
+        public void HoldStill(float seconds)
+        {
+            heldTimer = Mathf.Max(heldTimer, seconds);
+            motor.vel = Vector2.zero; vel = Vector2.zero;
+        }
         /// <summary>Encased in ice (snowball without a fur coat): cannot act until it wears off.</summary>
         public bool Frozen => frozen > 0f;
         float frozen;
@@ -144,6 +157,8 @@ namespace Gloomdelve
         public bool Dashing => dashTimer > 0f;
         /// <summary>Nothing can hurt: dashing, or just out of a dash.</summary>
         public bool DashSafe => dashTimer > 0f || dashGrace > 0f;
+        /// <summary>Its blade is out: a swing going on (the Reflection dashes away from one).</summary>
+        public bool Swinging => whipTimer >= 0f;
         /// <summary>What is left in the energy bar, and how much it holds.</summary>
         public float DashEnergy => dashEnergy < 0f ? cfg.dashEnergyMax : dashEnergy;
         public float DashEnergyMax => cfg.dashEnergyMax;
@@ -203,6 +218,12 @@ namespace Gloomdelve
             }
 
             FrameInput fi = bot != null ? bot.Next() : (input != null ? input.Consume() : default);
+            // the Mirrormere's world below is seen upside down (MirrorView): there up and down are taken as seen - up on
+            // the screen is down in the simulation - so a ladder is climbed, a look or a throw goes, the way the key points
+            {
+                var mm = World.Grid != null ? World.Grid.mirror : null;
+                if (mm != null && mm.InB(pos.y)) { bool u = fi.up; fi.up = fi.down; fi.down = u; }
+            }
             // somebody is speaking (the elder, a shopkeeper, Glim's goodbye): the player stands and listens, as in most
             // games - jump, the blade or the interact button reads on, and nothing else is done with them meanwhile.
             // (Glim's words while the tutorial is played go along with the player instead - HUD.TalkFollows.)
@@ -217,10 +238,10 @@ namespace Gloomdelve
                 }
                 else Listening = false;
             }
-            invuln -= dt; stunTimer -= dt; whipCooldown -= dt; throwAnimTimer -= dt; frozen -= dt; slowTimer -= dt; confused -= dt;
+            invuln -= dt; stunTimer -= dt; heldTimer -= dt; whipCooldown -= dt; throwAnimTimer -= dt; frozen -= dt; slowTimer -= dt; confused -= dt;
             if (confused > 0f) fi.x = -fi.x;        // dizzy from spores: left is right
             JumpHeld = fi.jumpHeld;
-            bool stunned = stunTimer > 0f;
+            bool stunned = stunTimer > 0f || heldTimer > 0f;
 
             dashGrace -= dt;
             if (dashEnergy < 0f) dashEnergy = cfg.dashEnergyMax;        // the bar starts full
@@ -281,6 +302,7 @@ namespace Gloomdelve
         void SyncFromMotor()
         {
             pos = motor.pos; vel = motor.vel; grounded = motor.grounded; facing = motor.facing;
+            if (motor.mirrored) prevPos = pos;       // (through the Mirrormere's lake: no streak across the gap between the worlds)
         }
 
         /// <summary>The breath: spent while the head is under water, back at once above it; gone, the water hurts.</summary>
@@ -1176,7 +1198,10 @@ namespace Gloomdelve
             {
                 squash = Vector2.Lerp(squash, Vector2.one, 1f - Mathf.Exp(-14f * Time.deltaTime));
                 sr.transform.localScale = new Vector3(squash.x, squash.y, 1f);
-                sr.transform.localRotation = restingIn != null ? Quaternion.Euler(0f, 0f, restAngle) : Quaternion.identity;      // lying down in a hammock
+                sr.transform.localRotation = mirrorPosed ? Quaternion.Euler(0f, 0f, mirrorSpin)
+                    : restingIn != null ? Quaternion.Euler(0f, 0f, restAngle) : Quaternion.identity;      // lying down in a hammock
+                sr.transform.localPosition = mirrorPosed ? mirrorOffset : Vector3.zero;
+                if (mirrorPosed && mirrorFlip) sr.flipX = !sr.flipX;
             }
             if (anim == null) return;
             SpriteAnim a;

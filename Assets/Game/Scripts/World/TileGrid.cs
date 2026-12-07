@@ -33,6 +33,10 @@ namespace Gloomdelve
 
         public event Action<int, int> TileChanged;
 
+        /// <summary>The Mirrormere's two worlds (null in every other level): a body sinking through one band's lake comes
+        /// up out of the other's (MirrorInfo).</summary>
+        public MirrorInfo mirror;
+
         public TileGrid(int width, int height)
         {
             Width = width; Height = height;
@@ -45,6 +49,7 @@ namespace Gloomdelve
             var g = new TileGrid(Width, Height);
             Array.Copy(tiles, g.tiles, tiles.Length);
             g.HasThinIce = HasThinIce;
+            g.mirror = mirror;
             Array.Copy(ropes, g.ropes, ropes.Length);
             g.vines.AddRange(vines);
             if (vineAt != null) g.vineAt = (byte[])vineAt.Clone();
@@ -371,6 +376,9 @@ namespace Gloomdelve
         public bool IsDestructible(int x, int y)
         {
             if (!InBounds(x, y)) return false;
+            // (the Mirrormere's lake shores, the floor along each world's lake, never break: a hole in one is a way
+            // through the lake, and it must be a hole in the other too, or the way comes up inside its rock)
+            if (mirror != null && (y == mirror.aLake || y == mirror.bLake)) return false;
             var t = Get(x, y);
             return t != TileType.Empty && t != TileType.Bedrock && t != TileType.PowerDoor && t != TileType.CartDeck;
         }

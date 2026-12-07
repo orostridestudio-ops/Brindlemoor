@@ -6657,6 +6657,431 @@
                     "py": 0.0
                 }
             ]
+        },
+        {
+            "sheet": "Sprites/Enemies/heron_sheet",
+            "frames": [
+                {
+                    "name": "heron_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 24,
+                    "h": 28,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "heron_1",
+                    "x": 26,
+                    "y": 0,
+                    "w": 24,
+                    "h": 28,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Enemies/koibelow_sheet",
+            "frames": [
+                {
+                    "name": "koibelow_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 26,
+                    "h": 14,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "koibelow_1",
+                    "x": 28,
+                    "y": 0,
+                    "w": 26,
+                    "h": 14,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "koibelow_2",
+                    "x": 56,
+                    "y": 0,
+                    "w": 30,
+                    "h": 26,
+                    "px": 0.5,
+                    "py": 0.07692307978868484
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Enemies/koi_sheet",
+            "frames": [
+                {
+                    "name": "koi_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 26,
+                    "h": 14,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "koi_1",
+                    "x": 28,
+                    "y": 0,
+                    "w": 26,
+                    "h": 14,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "koi_2",
+                    "x": 56,
+                    "y": 0,
+                    "w": 30,
+                    "h": 26,
+                    "px": 0.5,
+                    "py": 0.11538461595773697
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Enemies/moonglass_sheet",
+            "frames": [
+                {
+                    "name": "moonglass_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 18,
+                    "h": 26,
+                    "px": 0.5,
+                    "py": 0.03846153989434242
+                },
+                {
+                    "name": "moonglass_1",
+                    "x": 20,
+                    "y": 0,
+                    "w": 18,
+                    "h": 26,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "moonglass_2",
+                    "x": 40,
+                    "y": 0,
+                    "w": 18,
+                    "h": 26,
+                    "px": 0.5,
+                    "py": 0.03846153989434242
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Enemies/moonrabbitbelow_sheet",
+            "frames": [
+                {
+                    "name": "moonrabbitbelow_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 20,
+                    "h": 18,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "moonrabbitbelow_1",
+                    "x": 22,
+                    "y": 0,
+                    "w": 21,
+                    "h": 15,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "moonrabbitbelow_2",
+                    "x": 45,
+                    "y": 0,
+                    "w": 20,
+                    "h": 18,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "moonrabbitbelow_3",
+                    "x": 67,
+                    "y": 0,
+                    "w": 22,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Enemies/moonrabbit_sheet",
+            "frames": [
+                {
+                    "name": "moonrabbit_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 20,
+                    "h": 18,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "moonrabbit_1",
+                    "x": 22,
+                    "y": 0,
+                    "w": 21,
+                    "h": 15,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "moonrabbit_2",
+                    "x": 45,
+                    "y": 0,
+                    "w": 20,
+                    "h": 18,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "moonrabbit_3",
+                    "x": 67,
+                    "y": 0,
+                    "w": 22,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Enemies/shadowheron_sheet",
+            "frames": [
+                {
+                    "name": "shadowheron_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 24,
+                    "h": 28,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "shadowheron_1",
+                    "x": 26,
+                    "y": 0,
+                    "w": 24,
+                    "h": 28,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Enemies/swallow_sheet",
+            "frames": [
+                {
+                    "name": "swallow_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 18,
+                    "h": 14,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "swallow_1",
+                    "x": 20,
+                    "y": 0,
+                    "w": 18,
+                    "h": 14,
+                    "px": 0.5,
+                    "py": 0.2142857164144516
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Traps/moonbeam_sheet",
+            "frames": [
+                {
+                    "name": "moonbeam_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 16,
+                    "h": 7,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "moonbeam_1",
+                    "x": 18,
+                    "y": 0,
+                    "w": 16,
+                    "h": 7,
+                    "px": 0.5,
+                    "py": 0.5
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Traps/moonlampbelow_sheet",
+            "frames": [
+                {
+                    "name": "moonlampbelow_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 12,
+                    "h": 24,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "moonlampbelow_1",
+                    "x": 14,
+                    "y": 0,
+                    "w": 12,
+                    "h": 24,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "moonlampbelow_2",
+                    "x": 28,
+                    "y": 0,
+                    "w": 12,
+                    "h": 24,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Traps/moonlamp_sheet",
+            "frames": [
+                {
+                    "name": "moonlamp_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 12,
+                    "h": 24,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "moonlamp_1",
+                    "x": 14,
+                    "y": 0,
+                    "w": 12,
+                    "h": 24,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "moonlamp_2",
+                    "x": 28,
+                    "y": 0,
+                    "w": 12,
+                    "h": 24,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Bosses/reflection_sheet",
+            "frames": [
+                {
+                    "name": "reflection_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 32,
+                    "h": 32,
+                    "px": 0.5,
+                    "py": 0.21875
+                },
+                {
+                    "name": "reflection_1",
+                    "x": 34,
+                    "y": 0,
+                    "w": 32,
+                    "h": 32,
+                    "px": 0.5,
+                    "py": 0.25
+                },
+                {
+                    "name": "reflection_2",
+                    "x": 68,
+                    "y": 0,
+                    "w": 58,
+                    "h": 32,
+                    "px": 0.27586206793785095,
+                    "py": 0.21875
+                },
+                {
+                    "name": "reflection_3",
+                    "x": 128,
+                    "y": 0,
+                    "w": 44,
+                    "h": 34,
+                    "px": 0.3636363744735718,
+                    "py": 0.20588235294117646
+                },
+                {
+                    "name": "reflection_4",
+                    "x": 174,
+                    "y": 0,
+                    "w": 44,
+                    "h": 36,
+                    "px": 0.3636363744735718,
+                    "py": 0.19444444444444445
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Bosses/reflection_run_sheet",
+            "frames": [
+                {
+                    "name": "reflection_run_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 32,
+                    "h": 32,
+                    "px": 0.5,
+                    "py": 0.09375
+                },
+                {
+                    "name": "reflection_run_1",
+                    "x": 34,
+                    "y": 0,
+                    "w": 32,
+                    "h": 32,
+                    "px": 0.5,
+                    "py": 0.09375
+                },
+                {
+                    "name": "reflection_run_2",
+                    "x": 68,
+                    "y": 0,
+                    "w": 32,
+                    "h": 32,
+                    "px": 0.5,
+                    "py": 0.09375
+                },
+                {
+                    "name": "reflection_run_3",
+                    "x": 102,
+                    "y": 0,
+                    "w": 32,
+                    "h": 32,
+                    "px": 0.5,
+                    "py": 0.09375
+                }
+            ]
         }
     ]
 }

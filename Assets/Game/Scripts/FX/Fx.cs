@@ -173,6 +173,19 @@ namespace Gloomdelve
             }
         }
 
+        /// <summary>Bits of broken glass thrown out of 'pos' (a cell wide): glinting flecks, flung by 'up' (tiles/s, up or
+        /// down) and pulled by 'gravity' (negative: they fall upward - in the Mirrormere's world below, seen turned over,
+        /// that is down).</summary>
+        public static void Glass(Vector2 pos, int n, float up, float gravity)
+        {
+            if (Instance == null) return;
+            for (int i = 0; i < n; i++)
+            {
+                var c = Color.Lerp(new Color(0.7f, 0.85f, 1f), Color.white, R(0f, 1f));
+                Instance.Emit(pos + new Vector2(R(-0.5f, 0.5f), 0f), new Vector2(R(-2.5f, 2.5f), up * R(0.4f, 1f)), c, R(0.5f, 0.9f), gravity, R(1.5f, 2.6f), false, true);
+            }
+        }
+
         /// <summary>Slow glowing embers that drift up and fade (explosions, fire).</summary>
         public static void Embers(Vector2 pos, int n = 6)
         {

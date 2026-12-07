@@ -252,6 +252,24 @@ MonoBehaviour:
     prefab: {fileID: 7512051483916686874, guid: 776b104ebbbe1fc42a186ffa9617b18b, type: 3}
   - id: scorpion
     prefab: {fileID: 4686329002697732041, guid: 2575ca04dad1ff3408db3e13f7046afa, type: 3}
+  - id: heron
+    prefab: {fileID: 9003559378038020368, guid: f61724f3f1a1f6341b6a0ab7812356f9, type: 3}
+  - id: shadowheron
+    prefab: {fileID: 3614249311134679046, guid: f1ec167335dc95f4c9a3e8acd4c5d537, type: 3}
+  - id: swallow
+    prefab: {fileID: 3073945022921558734, guid: e3668bf1507cf714893fae7e2bdfa656, type: 3}
+  - id: moonglass
+    prefab: {fileID: 8870058055260948600, guid: 79b3eaa3e2b1bed4ea58e749f5f7ee8e, type: 3}
+  - id: moonglassbolt
+    prefab: {fileID: 5809332333327688502, guid: 9f37b31706342f24f874a002333f06b3, type: 3}
+  - id: koi
+    prefab: {fileID: 2537432330794362422, guid: 7e11acc70151ea8489b06cb2db680782, type: 3}
+  - id: moonrabbit
+    prefab: {fileID: 8238082735495212089, guid: d1073101d51411a489e74c777c7fae91, type: 3}
+  - id: moonlamp
+    prefab: {fileID: 7308552231702001913, guid: b01834a671e41a24f8e00377e9c76cab, type: 3}
+  - id: moonbeam
+    prefab: {fileID: 5279318233338894331, guid: 4d7a65c1b50fbb049a7973fcbcd18509, type: 3}
   - id: honeycoat
     prefab: {fileID: 4659132423464042493, guid: 6d9047e2dacd4df4ea0653b8be07d966, type: 3}
   - id: honeypuddle
@@ -290,6 +308,16 @@ MonoBehaviour:
     prefab: {fileID: 6976676817637016981, guid: 7be92af044453014d9da44f5c770348c, type: 3}
   - id: ashwing
     prefab: {fileID: 7293451118455865517, guid: 4bb7095ba3e447f498ca9892dd834682, type: 3}
+  - id: twinswan
+    prefab: {fileID: 6724575815858487313, guid: ece9155fd7948bf4ba00a5ee3df56d8f, type: 3}
+  - id: twinswanshadow
+    prefab: {fileID: 1219108965819126243, guid: 661bdb078dbb22e42a2705459730124e, type: 3}
+  - id: swanfeather
+    prefab: {fileID: 3785867962240957594, guid: 2e8edd172e92530448b6025b86de0abd, type: 3}
+  - id: reflection
+    prefab: {fileID: 1141057303789887562, guid: 5399346771ec98d4c9c13c1749f612ae, type: 3}
+  - id: reflectionstone
+    prefab: {fileID: 4960976637869940927, guid: 676864919e8d2414490b7541d541db92, type: 3}
   - id: hivequeen
     prefab: {fileID: 7335452141335233929, guid: 261f81cf31e602f4cb69698cc50bead5, type: 3}
   - id: waxmoth

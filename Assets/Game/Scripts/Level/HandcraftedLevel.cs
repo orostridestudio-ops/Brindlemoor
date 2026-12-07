@@ -11,6 +11,8 @@ namespace Gloomdelve
     ///         v stalactite  w crusher  $ gold vein  T gold  * gem  S entrance  G exit  Y Heartstone on altar
     ///         s snake  b bat  x spider  t toad  r brute  e ember bat  o rock  u pot  c crate  k bomb bag  q rope pile
     ///         Z boss (id from the header line "boss: id")  h treasure chest  K shopkeeper  M shop item
+    ///         l moon lamp (header "mirror: yes": the hall is doubled under a lake, Mirrormere.FoldArena;
+    ///         "mirrorExit: below" puts its way out in the world below)
     ///         1-9 signs   a water   : dry basin the water may rise into (header "tide: seconds" gives it a tide)
     ///         + any symbol from GameConfig.customMarkers
     /// </summary>
@@ -126,6 +128,7 @@ namespace Gloomdelve
                         case '&': d.spawns.Add(new SpawnPoint("codexchest", cell, 0, 0, Codex.Key)); break;      // the chest that holds the Field Guide (end of the tutorial)
                         case 'd': d.spawns.Add(new SpawnPoint("kennel", cell)); break;             // the kennel (it keeps the village dog)
                         case 'n': d.spawns.Add(new SpawnPoint("kennelroom", cell)); break;         // the room inside the kennel (in the first cell of its floor, by its little door)
+                        case 'l': d.spawns.Add(new SpawnPoint(Mirrormere.LampId, cell)); break;      // a moon lamp (a Mirrormere hall: its beam burns in the world below)
                         default:
                             if (ch >= '1' && ch <= '9')
                             {
@@ -171,6 +174,9 @@ namespace Gloomdelve
             // "exit: hidden": no way out is drawn (the last hall: the run ends where the Sunstone is taken or broken)
             bool hiddenExit = header.TryGetValue("exit", out var exitMode) && exitMode.Trim() == "hidden";
             if (!hiddenExit) d.spawns.Insert(hiddenEntrance ? 0 : 1, new SpawnPoint("door_exit", d.exit));
+            // "mirror: yes": a hall of the Mirrormere - the world drawn here, and its reflection under the lake
+            if (header.TryGetValue("mirror", out var mirrorMode) && mirrorMode.Trim() == "yes")
+                Mirrormere.FoldArena(d, header.TryGetValue("mirrorExit", out var mirrorExit) && mirrorExit.Trim() == "below");
             return d;
         }
     }

@@ -88,6 +88,23 @@ namespace Gloomdelve
             return b;
         }
 
+        /// <summary>The Mirrormere: sunk through one world's lake, it comes up out of the other's (MirrorInfo.Cross). What
+        /// keeps its own position elsewhere (a rider, a held thing) is moved by whoever holds it.</summary>
+        public void MirrorCross()
+        {
+            var m = World.Grid.mirror;
+            if (m == null || !CanCrossMirror) return;
+            if (!m.Cross(ref pos, ref vel, size.y, prevPos.y + size.y * 0.5f)) return;
+            prevPos = pos;
+            grounded = false;
+            OnMirrored();
+        }
+
+        /// <summary>Goes through the Mirrormere's lake when it sinks into it (what is fixed in place, or carried, does not).</summary>
+        protected virtual bool CanCrossMirror => true;
+        /// <summary>It has just come up out of the other world's lake.</summary>
+        protected virtual void OnMirrored() { }
+
         public virtual bool TakeDamage(in DamageInfo d) => false;
 
         public virtual void OnWhipped(PlayerController p, int damage, int dir)

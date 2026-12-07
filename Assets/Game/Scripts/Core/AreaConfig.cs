@@ -153,6 +153,20 @@ namespace Gloomdelve
         [Tooltip("What rides the rails the room templates lay ('_'): the Gearworks' iron cart (railcart), or the Caldera's pumice raft (raft). Empty = railcart.")]
         public string cartId = "";
 
+        [Header("The Mirrormere")]
+        [Tooltip("Each level is two worlds: the marsh above a lake, and its reflection under it (drawn upside down), where the way goes on - see Mirrormere.Fold. The rooms are made for the world above; the world below is its copy, with the mirror gates turned the other way.")]
+        public bool mirrorWorld = false;
+        [Tooltip("The tiles of the world under the lake (empty = the same as above).")]
+        public TileSet mirrorTiles;
+        [Tooltip("The lake's face, frames that shimmer in turn (MirrorView: a row of them along the lake's line).")]
+        public Sprite[] mirrorFace = new Sprite[0];
+        [Tooltip("Chance of a way down into the lake let into each stretch of the lowest floor (two cells wide). The mirror gates have theirs whatever this is.")]
+        [Range(0, 1)] public float mirrorPitChance = 0f;
+        [Tooltip("Chance of a moon koi in each way down into the lake. 0 = none.")]
+        [Range(0, 1)] public float koiChance = 0f;
+        [Tooltip("Chance of a moon lamp on each plain floor of the world above (they keep apart); its beam burns in the world below. 0 = none.")]
+        [Range(0, 0.3f)] public float moonLampChance = 0f;
+
         [Header("Frostdeep Hollows")]
         [Tooltip("Chance of a gust vent in each cell of wall with plain floor running four cells or more in front of it (it blows whoever is there away from the wall, on a beat). 0 = none.")]
         [Range(0, 0.3f)] public float gustVentChance = 0f;

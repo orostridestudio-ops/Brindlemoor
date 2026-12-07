@@ -356,6 +356,28 @@ namespace Gloomdelve
                 "A bird of flame, met by those who reach the caldera late in a climb. It circles over you. When it shivers in the air it stoops at you and skims the floor, leaving fire: run on along the floor, and strike it where it sits after, in front of its fire. " +
                 "It draws its wings back and throws a fan of embers where you stand: keep running. White-hot, it climbs high and follows you along the hall; when it stops, a mark glows under it - get off it, it falls like a stone, and jump the wave of flame its crash sends both ways. It sits where it fell: strike it. It has two lives: when its strength runs out it falls into a heap of ash nothing can hurt, and a moment on it is reborn burning blue, at full strength and with moves all its own: a starfall onto every other cell around you (step into a gap, then back), a lance the length of the hall (a line of sparks shows the height - low, jump it; high, stay down), and three shades of blue fire that stoop head first one after another before it does (run off each). It comes down spent after each: strike it.");
 
+            Place("The Mirrormere",
+                "A moonlit marsh over a still lake - and under the lake its reflection, upside down, where the stars still move. Drop through a gap in the lowest floor and you come up out of the lake in the world below, as fast as you fell; fall straight and it throws you back up, so steer onto the ground beside the gap.\n\n" +
+                "The two worlds are the same but for their mirror gates: a wall from floor to roof in one is open in the other. Where a wall shuts your way, cross over. The way out is always in the world below. " +
+                "The moon lamps of the marsh are only light; their reflections below send out waves of light. A Moonsilk Veil keeps the waves off you; a Quicksilver Lens shows the other world faintly over this one.");
+            Info("Moon Lamp", "moonlamp", "Trap, of a kind. A stone lamp in the marsh - harmless. Its reflection under the lake, when you come near, flickers and shows a faint ring: then a wave of light spreads out to that ring (1). Step out of the ring. Break the lamp above with something thrown and its reflection goes out. A Moonsilk Veil keeps the waves off you.");
+            One("Silver Heron", "heron", "It stands in the shallows fishing, and never strikes. But under the lake its shadow stands where it stands. Strike the heron and its shadow reels; kill it and the shadow is gone too. Two blows.");
+            One("Shadow Heron", "shadowheron", "The heron's reflection, and not as gentle. Come along its floor and it draws its neck back - then lunges two cells at you, beak first, and walks back to its place. Step back out of reach. Two blows; a blow on the heron above stuns it.");
+            One("Mirror Swallow", "swallow", "It loops about where it woke. When it stops dead it has marked where you are: it darts there a moment later. Step aside. A dart into the lake comes out of the other world. One blow.");
+            One("Hanging Glass", "moonglass", "A small oval mirror on a silver chain, an eye in the glass. When the glass flashes white it throws a bolt of light at where you stood. A blow or anything thrown breaks it.");
+            One("Moon Koi", "koi", "It lives in the lake's face at the gaps in the lowest floor. When the face ripples, it leaps - out on your side, over, down through the lake and out of the other world - and bites along the way. Step back from the gap. It can be struck only in the air. Two blows.");
+            One("Moon Rabbit", "moonrabbit", "A white rabbit with a pestle, hopping after you. Close by, it lifts the pestle high - and slams it down: a ring of light runs along its floor two cells either way. Jump it. It can be stomped. Two blows.");
+            One("The Twin Swan", "twinswan",
+                "A white swan as big as a boat, swimming the lake in the middle of its hall - and under the lake its shadow swims with it. Blows glance off the swan: only the shadow can be hurt, so the fight is fought from the other side of the lake. " +
+                "It rears and beats its wings: a wind along the floor of its own world drives you away from the lake. It calls out, and a beak of light stabs up out of the floor where you stood - in either world: move on. It shakes, and feathers drift down slantwise over you: weave through. It sings, and every moon lamp in the hall rings and sends out its wave at once: step out of the rings. " +
+                "After each move it rests, drifting to your side of the lake: strike the shadow then - but stomp it a third time in a row and it beats its wings and throws you off. Now and then it dives, and swan and shadow change places.");
+            One("The Reflection", "reflection",
+                "You, stepped out of the lake - darker. Met by those who reach the Mirrormere late in a climb, in a bare hall. It fights the way you do. It runs in and draws its blade back: step back. It lobs a lit bomb at you: run from the blast. " +
+                "It takes aim with its sling, following you, then holds still: a stone flies - jump or step aside. It leaps onto where you stood: don't be there. Stomp it a third time in a row and it cuts straight up at you. " +
+                "Swing at it while it waits and it dashes away, as you can - strike in the moment after one of its moves. " +
+                "At half its strength it breaks the mirror: cracks run along the floor, it shatters, and you and it fall through to the same places in the world below, where the fight ends. " +
+                "There it crouches and dashes along the floor blade first: jump over it. It climbs a rope, swings over you and drops: step aside. It cuts the sky and shards rain in three waves: run into the gaps.");
+
             Place("The Sunken Vault",
                 "The last hall, under all the others: bare stone, no traps, nothing alive but its keeper. The Sunstone is here - in his chest.");
             One("Eclipse King", "eclipseking",
@@ -397,7 +419,7 @@ namespace Gloomdelve
         {
             { "The Mountain", "Sunfall" }, { "Mossroot Caverns", "Mossroot" }, { "Emberdeep Mines", "Emberdeep" }, { "Sunfall Cliffs", "Sunfall" },
             { "Frostdeep Hollows", "Frost" }, { "Sporegloom", "Sporegloom" }, { "Gearworks", "Gearworks" }, { "Sandsunk Tombs", "Sandsunk" },
-            { "Shardlight Geode", "Geode" }, { "Drowned Grotto", "Grotto" }, { "Briarwood Canopy", "Briarwood" }, { "Waxhive", "Waxhive" }, { "Cinderfall Caldera", "Caldera" }, { "The Sunken Vault", "Vault" },
+            { "Shardlight Geode", "Geode" }, { "Drowned Grotto", "Grotto" }, { "Briarwood Canopy", "Briarwood" }, { "Waxhive", "Waxhive" }, { "Cinderfall Caldera", "Caldera" }, { "The Mirrormere", "Mirrormere" }, { "The Sunken Vault", "Vault" },
         };
     }
 }

@@ -17,7 +17,7 @@ namespace Gloomdelve
     /// of one feature); without it everything runs (do that before a commit).
     /// Each scenario builds a small arena, scripts the player's inputs (or places things), then checks the outcome.
     /// </summary>
-    public static class ScenarioRunner
+    public static partial class ScenarioRunner
     {
         public static bool Active;
 
@@ -100,6 +100,10 @@ namespace Gloomdelve
             /// <summary>Width of its map in cells (0 = the usual 26). The rooms are tested in a wide one, the start far
             /// off to the right: the entrance's arch is not in the pictures of the rooms.</summary>
             public int width;
+            /// <summary>Height of its map in cells (0 = the usual).</summary>
+            public int height;
+            /// <summary>The Mirrormere's two worlds in its map (null: an ordinary one).</summary>
+            public MirrorInfo mirror;
         }
 
         static List<FrameInput> Seq(params (int frames, FrameInput input)[] parts)
@@ -568,6 +572,31 @@ namespace Gloomdelve
 
             new Scenario { name = "bosses: the elderbark can be beaten on an open floor - its bark turns blows, stepping off the cracks clears its spears, behind the base or past the tip and over the wave clears its lash, a jump clears its sweep, its pods fall where the dust shows, walking into its gale holds you clear of the spears, and its open heartwood is struck while stepping off the spears", map = ThunderhornMap, width = 32,
                 run = c => ElderbarkCase(c) },
+
+            new Scenario { name = "mirrormere: a wall shuts the way above; through a hole the climber sinks into the lake, comes up in the world below turned over, walks on past the wall there and up through the next hole into the world above again, unhurt",
+                map = MirrorWalkMap, width = 26, height = 27, mirror = MirrorWalkInfo, run = c => MirrorWalkCase(c) },
+            new Scenario { name = "mirrormere: the lake shore stands a blast - a bomb under the world below leaves its floor whole (and the world above's), and the player standing there stays put instead of being thrown through the lake back and forth",
+                map = MirrorWalkMap, width = 26, height = 27, mirror = MirrorWalkInfo, run = c => MirrorShoreCase(c) },
+            new Scenario { name = "mirrormere: the way through the lake is easy to take - walking into a hole and on, the player is on the far side's ground in the world below at once; let go in the hole, it comes up a tile clear of the shore; turned back, it steps onto the near side's",
+                map = MirrorWalkMap, width = 26, height = 27, mirror = MirrorWalkInfo, run = c => MirrorDiveCase(c) },
+            new Scenario { name = "mirrormere: in the world below, seen upside down, up and down go as seen - the down key climbs a ladder that hangs down the screen there (up the ladder in the world's own way), while above the up key climbs as ever",
+                map = MirrorWalkMap, width = 26, height = 27, mirror = MirrorWalkInfo, run = c => MirrorKeysCase(c) },
+            new Scenario { name = "bosses: the twin swan can be beaten - blows on the swan glance off and its shadow under the lake takes them; a third stomp in a row on the shadow is answered by a wing beat that throws off (1); its gust drives the player from the lake unhurt, moving on after its \"!\" clears its peck through the mirror (staying is 1), weaving clears its feathers, stepping out of the moon lamp's ring clears its song, after its dive swan and shadow change worlds; struck on its shadow after each move it dies",
+                map = m => MirrorHall(m, true), width = 32, height = 27, mirror = MirrorWalkInfo, run = c => TwinSwanCase(c) },
+            new Scenario { name = "bosses: the reflection can be beaten on an open floor - each move told by a \"!\" over its head (no marks on the floor), a third stomp in a row is answered by a cut up that throws off (1), stepping back clears its slash, running clears its bomb, a jump its sling stone, moving off clears its leap, it is struck after each; it dashes away from a swing while it waits but never in the rest after a move; at half its strength it turns the hall over through the mirror, player and it at the same places, unhurt, and stays below: jumping clears its dash cut, a step aside its drop from the roof, the gaps its rain of shards; struck after each move it dies down there",
+                map = m => MirrorHall(m, false), width = 32, height = 27, mirror = MirrorWalkInfo, run = c => ReflectionCase(c) },
+            new Scenario { name = "mirrormere: the heron never strikes; its shadow below draws its neck back (\"!\") and lunges beak first - stepping back clears it (standing is 1), and it goes back to its place; a blow on the heron stuns the shadow, and killed the shadow goes with it",
+                map = MirrorPond, width = 26, height = 27, mirror = MirrorWalkInfo, run = c => MirrorHeronCase(c) },
+            new Scenario { name = "mirrormere: the mirror swallow stops (\"!\"), then darts at where the player was - stepping off clears it, standing still hurts",
+                map = MirrorPond, width = 26, height = 27, mirror = MirrorWalkInfo, run = c => MirrorSwallowCase(c) },
+            new Scenario { name = "mirrormere: the hanging glass flashes, then throws a bolt where the player stood - stepping off clears it; something thrown breaks it",
+                map = MirrorPond, width = 26, height = 27, mirror = MirrorWalkInfo, run = c => MirrorGlassCase(c) },
+            new Scenario { name = "mirrormere: the moon koi can't be struck under the lake; the lake ripples before it leaps, and stepping back from the gap clears it",
+                map = MirrorPond, width = 26, height = 27, mirror = MirrorWalkInfo, run = c => MirrorKoiCase(c) },
+            new Scenario { name = "mirrormere: the moon rabbit lifts its pestle, then slams a ring along its floor - a jump clears it, standing hurts 1",
+                map = MirrorPond, width = 26, height = 27, mirror = MirrorWalkInfo, run = c => MirrorRabbitCase(c) },
+            new Scenario { name = "mirrormere: the moon lamp above never hurts; its reflection below, the player near, warns with a ring and then gives out a wave like the bell snail's (out of the ring safe, inside 1, nothing with the Moonsilk Veil); a thrown thing breaks the lamp and its reflection goes out",
+                map = MirrorPond, width = 26, height = 27, mirror = MirrorWalkInfo, run = c => MirrorLampCase(c) },
 
             new Scenario { name = "waxhive: jumping at a honey wall holding towards it sticks; up climbs it and pulls over the top of a wall no jump clears (without honey it is not crossed), jump leaps off away from it, down slides to the floor", map = HoneyMap, width = 26,
                 run = c => HoneyWallCase(c) },
@@ -12788,6 +12817,7 @@ namespace Gloomdelve
         public static LevelData BuildLevel()
         {
             int height = all[index].name.StartsWith("bosses: the rot heart") ? 12 : all[index].name.StartsWith("long fall") || all[index].name.StartsWith("new wares") || all[index].name.StartsWith("rope into open air") || all[index].name.StartsWith("gliding down") || all[index].name.StartsWith("rope hook visibly") || all[index].name.StartsWith("room toys") || all[index].name.StartsWith("grotto: swimming") || all[index].name.StartsWith("bosses: the deepjaw") ? 16 : H;
+            if (all[index].height > 0) height = all[index].height;
             W = all[index].width > 0 ? all[index].width : all[index].name.StartsWith("waypoint") ? 64 : 26;
             var m = new char[W, height];
             for (int y = 0; y < height; y++)
@@ -12803,7 +12833,9 @@ namespace Gloomdelve
                 for (int x = 0; x < W; x++) sb.Append(m[x, y]);
                 sb.Append('\n');
             }
-            return HandcraftedLevel.Parse(sb.ToString(), "SCENARIO", LevelKind.Tutorial, 1);
+            var level = HandcraftedLevel.Parse(sb.ToString(), "SCENARIO", LevelKind.Tutorial, 1);
+            if (level != null && all[index].mirror != null) level.grid.mirror = all[index].mirror;
+            return level;
         }
 
         public static IEnumerator RunCurrent(GameDirector dir)
