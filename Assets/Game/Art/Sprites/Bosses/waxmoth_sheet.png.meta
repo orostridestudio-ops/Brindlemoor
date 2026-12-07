@@ -173,7 +173,7 @@ TextureImporter:
         x: 188
         y: 0
         width: 92
-        height: 48
+        height: 55
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}

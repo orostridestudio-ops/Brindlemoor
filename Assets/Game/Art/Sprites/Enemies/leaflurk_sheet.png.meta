@@ -128,7 +128,7 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 20
+        width: 22
         height: 10
       alignment: 9
       pivot: {x: 0.5, y: 0}
@@ -148,9 +148,9 @@ TextureImporter:
       name: leaflurk_1
       rect:
         serializedVersion: 2
-        x: 22
+        x: 24
         y: 0
-        width: 20
+        width: 22
         height: 10
       alignment: 9
       pivot: {x: 0.5, y: 0}
@@ -170,9 +170,9 @@ TextureImporter:
       name: leaflurk_2
       rect:
         serializedVersion: 2
-        x: 44
+        x: 48
         y: 0
-        width: 20
+        width: 22
         height: 10
       alignment: 9
       pivot: {x: 0.5, y: 0}

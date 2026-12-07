@@ -172,7 +172,7 @@ TextureImporter:
         serializedVersion: 2
         x: 40
         y: 0
-        width: 18
+        width: 20
         height: 18
       alignment: 9
       pivot: {x: 0.5, y: 0.055555556}

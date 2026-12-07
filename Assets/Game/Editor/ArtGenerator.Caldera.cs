@@ -416,9 +416,14 @@ namespace Gloomdelve.EditorTools
         /// (the flap), 2 diving down and forward with the wings swept back, 3 the fan: wings thrown forward, a spray of
         /// embers ahead of it (the tell shows the wings drawn back first: pose 0 held). 4 the ash heap it falls into at
         /// half its health (smash it within 3 s), 5 the heap catching fire again: a flame rising out of it (reborn).</summary>
+        const int FanRoom = 12;
+        /// <summary>Where Ashwing's pictures hang: a little below the bird's middle (frame 3 has room round it).</summary>
+        static Vector2 AshwingPivot(int f) => f == 3 ? Px.FramedPivot(100, 80, 50f, 32f, FanRoom) : new Vector2(0.5f, 0.4f);
+
         static Px AshwingPose(int f)
         {
-            var p = new Px(100, 80);
+            // (the fan's wing stands straight up, past the top of the usual sheet: that one picture is given room above)
+            var p = f == 3 ? Px.Framed(100, 80, FanRoom) : new Px(100, 80);
             if (f >= 4) return AshHeap(p, f == 5);
             float head = f == 2 ? -38f : 6f;                                       // the way the body points
             var c = new Vector2(52, 40);
@@ -466,10 +471,11 @@ namespace Gloomdelve.EditorTools
             {
                 case 1: b0 = 205f; b1 = 265f; break;     // down
                 case 2: b0 = 160f; b1 = 195f; break;     // swept back
-                case 3: b0 = 55f; b1 = 115f; break;      // thrown forward
+                case 3: b0 = 155f; b1 = 95f; break;     // thrown up for the fan: the downstroke turned over
                 default: b0 = 95f; b1 = 150f; break;     // up
             }
-            Wing(shB, b0 - 8f, b1 - 12f, 34f, 0.72f);
+            float sB = f == 3 ? -1f : 1f;       // (the fan's wing is the downstroke's turned over: its far wing too)
+            Wing(shB, b0 - 8f * sB, b1 - 12f * sB, 34f, 0.72f);
             // the body
             p.Ellipse(c.x, c.y, 13f, 9f, CdPhR);
             p.Ellipse(c.x + dir.x * 1f, c.y + dir.y * 1f + 0.5f, 11.5f, 7.5f, CdPhO);
@@ -878,8 +884,8 @@ namespace Gloomdelve.EditorTools
             for (int f = 0; f < 8; f++) Save(CinderTortoisePose(f), $"Sprites/Bosses/cindertortoise_{f}", new Vector2(0.5f, 3f / 96f));
             Save(LavaBombPx(), "Sprites/Bosses/lavabomb", PCenter);
             Save(LavaMarkPx(), "Sprites/Bosses/lavamark", foot);
-            for (int f = 0; f < 6; f++) Save(AshwingPose(f), $"Sprites/Bosses/ashwing_{f}", new Vector2(0.5f, 0.4f));
-            for (int f = 0; f < 6; f++) Save(AshwingReborn(AshwingPose(f)), $"Sprites/Bosses/ashwingreborn_{f}", new Vector2(0.5f, 0.4f));
+            for (int f = 0; f < 6; f++) Save(AshwingPose(f), $"Sprites/Bosses/ashwing_{f}", AshwingPivot(f));
+            for (int f = 0; f < 6; f++) Save(AshwingReborn(AshwingPose(f)), $"Sprites/Bosses/ashwingreborn_{f}", AshwingPivot(f));
             Save(AshEmberPx(), "Sprites/Bosses/ashember", PCenter);
             Save(StarboltPx(), "Sprites/Bosses/starbolt", new Vector2(0.5f, 0.2f));
             // the helper items

@@ -116,7 +116,7 @@ namespace Gloomdelve.EditorTools
 
         public Px Copy()
         {
-            var p = new Px(w, h);
+            var p = new Px(w, h) { ox = ox, oy = oy };       // (the same sheet: a framed one keeps its frame)
             System.Array.Copy(c, p.c, c.Length);
             return p;
         }

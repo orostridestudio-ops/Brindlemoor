@@ -128,7 +128,7 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 16
+        width: 18
         height: 12
       alignment: 9
       pivot: {x: 0.5, y: 0.19999999}
@@ -148,9 +148,9 @@ TextureImporter:
       name: bellsnail_1
       rect:
         serializedVersion: 2
-        x: 18
+        x: 20
         y: 0
-        width: 16
+        width: 18
         height: 12
       alignment: 9
       pivot: {x: 0.5, y: 0.19999999}
@@ -170,9 +170,9 @@ TextureImporter:
       name: bellsnail_2
       rect:
         serializedVersion: 2
-        x: 36
+        x: 40
         y: 0
-        width: 16
+        width: 18
         height: 12
       alignment: 9
       pivot: {x: 0.5, y: 0.19999999}
@@ -192,9 +192,9 @@ TextureImporter:
       name: bellsnail_3
       rect:
         serializedVersion: 2
-        x: 54
+        x: 60
         y: 0
-        width: 16
+        width: 18
         height: 12
       alignment: 9
       pivot: {x: 0.5, y: 0.19999999}

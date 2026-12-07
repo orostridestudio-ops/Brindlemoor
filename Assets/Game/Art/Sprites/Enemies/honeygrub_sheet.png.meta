@@ -128,7 +128,7 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 16
+        width: 20
         height: 11
       alignment: 9
       pivot: {x: 0.5, y: 0}
@@ -148,9 +148,9 @@ TextureImporter:
       name: honeygrub_1
       rect:
         serializedVersion: 2
-        x: 18
+        x: 22
         y: 0
-        width: 16
+        width: 20
         height: 11
       alignment: 9
       pivot: {x: 0.5, y: 0}
@@ -170,7 +170,7 @@ TextureImporter:
       name: honeygrub_2
       rect:
         serializedVersion: 2
-        x: 36
+        x: 44
         y: 0
         width: 16
         height: 11

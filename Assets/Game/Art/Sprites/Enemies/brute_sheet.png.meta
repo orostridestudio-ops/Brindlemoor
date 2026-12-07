@@ -172,7 +172,7 @@ TextureImporter:
         serializedVersion: 2
         x: 52
         y: 0
-        width: 24
+        width: 26
         height: 24
       alignment: 9
       pivot: {x: 0.5, y: 0.041666668}
@@ -192,7 +192,7 @@ TextureImporter:
       name: brute_3
       rect:
         serializedVersion: 2
-        x: 78
+        x: 80
         y: 0
         width: 24
         height: 24

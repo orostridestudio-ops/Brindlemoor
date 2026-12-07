@@ -192,6 +192,8 @@ namespace Gloomdelve.EditorTools
         /// fists raised overhead (about to fall forward), 6 spent (slumped, its light dimmed), 7 fallen on its face,
         /// 8 throwing (one arm flung out). The chunk of amethyst it throws.
         /// </summary>
+        const int CantorRoom = 24;
+
         static void CantorArt()
         {
             Color32 ol = C(18, 12, 22);
@@ -239,7 +241,9 @@ namespace Gloomdelve.EditorTools
             for (int f = 0; f < 9; f++)
             {
                 if (f == 7) continue;
-                var p = new Px(64, 60);
+                // (its arms and the amethyst on its shoulders reach past the old 64 x 60 sheet - singing, lifting a chunk,
+                // throwing most of all: every picture is given room round it; the pivot, the middle of its feet, stays put)
+                var p = Px.Framed(64, 60, CantorRoom);
                 bool spent = f == 6, sing = f == 4, stamp = f == 3, overhead = f == 5;
                 int dy = spent ? -3 : stamp ? -2 : overhead ? 1 : 0;
                 float headUp = sing ? 2f : spent ? -3f : 0f;
@@ -249,12 +253,12 @@ namespace Gloomdelve.EditorTools
                 {
                     case 0: fl = new Vector2(8, 11); fr = new Vector2(W - 8, 13); break;
                     case 1: fl = new Vector2(8, 13); fr = new Vector2(W - 8, 11); break;
-                    case 2: fl = new Vector2(8, 11); fr = new Vector2(W - 9, 48); break;
+                    case 2: fl = new Vector2(8, 11); fr = new Vector2(W - 2, 66); break;      // the chunk lifted high over its head
                     case 3: fl = new Vector2(10, 4); fr = new Vector2(W - 10, 4); break;
-                    case 4: fl = new Vector2(3, 36); fr = new Vector2(W - 3, 36); break;
+                    case 4: fl = new Vector2(-6, 24); fr = new Vector2(W + 6, 24); break;     // arms opened wide and low, as long as in its other poses
                     case 5: fl = new Vector2(26, 57); fr = new Vector2(W - 26, 57); break;
                     case 6: fl = new Vector2(10, 6); fr = new Vector2(W - 10, 6); break;
-                    default: fl = new Vector2(8, 11); fr = new Vector2(W - 2, 40); break;    // 8: throwing
+                    default: fl = new Vector2(8, 11); fr = new Vector2(W + 13, 52); break;    // 8: throwing, the arm reaching up and out
                 }
                 Vector2 sl = new Vector2(13, 41 + dy), sr = new Vector2(W - 13, 41 + dy);
                 // the amethyst on its shoulders (behind the shoulders themselves)
@@ -840,6 +844,8 @@ namespace Gloomdelve.EditorTools
         /// picture). 0 / 1 coiled and swaying, 2 reared back with its hood spread (the warning), 3 striking flat
         /// along the floor, 4 / 5 slithering, 6 reared up to spit.
         /// </summary>
+        const int MossRoom = 12;
+
         static void MossfangArt()
         {
             Color32 ol = C(18, 24, 14);
@@ -859,7 +865,8 @@ namespace Gloomdelve.EditorTools
             for (int f = 0; f < poses.Length; f++)
             {
                 var ps = poses[f];
-                var p = new Px(64, 48);
+                // (stretched out, its snout and tail reach past the old 64 x 48 sheet: every picture is given room round it)
+                var p = Px.Framed(64, 48, MossRoom);
                 Vector2 neckBase;
                 // the body on the ground
                 if (ps.bodyKind == 0)
@@ -961,7 +968,7 @@ namespace Gloomdelve.EditorTools
                 p = AutoShade(p);
                 // the eye, after the shading: a gold slit
                 p.Rect((int)head.x + 1, (int)head.y + 1, 2, 2, eye); p.Set((int)head.x + 2, (int)head.y + 1, C(20, 16, 10)); p.Set((int)head.x + 2, (int)head.y + 2, C(20, 16, 10));
-                Save(p, $"Sprites/Bosses/mossfang_{f}", new Vector2(0.5f, 1f / 48f));
+                Save(p, $"Sprites/Bosses/mossfang_{f}", Px.FramedPivot(64, 48, 32f, 1f, MossRoom));
             }
 
             // a clutch of snake eggs (Mossfang lays them; a snake hatches): three leathery eggs, speckled green.

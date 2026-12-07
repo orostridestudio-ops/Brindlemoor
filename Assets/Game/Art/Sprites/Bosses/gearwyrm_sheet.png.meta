@@ -128,7 +128,7 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 42
+        width: 44
         height: 34
       alignment: 9
       pivot: {x: 0.5, y: 0.5}
@@ -148,9 +148,9 @@ TextureImporter:
       name: gearwyrm_1
       rect:
         serializedVersion: 2
-        x: 44
+        x: 46
         y: 0
-        width: 42
+        width: 44
         height: 34
       alignment: 9
       pivot: {x: 0.5, y: 0.5}

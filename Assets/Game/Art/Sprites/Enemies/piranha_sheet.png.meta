@@ -128,7 +128,7 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 18
+        width: 20
         height: 12
       alignment: 9
       pivot: {x: 0.5, y: 0.083333336}
@@ -148,9 +148,9 @@ TextureImporter:
       name: piranha_1
       rect:
         serializedVersion: 2
-        x: 20
+        x: 22
         y: 0
-        width: 18
+        width: 20
         height: 12
       alignment: 9
       pivot: {x: 0.5, y: 0.083333336}
@@ -170,9 +170,9 @@ TextureImporter:
       name: piranha_2
       rect:
         serializedVersion: 2
-        x: 40
+        x: 44
         y: 0
-        width: 18
+        width: 20
         height: 12
       alignment: 9
       pivot: {x: 0.5, y: 0.083333336}

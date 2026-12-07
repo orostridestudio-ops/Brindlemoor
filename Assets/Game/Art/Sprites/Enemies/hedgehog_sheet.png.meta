@@ -128,7 +128,7 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 18
+        width: 20
         height: 13
       alignment: 9
       pivot: {x: 0.5, y: 0}
@@ -148,9 +148,9 @@ TextureImporter:
       name: hedgehog_1
       rect:
         serializedVersion: 2
-        x: 20
+        x: 22
         y: 0
-        width: 18
+        width: 20
         height: 13
       alignment: 9
       pivot: {x: 0.5, y: 0}
@@ -170,9 +170,9 @@ TextureImporter:
       name: hedgehog_2
       rect:
         serializedVersion: 2
-        x: 40
+        x: 44
         y: 0
-        width: 18
+        width: 22
         height: 13
       alignment: 9
       pivot: {x: 0.5, y: 0}
@@ -192,9 +192,9 @@ TextureImporter:
       name: hedgehog_3
       rect:
         serializedVersion: 2
-        x: 60
+        x: 68
         y: 0
-        width: 18
+        width: 22
         height: 13
       alignment: 9
       pivot: {x: 0.5, y: 0}

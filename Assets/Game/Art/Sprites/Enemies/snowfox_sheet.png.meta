@@ -150,7 +150,7 @@ TextureImporter:
         serializedVersion: 2
         x: 28
         y: 0
-        width: 26
+        width: 34
         height: 18
       alignment: 9
       pivot: {x: 0.5, y: 0}
@@ -170,9 +170,9 @@ TextureImporter:
       name: snowfox_2
       rect:
         serializedVersion: 2
-        x: 56
+        x: 64
         y: 0
-        width: 26
+        width: 30
         height: 18
       alignment: 9
       pivot: {x: 0.5, y: 0}
@@ -192,9 +192,9 @@ TextureImporter:
       name: snowfox_3
       rect:
         serializedVersion: 2
-        x: 84
+        x: 96
         y: 0
-        width: 26
+        width: 34
         height: 18
       alignment: 9
       pivot: {x: 0.5, y: 0}
@@ -214,9 +214,9 @@ TextureImporter:
       name: snowfox_4
       rect:
         serializedVersion: 2
-        x: 112
+        x: 132
         y: 0
-        width: 26
+        width: 34
         height: 18
       alignment: 9
       pivot: {x: 0.5, y: 0}

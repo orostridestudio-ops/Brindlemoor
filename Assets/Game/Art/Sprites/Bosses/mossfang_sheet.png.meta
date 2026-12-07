@@ -194,10 +194,10 @@ TextureImporter:
         serializedVersion: 2
         x: 198
         y: 0
-        width: 64
-        height: 48
+        width: 88
+        height: 60
       alignment: 9
-      pivot: {x: 0.5, y: 0.020833334}
+      pivot: {x: 0.5, y: 0.016666668}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -214,7 +214,7 @@ TextureImporter:
       name: mossfang_4
       rect:
         serializedVersion: 2
-        x: 264
+        x: 288
         y: 0
         width: 64
         height: 48
@@ -236,7 +236,7 @@ TextureImporter:
       name: mossfang_5
       rect:
         serializedVersion: 2
-        x: 330
+        x: 354
         y: 0
         width: 64
         height: 48
@@ -258,7 +258,7 @@ TextureImporter:
       name: mossfang_6
       rect:
         serializedVersion: 2
-        x: 396
+        x: 420
         y: 0
         width: 64
         height: 48

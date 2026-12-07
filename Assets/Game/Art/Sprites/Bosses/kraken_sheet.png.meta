@@ -128,7 +128,7 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 64
+        width: 66
         height: 52
       alignment: 9
       pivot: {x: 0.5, y: 0}
@@ -148,9 +148,9 @@ TextureImporter:
       name: kraken_1
       rect:
         serializedVersion: 2
-        x: 66
+        x: 68
         y: 0
-        width: 64
+        width: 66
         height: 52
       alignment: 9
       pivot: {x: 0.5, y: 0}
@@ -170,9 +170,9 @@ TextureImporter:
       name: kraken_2
       rect:
         serializedVersion: 2
-        x: 132
+        x: 136
         y: 0
-        width: 64
+        width: 66
         height: 52
       alignment: 9
       pivot: {x: 0.5, y: 0}
@@ -192,9 +192,9 @@ TextureImporter:
       name: kraken_3
       rect:
         serializedVersion: 2
-        x: 198
+        x: 204
         y: 0
-        width: 64
+        width: 66
         height: 52
       alignment: 9
       pivot: {x: 0.5, y: 0}
@@ -214,9 +214,9 @@ TextureImporter:
       name: kraken_4
       rect:
         serializedVersion: 2
-        x: 264
+        x: 272
         y: 0
-        width: 64
+        width: 70
         height: 52
       alignment: 9
       pivot: {x: 0.5, y: 0}
@@ -236,9 +236,9 @@ TextureImporter:
       name: kraken_5
       rect:
         serializedVersion: 2
-        x: 330
+        x: 344
         y: 0
-        width: 64
+        width: 66
         height: 52
       alignment: 9
       pivot: {x: 0.5, y: 0}
@@ -258,9 +258,9 @@ TextureImporter:
       name: kraken_6
       rect:
         serializedVersion: 2
-        x: 396
+        x: 412
         y: 0
-        width: 64
+        width: 66
         height: 52
       alignment: 9
       pivot: {x: 0.5, y: 0}
@@ -280,9 +280,9 @@ TextureImporter:
       name: kraken_7
       rect:
         serializedVersion: 2
-        x: 462
+        x: 480
         y: 0
-        width: 64
+        width: 66
         height: 52
       alignment: 9
       pivot: {x: 0.5, y: 0}

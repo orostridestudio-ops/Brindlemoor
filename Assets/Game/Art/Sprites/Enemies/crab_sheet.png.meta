@@ -128,7 +128,7 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 22
+        width: 24
         height: 16
       alignment: 9
       pivot: {x: 0.5, y: 0.0625}
@@ -148,9 +148,9 @@ TextureImporter:
       name: crab_1
       rect:
         serializedVersion: 2
-        x: 24
+        x: 26
         y: 0
-        width: 22
+        width: 24
         height: 16
       alignment: 9
       pivot: {x: 0.5, y: 0.0625}
@@ -170,7 +170,7 @@ TextureImporter:
       name: crab_2
       rect:
         serializedVersion: 2
-        x: 48
+        x: 52
         y: 0
         width: 22
         height: 16

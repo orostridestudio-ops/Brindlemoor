@@ -194,7 +194,7 @@ TextureImporter:
         serializedVersion: 2
         x: 48
         y: 0
-        width: 14
+        width: 16
         height: 16
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -214,9 +214,9 @@ TextureImporter:
       name: kobold_4
       rect:
         serializedVersion: 2
-        x: 64
+        x: 66
         y: 0
-        width: 14
+        width: 16
         height: 16
       alignment: 9
       pivot: {x: 0.5, y: 0.1}

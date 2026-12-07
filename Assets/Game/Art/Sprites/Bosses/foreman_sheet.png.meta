@@ -129,7 +129,7 @@ TextureImporter:
         x: 0
         y: 0
         width: 48
-        height: 48
+        height: 49
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -151,7 +151,7 @@ TextureImporter:
         x: 50
         y: 0
         width: 48
-        height: 48
+        height: 49
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -195,7 +195,7 @@ TextureImporter:
         x: 150
         y: 0
         width: 48
-        height: 48
+        height: 49
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -217,7 +217,7 @@ TextureImporter:
         x: 200
         y: 0
         width: 48
-        height: 48
+        height: 49
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -238,8 +238,8 @@ TextureImporter:
         serializedVersion: 2
         x: 250
         y: 0
-        width: 48
-        height: 48
+        width: 50
+        height: 49
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -258,10 +258,10 @@ TextureImporter:
       name: foreman_6
       rect:
         serializedVersion: 2
-        x: 300
+        x: 302
         y: 0
         width: 48
-        height: 48
+        height: 49
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}

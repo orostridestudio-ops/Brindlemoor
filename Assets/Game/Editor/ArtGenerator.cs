@@ -31,8 +31,8 @@ namespace Gloomdelve.EditorTools
                 var c = src.Get(x, y);
                 return c.a < 128 || (c.r + c.g + c.b) < 110;
             }
-            for (int y = 0; y < src.h; y++)
-                for (int x = 0; x < src.w; x++)
+            for (int y = -src.oy; y < src.h - src.oy; y++)          // (every pixel of the sheet, framed or not)
+                for (int x = -src.ox; x < src.w - src.ox; x++)
                 {
                     var c = src.Get(x, y);
                     if (c.a < 255 || (c.r + c.g + c.b) < 110) continue;
