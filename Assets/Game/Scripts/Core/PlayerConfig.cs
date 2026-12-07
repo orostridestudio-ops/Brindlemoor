@@ -70,8 +70,6 @@ namespace Gloomdelve
         [Header("Rope")]
         public int ropeThrowHeight = 7;
         public int ropeLength = 8;
-        [Tooltip("Seconds a hooked rope lasts before vanishing (it blinks for the last 3 s, never vanishes while climbed).")]
-        public float ropeLifetime = 20f;
 
         [Header("Camera look")]
         public float lookDelay = 0.45f;

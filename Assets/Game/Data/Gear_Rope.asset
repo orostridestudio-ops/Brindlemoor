@@ -18,7 +18,7 @@ MonoBehaviour:
     it.  [down] + [use] at a ledge: drop it down.'
   icon: {fileID: 21300000, guid: a2908bd84fcd1914ab8d2da293642800, type: 3}
   inHand: {fileID: 0}
-  terrainHint: Climbs sheer cliffs.  Vanishes after a while.
+  terrainHint: Climbs sheer cliffs.  Stays where it hooks.
   gateBanner: Sheer cliffs ahead ({0}) - you will need your ROPE.  Hold [gear] to
     change gear.
   supplyPickupId: ropepile

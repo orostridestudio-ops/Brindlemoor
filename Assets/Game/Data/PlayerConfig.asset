@@ -77,6 +77,5 @@ MonoBehaviour:
   fallStunTime: 1
   ropeThrowHeight: 7
   ropeLength: 8
-  ropeLifetime: 20
   lookDelay: 0.45
   lookDistance: 4.5

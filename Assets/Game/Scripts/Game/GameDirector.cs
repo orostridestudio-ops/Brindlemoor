@@ -324,7 +324,6 @@ namespace Gloomdelve
                 var r = world.Spawn(prefab, new Vector2(s.x + 0.5f, s.y));
                 if (r == null) continue;
                 r.DeployDown(s.x, anchor);
-                r.SetLife(1e6f);
             }
         }
 

@@ -162,7 +162,7 @@ Lúc nó hở (bị kẹt ở dạng vỏ, mở ngực ở dạng lõi), đòn c
 
 **Đồ dùng** (nút Dùng, đổi bằng nút đổi đồ hoặc vòng chọn):
 - **Bom**: ném, ↓ đặt, ↑ ném cao. Ngòi 2,5 s, sát thương 10, phá mọi ô trừ bedrock, kích nổ bom khác (giới hạn dây chuyền: 3 vụ nổ mỗi bước, 12 thế hệ, trần 600 thực thể).
-- **Dây**: ném lên tối đa 7 ô, móc khi chạm trần hoặc có vách/mép cạnh đỉnh, không thì rơi lại thành cuộn; ↓ ở mép thì thả xuống. Dài 8 ô, sống 20 s (nhấp nháy 3 s cuối, không biến mất khi đang leo).
+- **Dây**: ném lên tối đa 7 ô; chạm trần thì móc vào trần. Không có trần thì dây rơi lại, trên đường rơi móc vào chỗ có vách/mép gờ cao nhất nó đi qua (chỉ từ 2 ô trên chân người ném trở lên: thấp hơn thì với tay được); không có gì thì rơi xuống thành cuộn nhặt lại được. ↓ ở mép thì thả xuống. Dài 8 ô, móc rồi thì ở đó mãi (chỉ bom phá được).
 - **Tàu lượn**: nhận ở Sunfall; giữ nhảy khi rơi (rơi tối đa 1,9 ô/s), không tính sát thương rơi, không tốn gì.
 - **Recall Charm**: về lại lối vào của màn, hồi 8 s, không mang được đồ nặng (tượng vàng, Sunstone).
 - **Ná** (`Gear_Slingshot`): giữ nút Dùng để kéo dây ná, thả ra để bắn. Giữ ↑ khi thả thì bắn thẳng lên; đang cúi thì viên đá bay sát sàn. Viên đá bay thẳng khoảng 8 ô (16 ô/s trong 0,5 s) rồi rơi. Thứ đầu tiên nó trúng mất 1 máu; viên đá đập vỡ bình/thùng và làm bẫy tên bắn mất phát. Bắn xong viên đá biến mất, không nhặt lại được. Hồi 0,35 s. Bị choáng hoặc đổi đồ giữa chừng thì huỷ cú kéo, không tốn đá. Bình và thùng có thể rơi ra đá. **Pebble Pouch** (shop trên núi) mặc vào thì túi đá chứa thêm 10 viên.

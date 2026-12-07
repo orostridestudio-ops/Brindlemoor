@@ -4,11 +4,10 @@ using UnityEngine;
 namespace Gloomdelve
 {
     /// <summary>
-    /// Thrown rope. It flies up to maxRise tiles. It only hooks on when it has something to hold:
-    /// a ceiling it bumps into, or a wall / ledge right beside its top when it stops rising.
-    /// With nothing to hold it falls back down and can be picked up again (not wasted).
-    /// A hooked rope lasts `lifetime` seconds, blinks during the last `blinkTime` seconds, then vanishes
-    /// (never while the player is still climbing it).
+    /// Thrown rope. It flies up to maxRise tiles and hooks onto a ceiling it bumps into. With no ceiling it
+    /// falls back, and on the way down it catches the first wall or ledge beside it - the highest hold below
+    /// its top, never one the thrower could reach by hand (LowestHoldRow). With nothing to hold it lands and can
+    /// be picked up again (not wasted). A hooked rope stays for good (a blast still tears it down).
     /// </summary>
     public class RopeProjectile : Entity
     {
@@ -16,8 +15,6 @@ namespace Gloomdelve
         public int maxRise = 7;
         public int length = 8;
         public float riseSpeed = 16f;
-        [Tooltip("Seconds a hooked rope stays before vanishing.")] public float lifetime = 20f;
-        [Tooltip("The rope blinks during these last seconds as a warning.")] public float blinkTime = 3f;
         public Sprite segmentSprite;
         public Sprite topSprite;
         public Sprite bottomSprite;
@@ -37,12 +34,24 @@ namespace Gloomdelve
         State state = State.Rising;
         float startY;
         int column;
-        float life;
+        /// <summary>Falling back: the highest row not yet looked at for a hold (below LowestHoldRow it stops looking).</summary>
+        int seekRow = -1;
         readonly List<Vector2Int> cells = new List<Vector2Int>();
         readonly List<SpriteRenderer> segs = new List<SpriteRenderer>();
 
         public const float DefaultRiseSpeed = 16f;
         public enum Rise { Rising, Hooked, NoHold }
+
+        /// <summary>The lowest row a falling rope catches a hold in: above the head of the one who threw it
+        /// (startY is their feet + 0.4) - a lower hold is one they could reach without it.</summary>
+        public static int LowestHoldRow(float startY) => Mathf.FloorToInt(startY) + 2;
+
+        /// <summary>Of rows fromRow down to toRow, the highest where a rope in this column finds a hold, or -1.</summary>
+        public static int HoldBelow(TileGrid g, int column, int fromRow, int toRow)
+        {
+            for (int r = fromRow; r >= toRow; r--) if (HasHold(g, column, r)) return r;
+            return -1;
+        }
 
         /// <summary>
         /// One frame of a rising rope. Shared by the rope itself and by LevelValidator, so the validator
@@ -94,7 +103,7 @@ namespace Gloomdelve
             {
                 var r = RiseStep(g, column, ref y, start, maxRise, speed, GameConst.Dt, out int anchor);
                 if (r == Rise.Hooked) return anchor;
-                if (r == Rise.NoHold) return -1;
+                if (r == Rise.NoHold) return HoldBelow(g, column, Mathf.FloorToInt(y + 0.35f) - 1, LowestHoldRow(start));      // (as it falls back)
             }
             return -1;
         }
@@ -114,13 +123,12 @@ namespace Gloomdelve
         }
 
         public bool Hooked => state == State.Hooked;
-        public float LifeLeft => life;
 
         public override void OnSpawn()
         {
             base.OnSpawn();
             var cfg = World.config.player;
-            if (cfg != null) { maxRise = cfg.ropeThrowHeight; length = cfg.ropeLength; lifetime = cfg.ropeLifetime; }
+            if (cfg != null) { maxRise = cfg.ropeThrowHeight; length = cfg.ropeLength; }
             var run = RunSession.Current;
             if (run != null && run.stats.ropeBonus > 0) { maxRise += run.stats.ropeBonus; length += run.stats.ropeBonus; }      // (the Grappling Hook)
         }
@@ -131,6 +139,7 @@ namespace Gloomdelve
             column = Mathf.FloorToInt(pos.x);
             pos.x = column + 0.5f;
             state = State.Rising;
+            seekRow = -1;
         }
 
         /// <summary>DOWN + rope at a ledge: hooks onto the ledge edge and unrolls down the drop.</summary>
@@ -141,15 +150,12 @@ namespace Gloomdelve
             Sfx.Play("rope_deploy", pos);
         }
 
-        public void SetLife(float seconds) => life = seconds;
-
         public override void Tick(float dt)
         {
             switch (state)
             {
                 case State.Rising: TickRising(dt); break;
                 case State.Falling: TickFalling(dt); break;
-                case State.Hooked: TickHooked(dt); break;
             }
         }
 
@@ -165,38 +171,29 @@ namespace Gloomdelve
             }
             else if (r == Rise.NoHold)
             {
-                // Nothing to hook onto: the rope drops back down.
+                // nothing to hook onto up there: it drops back, catching the highest hold it passes
                 state = State.Falling;
                 vel = Vector2.zero;
-                Sfx.Play("error", pos, 0.5f);
+                seekRow = Mathf.FloorToInt(pos.y + 0.35f) - 1;
             }
         }
 
         void TickFalling(float dt)
         {
             StepPhysics(dt, 40f);
+            if (seekRow >= 0)
+            {
+                // every row it went past this frame, top down: the first with a hold is where it hooks
+                int now = Mathf.FloorToInt(pos.y + 0.35f), low = LowestHoldRow(startY);
+                int a = HoldBelow(World.Grid, column, seekRow, Mathf.Max(now, low));
+                if (a >= 0) { seekRow = -1; Deploy(a); Sfx.Play("rope_deploy", pos); return; }
+                seekRow = now <= low ? -1 : now - 1;
+            }
             if (grounded || pos.y < 0.5f)
             {
+                Sfx.Play("error", pos, 0.5f);
                 var p = World.SpawnById("ropepile", new Vector2(pos.x, pos.y)) as Pickup;
                 if (p != null) { p.value = 1; p.vel = new Vector2(0f, 2f); }
-                Despawn();
-            }
-        }
-
-        void TickHooked(float dt)
-        {
-            bool climbing = false;
-            var pl = World.Player;
-            if (pl != null && !pl.IsDead && pl.motor.mode == MotorMode.Climb && pl.motor.climbX == column)
-            {
-                int py = Mathf.FloorToInt(pl.motor.pos.y + 0.3f);
-                foreach (var c in cells) if (c.y == py) { climbing = true; break; }
-            }
-            life -= dt;
-            if (climbing && life < blinkTime) life = blinkTime;   // never vanish under the player's hands
-            if (life <= 0f)
-            {
-                Fx.Debris(Center, new Color(0.7f, 0.55f, 0.3f), 6);
                 Despawn();
             }
         }
@@ -204,7 +201,7 @@ namespace Gloomdelve
         void Deploy(int anchorY)
         {
             state = State.Hooked;
-            life = lifetime;
+            vel = Vector2.zero;
             var g = World.Grid;
             foreach (var c in ComputeCells(g, column, anchorY, length))
             {
@@ -254,14 +251,6 @@ namespace Gloomdelve
             s.sortingOrder = 5;
             go.transform.localPosition = new Vector3(0f, y, 0f);
             segs.Add(s);
-        }
-
-        protected override void LateUpdate()
-        {
-            base.LateUpdate();
-            if (state != State.Hooked) return;
-            bool visible = life > blinkTime || ((int)(Time.time * (life < 1f ? 16f : 8f)) % 2 == 0);
-            foreach (var s in segs) if (s != null) s.enabled = visible;
         }
 
         void Remove()

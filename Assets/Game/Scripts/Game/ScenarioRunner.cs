@@ -202,11 +202,12 @@ namespace Gloomdelve
             new Scenario { name = "rope into open air finds no hold and drops back", map = m => { Set(m, 10, 1, 'S'); },
                 run = c => RopeAirCase(c) },
 
-            new Scenario { name = "hooked rope vanishes after its lifetime", map = m => { Set(m, 5, 1, 'S'); },
-                run = c => RopeLifeCase(c, false) },
+            new Scenario { name = "rope stays: a hooked rope is still there long after (it never vanishes by itself)", map = m => { Set(m, 5, 1, 'S'); },
+                run = c => RopeStaysCase(c) },
 
-            new Scenario { name = "rope does not vanish while being climbed", map = m => { Set(m, 5, 1, 'S'); },
-                run = c => RopeLifeCase(c, true) },
+            new Scenario { height = 14, name = "rope with no ceiling falls back and catches the highest ledge it passes: climb it onto a cliff lower than its throw",
+                map = m => { Set(m, 11, 1, 'S'); for (int x = 12; x < 16; x++) for (int y = 1; y <= 4; y++) Set(m, x, y, '#'); },
+                run = c => RopeFallHoldCase(c) },
 
             new Scenario { name = "gear wheel freezes the game and equips the chosen gear", map = m => { Set(m, 3, 1, 'S'); },
                 run = c => WheelCase(c) },
@@ -1494,24 +1495,31 @@ namespace Gloomdelve
             c.Expect(c.run.ropes == 4 || c.Count<Pickup>() == 1, $"rope recoverable (ropes {c.run.ropes}, pickups {c.Count<Pickup>()})");
         }
 
-        static IEnumerator RopeLifeCase(Ctx c, bool climb)
+        static IEnumerator RopeStaysCase(Ctx c)
         {
             c.run.Equip("rope");
-            c.Bot(Seq((2, F()), (1, F(rope: true)), (40, F()), (climb ? 30 : 0, F(up: true)), (200, F())));
+            c.Bot(Seq((2, F()), (1, F(rope: true)), (1500, F())));
             yield return c.Frames(43);
             var r = FindRope(c);
             c.Expect(r != null && r.Hooked, "rope hooked under the ceiling");
             if (r == null) yield break;
-            if (climb) yield return c.Frames(30);
-            r.SetLife(0.4f);
+            yield return c.Frames(1450);     // well past the 20 s a rope used to last
+            c.Expect(FindRope(c) == r && r.Hooked && c.world.Grid.HasRope(5, 3), "after 25 s the rope is still there and climbable");
+        }
+
+        static IEnumerator RopeFallHoldCase(Ctx c)
+        {
+            c.run.Equip("rope");
+            // nothing over the cliff to bump into: up 7, back down, and it hooks over the cliff's lip (row 4)
+            c.Bot(Seq((2, F()), (1, F(rope: true)), (70, F()), (80, F(up: true)), (1, F(x: 1, jp: true, jh: true)), (40, F(x: 1, jh: true)), (30, F())));
+            yield return c.Frames(73);
+            var r = FindRope(c);
+            int top = -1;
+            for (int y = c.world.Grid.Height - 1; y >= 0 && top < 0; y--) if (c.world.Grid.HasRope(11, y)) top = y;
+            c.Expect(r != null && r.Hooked && r.Hold == RopeProjectile.HoldKind.Lip && top == 4,
+                $"the falling rope caught the lip of the cliff (hold {(r != null ? r.Hold.ToString() : "none")}, top {top})");
             yield return c.Frames(150);
-            bool exists = FindRope(c) != null;
-            if (climb) c.Expect(exists && c.p.motor.mode == MotorMode.Climb, "rope kept while climbed");
-            else
-            {
-                c.Expect(!exists, "rope vanished");
-                c.Expect(!c.world.Grid.HasRope(5, 3), "rope cells removed");
-            }
+            c.Expect(c.p.pos.y >= 4.99f && c.p.pos.x > 12f, $"climbed it onto the cliff (pos {c.p.pos})");
         }
 
         static void ChasmMap(char[,] m)

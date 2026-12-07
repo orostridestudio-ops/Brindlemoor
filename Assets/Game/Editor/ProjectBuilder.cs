@@ -1430,7 +1430,7 @@ namespace Gloomdelve.EditorTools
             {
                 gRope.id = "rope"; gRope.displayName = "Rope";
                 gRope.description = "Use: throw a rope up - it hooks onto a ceiling or a wall beside it.  DOWN + use at a ledge: drop it down.";
-                gRope.terrainHint = "Climbs sheer cliffs.  Vanishes after a while.";
+                gRope.terrainHint = "Climbs sheer cliffs.  Stays where it hooks.";
             }
             if (string.IsNullOrEmpty(gRope.gateBanner)) gRope.gateBanner = "Sheer cliffs ahead ({0}) - you will need your ROPE.  Hold R1 / D to change gear.";
             if (string.IsNullOrEmpty(gRope.supplyPickupId)) gRope.supplyPickupId = "ropepile";
