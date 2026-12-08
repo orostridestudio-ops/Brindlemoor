@@ -456,6 +456,9 @@ namespace Gloomdelve
             new Scenario { name = "boss shockwave runs along the floor: it hits a standing player for 2, a jump clears it", map = m => { Set(m, 3, 1, 'S'); },
                 run = c => ShockwaveCase(c) },
 
+            new Scenario { name = "boss shockwaves start under the middle of the boss, on the floor, and end where the floor ends", map = m => { Set(m, 3, 1, 'S'); Set(m, 20, 0, '.'); },
+                run = c => WaveFromUnderCase(c) },
+
             new Scenario { name = "shopkeeper grudge: robbed -> ambush with two brothers; killed -> no more shopkeepers", map = m => { Set(m, 3, 1, 'S'); },
                 run = c => GrudgeCase(c) },
 
@@ -3113,6 +3116,59 @@ namespace Gloomdelve
             c.Bot(Seq((34, F()), (1, F(jp: true, jh: true)), (30, F(jh: true)), (60, F())));
             yield return c.Frames(125);
             c.Expect(c.run.health == h0, $"a jump clears it (health {h0} -> {c.run.health})");
+            foreach (var e in c.world.Entities) if (!e.Dead && e is BossShot) e.Despawn();
+            c.run.health = 4;
+            yield return c.Frames(2);
+        }
+
+        static IEnumerator WaveFromUnderCase(Ctx c)
+        {
+            c.Teleport(3.5f, 1f);
+            c.Bot(Seq((400, F())));
+            yield return c.Frames(2);
+            // every boss that sends waves: both start under its middle, their feet on the floor it stands on
+            foreach (var id in new[] { "yetiking", "broodmother", "cindermaw", "dunequeen", "rimecaller", "mossfang", "forgebrute", "foreman", "cantor", "ashwing", "cindertortoise" })
+            {
+                var b = c.Spawn<Boss>(id, 10, 1);
+                c.Expect(b != null, id + " exists");
+                if (b == null) continue;
+                b.pos = b.prevPos = new Vector2(10.5f, 1f);
+                b.Shockwave(7f, Color.white);
+                yield return c.Frames(1);
+                int n = 0;
+                foreach (var e in c.world.Entities)
+                    if (e is BossShot w && !w.Dead && w.onFloor)
+                    {
+                        n++;
+                        c.Expect(Mathf.Abs(w.pos.x - 10.5f) < 0.3f && Mathf.Abs(w.pos.y - 1.02f) < 0.01f, $"{id}: a wave starts under its middle on the floor (at {w.pos.x:0.00}, {w.pos.y:0.00})");
+                    }
+                c.Expect(n == 2, $"{id}: two waves (got {n})");
+                foreach (var e in c.world.Entities) if (!e.Dead && (e is BossShot || e is Boss)) e.Despawn();
+                yield return c.Frames(1);
+            }
+            // standing right under the boss is no shelter
+            c.run.health = 4;
+            c.Teleport(10.5f, 1f);
+            yield return c.Frames(10);
+            var k = c.Spawn<Boss>("yetiking", 10, 1);
+            k.pos = k.prevPos = new Vector2(10.5f, 1f);
+            k.Shockwave(7f, Color.white);
+            yield return c.Frames(6);
+            c.Expect(c.run.health == 2, $"standing under the boss, its wave hits (health 4 -> {c.run.health})");
+            foreach (var e in c.world.Entities) if (!e.Dead && (e is BossShot || e is Boss)) e.Despawn();
+            // a wave runs to the floor's end and stops there, not on through the air over the hole at x 20
+            c.Teleport(3.5f, 1f);
+            yield return c.Frames(2);
+            var k2 = c.Spawn<Boss>("yetiking", 16, 1);
+            k2.pos = k2.prevPos = new Vector2(16.5f, 1f);
+            k2.Shockwave(7f, Color.white);
+            k2.Despawn();
+            yield return c.Frames(1);
+            BossShot right = null;
+            foreach (var e in c.world.Entities) if (e is BossShot w && !w.Dead && w.vel.x > 0f) right = w;
+            float far = 0f;
+            for (int i = 0; i < 60 && right != null && !right.Dead; i++) { far = Mathf.Max(far, right.pos.x); yield return c.Frames(1); }
+            c.Expect(right != null && right.Dead && far < 20.3f, $"the wave ends at the edge of the hole (got to {far:0.00}, gone {right != null && right.Dead})");
             foreach (var e in c.world.Entities) if (!e.Dead && e is BossShot) e.Despawn();
             c.run.health = 4;
             yield return c.Frames(2);
@@ -6515,7 +6571,8 @@ namespace Gloomdelve
                         if (Mathf.Abs(s.pos.x - c.p.pos.x) < 1.5f) { jumped.Add(s); waves++; c.Bot(Seq((1, F(jp: true, jh: true)), (24, F(jh: true)), (10, F()))); }      // (a full jump, timed: the magma wave's crest is 1.2 high, a jump tops out at about 1.6)
                     }
                     if (i == 30 && pass == 0) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_cindertortoise_stomp.png"));
-                    if (b.Now == CinderTortoise.State.Walk && i > 60) break;
+                    bool live = false; foreach (var e in c.world.Entities) if (e is BossShot s2 && !s2.Dead && s2.displayName == "shockwave") live = true;
+                    if (b.Now == CinderTortoise.State.Walk && i > 60 && !live) break;      // (its waves start under its middle: they run on after it walks)
                 }
                 int want = pass == 0 ? 1 : 2;
                 c.Expect(waves == want && c.run.health == h0, $"a jump clears the wave of its stomp, {want} time(s) (waves met {waves}, health {h0} -> {c.run.health})");
@@ -6690,7 +6747,7 @@ namespace Gloomdelve
             {
                 int h0 = c.run.health, bh = b.health, waves = 0;
                 b.MeteorNow();
-                bool tracked = false, locked = false, fell = false, rested = false, struck = false; int airUntil = 0;
+                bool tracked = false, locked = false, fell = false, rested = false, struck = false; int airUntil = 0; string hurtAt = "";
                 var jumped = new HashSet<BossShot>();
                 for (int i = 0; i < 400; i++)
                 {
@@ -6702,14 +6759,17 @@ namespace Gloomdelve
                         ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_ashwing_meteor_mark.png"));
                         int away = c.p.pos.x < 16f ? -1 : 1;
                         if (Mathf.Abs(c.p.pos.x - b.pos.x) > 0.3f) away = c.p.pos.x > b.pos.x ? 1 : -1;
-                        c.Bot(Seq((44, F(x: away)), (1, F())));      // (well clear: its wave starts from the edge of where it falls)
+                        c.Bot(Seq((44, F(x: away)), (1, F())));      // (well clear: its wave starts from under where it falls)
                     }
                     if (b.Falling) fell = true;
+                    if (c.run.health < h0 && hurtAt == "") { hurtAt = $"hurt at {i}: player {c.p.pos.x:0.0},{c.p.pos.y:0.0}, bird {b.pos.x:0.0} {b.Now}"; foreach (var e in c.world.Entities) if (e is BossShot s3 && !s3.Dead) hurtAt += $", {s3.displayName} {s3.pos.x:0.0}"; }
                     foreach (var e in c.world.Entities)
                     {
                         if (!(e is BossShot s) || s.Dead || s.displayName != "shockwave" || jumped.Contains(s)) continue;
                         if (Mathf.Sign(c.p.pos.x - s.pos.x) != Mathf.Sign(s.vel.x)) { jumped.Add(s); continue; }
-                        if (Mathf.Abs(s.pos.x - c.p.pos.x) < 1.5f) { jumped.Add(s); waves++; airUntil = i + 26; c.Bot(Seq((1, F(jp: true, jh: true)), (24, F(jh: true)), (10, F()))); }      // (a full jump, timed: the magma wave's crest is 1.2 high, a jump tops out at about 1.6)
+                        // (timed by when it will reach the player: still running on from the mark, it closes slowly)
+                        float closing = Mathf.Abs(s.vel.x) - c.p.motor.vel.x * Mathf.Sign(s.vel.x);
+                        if (closing > 0.5f && Mathf.Abs(s.pos.x - c.p.pos.x) / closing < 0.22f) { jumped.Add(s); waves++; airUntil = i + 26; c.Bot(Seq((1, F(jp: true, jh: true)), (24, F(jh: true)), (10, F()))); }      // (a full jump, timed: the magma wave's crest is 1.2 high, a jump tops out at about 1.6)
                     }
                     if (fell && b.Resting && i >= airUntil)      // (not while in the jump over its wave)
                     {
@@ -6720,7 +6780,7 @@ namespace Gloomdelve
                     }
                     if (rested && b.Now == Ashwing.State.Hover) break;
                 }
-                c.Expect(tracked && locked && fell && c.run.health == h0, $"its meteor: off the mark before it falls, and over its wave of flame ({waves} jumped), untouched (health {h0} -> {c.run.health})");
+                c.Expect(tracked && locked && fell && c.run.health == h0, $"its meteor: off the mark before it falls, and over its wave of flame ({waves} jumped), untouched (health {h0} -> {c.run.health}) {hurtAt}");
                 c.Expect(rested && struck, $"it sits on the floor after the meteor and is struck there (health {bh} -> {b.health})");
                 b.health = b.maxHealth;
             }

@@ -532,8 +532,8 @@ namespace Gloomdelve
                         handLive[slamHand] = false;
                         Slams++;
                         // a ripple off it along the floor, low: this one a jump clears
-                        FireShot(new Vector2(hand[slamHand].x - handSize.x * 0.5f - 0.2f, floorY + 0.2f), new Vector2(-shockSpeed, 0f), "shockwave", Gold);
-                        FireShot(new Vector2(hand[slamHand].x + handSize.x * 0.5f + 0.2f, floorY + 0.2f), new Vector2(shockSpeed, 0f), "shockwave", Gold);
+                        { var w = FireShot(new Vector2(hand[slamHand].x - handSize.x * 0.5f - 0.2f, floorY + 0.02f), new Vector2(-shockSpeed, 0f), "shockwave", Gold); if (w != null) w.onFloor = true; }
+                        { var w = FireShot(new Vector2(hand[slamHand].x + handSize.x * 0.5f + 0.2f, floorY + 0.02f), new Vector2(shockSpeed, 0f), "shockwave", Gold); if (w != null) w.onFloor = true; }
                         // and a great gout of fire up out of the floor where it struck
                         Fx.PlayAnim(slamFx, new Vector2(hand[slamHand].x, floorY), 1f);
                         Fx.Sparks(new Vector2(hand[slamHand].x, floorY + 0.6f), Gold, 24, 9f);

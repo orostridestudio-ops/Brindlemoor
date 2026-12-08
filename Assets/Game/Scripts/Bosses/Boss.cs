@@ -390,15 +390,30 @@ namespace Gloomdelve
             }
         }
 
-        /// <summary>Two shots that run along the floor to the left and right of the boss: jump over them.</summary>
-        protected void Shockwave(float speed, Color tint)
+        /// <summary>Two shots that run along the floor to the left and right of the boss: jump over them. They start
+        /// under the middle of the boss - standing under it is no shelter - on the floor it stands on, and run along
+        /// that floor until it ends (BossShot.onFloor).</summary>
+        public void Shockwave(float speed, Color tint)
         {
-            // (a boss with a wave of its own - shockId - keeps its colours, and it runs along the floor itself)
+            // (a boss with a wave of its own - shockId - keeps its colours)
             bool own = shockId != "shockwave";
-            float y = pos.y + (own ? 0.02f : 0.2f), hw = size.x * 0.5f + 0.3f;
-            FireShot(new Vector2(pos.x - hw, y), new Vector2(-speed, 0f), shockId, own ? (Color?)null : tint);
-            FireShot(new Vector2(pos.x + hw, y), new Vector2(speed, 0f), shockId, own ? (Color?)null : tint);
+            float y = FloorUnder(pos.x, pos.y) + 0.02f;
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var s = FireShot(new Vector2(pos.x, y), new Vector2(side * speed, 0f), shockId, own ? (Color?)null : tint);
+                if (s != null) s.onFloor = true;
+            }
             Fx.Dust(pos, 10);
+        }
+
+        /// <summary>The top of the floor under x, looked for from a little above y down (a few tiles); y itself if none.</summary>
+        protected float FloorUnder(float x, float y)
+        {
+            var g = World.Grid;
+            int cx = Mathf.FloorToInt(x);
+            for (int row = Mathf.FloorToInt(y + 0.5f); row >= Mathf.FloorToInt(y) - 4; row--)
+                if (g.IsSolid(cx, row) || g.IsPlatformTop(cx, row)) return row + 1;
+            return y;
         }
 
         /// <summary>Launch velocity that lands a thrown object (gravity g) on a point after roughly time t.</summary>

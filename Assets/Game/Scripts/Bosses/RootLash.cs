@@ -76,8 +76,8 @@ namespace Gloomdelve
                         for (float x = 0.5f; x < length; x += 1f) Fx.Dust(new Vector2(pos.x + dir * x, pos.y), 2);
                         Sfx.Play("thud", pos, 1f, 0.55f);
                         // a wave on ahead of the tip
-                        var s = World.SpawnById("shockwave", new Vector2(Tip + dir * 0.4f, pos.y + 0.2f)) as BossShot;
-                        if (s != null) { s.vel = new Vector2(dir * waveSpeed, 0f); s.owner = owner; s.Tint(new Color(0.45f, 0.32f, 0.2f)); }
+                        var s = World.SpawnById("shockwave", new Vector2(Tip + dir * 0.4f, pos.y + 0.02f)) as BossShot;
+                        if (s != null) { s.vel = new Vector2(dir * waveSpeed, 0f); s.owner = owner; s.onFloor = true; s.Tint(new Color(0.45f, 0.32f, 0.2f)); }
                     }
                     break;
                 case Phase.Lie:

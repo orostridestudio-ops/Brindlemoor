@@ -31,6 +31,8 @@ namespace Gloomdelve
         [System.NonSerialized] public float harmless;
         /// <summary>Seconds it hangs still and shivers where it was made before it moves (the Reflection's shards show their gap first).</summary>
         [System.NonSerialized] public float hang;
+        /// <summary>A wave along the floor (Boss.Shockwave): it ends where the floor under it ends rather than run on through the air.</summary>
+        [System.NonSerialized] public bool onFloor;
         protected float life;
         Vector3 picAt;
         bool picAtKnown;
@@ -41,6 +43,7 @@ namespace Gloomdelve
             life = lifetime;
             harmless = 0f;
             hang = 0f;
+            onFloor = false;
             age = 0f;
             if (sr != null) { if (!picAtKnown) { picAt = sr.transform.localPosition; picAtKnown = true; } sr.transform.localPosition = picAt; }
         }
@@ -86,6 +89,11 @@ namespace Gloomdelve
                 return;
             }
             if ((b.landed || b.grounded) && !string.IsNullOrEmpty(leaveOnLand)) World.SpawnById(leaveOnLand, new Vector2(pos.x, Mathf.Round(pos.y)));
+            if (onFloor)
+            {
+                int cx = Mathf.FloorToInt(pos.x), row = Mathf.FloorToInt(pos.y - 0.1f);
+                if (!World.Grid.IsSolid(cx, row) && !World.Grid.IsPlatformTop(cx, row)) { Burst(); return; }
+            }
             if (b.hitLeft || b.hitRight || b.hitCeiling || b.landed || b.grounded || life <= 0f) Burst();
         }
 
