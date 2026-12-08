@@ -11,6 +11,7 @@ namespace Gloomdelve
     /// </summary>
     public class CodexScreen : MonoBehaviour
     {
+        [Tooltip("The book's title at the head of the page (tests: it stays clear of the picture).")] public TMPro.TMP_Text title;
         public GameObject root;
         [Tooltip("The lines of the list, top to bottom.")] public TMPro.TMP_Text[] rows;
         [Tooltip("The bar behind the line that is chosen.")] public RectTransform marker;

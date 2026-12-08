@@ -1799,13 +1799,6 @@ namespace Gloomdelve.EditorTools
                     handcrafted = AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/Levels/" + arena + ".txt") });
                 cfg.stages = list.ToArray();
             }
-            // Frostdeep's and the Sporegloom's two bosses changed places (08/12): the Rimecaller and the Mycelord proved
-            // the easier of each pair, so they are met first, the Yeti King and the Rot Heart when the area comes late.
-            // (A catalogue made before keeps its stage numbers; only the hall each of the two stages holds changes.)
-            foreach (var (area, first, late) in new[] { (frost, "Boss_Rimecaller", "Boss_Frost"), (spore, "Boss_Mycelord", "Boss_Sporegloom") })
-                foreach (var st in cfg.stages)
-                    if (st.area == area && st.kind == LevelKind.Boss)
-                        st.handcrafted = AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/Levels/" + (st.lateBoss ? late : first) + ".txt");
             cfg.tutorial = new StageDef { displayName = "TUTORIAL", kind = LevelKind.Tutorial, area = moss, levelNumber = 1, handcrafted = tut };
             cfg.village = new StageDef { displayName = "BRINDLEMOOR", kind = LevelKind.Rest, area = villageArea, levelNumber = 1,
                 handcrafted = AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/Levels/Village.txt") };
@@ -4259,7 +4252,9 @@ namespace Gloomdelve.EditorTools
                 cx.root = cxRoot.gameObject;
                 var cxPanel = UIBuilder.Panel(cxRoot.transform, "Panel", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1560, 900));
                 PopupMotion.On(cxRoot.gameObject, cxPanel.rectTransform);
-                UIBuilder.Label(cxPanel.transform, "Title", "FIELD GUIDE", 50, gold, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -58), new Vector2(900, 70), true, FontStyle.Bold);
+                // the head of the page, one line: CLOSE at the left, the title in the middle, the count at the right - all on
+                // one middle line 57 below the top, and the page under it from 120 down (the title clear of the picture)
+                cx.title = UIBuilder.Label(cxPanel.transform, "Title", "FIELD GUIDE", 50, gold, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -22), new Vector2(900, 70), true, FontStyle.Bold);
                 var listBack = UIBuilder.Img(cxPanel.transform, "List", ArtGenerator.S("Center/pixel"), new Color(0f, 0f, 0f, 0.28f), new Vector2(0f, 1f), new Vector2(48, -120), new Vector2(470, 690));
                 listBack.rectTransform.pivot = new Vector2(0f, 1f);
                 var mark = UIBuilder.Img(listBack.transform, "Marker", ArtGenerator.S("UI/tag_fade"), new Color(0.72f, 0.5f, 0.16f, 0.75f), new Vector2(0f, 1f), new Vector2(0, -26), new Vector2(470, 44));
@@ -4313,9 +4308,9 @@ namespace Gloomdelve.EditorTools
                 cx.killsText.rectTransform.pivot = new Vector2(0f, 1f);
                 cx.bodyText = UIBuilder.Label(cxPanel.transform, "Body", "", 28, new Color(1f, 1f, 1f, 0.92f), TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(560, -384), new Vector2(950, 430));
                 cx.bodyText.rectTransform.pivot = new Vector2(0f, 1f);
-                cx.countText = UIBuilder.Label(cxPanel.transform, "Count", "", 22, new Color(1f, 1f, 1f, 0.6f), TextAnchor.MiddleRight, new Vector2(1f, 1f), new Vector2(-52, -62), new Vector2(360, 30));
+                cx.countText = UIBuilder.Label(cxPanel.transform, "Count", "", 22, new Color(1f, 1f, 1f, 0.6f), TextAnchor.MiddleRight, new Vector2(1f, 1f), new Vector2(-52, -42), new Vector2(360, 30));
                 UIBuilder.Label(cxPanel.transform, "Hint", "[up] [down] turn the pages   ·   [left] [right] next place   ·   [pause] close", 22, new Color(1f, 1f, 1f, 0.75f), TextAnchor.MiddleCenter, new Vector2(0.5f, 0f), new Vector2(0, 36), new Vector2(1400, 34));
-                cx.closeLabel = UIBuilder.Label(cxPanel.transform, "Close", "CLOSE", 24, new Color(1f, 1f, 1f, 0.8f), TextAnchor.MiddleLeft, new Vector2(0f, 1f), new Vector2(52, -62), new Vector2(140, 36), true, FontStyle.Bold);
+                cx.closeLabel = UIBuilder.Label(cxPanel.transform, "Close", "CLOSE", 24, new Color(1f, 1f, 1f, 0.8f), TextAnchor.MiddleLeft, new Vector2(0f, 1f), new Vector2(52, -57), new Vector2(140, 36), true, FontStyle.Bold);
                 cx.closeLabel.rectTransform.pivot = new Vector2(0f, 0.5f);
                 cx.input = reader; cx.director = dir;
                 dir.codex = cx;
@@ -4685,6 +4680,24 @@ namespace Gloomdelve.EditorTools
         {
             var wrong = new List<string>();
             var cfg = AssetDatabase.LoadAssetAtPath<GameConfig>(G + "Data/GameConfig.asset");
+            // which hall each boss stage holds is the catalogue's own (GameConfig.stages: drag a hall file onto a stage to
+            // move a boss): every area needs a hall for when it comes early and one, marked lateBoss, for when it comes late
+            if (cfg != null && cfg.stages != null)
+            {
+                var areas = new List<AreaConfig>();
+                foreach (var st in cfg.stages) if (st != null && st.area != null && st.kind == LevelKind.Boss && !areas.Contains(st.area)) areas.Add(st.area);
+                foreach (var a in areas)
+                {
+                    int early = 0, late = 0;
+                    foreach (var st in cfg.stages)
+                        if (st != null && st.area == a && st.kind == LevelKind.Boss)
+                        {
+                            if (st.handcrafted == null) wrong.Add($"{a.displayName}: a boss stage with no hall");
+                            else if (st.lateBoss) late++; else early++;
+                        }
+                    if (early != 1 || late != 1) wrong.Add($"{a.displayName}: {early} hall(s) for its boss and {late} for its late boss (one of each)");
+                }
+            }
             foreach (var path in Directory.GetFiles(G + "Data/Levels", "*.txt"))
             {
                 var ta = AssetDatabase.LoadAssetAtPath<TextAsset>(path.Replace("\\", "/"));

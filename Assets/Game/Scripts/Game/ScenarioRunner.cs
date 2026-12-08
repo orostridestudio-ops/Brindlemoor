@@ -9982,6 +9982,19 @@ namespace Gloomdelve
             yield return new WaitForSecondsRealtime(0.2f);
             var over = UIOverlap.Find();
             c.Expect(over.Count == 0, "the book is laid out cleanly" + (over.Count > 0 ? " (" + over[0] + ")" : ""));
+            // the head of the page: the title's letters clear of the picture under it, CLOSE and the count on its line
+            if (book.title != null && book.picture != null)
+            {
+                book.title.ForceMeshUpdate();
+                var tb = book.title.textBounds;
+                float titleBottom = book.title.transform.TransformPoint(new Vector3(0f, tb.min.y, 0f)).y, titleMid = book.title.transform.TransformPoint(new Vector3(0f, tb.center.y, 0f)).y;
+                var fc = new Vector3[4]; ((RectTransform)book.picture.transform.parent).GetWorldCorners(fc);
+                float Mid(TMPro.TMP_Text t) { var r = new Vector3[4]; t.rectTransform.GetWorldCorners(r); return (r[0].y + r[1].y) * 0.5f; }
+                float px = book.title.canvas != null ? book.title.canvas.scaleFactor : 1f;          // (world units of a screen-space canvas are pixels)
+                c.Expect(titleBottom - fc[1].y >= 16f * px && Mathf.Abs(Mid(book.closeLabel) - titleMid) < 8f * px && Mathf.Abs(Mid(book.countText) - titleMid) < 8f * px,
+                    $"the title stands clear above the picture, a gap of at least 16 px ({(titleBottom - fc[1].y) / px:0} px between), CLOSE and the count on its line ({(Mid(book.closeLabel) - titleMid) / px:0} / {(Mid(book.countText) - titleMid) / px:0} px)");
+            }
+            else c.Expect(false, "the book has its title and its picture");
             book.Close();
             yield return new WaitForSecondsRealtime(0.1f);
             c.Expect(!book.IsOpen && Time.timeScale == scale, $"shut, the game goes on (book {book.IsOpen}, scale {Time.timeScale}, was {scale})");

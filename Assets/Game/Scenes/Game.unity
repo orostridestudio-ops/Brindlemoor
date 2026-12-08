@@ -5889,7 +5889,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 0, y: -58}
+  m_AnchoredPosition: {x: 0, y: -22}
   m_SizeDelta: {x: 900, y: 70}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &133098317
@@ -17095,7 +17095,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 52, y: -62}
+  m_AnchoredPosition: {x: 52, y: -57}
   m_SizeDelta: {x: 140, y: 36}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!114 &389507681
@@ -55299,7 +55299,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -52, y: -62}
+  m_AnchoredPosition: {x: -52, y: -42}
   m_SizeDelta: {x: 360, y: 30}
   m_Pivot: {x: 1, y: 1}
 --- !u!114 &1350475564
@@ -84230,6 +84230,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8f5d36cf17ebcb34a9f8874e06549db8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Gloomdelve.CodexScreen
+  title: {fileID: 133098318}
   root: {fileID: 1833993298}
   rows:
   - {fileID: 1929791340}
