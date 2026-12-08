@@ -46,7 +46,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Gloomdelve.Crab
   displayName: crab
-  size: {x: 1, y: 0.6}
+  size: {x: 1.5, y: 0.6}
   maxHealth: 2
   flipWithFacing: 1
   artFacesLeft: 0

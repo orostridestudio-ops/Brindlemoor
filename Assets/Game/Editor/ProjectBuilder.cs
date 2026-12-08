@@ -2131,7 +2131,7 @@ namespace Gloomdelve.EditorTools
                 (e, go, sr) => { e.goldDrop = 50; e.goldChance = 0.4f; e.heartDropChance = 0.03f; e.animSwim = anims["piranha_swim"]; e.animBite = anims["piranha_bite"]; e.bloodColor = new Color(0.75f, 0.15f, 0.15f); }));
             Reg("jelly", Make<Jelly>("Jelly", "Enemies", "jellyfish", new Vector2(0.7f, 0.8f), ArtGenerator.S("Sprites/Enemies/jelly_0"), anims["jelly_pulse"], 14,
                 (e, go, sr) => { e.goldDrop = 50; e.goldChance = 0.3f; e.heartDropChance = 0.04f; e.stompable = false; e.flipWithFacing = false; e.animPulse = anims["jelly_pulse"]; e.bloodColor = new Color(0.8f, 0.65f, 1f); }));
-            Reg("crab", Make<Crab>("Crab", "Enemies", "crab", new Vector2(1f, 0.6f), ArtGenerator.S("Sprites/Enemies/crab_0"), anims["crab_walk"], 14,
+            Reg("crab", Make<Crab>("Crab", "Enemies", "crab", new Vector2(1.5f, 0.6f), ArtGenerator.S("Sprites/Enemies/crab_0"), anims["crab_walk"], 14,
                 (e, go, sr) => { e.maxHealth = 2; e.goldDrop = 100; e.animWalk = anims["crab_walk"]; e.animClaws = anims["crab_claws"]; e.bloodColor = new Color(0.95f, 0.6f, 0.45f); }));
             Reg("watershot", Make<BossShot>("WaterShot", "Enemies", "water", new Vector2(0.4f, 0.4f), ArtGenerator.S("Sprites/Bosses/watershot"), null, 32,
                 (e, go, sr) => { e.flipWithFacing = false; e.burstColor = new Color(0.6f, 0.85f, 1f); }));

@@ -23,6 +23,7 @@ namespace Gloomdelve.EditorTools
             (3, "economy: a second turn of the screw", Economy3),
             (4, "economy: plenty to pick up, each piece worth little", Economy4),
             (5, "level shapes: twice as long, each area its own way; the Reaper later", Shapes5),
+            (6, "the crab as wide as its picture (1.5): its claws no longer go into walls", CrabWidth6),
         };
 
         /// <summary>The number of the newest step.</summary>
@@ -101,6 +102,18 @@ namespace Gloomdelve.EditorTools
         // Level shapes: every level is about twice as long as the first 4x4 maps, larger grids of which only the path
         // and its branches are rooms, and each area leads its own way - down, up, or across. (An area made after this
         // is made in its shape: AreaConfig.layoutVersion 4.)
+        // The crab (version 6): its picture is 24 px - a tile and a half - but its body was a tile, so a quarter tile of
+        // claw went into the wall it walked up to. Its body is now as wide as the picture.
+        static void CrabWidth6(GameConfig cfg)
+        {
+            const string path = "Assets/Game/Prefabs/Enemies/Crab.prefab";
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(path) == null) return;
+            var root = PrefabUtility.LoadPrefabContents(path);
+            var crab = root.GetComponent<Crab>();
+            if (crab != null && crab.size.x < 1.5f) { crab.size.x = 1.5f; PrefabUtility.SaveAsPrefabAsset(root, path); }
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+
         static void Shapes5(GameConfig cfg)
         {
             void Shape(string file, int rx, int ry, bool acrossMap, float up, float side, float down, bool fromBottom)

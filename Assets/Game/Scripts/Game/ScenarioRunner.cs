@@ -459,6 +459,9 @@ namespace Gloomdelve
             new Scenario { name = "boss shockwaves start under the middle of the boss, on the floor, and end where the floor ends", map = m => { Set(m, 3, 1, 'S'); Set(m, 20, 0, '.'); },
                 run = c => WaveFromUnderCase(c) },
 
+            new Scenario { name = "the crab walks up to a wall without its claws going into it", map = m => { Set(m, 3, 1, 'S'); Set(m, 20, 6, '#'); Set(m, 21, 6, '#'); },
+                run = c => CrabWallCase(c) },
+
             new Scenario { name = "shopkeeper grudge: robbed -> ambush with two brothers; killed -> no more shopkeepers", map = m => { Set(m, 3, 1, 'S'); },
                 run = c => GrudgeCase(c) },
 
@@ -3118,6 +3121,30 @@ namespace Gloomdelve
             c.Expect(c.run.health == h0, $"a jump clears it (health {h0} -> {c.run.health})");
             foreach (var e in c.world.Entities) if (!e.Dead && e is BossShot) e.Despawn();
             c.run.health = 4;
+            yield return c.Frames(2);
+        }
+
+        static IEnumerator CrabWallCase(Ctx c)
+        {
+            // the player up on a ledge, out of its sight: it wanders left into the wall
+            c.p.godMode = true;
+            c.Teleport(20.5f, 7f);
+            c.Bot(Seq((700, F())));
+            var crab = c.Spawn<Crab>("crab", 3, 1, 0, null, -1);
+            c.Expect(crab != null, "a crab spawned");
+            if (crab == null) yield break;
+            var pic = crab.GetComponentInChildren<SpriteRenderer>();
+            float nearest = 99f, deepest = 0f;
+            for (int i = 0; i < 600; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                nearest = Mathf.Min(nearest, crab.pos.x - crab.size.x * 0.5f - 1f);
+                if (pic != null) deepest = Mathf.Max(deepest, 1f - pic.bounds.min.x);      // (the wall's face is at x 1)
+            }
+            c.Expect(nearest < 0.1f, $"it walked up to the wall (closest {nearest:0.00})");
+            c.Expect(deepest < 0.07f, $"its picture never goes into the wall (deepest {deepest:0.00} of a tile)");
+            crab.Despawn();
+            c.p.godMode = false;
             yield return c.Frames(2);
         }
 
