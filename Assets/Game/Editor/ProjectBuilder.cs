@@ -784,6 +784,9 @@ namespace Gloomdelve.EditorTools
             if (shop.Find(Villagers.KeyLetter) == null)
                 shop.offers.Add(new ShopOffer { id = Villagers.KeyLetter, displayName = "Lost Letter", price = 750, resource = Villagers.KeyLetter, amount = 1,
                     description = "yours for good. A level that holds a caged villager tells you so, and your map marks the cage" });
+            if (shop.Find(Villagers.KeyFlute) == null)        // (500 on the mountain's scale: two embers at Pip's)
+                shop.offers.Add(new ShopOffer { id = Villagers.KeyFlute, displayName = "Willow Flute", price = 500, resource = Villagers.KeyFlute, amount = 1,
+                    description = "yours for good. Play it from the bag; the singing crystals answer it" });
             if (shop.Find(FlareGear.OfferId) == null)
                 shop.offers.Add(new ShopOffer { id = FlareGear.OfferId, displayName = "Flares", price = 400, resource = FlareGear.AmmoId, amount = 3,
                     description = "three flares to throw: each burns red for half a minute and lights the dark" });
@@ -814,7 +817,7 @@ namespace Gloomdelve.EditorTools
             icons["hobnailboots"] = "Sprites/Items/hobnailboots"; icons["ironcap"] = "Sprites/Items/ironcap"; icons["softsoles"] = "Sprites/Items/softsoles";
             icons["spyglass"] = "Sprites/Items/spyglass"; icons["wisp"] = "Sprites/Items/wisp";
             icons["mendingcharm"] = "Sprites/Items/mendingcharm"; icons["antidote"] = "Sprites/Items/antidote"; icons["grapplinghook"] = "Sprites/Items/grapplinghook";
-            icons["climbgloves"] = "Sprites/Items/climbgloves"; icons["firecloak"] = "Sprites/Items/firecloak"; icons[Villagers.KeyLetter] = "Sprites/Items/lostletter"; icons[FlareGear.OfferId] = "Sprites/Items/flarepack";
+            icons["climbgloves"] = "Sprites/Items/climbgloves"; icons["firecloak"] = "Sprites/Items/firecloak"; icons[Villagers.KeyLetter] = "Sprites/Items/lostletter"; icons[Villagers.KeyFlute] = "Sprites/Items/" + Villagers.KeyFlute; icons[FlareGear.OfferId] = "Sprites/Items/flarepack";
             icons["vigor"] = "Sprites/NPC/ware_vigor"; icons["lampoil"] = "Sprites/NPC/ware_lampoil";
             foreach (var o in shop.offers) if (icons.TryGetValue(o.id, out var ic)) o.icon = ArtGenerator.S(ic);
             // what the villagers ask for the blueprints (Blueprints), in embers: the strong pieces for every area dearer,
@@ -4323,9 +4326,10 @@ namespace Gloomdelve.EditorTools
                 oc.root = ocRoot.gameObject;
                 var ocPanel = UIBuilder.Panel(ocRoot.transform, "Panel", new Vector2(0.5f, 0.5f), new Vector2(0, -20), new Vector2(1120, 600));
                 PopupMotion.On(ocRoot.gameObject, ocPanel.rectTransform);
-                UIBuilder.Label(ocPanel.transform, "Title", "Blue Ocarina", 46, gold, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -34), new Vector2(800, 64), true, FontStyle.Bold);
+                oc.title = UIBuilder.Label(ocPanel.transform, "Title", "Blue Ocarina", 46, gold, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -34), new Vector2(800, 64), true, FontStyle.Bold);
                 var ocPic = UIBuilder.Img(ocPanel.transform, "Picture", ArtGenerator.S("Sprites/Village/ocarina"), Color.white, new Vector2(0f, 1f), new Vector2(120, -26), new Vector2(110, 80));      // (level with the title: both centred 66 below the top)
                 ocPic.preserveAspect = true;
+                oc.picture = ocPic;
                 // the staff: five lines, the notes scroll along it from the right
                 const float gap = 16f;
                 var staffBack = UIBuilder.Img(ocPanel.transform, "Staff", null, new Color(0f, 0f, 0f, 0f), new Vector2(0.5f, 1f), new Vector2(0, -110), new Vector2(940, 190));
@@ -4360,7 +4364,14 @@ namespace Gloomdelve.EditorTools
                     }
                 }
                 oc.modeText = UIBuilder.Label(ocPanel.transform, "Hint", "", 22, new Color(1f, 1f, 1f, 0.75f), TextAnchor.MiddleCenter, new Vector2(0.5f, 0f), new Vector2(0, 44), new Vector2(1040, 34));
-                oc.noteClip = AssetDatabase.LoadAssetAtPath<AudioClip>(AudioGenerator.Root + "Sfx/ocarina_note.wav");
+                // what it is played on: the ocarina first (when the player has both), the flute Pip sells
+                oc.instruments = new[]
+                {
+                    new OcarinaScreen.Instrument { id = Villagers.KeyOcarina, name = "Blue Ocarina", picture = ArtGenerator.S("Sprites/Village/ocarina"),
+                                                   noteClip = AssetDatabase.LoadAssetAtPath<AudioClip>(AudioGenerator.Root + "Sfx/ocarina_note.wav") },
+                    new OcarinaScreen.Instrument { id = Villagers.KeyFlute, name = "Willow Flute", picture = ArtGenerator.S("Sprites/Items/" + Villagers.KeyFlute),
+                                                   noteClip = AssetDatabase.LoadAssetAtPath<AudioClip>(AudioGenerator.Root + "Sfx/flute_note.wav") },
+                };
                 oc.input = reader;
                 dir.ocarina = oc;
                 ocRoot.gameObject.SetActive(false);
@@ -4464,7 +4475,8 @@ namespace Gloomdelve.EditorTools
                 vs.title = UIBuilder.Label(vp, "Title", "", 46, gold, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -30), new Vector2(880, 64), true, FontStyle.Bold);
                 vs.line = UIBuilder.Label(vp, "Line", "", 24, new Color(1f, 1f, 1f, 0.85f), TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -100), new Vector2(880, 66));
                 vs.embers = null;          // (what is in the pouch is on the HUD above: not written again on the screen)
-                const int vsRows = 7;          // (Pip sells every consumable: seven rows)
+                int vsRows = 0;          // (a row for every ware of the stall that has the most: none is ever cut off)
+                foreach (var v in Villagers.All) vsRows = Mathf.Max(vsRows, v.wares.Length);
                 vs.rows = new Button[vsRows]; vs.icons = new Image[vsRows]; vs.planSheets = new Image[vsRows];
                 vs.names = new TMPro.TMP_Text[vsRows]; vs.descs = new TMPro.TMP_Text[vsRows]; vs.prices = new TMPro.TMP_Text[vsRows];
                 vs.firstRowY = -176f; vs.rowStep = 82f; vs.baseHeight = 322f;

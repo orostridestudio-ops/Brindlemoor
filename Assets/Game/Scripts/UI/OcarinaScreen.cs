@@ -6,18 +6,25 @@ using UnityEngine.UI;
 namespace Gloomdelve
 {
     /// <summary>
-    /// The Blue Ocarina, played (from the bag's KEY ITEMS: Play). The game stands still; eight holes, one octave of
+    /// The Blue Ocarina or the Willow Flute, played (from the bag's KEY ITEMS: Play). The game stands still; eight holes, one octave of
     /// the major scale from C: held, a note sounds for as long as it is held (it swells in, and ends softly when
     /// it is let go); a new one pressed while another is held slurs into it, and letting go of it goes back to the one
-    /// still held - one voice, as an ocarina has. Shift / R1 held raises a note by a half step, Ctrl / L1 drops it an
+    /// still held - one voice, as an ocarina or a flute has. Shift / R1 held raises a note by a half step, Ctrl / L1 drops it an
     /// octave. What is played is written on a staff that scrolls by.
     /// Keyboard: A S D F G H J K (or 1 - 8). Gamepad: the d-pad down, left, up, right, then the four face buttons
     /// bottom, left, top, right. Pause (Esc, the pad's menu button) or the bag's button puts it away (GameDirector).
     /// </summary>
     public class OcarinaScreen : MonoBehaviour
     {
+        /// <summary>An instrument it plays: the key item it is (Villagers), its name and picture on the screen, and the
+        /// sound of one held note (C5), made to loop without a seam.</summary>
+        [System.Serializable]
+        public class Instrument { public string id, name; public Sprite picture; public AudioClip noteClip; }
+
         public GameObject root;
-        [Tooltip("The sound of one held note (C5), made to loop without a seam (Audio/Sfx/ocarina_note.wav).")] public AudioClip noteClip;
+        [Tooltip("What it can be played on, the first preferred when the player has more than one: the Blue Ocarina, the Willow Flute.")] public Instrument[] instruments;
+        public TMPro.TMP_Text title;
+        public Image picture;
         [Tooltip("The eight holes, low to high: the tile, its letter, the key or button under it.")] public Image[] holes;
         public TMPro.TMP_Text[] holeNames, holeKeys;
         [Tooltip("The four face buttons drawn as a diamond under each of the top four holes (bottom, left, top, right): the one to press is lit.")] public Image[] faceDots;
@@ -49,10 +56,30 @@ namespace Gloomdelve
         readonly List<Written> written = new List<Written>();
         Written current;
 
+        Instrument playing;
+
         public bool IsOpen => open;
-        /// <summary>A note begun on the ocarina: semitones above C5 (the singing crystals listen: SongCrystal).</summary>
+        /// <summary>The instrument being played (null when put away).</summary>
+        public Instrument Playing => open ? playing : null;
+
+        /// <summary>The instrument the player would play: the first of the list they have (null: none).</summary>
+        public Instrument Owned
+        {
+            get
+            {
+                if (instruments != null) foreach (var i in instruments) if (i != null && Villagers.HasKey(i.id)) return i;
+                return null;
+            }
+        }
+
+        public Instrument Find(string id)
+        {
+            if (instruments != null) foreach (var i in instruments) if (i != null && i.id == id) return i;
+            return null;
+        }
+        /// <summary>A note begun on the instrument: semitones above C5 (the singing crystals listen: SongCrystal).</summary>
         public static event System.Action<int> NotePlayed;
-        /// <summary>The ocarina put away.</summary>
+        /// <summary>The instrument put away.</summary>
         public static event System.Action Closed;
         /// <summary>The hole sounding now (-1 = none), and its pitch against C5 (tests).</summary>
         public int Sounding => sounding;
@@ -65,7 +92,7 @@ namespace Gloomdelve
         void Awake()
         {
             voice = gameObject.AddComponent<AudioSource>();
-            voice.playOnAwake = false; voice.loop = true; voice.clip = noteClip; voice.volume = 0f;
+            voice.playOnAwake = false; voice.loop = true; voice.volume = 0f;
             // a little room round the note, the way an ocarina rings: a soft, darkish tail that lets each note hang
             var room = gameObject.AddComponent<AudioReverbFilter>();
             room.reverbPreset = AudioReverbPreset.User;
@@ -76,9 +103,16 @@ namespace Gloomdelve
             room.diffusion = 100f; room.density = 100f;
         }
 
-        public void Open()
+        /// <summary>Puts this instrument to the lips (by its key item id; none given: the one the player has).</summary>
+        public void Open(string instrumentId = null)
         {
             if (open) return;
+            var ins = instrumentId != null ? Find(instrumentId) : Owned;
+            if (ins == null && instruments != null && instruments.Length > 0) ins = instruments[0];
+            if (ins == null) return;
+            playing = ins;
+            if (title != null) title.text = ins.name;
+            if (picture != null) picture.sprite = ins.picture;
             open = true;
             savedScale = Time.timeScale > 0f ? Time.timeScale : 1f;
             Time.timeScale = 0f;
@@ -87,13 +121,13 @@ namespace Gloomdelve
             foreach (var w in written) if (w.rt != null) Destroy(w.rt.gameObject);
             written.Clear(); current = null;
             for (int i = 0; i < 8; i++) blocked[i] = Down(i);
-            if (voice != null) { voice.clip = noteClip; voice.volume = 0f; voice.Play(); }
-            if (AudioManager.Instance != null) AudioManager.Instance.HushMusic(true);         // (only the ocarina is heard)
+            if (voice != null) { voice.clip = ins.noteClip; voice.volume = 0f; voice.Play(); }
+            if (AudioManager.Instance != null) AudioManager.Instance.HushMusic(true);         // (only the instrument is heard)
             ShowKeys();
             Refresh();
         }
 
-        // the scene going away with the ocarina still at the lips (a fall, a level's end): the music comes back
+        // the scene going away with the instrument still at the lips (a fall, a level's end): the music comes back
         void OnDestroy() { if (open && AudioManager.Instance != null) AudioManager.Instance.HushMusic(false); }
 
         public void Close()

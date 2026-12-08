@@ -48,7 +48,7 @@ namespace Gloomdelve
         }
 
         public static bool IsBlueprintWare(string id) =>
-            !string.IsNullOrEmpty(id) && id != "?" && id != Villagers.KeyLetter && id != Story.Paper;
+            !string.IsNullOrEmpty(id) && id != "?" && !Villagers.IsKeyWare(id) && id != Story.Paper;
 
         /// <summary>The blueprint of this ware has been bought (read from the save; main thread).</summary>
         public static bool Known(string id) => Villagers.HasKey(Prefix + id);

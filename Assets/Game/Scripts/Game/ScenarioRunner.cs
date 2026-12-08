@@ -2604,6 +2604,19 @@ namespace Gloomdelve
                 c.Expect(drunk && run.maxHealth == hp + 1 && Villagers.Sparks == s1 - draught,
                     $"bought there: +1 heart for this run, {draught} sparks paid ({s1} -> {Villagers.Sparks})");
                 run.maxHealth = hp; run.health = Mathf.Min(run.health, hp);
+                // Pip's flute: a key item, kept for good - two embers, bought once
+                {
+                    int fr = -1;
+                    for (int i = 0; i < shopUi.Count; i++) if (shopUi.At(i).ware.id == Villagers.KeyFlute) fr = i;
+                    var fe = shopUi.At(fr);
+                    Villagers.AddEmbers(fe != null ? fe.price : 0);
+                    int e2 = Villagers.Embers;
+                    bool flute = fr >= 0 && fe.lasting && !fe.blueprint && fe.price == 2 && !Villagers.HasKey(Villagers.KeyFlute) && shopUi.Buy(fr);
+                    c.Expect(flute && Villagers.HasKey(Villagers.KeyFlute) && Villagers.Embers == e2 - 2 && run.GetResource(Villagers.KeyFlute) == 0,
+                        $"Pip sells the Willow Flute for 2 embers, a key item kept for good ({e2} -> {Villagers.Embers}; row {fr}, price {(fe != null ? fe.price : -1)}, lasting {(fe != null && fe.lasting)}, blueprint {(fe != null && fe.blueprint)})");
+                    c.Expect(fr >= 0 && !shopUi.Buy(fr) && Villagers.Embers == e2 - 2, "and only once: the row says it is owned");
+                    Villagers.TakeKey(Villagers.KeyFlute);
+                }
                 shopUi.Close();
                 yield return new WaitForSecondsRealtime(0.1f);
                 c.Expect(!shopUi.IsOpen && Time.timeScale > 0f && !c.dir.hud.StatsRaised, "closed, the game goes on (and the corner is back in its place)");
@@ -10182,8 +10195,8 @@ namespace Gloomdelve
                 for (int i = 0; i < 8; i++) { var s = c.Spawn<SongCrystal>("songcrystal", x0 + i, 1); if (s != null) r.Add(s); }
                 return r;
             }
-            // play eight notes on the ocarina, opened at the crystals with the interact button
-            IEnumerator Play(SongCrystal lead, int[] tune)
+            // play eight notes on the instrument the player has (the ocarina unless said), opened at the crystals with the interact button
+            IEnumerator Play(SongCrystal lead, int[] tune, string with = Villagers.KeyOcarina)
             {
                 c.Teleport(lead.pos.x + 3.5f, 1f);
                 c.Bot(Seq((6000, F())));
@@ -10191,7 +10204,7 @@ namespace Gloomdelve
                 c.Bot(Seq((1, F(act: true)), (6000, F())));
                 var oc = c.dir.ocarina;
                 for (int i = 0; i < 40 && (oc == null || !oc.IsOpen); i++) yield return new WaitForSecondsRealtime(0.05f);
-                c.Expect(oc != null && oc.IsOpen, "by the crystals the button takes out the ocarina");
+                c.Expect(oc != null && oc.IsOpen && oc.Playing != null && oc.Playing.id == with, $"by the crystals the button takes out the {with} ({(oc != null && oc.Playing != null ? oc.Playing.id : "nothing")})");
                 for (int i = 0; i < tune.Length; i++)
                 {
                     int hole = System.Array.IndexOf(holes, tune[i]);
@@ -10266,14 +10279,18 @@ namespace Gloomdelve
             }
             c.Expect(Villagers.HasKey(Villagers.KeyCrystalHeart) && c.run.maxHealth == max0 + 1 && RunSession.StartHealth(c.dir.config.player) == c.dir.config.player.startHealth + 1,
                 $"picked up, it is a heart in this run and in every run from now on ({max0} -> {c.run.maxHealth})");
-            // another visit: the right tune gives two gems
+            // another visit, with Pip's flute in place of the ocarina: the crystals answer it the same, and the right tune gives two gems
             var row2 = Row(20);
             yield return c.Frames(6);
             var lead2 = row2.Count == 8 ? row2[0].Leader : null;
             if (lead2 != null)
             {
+                Villagers.TakeKey(Villagers.KeyOcarina);
+                c.Expect(!SongCrystal.HasInstrument && lead2.GetPrompt(c.p) != null && lead2.GetPrompt(c.p).Contains("An instrument could answer"), $"with nothing to play, the crystals only hum (\"{lead2.GetPrompt(c.p)}\")");
+                Villagers.GiveKey(Villagers.KeyFlute);
+                c.Expect(SongCrystal.HasInstrument && lead2.GetPrompt(c.p) != null && lead2.GetPrompt(c.p).Contains("Willow Flute"), $"with the flute they offer it (\"{lead2.GetPrompt(c.p)}\")");
                 int gems0 = 0; foreach (var e in c.world.Entities) if (e is Pickup pk && !pk.Dead && pk.ItemId == "gem") gems0++;
-                yield return Play(lead2, lead2.Tune);
+                yield return Play(lead2, lead2.Tune, Villagers.KeyFlute);
                 for (int i = 0; i < 200 && !lead2.Dead; i++) yield return new WaitForSecondsRealtime(0.05f);
                 yield return c.Frames(2);
                 var chest2 = SongChest();
@@ -10284,7 +10301,7 @@ namespace Gloomdelve
                 yield return c.Frames(4);
                 int gems = 0, heartsNow = 0;
                 foreach (var e in c.world.EntitiesAndNew) { if (e is Pickup pk && !pk.Dead && pk.ItemId == "gem") gems++; if (e is Pickup ph && !ph.Dead && ph.resource == Res.MaxHealth) heartsNow++; }
-                c.Expect(lead2.Dead && gems - gems0 == 2 && heartsNow == 0, $"played right again: two gems, no second heart ({gems - gems0} gems)");
+                c.Expect(lead2.Dead && gems - gems0 == 2 && heartsNow == 0, $"played right again, on the flute: two gems, no second heart ({gems - gems0} gems)");
             }
             // where they are on the mountain: one room of eight in the first level of the Geode, none in its later levels
             {
@@ -10929,9 +10946,21 @@ namespace Gloomdelve
         {
             var dir = GameDirector.Instance;
             var oc = dir != null ? dir.ocarina : null;
-            c.Expect(oc != null && oc.noteClip != null, "the ocarina's screen is there, with its note");
+            c.Expect(oc != null && oc.instruments != null && oc.instruments.Length == 2 && System.Array.TrueForAll(oc.instruments, i => i != null && i.noteClip != null && i.picture != null),
+                "the playing screen is there, with the ocarina and the flute, each with its note and its picture");
             if (oc == null) yield break;
             IEnumerator Wait(int n) { for (int i = 0; i < n; i++) yield return null; }
+            // Pip's flute plays on the same screen, with its own name, picture and note
+            {
+                oc.testHeld = new bool[8];
+                oc.Open(Villagers.KeyFlute);
+                yield return Wait(3);
+                var fl = oc.Playing;
+                c.Expect(fl != null && fl.id == Villagers.KeyFlute && oc.title.text == "Willow Flute" && oc.picture.sprite == fl.picture && fl.noteClip != null && fl.noteClip.name == "flute_note",
+                    $"the flute is played on the same screen, under its own name and picture, with its own note ({(fl != null ? fl.name : "none")})");
+                oc.Close();
+                yield return Wait(3);
+            }
             // the press that chose Play is still held as it opens: it is not a note until it has been let go
             oc.testHeld = new bool[8]; oc.testHeld[4] = true;
             oc.Open();

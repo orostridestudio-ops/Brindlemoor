@@ -103,7 +103,7 @@ namespace Gloomdelve
                                               description = "Sold on the mountain after this: " + o.description };
                     list.Add(new Entry { offer = row, ware = o, seller = who, blueprint = true, price = Villagers.EmberPrice(o, null), lasting = true });
                 }
-                else list.Add(new Entry { offer = o, ware = o, seller = who, price = Villagers.EmberPrice(o, who), lasting = o.id == Villagers.KeyLetter });
+                else list.Add(new Entry { offer = o, ware = o, seller = who, price = Villagers.EmberPrice(o, who), lasting = Villagers.IsKeyWare(o.id) });
             }
             return list;
         }
@@ -189,7 +189,7 @@ namespace Gloomdelve
                 return null;
             }
             if (run == null || e.offer == null) { sentence = "Not now."; return ""; }
-            if (e.offer.id == Villagers.KeyLetter && Villagers.HasKey(e.offer.id)) { sentence = "You have it already, and it is yours for good."; return "Owned"; }
+            if (Villagers.IsKeyWare(e.offer.id) && Villagers.HasKey(e.offer.id)) { sentence = "You have it already, and it is yours for good."; return "Owned"; }
             if (e.offer.isUpgrade && run.HasUpgrade(e.offer.id)) { sentence = "That is yours already."; return "Owned"; }
             if (e.offer.resource == Res.Health && run.HealthFull) { sentence = "Your health is full."; return "Full"; }
             if (!string.IsNullOrEmpty(e.offer.resource) && run.CapOf(e.offer.resource) != int.MaxValue && run.RoomFor(e.offer.resource) <= 0)
@@ -360,7 +360,7 @@ namespace Gloomdelve
             Say(e.offer.IsWearable && !run.IsWorn(e.offer.id)
                 ? $"{e.offer.displayName} is in your bag (its slot is taken): wear it from the bag."
                 : !string.IsNullOrEmpty(e.offer.gear) ? $"{e.offer.displayName}: yours for this climb, in your gear wheel."
-                : e.offer.id == Villagers.KeyLetter ? $"{e.offer.displayName}: yours for good. It tells you where a villager is held."
+                : Villagers.IsKeyWare(e.offer.id) ? $"{e.offer.displayName}: yours for good. {Villagers.KeyWareUse(e.offer.id)}"
                 : $"{e.offer.displayName}: yours for this climb.", true);
             Refresh();
             return true;

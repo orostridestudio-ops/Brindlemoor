@@ -2421,5 +2421,54 @@ MonoBehaviour:
     description: the world on the other side of the Mirrormere's lake shows faintly
       over this one
     blueprintPrice: 0
+  - id: willowflute
+    displayName: Willow Flute
+    price: 500
+    resource: willowflute
+    amount: 1
+    isUpgrade: 0
+    slot: 
+    modifiers:
+      jumpBonus: 0
+      whipDamageBonus: 0
+      whipRangeBonus: 0
+      blastRadiusBonus: 0
+      iceGrip: 0
+      coldResist: 0
+      sporeResist: 0
+      lightBonus: 0
+      beltGrip: 0
+      shieldPierce: 0
+      sandGrip: 0
+      goldWard: 0
+      shardWard: 0
+      mimicSight: 0
+      beamWard: 0
+      mirrorSight: 0
+      pebbleBonus: 0
+      stompBonus: 0
+      headGuard: 0
+      fallBonus: 0
+      lookBonus: 0
+      revive: 0
+      mend: 0
+      venomGuard: 0
+      ropeBonus: 0
+      climbBonus: 0
+      fireGuard: 0
+      lavaGuard: 0
+      swimBonus: 0
+      breathBonus: 0
+      thornGuard: 0
+      vineReach: 0
+      honeyGuard: 0
+      icePick: 0
+      sparkWrench: 0
+      honeyClimb: 0
+    gear: 
+    icon: {fileID: 21300000, guid: bf586e35ef8f18f4f94c1db9787ea724, type: 3}
+    description: yours for good. Play it from the bag; the singing crystals answer
+      it
+    blueprintPrice: 0
   shopkeeperHealth: 6
   warningsBeforeAngry: 2

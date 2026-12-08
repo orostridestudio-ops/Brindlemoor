@@ -40,6 +40,15 @@ namespace Gloomdelve
         public const string KeyLetter = "lostletter";
         /// <summary>The Blue Ocarina, shaken out of the fir by the hall (ShakeTree): kept in KEY ITEMS, it can be played.</summary>
         public const string KeyOcarina = "ocarina";
+        /// <summary>The Willow Flute, sold by Pip (for one who never found the ocarina): kept in KEY ITEMS, it can be
+        /// played, and the singing crystals answer it as they do the ocarina.</summary>
+        public const string KeyFlute = "willowflute";
+
+        /// <summary>The key items sold in the village: each kept for good, bought once, paid in embers.</summary>
+        public static bool IsKeyWare(string id) => id == KeyLetter || id == KeyFlute;
+
+        /// <summary>What a key item bought in the village does, said as it is bought.</summary>
+        public static string KeyWareUse(string id) => id == KeyFlute ? "The singing crystals will answer it." : "It tells you where a villager is held.";
         /// <summary>Two little dolls, found in the dog's basket (DollsPickup).</summary>
         public const string KeyDolls = "dolls";
         /// <summary>The Midnight Mail, traded from the demon who stands in the street at midnight (Demon) for one heart
@@ -96,7 +105,7 @@ namespace Gloomdelve
                 wares = new[] { "spyglass", KeyLetter } },        // (the map is had from the start: MapScreen)
             new VillagerDef { id = "peddler", name = "Pip", role = "the Peddler", place = "The market stall is back",
                 cagedLine = "Everything I own for an open door!", homeLine = "Oil, flares, a draught for the heart, paper. All you need for one climb!",
-                wares = new[] { "bombs", "ropes", "pebbles", "lampoil", FlareGear.OfferId, "vigor", Story.Paper }, blueprints = false },       // every consumable for a climb, in sparks (and paper for the old signs - Story)
+                wares = new[] { "bombs", "ropes", "pebbles", "lampoil", FlareGear.OfferId, "vigor", Story.Paper, KeyFlute }, blueprints = false },       // every consumable for a climb, in sparks (and paper for the old signs - Story; the flute, in embers)
             new VillagerDef { id = "lamplighter", name = "Bera", role = "the Lamplighter", place = "The lamp tower burns again",
                 cagedLine = "My lamp went out. Then it came for me.", homeLine = "Take oil. While your lamp burns, the dark is slow to find you.",
                 wares = new[] { "lantern", "firecloak", "divinghelm" } },       // (no bombs here: Pip sells every consumable)
@@ -273,7 +282,7 @@ namespace Gloomdelve
         }
 
         /// <summary>What lasts is paid for in embers; what is for one climb, in sparks.</summary>
-        public static bool PaidInEmbers(ShopOffer o) => o != null && (o.id == KeyLetter || Blueprints.IsBlueprintWare(o.id) && Blueprints.VillageWares.Contains(o.id));
+        public static bool PaidInEmbers(ShopOffer o) => o != null && (IsKeyWare(o.id) || Blueprints.IsBlueprintWare(o.id) && Blueprints.VillageWares.Contains(o.id));
 
         /// <summary>What a villager asks for a ware, in sparks (in embers for what lasts): about one for every 250 gold it would cost on the
         /// mountain, one less at the Peddler's (never under one).</summary>

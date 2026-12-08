@@ -192,7 +192,7 @@ namespace Gloomdelve
         {
             if (o.id == "vigor") { run.maxHealth += o.amount; run.health += o.amount; return; }       // the Healer's draught
             if (o.id == "lampoil") { run.extraTime += o.amount; return; }                              // the Lamplighter's oil: seconds
-            if (o.id == Villagers.KeyLetter) { Villagers.GiveKey(Villagers.KeyLetter); return; }       // his lost letter: the same
+            if (Villagers.IsKeyWare(o.id)) { Villagers.GiveKey(o.id); return; }       // a key item (Oswin's letter, Pip's flute): kept for good
             if (o.id == FlareGear.OfferId)                                                              // the Lamplighter's flares: the gear, and three to throw
             {
                 run.AddResource(FlareGear.AmmoId, o.amount);

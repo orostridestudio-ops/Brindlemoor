@@ -8,7 +8,7 @@ namespace Gloomdelve
     /// first level of the Geode in each run). Each keeps one note; together, left to right, they keep a tune of eight
     /// (drawn by the level's seed from the ocarina's eight holes). Struck, a crystal rings its note; now and then the
     /// row hums the whole tune, one crystal after the next - that is how the tune is learnt.
-    /// Played back on an instrument the player carries (the Blue Ocarina: the crystals offer it), the eighth note
+    /// Played back on an instrument the player carries (the Blue Ocarina, or the Willow Flute sold by Pip: the crystals offer it), the eighth note
     /// ends the playing and the crystals answer one by one: green where the note was right, red where it was wrong.
     /// All right: they burst one by one, and where they stood a chest appears; opened, it gives - the first time ever,
     /// a heart that stays for good (Villagers.KeyCrystalHeart); after that, two gems. Not all right: they blink and go
@@ -127,21 +127,29 @@ namespace Gloomdelve
             return Mathf.Abs(p.pos.x - cx) < 7f && Mathf.Abs(p.pos.y - pos.y) < 4f;
         }
 
-        public static bool HasInstrument => Villagers.HasKey(Villagers.KeyOcarina);
+        /// <summary>What the player would answer the crystals on (the ocarina, else Pip's flute); null: nothing yet.</summary>
+        static OcarinaScreen.Instrument Instrument
+        {
+            get { var dir = GameDirector.Instance; return dir != null && dir.ocarina != null ? dir.ocarina.Owned : null; }
+        }
+
+        public static bool HasInstrument => Instrument != null;
 
         public string GetPrompt(PlayerController p)
         {
             FindRow();
             if (Leader == null || Leader.Busy || Leader.Gone) return null;
-            return HasInstrument ? "[enter]  Play the Blue Ocarina to the crystals" : "The crystals hum a tune. An instrument could answer them.";
+            var ins = Instrument;
+            return ins != null ? $"[enter]  Play the {ins.name} to the crystals" : "The crystals hum a tune. An instrument could answer them.";
         }
 
         public void Interact(PlayerController p)
         {
             var dir = GameDirector.Instance;
-            if (!HasInstrument || dir == null || dir.ocarina == null || Leader == null || Leader.Busy || Leader.Gone) return;
+            var ins = Instrument;
+            if (ins == null || dir == null || dir.ocarina == null || Leader == null || Leader.Busy || Leader.Gone) return;
             Leader.heard.Clear();
-            dir.ocarina.Open();
+            dir.ocarina.Open(ins.id);
         }
 
         void OnOcarinaClosed() { if (Leader == this && state == State.Listening) heard.Clear(); }

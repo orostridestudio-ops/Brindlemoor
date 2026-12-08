@@ -433,6 +433,13 @@ MonoBehaviour:
     pitchJitter: 0.06
     minInterval: 0.03
     hearRange: 0
+  - id: flute_note
+    clips:
+    - {fileID: 8300000, guid: ef6c9bb9e901a1c4687b5a4a02458a87, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
   - id: achievement
     clips:
     - {fileID: 8300000, guid: 72a6fbaa3df9ab9479f030cebf0e2537, type: 3}

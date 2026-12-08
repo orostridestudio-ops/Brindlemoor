@@ -294,10 +294,23 @@ namespace Gloomdelve
                         act = "Play",
                         run = () =>
                         {
-                            if (director != null && director.ocarina != null) { Close(); director.ocarina.Open(); }
+                            if (director != null && director.ocarina != null) { Close(); director.ocarina.Open(Villagers.KeyOcarina); }
                             else Sfx.PlayUI("ocarina", 0.9f);
                         },
                     });
+                // the Willow Flute, bought at Pip's: kept for good, played as the ocarina is
+                if (Villagers.HasKey(Villagers.KeyFlute))
+                {
+                    var flute = director != null && director.ocarina != null ? director.ocarina.Find(Villagers.KeyFlute) : null;
+                    entries.Add(new Entry
+                    {
+                        icon = flute != null ? flute.picture : null, under = "Play", marked = false,
+                        name = flute != null ? flute.name : "Willow Flute",
+                        desc = "A wooden flute from Pip's stall. Play it: eight holes, one octave, and every tune you know - the singing crystals answer it too. It is never lost.",
+                        act = "Play",
+                        run = () => { if (director != null && director.ocarina != null) { Close(); director.ocarina.Open(Villagers.KeyFlute); } },
+                    });
+                }
                 // the Midnight Mail: kept for good, worn always
                 if (Villagers.HasKey(Villagers.KeyMail))
                     entries.Add(new Entry

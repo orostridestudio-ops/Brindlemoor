@@ -15,7 +15,7 @@ namespace Gloomdelve.EditorTools
     /// </summary>
     public class AudioImportRules : AssetPostprocessor
     {
-        public override uint GetVersion() => 2;
+        public override uint GetVersion() => 3;
 
         void OnPreprocessAudio()
         {
@@ -29,8 +29,8 @@ namespace Gloomdelve.EditorTools
             imp.defaultSampleSettings = new AudioImporterSampleSettings
             {
                 loadType = music ? AudioClipLoadType.Streaming : AudioClipLoadType.DecompressOnLoad,
-                // (the ocarina's held note loops by itself: ADPCM keeps the join seamless where Vorbis can click)
-                compressionFormat = assetPath.EndsWith("/ocarina_note.wav") ? AudioCompressionFormat.ADPCM : AudioCompressionFormat.Vorbis,
+                // (the held notes of the playing screen loop by themselves: ADPCM keeps the join seamless where Vorbis can click)
+                compressionFormat = assetPath.EndsWith("_note.wav") ? AudioCompressionFormat.ADPCM : AudioCompressionFormat.Vorbis,
                 quality = music ? 0.6f : 0.5f,
                 sampleRateSetting = AudioSampleRateSetting.OptimizeSampleRate,
                 preloadAudioData = !music,
