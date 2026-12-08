@@ -13,7 +13,7 @@ namespace Gloomdelve.EditorTools
         const int SR = 22050;
 
         public static readonly List<string> SfxIds = new List<string>();
-        public static readonly List<string> MusicIds = new List<string> { "title", "village", "mossroot", "emberdeep", "sunfall", "frostdeep", "sporegloom", "gearworks", "sandsunk", "geode", "grotto", "briarwood", "waxhive", "caldera", "mirrormere", "vault", "boss" };
+        public static readonly List<string> MusicIds = new List<string> { "title", "village", "mossroot", "emberdeep", "sunfall", "frostdeep", "sporegloom", "gearworks", "sandsunk", "geode", "grotto", "briarwood", "waxhive", "caldera", "mirrormere", "vault", "boss", "final" };
 
         // ------------------------------------------------------------------ helpers
 
@@ -60,9 +60,12 @@ namespace Gloomdelve.EditorTools
         }
 
         /// <summary>A sound that is there already is an asset of its own: it is kept (delete it to have it made again from here).</summary>
+        /// <summary>Where the files go instead of Root, while something is written only to be listened to first.</summary>
+        static string writeRoot;
+
         static void WriteWav(string rel, float[] data, float gain = 1f)
         {
-            string path = Path.Combine(Directory.GetCurrentDirectory(), Root + rel + ".wav");
+            string path = Path.Combine(Directory.GetCurrentDirectory(), (writeRoot ?? Root) + rel + ".wav");
             if (File.Exists(path)) return;
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             float peak = 0.0001f;

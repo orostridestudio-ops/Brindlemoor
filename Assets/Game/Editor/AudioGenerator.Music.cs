@@ -6,7 +6,7 @@ namespace Gloomdelve.EditorTools
 {
     /// <summary>
     /// The music: a small band of soft instruments (plucked strings, an electric piano, warm pads, a breathy flute,
-    /// bells, a marimba, a round bass) played from chords - no drums, no wind or drips behind it: only the notes,
+    /// bells, a marimba, a round bass) played from chords - no drums (only the fights have them: AudioGenerator.Battle), no wind or drips behind it: only the notes,
     /// with a little room reverb and a soft low-pass over the whole, so nothing is shrill. One tune for each place,
     /// written to its mood. Each loop is played three times and the middle time kept: the echoes of its last bars ring on into its first, and a note struck a hair before the bar
     /// line is whole at both ends, so the loop has no seam.
@@ -54,6 +54,15 @@ namespace Gloomdelve.EditorTools
             float beat = 60f / bpm, loop = bars * 4 * beat;
             int L = Mathf.CeilToInt(loop * SR);
             var s = new Score { beat = beat, loop = loop, bars = bars, key = key, scale = scale, chord = chords, swing = swing, b = new float[L * 3 + SR * 4] };
+            if (score != null)
+            {
+                // taken down as notes (AudioGenerator.Battle: a MIDI file to be played through real instruments)
+                score.Clear();
+                s.pass = 0; s.rng = new System.Random(seed); noiseState = (uint)seed * 2654435761u + 7u;
+                compose(s);
+                WriteMidi(id, bars * 4, beat, gain);
+                return;
+            }
             for (int pass = 0; pass < 3; pass++)
             {
                 s.pass = pass;
@@ -128,6 +137,7 @@ namespace Gloomdelve.EditorTools
         /// <summary>A plucked string (Karplus-Strong): a guitar, a harp, an oud. bright 0..1 is how hard and near the bridge.</summary>
         static void Pluck(float[] b, float t0, float dur, float f, float vol, float bright = 0.5f, float ring = 1.6f)
         {
+            if (Noted(Part.Pluck, t0, dur, f, vol)) return;
             int s0 = (int)(t0 * SR); if (s0 < 0) return;
             float D = SR / f - 0.5f;
             int n = (int)((dur + 0.25f) * SR), M = Mathf.NextPowerOfTwo((int)D + 4), exc = (int)D + 1;
@@ -153,6 +163,7 @@ namespace Gloomdelve.EditorTools
         /// <summary>An electric piano (two-operator FM): a soft bell-like strike that settles into a round tone.</summary>
         static void EPiano(float[] b, float t0, float dur, float f, float vol, float decay = 1.2f)
         {
+            if (Noted(Part.EPiano, t0, dur, f, vol)) return;
             int s0 = (int)(t0 * SR); if (s0 < 0) return;
             int n = (int)((dur + 0.35f) * SR);
             for (int i = 0; i < n && s0 + i < b.Length; i++)
@@ -177,6 +188,7 @@ namespace Gloomdelve.EditorTools
         /// <summary>A warm pad: three slightly detuned soft saws, swelling in and out.</summary>
         static void Pad(float[] b, float t0, float dur, float f, float vol, float attack = 0.8f, float release = 1.2f, float maxHz = 2400f)
         {
+            if (Noted(Part.Pad, t0, dur, f, vol)) return;
             int s0 = (int)(t0 * SR); if (s0 < 0) return;
             int n = (int)((dur + release) * SR);
             float[] det = { 1f, 1.004f, 0.9965f };
@@ -191,6 +203,7 @@ namespace Gloomdelve.EditorTools
         /// <summary>A choir-like pad for the vault: voices singing "ah" (harmonics shaped by the vowel's two formants).</summary>
         static void Choir(float[] b, float t0, float dur, float f, float vol)
         {
+            if (Noted(Part.Choir, t0, dur, f, vol)) return;
             int s0 = (int)(t0 * SR); if (s0 < 0) return;
             int n = (int)((dur + 1.2f) * SR);
             int H = Mathf.Clamp((int)(3500f / f), 1, 24);
@@ -213,6 +226,7 @@ namespace Gloomdelve.EditorTools
         /// <summary>A breathy flute: a near-pure tone with a touch of breath at the start and a vibrato that comes in late.</summary>
         static void Flute(float[] b, float t0, float dur, float f, float vol, float breath = 0.06f)
         {
+            if (Noted(Part.Flute, t0, dur, f, vol)) return;
             int s0 = (int)(t0 * SR); if (s0 < 0) return;
             int n = (int)((dur + 0.15f) * SR);
             float ph = 0f, y = 0f;
@@ -230,6 +244,7 @@ namespace Gloomdelve.EditorTools
         /// <summary>A warm horn for slow, low tunes: soft odd-leaning harmonics that open as the note swells.</summary>
         static void Horn(float[] b, float t0, float dur, float f, float vol)
         {
+            if (Noted(Part.Horn, t0, dur, f, vol)) return;
             int s0 = (int)(t0 * SR); if (s0 < 0) return;
             int n = (int)((dur + 0.2f) * SR);
             for (int i = 0; i < n && s0 + i < b.Length; i++)
@@ -244,6 +259,7 @@ namespace Gloomdelve.EditorTools
         /// <summary>A bell or a celesta: a pure tone with a couple of bell partials that die away first.</summary>
         static void Bell(float[] b, float t0, float dur, float f, float vol, float ring = 1.4f, bool glass = false)
         {
+            if (Noted(glass ? Part.Glass : Part.Bell, t0, dur, f, vol)) return;
             int s0 = (int)(t0 * SR); if (s0 < 0) return;
             int n = (int)((dur + ring) * SR);
             float r2 = glass ? 2.76f : 4f, r3 = glass ? 5.4f : 2f;
@@ -258,6 +274,7 @@ namespace Gloomdelve.EditorTools
         /// <summary>A marimba or kalimba: a wooden knock, quick to fade.</summary>
         static void Marimba(float[] b, float t0, float f, float vol, float decay = 0.35f)
         {
+            if (Noted(Part.Marimba, t0, decay * 2f, f, vol)) return;
             int s0 = (int)(t0 * SR); if (s0 < 0) return;
             int n = (int)(decay * 4f * SR);
             for (int i = 0; i < n && s0 + i < b.Length; i++)
@@ -271,6 +288,7 @@ namespace Gloomdelve.EditorTools
         /// <summary>A round bass: a sine with a little of its octave, a soft start.</summary>
         static void Bass(float[] b, float t0, float dur, float f, float vol)
         {
+            if (Noted(Part.Bass, t0, dur, f, vol)) return;
             int s0 = (int)(t0 * SR); if (s0 < 0) return;
             int n = (int)((dur + 0.08f) * SR);
             for (int i = 0; i < n && s0 + i < b.Length; i++)
@@ -660,17 +678,8 @@ namespace Gloomdelve.EditorTools
                     Play(s, HornI, Melody(s, 0, 0.3f, 4, 16, 29), 0.2f);
                 });
 
-            // a boss: the fight. A harmonic minor, a pushing bass, horn stabs on the off-beats, a horn tune;
-            // fast and hard, but nothing that hurts the ear.
-            Song("boss", 140, 32, -12, HarmonicMinor,
-                new[] { Ch(0, Min), Ch(-4, Maj), Ch(-7, Min), Ch(-5, Maj), Ch(0, Min), Ch(-4, Maj), Ch(5, Min), Ch(7, Dom7) },
-                0f, 0.12f, 0.7f, 3800f, 0.65f, 131, s =>
-                {
-                    BassLine(s, 0, -12, 0.42f);
-                    Hold(s, PadI(0.3f, 0.6f, 1600f), 0, 0.06f);
-                    Comp(s, (b, t, d, f, v) => Horn(b, t, d, f, v), new[] { 0.5f, 0.3f, 1.5f, 0.3f, 3f, 0.6f }, 12, 0.08f, 8);
-                    Play(s, HornI, Melody(s, 12, 0.6f, 8, 32, 31), 0.2f);
-                });
+            // the fights: every boss to one tune, the last hall to its own (AudioGenerator.Battle)
+            BattleSongs();
         }
     }
 }

@@ -222,7 +222,7 @@ namespace Gloomdelve
             nextWraith = config.pressureSpawnTime + run.extraTime;
 
             if (AudioManager.Instance != null && Stage.area != null)
-                AudioManager.Instance.PlayMusic(Stage.kind == LevelKind.Final || Stage.kind == LevelKind.Boss ? "boss" : Stage.area.musicId);
+                AudioManager.Instance.PlayMusic(Stage.kind == LevelKind.Final ? "final" : Stage.kind == LevelKind.Boss ? "boss" : Stage.area.musicId);
 
             hud.Bind(this);
             MapScreen.Attach(this);       // (the Mapmaker's map: a dark sheet at the start of every level)
