@@ -190,10 +190,10 @@ namespace Gloomdelve
             One("Yeti", "yeti", "Holds its ground and lobs snowballs. They do no harm by themselves: they shove you and freeze you - next to a drop, that is harm enough.");
             One("Frost Bat", "frostbat", "A bat of the frozen caves. Killed, it freezes solid and drops as a chunk of ice you can pick up and throw.");
             One("Yeti King", "yetiking",
-                "Snowballs in fans, a snow boulder that grows as it rolls (jump it early, or cut it down), icicles shaken loose above you, and a belly slide across the whole hall: " +
+                "The king of the yetis, met by those who reach the hollows late in a climb. Snowballs in fans, a snow boulder that grows as it rolls (jump it early, or cut it down), icicles shaken loose above you, and a belly slide across the whole hall: " +
                 "jump it, and the wall dazes him. His leap lands with a wave of ice. Never stand frozen in front of him: he runs in and punches. At half his health he is angrier and faster.");
             One("Rimecaller", "rimecaller",
-                "A witch of ice, met by those who reach the hollows late in a climb. She floats just within reach of a jump and a stroke. When she points at the floor, a row of ice spikes runs at you: " +
+                "A witch of ice. She floats just within reach of a jump and a stroke. When she points at the floor, a row of ice spikes runs at you: " +
                 "frost glitters where each will come - jump between them. Her orb of ice bursts into shards wherever it breaks (cut it down first). " +
                 "When she rises over you and hangs there, she is about to drop: step aside, and she kneels spent on the floor - that is your opening. Half dead, her spikes come from both sides.");
 
@@ -208,10 +208,10 @@ namespace Gloomdelve
             One("Spore Ant", "sporeant", "An ant the fungus has taken: a little glowing cap grows out of its back and it staggers. Close by it doubles up, then lunges and bites. Kill it on the floor and its body sprouts a bounce cap.");
             One("Gloom Moth", "moth", "Drawn to your light. It never hurts you: it drinks the light, and while it flutters round your head your lantern shrinks. One stroke gives the light back.");
             One("Rot Heart", "sporeheart",
-                "It hangs from the roof and never moves, too high to reach from the floor. The bounce caps carry you up onto the platforms beside it: jump from there and strike, or throw things. " +
+                "The rotten heart of the fungus forest, met by those who reach it late in a climb. It hangs from the roof and never moves, too high to reach from the floor. The bounce caps carry you up onto the platforms beside it: jump from there and strike, or throw things. " +
                 "It answers with fans of darts, tendrils and spores.");
             One("Mycelord", "mycelord",
-                "A great mushroom walking on its roots, met by those who reach the fungus forest late in a climb. Come near it and it lifts its cap: step out from under it before it comes down - " +
+                "A great mushroom walking on its roots. Come near it and it lifts its cap: step out from under it before it comes down - " +
                 "the slam drives the cap into the ground, and it stands stuck: strike then. From afar it lobs spore pods (cut them before a puffshroom grows out) " +
                 "or breathes glowing spores that drift after you (outrun them, or cut them down). Half dead, more of everything, and every slam breathes spores.");
 

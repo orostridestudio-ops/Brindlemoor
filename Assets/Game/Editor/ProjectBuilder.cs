@@ -1029,7 +1029,6 @@ namespace Gloomdelve.EditorTools
             // ant for the snake: each area keeps its number of creatures)
             spore.groundEnemies = new[] { new WeightedId("puffshroom", 2f), new WeightedId("lurecap", 1.5f), new WeightedId("sporeant", 1f) };
             spore.ceilingEnemies = new[] { new WeightedId("moth", 2f), new WeightedId("jellycap", 2f) };
-            spore.darkBossHall = true;          // (the Rot Heart's fight is about its glowing plants going dark: the only boss hall left unlit)
             EditorUtility.SetDirty(spore);
 
             // Gearworks: an old machine hall. Conveyor belts on the long floors, crushers overhead, three machines.
@@ -1619,7 +1618,7 @@ namespace Gloomdelve.EditorTools
             {
                 TextAsset Lv(string n) => AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/Levels/" + n + ".txt");
                 var runList = new List<StageDef>();
-                var order = new (AreaConfig area, string arena)[] { (moss, "Boss_Mossroot"), (ember, "Boss_Emberdeep"), (frost, "Boss_Frost"), (sunfall, "Boss_Sunfall") };
+                var order = new (AreaConfig area, string arena)[] { (moss, "Boss_Mossroot"), (ember, "Boss_Emberdeep"), (frost, "Boss_Rimecaller"), (sunfall, "Boss_Sunfall") };
                 for (int a = 0; a < order.Length; a++)
                 {
                     for (int lv = 1; lv <= 3; lv++)
@@ -1656,7 +1655,7 @@ namespace Gloomdelve.EditorTools
                 if (at > 0)
                 {
                     list.Insert(at, new StageDef { displayName = "", kind = LevelKind.Boss, area = spore, levelNumber = 4,
-                        handcrafted = AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/Levels/Boss_Sporegloom.txt") });
+                        handcrafted = AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/Levels/Boss_Mycelord.txt") });
                     int areaNo = 0; AreaConfig prev = null;
                     foreach (var st in list)
                     {
@@ -1792,7 +1791,7 @@ namespace Gloomdelve.EditorTools
             }
             // The areas' second, harder bosses: fought when the area comes third or fourth in a run (RunPlan.Fight).
             // Written at the end of the catalogue, so the stages of runs saved before them keep their numbers.
-            foreach (var (area, arena) in new[] { (moss, "Boss_Mossfang"), (ember, "Boss_Cindermaw"), (frost, "Boss_Rimecaller"), (sunfall, "Boss_Thunderhorn"), (spore, "Boss_Mycelord"), (gear, "Boss_Foreman"), (sand, "Boss_TombKing"), (geode, "Boss_Cantor"), (grotto, "Boss_Kraken"), (briar, "Boss_Elderbark"), (hive, "Boss_Waxmoth"), (caldera, "Boss_Ashwing"), (mirror, "Boss_Reflection") })
+            foreach (var (area, arena) in new[] { (moss, "Boss_Mossfang"), (ember, "Boss_Cindermaw"), (frost, "Boss_Frost"), (sunfall, "Boss_Thunderhorn"), (spore, "Boss_Sporegloom"), (gear, "Boss_Foreman"), (sand, "Boss_TombKing"), (geode, "Boss_Cantor"), (grotto, "Boss_Kraken"), (briar, "Boss_Elderbark"), (hive, "Boss_Waxmoth"), (caldera, "Boss_Ashwing"), (mirror, "Boss_Reflection") })
             {
                 if (System.Array.Exists(cfg.stages, st => st.area == area && st.kind == LevelKind.Boss && st.lateBoss)) continue;
                 var list = new List<StageDef>(cfg.stages);
@@ -1800,6 +1799,13 @@ namespace Gloomdelve.EditorTools
                     handcrafted = AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/Levels/" + arena + ".txt") });
                 cfg.stages = list.ToArray();
             }
+            // Frostdeep's and the Sporegloom's two bosses changed places (08/12): the Rimecaller and the Mycelord proved
+            // the easier of each pair, so they are met first, the Yeti King and the Rot Heart when the area comes late.
+            // (A catalogue made before keeps its stage numbers; only the hall each of the two stages holds changes.)
+            foreach (var (area, first, late) in new[] { (frost, "Boss_Rimecaller", "Boss_Frost"), (spore, "Boss_Mycelord", "Boss_Sporegloom") })
+                foreach (var st in cfg.stages)
+                    if (st.area == area && st.kind == LevelKind.Boss)
+                        st.handcrafted = AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/Levels/" + (st.lateBoss ? late : first) + ".txt");
             cfg.tutorial = new StageDef { displayName = "TUTORIAL", kind = LevelKind.Tutorial, area = moss, levelNumber = 1, handcrafted = tut };
             cfg.village = new StageDef { displayName = "BRINDLEMOOR", kind = LevelKind.Rest, area = villageArea, levelNumber = 1,
                 handcrafted = AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/Levels/Village.txt") };

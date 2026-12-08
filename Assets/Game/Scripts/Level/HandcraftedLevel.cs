@@ -17,6 +17,7 @@ namespace Gloomdelve
     ///         leans the view into the world the player is in)
     ///         1-9 signs   a water   : dry basin the water may rise into (header "tide: seconds" gives it a tide)
     ///         + any symbol from GameConfig.customMarkers
+    ///         Header "dark: yes": a boss hall that is not lit up (LevelLighting).
     ///         + the hall's own marks, from its header: "marks: l=moonlamp, ..." - what belongs to one hall only is said
     ///         there, never added to the legend every hall shares (a letter another hall already uses would change it)
     ///         Any other symbol is not known: it is left empty and listed (LevelData.unknownMarks; the build refuses it).
@@ -51,6 +52,7 @@ namespace Gloomdelve
                     if (kv.Length == 2 && kv[0].Trim().Length == 1 && kv[1].Trim().Length > 0) own[kv[0].Trim()[0]] = kv[1].Trim();
                 }
             var rows = new List<string>();
+            bool darkHall = header.TryGetValue("dark", out var darkV) && darkV.Trim() == "yes";
             for (; i < lines.Length; i++)
             {
                 var l = lines[i].TrimEnd();
@@ -60,7 +62,7 @@ namespace Gloomdelve
             int H = rows.Count, W = 0;
             foreach (var r in rows) W = Math.Max(W, r.Length);
             var g = new TileGrid(W, H);
-            var d = new LevelData { name = name, kind = kind, seed = seed, grid = g };
+            var d = new LevelData { name = name, kind = kind, seed = seed, grid = g, darkHall = darkHall };
             var rng = new Rng(seed);
             bool hasEntrance = false, hasExit = false;
             int houses = 0, rooms = 0;      // (the villagers' doors are numbered along the street by StreetOrder)

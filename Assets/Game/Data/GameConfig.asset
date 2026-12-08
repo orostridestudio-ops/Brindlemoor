@@ -78,7 +78,7 @@ MonoBehaviour:
     kind: 3
     area: {fileID: 11400000, guid: cf35b1c275b476b43aa8b67a80aefd25, type: 2}
     levelNumber: 4
-    handcrafted: {fileID: 4900000, guid: a253218417f557b41810c0db31688fe7, type: 3}
+    handcrafted: {fileID: 4900000, guid: f5355e849eb564a4290beb2e59c968a4, type: 3}
     lateBoss: 0
   - displayName: 3-1
     kind: 0
@@ -126,7 +126,7 @@ MonoBehaviour:
     kind: 3
     area: {fileID: 11400000, guid: 69f9dbae77aae6a4ab4f675840daa4b0, type: 2}
     levelNumber: 4
-    handcrafted: {fileID: 4900000, guid: f4cbeba4eeb2cda4581be1b6a1a77917, type: 3}
+    handcrafted: {fileID: 4900000, guid: 91b1f99c56462534090e626283be903d, type: 3}
     lateBoss: 0
   - displayName: 5-1
     kind: 0
@@ -276,7 +276,7 @@ MonoBehaviour:
     kind: 3
     area: {fileID: 11400000, guid: 69f9dbae77aae6a4ab4f675840daa4b0, type: 2}
     levelNumber: 4
-    handcrafted: {fileID: 4900000, guid: 91b1f99c56462534090e626283be903d, type: 3}
+    handcrafted: {fileID: 4900000, guid: f4cbeba4eeb2cda4581be1b6a1a77917, type: 3}
     lateBoss: 1
   - displayName: 
     kind: 3
@@ -288,7 +288,7 @@ MonoBehaviour:
     kind: 3
     area: {fileID: 11400000, guid: cf35b1c275b476b43aa8b67a80aefd25, type: 2}
     levelNumber: 4
-    handcrafted: {fileID: 4900000, guid: f5355e849eb564a4290beb2e59c968a4, type: 3}
+    handcrafted: {fileID: 4900000, guid: a253218417f557b41810c0db31688fe7, type: 3}
     lateBoss: 1
   - displayName: 
     kind: 3

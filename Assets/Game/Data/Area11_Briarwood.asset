@@ -130,7 +130,6 @@ MonoBehaviour:
   grantGear: 
   ambientColor: {r: 0.98, g: 1, b: 0.92, a: 1}
   ambientIntensity: 0.95
-  darkBossHall: 0
   playerLightIntensity: 0.25
   playerLightRadius: 7.5
   torchColor: {r: 1, g: 0.8, b: 0.45, a: 1}

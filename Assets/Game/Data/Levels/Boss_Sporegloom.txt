@@ -1,5 +1,6 @@
 name: The Rot Heart
 boss: sporeheart
+dark: yes
 ---
 XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 X..............Z...............X

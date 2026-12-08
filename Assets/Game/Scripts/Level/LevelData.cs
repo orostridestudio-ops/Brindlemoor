@@ -26,6 +26,9 @@ namespace Gloomdelve
         public LevelKind kind;
         /// <summary>Symbols of a hand-made map that mean nothing (HandcraftedLevel): left empty, and refused by the build.</summary>
         public readonly HashSet<char> unknownMarks = new HashSet<char>();
+        /// <summary>A boss hall that keeps its area's darkness (header "dark: yes": the Rot Heart's, whose fight is its glowing
+        /// plants going out); every other boss hall is lit up (LevelLighting).</summary>
+        public bool darkHall;
         public int seed;
         public int attempts;
         public TileGrid grid;

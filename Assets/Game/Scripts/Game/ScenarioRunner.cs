@@ -4886,30 +4886,33 @@ namespace Gloomdelve
             var b = c.Spawn<Mossfang>("mossfang", 12, 1);
             c.Expect(b != null, "mossfang spawned");
             if (b == null) yield break;
-            // a boss hall is lit up (a bright light, torches all along it) - unless its area keeps it dark (Sporegloom)
+            // a boss hall is lit up (a bright light, torches all along it) - unless the hall itself keeps the dark (the Rot Heart's)
             var light = LevelLighting.Instance;
             AreaConfig mossA = null, sporeA = null;
+            LevelData rotHall = null, mycoHall = null;
             foreach (var st in c.dir.config.stages)
             {
                 if (st.area != null && st.area.displayName == "Mossroot Caverns") mossA = st.area;
-                if (st.area != null && st.area.darkBossHall) sporeA = st.area;
+                if (st.kind != LevelKind.Boss || st.handcrafted == null) continue;
+                if (st.handcrafted.text.Contains("boss: sporeheart")) { sporeA = st.area; rotHall = HandcraftedLevel.Parse(st.handcrafted.text, "rot", LevelKind.Boss, 1); }
+                if (st.handcrafted.text.Contains("boss: mycelord")) mycoHall = HandcraftedLevel.Parse(st.handcrafted.text, "myco", LevelKind.Boss, 1);
             }
-            if (light != null && mossA != null && sporeA != null)
+            if (light != null && mossA != null && sporeA != null && rotHall != null && mycoHall != null)
             {
                 // (on the real hall: Mossfang's own)
                 StageDef hallStage = null;
                 foreach (var st in c.dir.config.stages) if (st.area == mossA && st.kind == LevelKind.Boss && st.lateBoss) hallStage = st;
                 var hall = hallStage != null && hallStage.handcrafted != null ? HandcraftedLevel.Parse(hallStage.handcrafted.text, "hall", LevelKind.Boss, 1) : c.dir.Level;
-                light.Setup(hall, sporeA, true);
+                light.Setup(rotHall, sporeA, true);
                 float dark = light.AmbientNow;
                 light.Setup(hall, mossA, false);
                 float plain = light.AmbientNow; int plainTorches = light.TorchCount;
                 light.Setup(hall, mossA, true);
                 c.Expect(light.AmbientNow >= 0.7f && light.AmbientNow > plain && light.TorchCount >= 3 && light.TorchCount > plainTorches,
                     $"the boss hall is lit up (light {plain:0.00} -> {light.AmbientNow:0.00}, torches {plainTorches} -> {light.TorchCount})");
-                c.Expect(dark < 0.3f, $"Sporegloom's boss hall stays dark (light {dark:0.00})");
-                light.Setup(hall, sporeA, true, true);
-                c.Expect(light.AmbientNow >= 0.7f && light.TorchCount >= 3, $"... but the hall of its second boss, the Mycelord, is lit (light {light.AmbientNow:0.00}, torches {light.TorchCount})");
+                c.Expect(dark < 0.3f, $"the Rot Heart's hall stays dark (light {dark:0.00})");
+                light.Setup(mycoHall, sporeA, true);
+                c.Expect(light.AmbientNow >= 0.7f && light.TorchCount >= 3, $"... but the Mycelord's, in the same area, is lit (light {light.AmbientNow:0.00}, torches {light.TorchCount})");
                 light.Setup(c.dir.Level, mossA, true);          // (this test's own room, lit as a boss hall, for the pictures)
             }
             else c.Expect(false, "lighting and the areas are there");
