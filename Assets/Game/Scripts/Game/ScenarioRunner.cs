@@ -435,7 +435,7 @@ namespace Gloomdelve
             new Scenario { name = "bosses: a summoned helper appears a few steps from the player, in whichever corner they stand", map = m => { Set(m, 3, 1, 'S'); },
                 run = c => MinionSpotCase(c) },
 
-            new Scenario { name = "all five bosses run their attack patterns", map = m => { Set(m, 3, 1, 'S'); },
+            new Scenario { name = "the four old bosses run their attack patterns", map = m => { Set(m, 3, 1, 'S'); },
                 run = c => BossPatternsCase(c) },
 
             new Scenario { name = "treasure chest lays out three free items", map = m => { Set(m, 3, 1, 'S'); },
@@ -582,8 +582,8 @@ namespace Gloomdelve
                 map = MirrorWalkMap, width = 26, height = 27, mirror = MirrorWalkInfo, run = c => MirrorDiveCase(c) },
             new Scenario { name = "mirrormere: in the world below, seen upside down, up and down go as seen - the down key climbs a ladder that hangs down the screen there (up the ladder in the world's own way), while above the up key climbs as ever",
                 map = MirrorWalkMap, width = 26, height = 27, mirror = MirrorWalkInfo, run = c => MirrorKeysCase(c) },
-            new Scenario { name = "bosses: the twin swan can be beaten - blows on the swan glance off and its shadow under the lake takes them; a third stomp in a row on the shadow is answered by a wing beat that throws off (1); its gust drives the player from the lake unhurt, moving on after its \"!\" clears its peck through the mirror (staying is 1), weaving clears its feathers, stepping out of the moon lamp's ring clears its song, after its dive swan and shadow change worlds; struck on its shadow after each move it dies",
-                map = m => MirrorHall(m, true), width = 32, height = 27, mirror = MirrorWalkInfo, run = c => TwinSwanCase(c) },
+            new Scenario { name = "bosses: mirth and mourn can be beaten - the white spirit above (its light rain, fan and smite dodged, the dark one's orbs out of the lake dodged, struck while it rests low), pulled down at half the bar by hands of shadow, the dark one below (its three blades, hands and nightfall dodged, the white one's song stepped out of), lifted back up, the two standing either side then merging with 24 (the row of hands, the sweep of light, the broken moon and five fast blades dodged, it rests a few steps off after each move), struck down; its hall is all mirror, the lake's face sealed (the player stays in one world until taken); touching them never hurts",
+                map = m => MirrorHall(m, true), width = 32, height = 27, mirror = MirrorSealedInfo, run = c => MirthMournCase(c) },
             new Scenario { name = "bosses: the reflection can be beaten on an open floor - each move told by a \"!\" over its head (no marks on the floor), a third stomp in a row is answered by a cut up that throws off (1), stepping back clears its slash, running clears its bomb, a jump its sling stone, moving off clears its leap, it is struck after each; it dashes away from a swing while it waits but never in the rest after a move; at half its strength it turns the hall over through the mirror, player and it at the same places, unhurt, and stays below: jumping clears its dash cut, a step aside its drop from the roof, the gaps its rain of shards; struck after each move it dies down there",
                 map = m => MirrorHall(m, false), width = 32, height = 27, mirror = MirrorWalkInfo, run = c => ReflectionCase(c) },
             new Scenario { name = "mirrormere: the heron never strikes; its shadow below draws its neck back (\"!\") and lunges beak first - stepping back clears it (standing is 1), and it goes back to its place; a blow on the heron stuns the shadow, and killed the shadow goes with it",
@@ -1815,24 +1815,6 @@ namespace Gloomdelve
             yield return c.Frames(40);
             b.TakeDamage(new DamageInfo(99, DamageType.Fire, null, Vector2.zero, "test"));
             c.Expect(trapOne == 1 && trapSame == 1 && h2 - b.health == 2, $"a trap takes one point too, and not twice in the same moment: {trapOne}, {trapSame}, then {h2 - b.health} after a second one");
-            {
-                // the Hollow Warden is not hurt by traps at all (a bomb still takes its point)
-                var ghost = c.Spawn<Warden>("warden", 22, 3);
-                yield return c.Frames(3);
-                if (ghost != null)
-                {
-                    int g0 = ghost.health;
-                    for (int i = 0; i < 4; i++) { ghost.TakeDamage(new DamageInfo(99, i % 2 == 0 ? DamageType.Spikes : DamageType.Fire, null, Vector2.zero, "test")); yield return c.Frames(40); }
-                    int byTraps = g0 - ghost.health;
-                    ghost.TakeDamage(new DamageInfo(3, DamageType.Explosion, c.p, Vector2.zero, "test"));
-                    ghost.TakeDamage(new DamageInfo(3, DamageType.Explosion, c.p, Vector2.zero, "test"));
-                    c.Expect(byTraps == 0 && g0 - ghost.health == 2, $"traps do nothing to the Warden ({byTraps}); two bombs take 2 ({g0 - ghost.health})");
-                    ghost.Despawn();
-                    foreach (var e in c.world.Entities) if (!e.Dead && e is BossShot) e.Despawn();
-                    c.dir.RegisterBoss(b);
-                }
-                c.Expect(ghost != null, "the warden spawned for the trap check");
-            }
             c.Expect(Mathf.Abs(b.HealthFraction - b.health / (float)b.maxHealth) < 0.001f && b.HealthFraction < 1f, "health fraction feeds the bar");
             bool wasTutorial = c.run.isTutorial;
             c.run.isTutorial = false;           // (the tests play in a tutorial run, which earns no achievements: this fall is on a real one)
@@ -2819,7 +2801,7 @@ namespace Gloomdelve
         static IEnumerator BossPatternsCase(Ctx c)
         {
             c.p.godMode = true;
-            foreach (var id in new[] { "broodmother", "forgebrute", "yetiking", "stormhawk", "warden" })
+            foreach (var id in new[] { "broodmother", "forgebrute", "yetiking", "stormhawk" })
             {
                 c.Teleport(5.5f, 1f);
                 c.Bot(Seq((600, F())));
@@ -2850,7 +2832,6 @@ namespace Gloomdelve
                 if (id == "forgebrute") c.Expect(fire && rocks && shots, $"forge brute brought fire up ({fire}), shook rocks loose on the wall ({rocks}) and landed a leap with a shockwave ({shots})");
                 if (id == "yetiking") c.Expect(balls && rocks && boulder, $"yeti king threw snowballs ({balls}), shook icicles loose ({rocks}) and rolled a snow boulder ({boulder})");
                 if (id == "stormhawk") c.Expect(shots, "stormhawk shot feathers");
-                if (id == "warden") c.Expect(shots, "warden fired orbs");
                 b.Despawn();
                 ClearFight(c);
                 yield return c.Frames(5);

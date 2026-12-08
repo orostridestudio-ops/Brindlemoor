@@ -170,7 +170,6 @@ MonoBehaviour:
   goldChunks: 10
   emberDrop: 3
   rewardId: heartvessel
-  bossShotId: gloomorb
   freeStomps: 2
   stompCounterWindow: 1.5
   animCounter: {fileID: 0}

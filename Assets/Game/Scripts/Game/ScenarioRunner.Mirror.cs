@@ -161,18 +161,22 @@ namespace Gloomdelve
         }
 
         // ------------------------------------------------------------------ The Mirrormere's bosses
-        // Their halls in the two worlds of MirrorWalkInfo: B's floor at row 2, A's at row 16, 32 cells wide. The Twin
-        // Swan's floors have its lake between them (x 11..20); the Reflection's are bare bedrock from wall to wall.
+        // Their halls in the two worlds of MirrorWalkInfo: B's floor at row 2, A's at row 16, 32 cells wide. Mirth and
+        // Mourn's is all lake, its face sealed; the Reflection's floors are bare bedrock from wall to wall.
         static void MirrorHall(char[,] m, bool lake)
         {
             for (int x = 1; x < W - 1; x++)
                 for (int y = 1; y < 26; y++) m[x, y] = '.';
+            // (the lake hall has no ground: all of it is the lake's sealed face - MirrorSealedInfo)
             foreach (int floor in new[] { 2, 16 })
-                for (int x = 1; x < W - 1; x++) m[x, floor] = lake ? (x >= 11 && x <= 20 ? '.' : '#') : 'X';
+                for (int x = 1; x < W - 1; x++) m[x, floor] = lake ? '.' : 'X';
             for (int x = 1; x < W - 1; x++) m[x, 11] = 'X';            // B's roof
-            m[3, 17] = 'S';
-            m[W - 4, 17] = 'G';
+            m[3, lake ? 16 : 17] = 'S';
+            m[W - 4, lake ? 16 : 17] = 'G';
         }
+
+        /// <summary>Mirth and Mourn's hall: the two worlds of MirrorWalkInfo, the lake's face sealed (the floor of both).</summary>
+        static readonly MirrorInfo MirrorSealedInfo = new MirrorInfo { bLake = 2, bTop = 12, aLake = 16, aTop = 26, sealedFace = true };
 
         /// <summary>Clears what a move left behind and puts the player at x on the floor of the world asked.</summary>
         static IEnumerator MirrorSettle(Ctx c, float x, bool below)
@@ -204,7 +208,7 @@ namespace Gloomdelve
         }
 
         /// <summary>The bot's dodge for things falling on its floor: it heads for the spot on [lo, hi] farthest from
-        /// where any of them will come down through its body's height.</summary>
+        /// where any of them will come down through its body's height (or a hand of shadow will come up).</summary>
         static void WeaveFeathers(Ctx c, float lo, float hi)
         {
             // each feather sweeps a stretch of x while it passes the body's height: from where it reaches the head to
@@ -218,6 +222,10 @@ namespace Gloomdelve
                     float xa = s.pos.y > head ? s.pos.x + k * (s.pos.y - head) : s.pos.x, xb = s.pos.x + k * (s.pos.y - feet);
                     spans.Add(new Vector2(Mathf.Min(xa, xb), Mathf.Max(xa, xb)));
                 }
+            // (and the hands of shadow coming up out of its floor: their own columns)
+            foreach (var e in c.world.Entities)
+                if (e is BossShot s && !s.Dead && s.displayName == "a hand of shadow" && Mathf.Abs(s.pos.y - c.p.pos.y) < 1f)
+                    spans.Add(new Vector2(s.pos.x - 0.75f, s.pos.x + 0.75f));
             float best = c.p.pos.x, bestD = -99f;
             for (float x = lo; x <= hi; x += 0.1f)
             {
@@ -230,185 +238,329 @@ namespace Gloomdelve
             c.Bot(Seq((1, F(x: Mathf.Abs(dx) < 0.15f ? 0 : dx > 0 ? 1 : -1))));
         }
 
-        static IEnumerator TwinSwanCase(Ctx c)
+        /// <summary>The bot's dodge for things running along the floor (the broken moon's horns): a low one coming close is
+        /// jumped; a high one (over the head) is let pass standing.</summary>
+        static void JumpLowBlades(Ctx c)
+        {
+            if (!c.p.grounded) return;
+            foreach (var e in c.world.Entities)
+                if (e is BossShot s && !s.Dead && s.hang <= 0f && Mathf.Abs(s.vel.x) > 1f && s.pos.y - c.p.pos.y < 0.6f && s.pos.y - c.p.pos.y > -0.5f &&
+                    Mathf.Sign(c.p.pos.x - s.pos.x) == Mathf.Sign(s.vel.x) && Mathf.Abs(c.p.pos.x - s.pos.x) < Mathf.Abs(s.vel.x) * 0.3f + 0.6f)
+                { c.Bot(Seq((1, F(jp: true, jh: true)), (24, F(jh: true)), (1, F()))); return; }
+        }
+
+        /// <summary>The bot's dodge for the blades of night: each is aimed at where it stands - a steep one coming down at it,
+        /// a few steps on, away from where it came; a low, flat one, a jump as it comes, out of its line.</summary>
+        static void DodgeBlades(Ctx c, float hi = 24f)
+        {
+            int step = 0; bool jump = false, stayDown = false;
+            foreach (var e in c.world.Entities)
+                if (e is SpiritShot bs && !bs.Dead && bs.displayName == "a blade of night" && bs.hang <= 0f && bs.vel.sqrMagnitude > 1f &&
+                    Vector2.Dot(bs.vel, c.p.Center - bs.Center) > 0f)
+                {
+                    if (Mathf.Abs(bs.vel.y) > Mathf.Abs(bs.vel.x) * 0.5f) step = bs.vel.x >= 0f ? 1 : -1;
+                    else
+                    {
+                        // (a flat one passes the player's x at some height: low - jump it; high, aimed at a jump - stay down)
+                        float yAt = bs.Center.y + bs.vel.y * ((c.p.Center.x - bs.Center.x) / bs.vel.x);
+                        float d = (bs.Center - c.p.Center).magnitude;
+                        if (yAt > c.p.pos.y + 1.2f) { if (d < bs.vel.magnitude * 0.7f) stayDown = true; }
+                        else if (d < bs.vel.magnitude * 0.33f + 0.5f) jump = true;
+                    }
+                }
+            if (stayDown) jump = false;
+            if (step != 0 && (c.p.pos.x + step < 1.8f || c.p.pos.x + step > hi)) step = -step;
+            if (jump && c.p.grounded) c.Bot(Seq((1, F(jp: true, jh: true)), (22, F(jh: true)), (1, F())));
+            else if (step != 0 && c.p.grounded) c.Bot(Seq((1, F(x: step))));
+        }
+
+        static IEnumerator MirthMournCase(Ctx c)
         {
             var mi = c.world.Grid.mirror;
             c.run.health = c.run.maxHealth = 10;
             c.Bot(Seq((10, F())));
-            c.Teleport(6.5f, mi.aLake + 1f);
-            c.Spawn<MoonLamp>(Mirrormere.LampId, 5, mi.aLake + 1);
-            var beam = c.Spawn<MoonBeam>(Mirrormere.BeamId, 5, mi.bLake + 1);
-            var b = c.Spawn<TwinSwan>("twinswan", 16, mi.aLake + 1);
-            c.Expect(b != null && b.Shadow != null, "the twin swan came, and its shadow under the lake");
-            if (b == null || b.Shadow == null) yield break;
+            c.Teleport(7f, mi.aLake + 1f);
+            // five moon lamps along the hall, as in its own (their reflections under the lake)
+            var beams = new System.Collections.Generic.List<MoonBeam>();
+            foreach (int lx in new[] { 3, 9, 15, 21, 27 }) { c.Spawn<MoonLamp>(Mirrormere.LampId, lx, mi.aLake); beams.Add(c.Spawn<MoonBeam>(Mirrormere.BeamId, lx, mi.bLake)); }
+            bool BeamsQuiet() { foreach (var bm in beams) if (bm != null && bm.Warning) return false; return true; }
+            var b = c.Spawn<MoonSpirit>("moonspirit", 16, mi.aLake + 1);
+            c.Expect(b != null && b.Night != null, "mirth and mourn came: the white spirit above, the dark one under the lake");
+            if (b == null || b.Night == null) yield break;
             b.holdMoves = true;
             yield return c.Frames(60);
-            ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_twinswan_idle.png"));
-            c.Expect(!mi.InB(b.pos.y) && mi.InB(b.Shadow.pos.y), $"the swan swims the lake above, its shadow the lake below (swan y {b.pos.y:0.0}, shadow y {b.Shadow.pos.y:0.0})");
-
-            // ---- blows on the swan glance off; the shadow is the one hurt
+            ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_mirthmourn_idle.png"));
+            c.Expect(!mi.InB(b.pos.y) && mi.InB(b.Night.pos.y) && b.maxHealth == 20, $"white above, dark below, one bar of 20 (white y {b.pos.y:0.0}, dark y {b.Night.pos.y:0.0}, bar {b.maxHealth})");
             {
                 int h0 = b.health;
-                b.Shadow.TakeDamage(new DamageInfo(1, DamageType.Whip, c.p, Vector2.zero, "test"));
-                int afterShadow = b.health;
-                b.TakeDamage(new DamageInfo(1, DamageType.Whip, c.p, Vector2.zero, "test"));
-                c.Expect(afterShadow == h0 - 1 && b.health == afterShadow, $"a blow on the shadow hurts the swan, a blow on the swan glances off ({h0} -> {afterShadow} -> {b.health})");
-            }
-
-            // ---- stomping its shadow: two in a row count, a third is answered - "!", a wing beat that throws off (1 harm)
-            {
-                var sh = b.Shadow;
-                yield return MirrorSettle(c, 6f, true);
+                b.Night.TakeDamage(new DamageInfo(1, DamageType.Whip, c.p, Vector2.zero, "test"));
+                c.Expect(b.health == h0, $"while the white one is fought, a blow on the dark one is turned aside ({h0} -> {b.health})");
                 int hp = c.run.health;
-                c.Expect(!sh.CounterStomp(c.p) && !sh.CounterStomp(c.p), "the shadow: two stomps in a row count");
-                c.Teleport(sh.pos.x, sh.pos.y + sh.size.y + 0.3f);
-                bool countered = sh.CounterStomp(c.p);
-                yield return c.Frames(3);
-                c.Expect(countered && sh.Countering && c.run.health == hp - 1 && Mathf.Abs(c.p.vel.x) > 4f,
-                    $"the shadow: a third stomp is answered - a wing beat that hurts and throws off (health {hp} -> {c.run.health}, vx {c.p.vel.x:0.0})");
-                yield return new WaitForSecondsRealtime(0.05f);
-                ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "counter_twinswan.png"));
-                c.p.godMode = true;
-                yield return c.Frames(Mathf.CeilToInt(b.stompCounterWindow / GameConst.Dt) + 20);
-                c.p.godMode = false;
-                c.Expect(!sh.CounterStomp(c.p), "the shadow: its head left alone a moment, a stomp counts again");
-                yield return c.Frames(Mathf.CeilToInt(b.stompCounterWindow / GameConst.Dt) + 5);
-                b.health = b.maxHealth;
+                c.Teleport(b.pos.x, b.pos.y + 1f);
+                yield return c.Frames(30);
+                c.Expect(c.run.health == hp, "touching the spirit does no harm");
+                // the hall's floor is the lake's sealed face: dropped on it, the player stands on it and stays above
+                c.Teleport(15f, mi.aLake + 2.5f);
+                yield return c.Frames(60);
+                c.Expect(!mi.InB(c.p.pos.y) && c.p.grounded && Mathf.Abs(c.p.pos.y - mi.aLake) < 0.1f,
+                    $"the sealed lake bears the player: no way through to the world below (y {c.p.pos.y:0.00}, lake {mi.aLake}, grounded {c.p.grounded})");
+                // ... and a jump from it rises as from any floor
+                float top = c.p.pos.y;
+                c.Bot(Seq((1, F(jp: true, jh: true)), (24, F(jh: true)), (30, F())));
+                for (int i = 0; i < 50; i++) { yield return new WaitForFixedUpdate(); top = Mathf.Max(top, c.p.pos.y); }
+                c.Expect(top - mi.aLake > 1.5f, $"a jump from the sealed face rises as from a floor ({top - mi.aLake:0.00} up)");
             }
 
             int cd = 0, swings = 0;
-            // strikes the shadow with the blade from the end of the floor by the lake, in the shadow's world, while the
-            // swan rests (it drifts to the player's side of the lake)
-            IEnumerator StrikeShadow(int frames)
+            // strikes the one fought from the floor while it rests low beside the player
+            IEnumerator Strike(Entity who, int frames)
             {
-                yield return MirrorSettle(c, 10.4f, b.Above);
-                // (resting it drifts to the player's side of the lake: wait for the shadow to come in reach)
-                for (int i = 0; i < 240 && b.Shadow != null && b.Shadow.pos.x - b.Shadow.size.x * 0.5f > 11.4f; i++) yield return new WaitForFixedUpdate();
-                for (int i = 0; i < frames && !b.Dead && b.Resting; i++)
+                for (int i = 0; i < 240 && b.Resting && Mathf.Abs(who.pos.x - c.p.pos.x) > 1.9f; i++)
+                {
+                    float d = who.pos.x - c.p.pos.x;
+                    c.Bot(Seq((1, F(x: d > 0 ? 1 : -1))));
+                    yield return new WaitForFixedUpdate();
+                }
+                for (int i = 0; i < frames && !b.Dead && b.Resting && !b.InTransition; i++)
                 {
                     yield return new WaitForFixedUpdate();
                     if (--cd > 0) continue;
                     swings++; cd = 18;
-                    c.Bot(Seq((1, F(x: 1, atk: true)), (16, F())));
+                    float d = who.pos.x - c.p.pos.x;
+                    c.Bot(Seq((1, F(x: d > 0 ? 1 : -1, atk: true)), (16, F())));
                 }
             }
-
-            // ---- the wing gust: a wind along the floor of its own world, away from the lake; no harm
-            yield return MirrorSettle(c, 9f, false);
+            IEnumerator RunMove(int k, bool below, float x, string shot)
             {
-                int h0 = c.run.health; float x0 = c.p.pos.x;
-                b.MoveNow(0);
-                bool gusted = false;
-                for (int i = 0; i < 180; i++)
-                {
-                    yield return new WaitForFixedUpdate();
-                    if (b.Gusting) gusted = true;
-                    if (i == 70) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_twinswan_gust.png"));
-                    if (gusted && !b.Gusting) break;
-                }
-                c.Expect(gusted && c.p.pos.x < x0 - 1f && c.run.health == h0, $"its wing gust drives the player in its world away from the lake, unhurt (x {x0:0.0} -> {c.p.pos.x:0.0}, health {h0} -> {c.run.health})");
-            }
-            int s0 = b.health;
-            yield return StrikeShadow(70);
-            c.Expect(b.health < s0, $"resting after a move, its shadow is struck from the floor by the lake ({s0} -> {b.health})");
-
-            // ---- the peck through the mirror: a mark under the player (here in the world below); stepping off clears it
-            yield return MirrorSettle(c, 6f, true);
-            {
-                int h0 = c.run.health;
-                b.MoveNow(1);
-                c.Expect(b.PeckWarning && Mathf.Abs(b.PeckFoot.x - c.p.pos.x) < 0.1f && Mathf.Abs(b.PeckFoot.y - (mi.bLake + 1)) < 0.1f, $"\"!\" over the swan, and the beak will come up under the player in the other world (at {b.PeckFoot.x:0.0}, {b.PeckFoot.y:0.0})");
-                c.Bot(Seq((22, F(x: 1)), (1, F())));       // (towards the lake: away from the moon lamp's ring)
-                bool pecked = false;
-                for (int i = 0; i < 120; i++)
-                {
-                    yield return new WaitForFixedUpdate();
-                    if (b.Pecking) pecked = true;
-                    if (i == 20) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_twinswan_peck.png"));
-                    if (pecked && !b.Pecking) break;
-                }
-                c.Expect(pecked && c.run.health == h0, $"moving on clears the beak (health {h0} -> {c.run.health})");
-            }
-            {
-                // (and staying on it is a blow)
-                yield return MirrorSettle(c, 6f, true);
-                int h0 = c.run.health;
-                b.MoveNow(1);
-                for (int i = 0; i < 120 && c.run.health == h0; i++) yield return new WaitForFixedUpdate();
-                c.Expect(c.run.health == h0 - 1, $"standing still the beak hurts, 1 ({h0} -> {c.run.health})");
-                for (int i = 0; i < 120 && !b.Resting; i++) yield return new WaitForFixedUpdate();
-            }
-            yield return StrikeShadow(70);
-
-            // ---- feathers: they drift down slantwise over the player's world; weaving between them clears them
-            yield return MirrorSettle(c, 6f, false);
-            {
-                int h0 = c.run.health, most = 0;
-                b.MoveNow(2);
-                for (int i = 0; i < 260; i++)
-                {
-                    yield return new WaitForFixedUpdate();
-                    int n = 0; foreach (var e in c.world.Entities) if (e is BossShot s && !s.Dead && s.displayName == "a feather") n++;
-                    most = Mathf.Max(most, n);
-                    WeaveFeathers(c, 1.6f, 10.4f);
-                    if (i == 60) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_twinswan_feathers.png"));
-                    if (i > 30 && n == 0) break;
-                }
-                c.Expect(most == b.feathers && c.run.health == h0, $"{b.feathers} feathers drift down over the player, and weaving between them clears them (most {most}, health {h0} -> {c.run.health})");
-            }
-            yield return StrikeShadow(70);
-
-            // ---- the song: every moon lamp below gives out its wave at once - out of the ring, unhurt
-            yield return MirrorSettle(c, 7f, true);
-            {
-                int h0 = c.run.health, w0 = beam != null ? beam.Waves : 0;
-                b.MoveNow(3);
-                yield return c.Frames(2);
-                bool warned = beam != null && beam.Warning;
-                if (warned) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_twinswan_song.png"));
-                c.Bot(Seq((20, F(x: 1)), (1, F())));
-                for (int i = 0; i < 120; i++) yield return new WaitForFixedUpdate();
-                c.Expect(warned && beam.Waves > w0 && c.run.health == h0, $"its song sets the moon lamp below going at once, and stepping out of its ring is safe (warned {warned}, waves {w0} -> {(beam != null ? beam.Waves : 0)}, at {c.p.pos.x:0.0}, health {h0} -> {c.run.health})");
-            }
-            yield return StrikeShadow(70);
-
-            // ---- the dive: swan and shadow change worlds; the shadow can't be hurt mid-dive
-            yield return MirrorSettle(c, 9f, false);
-            {
-                bool wasAbove = b.Above;
-                int h0 = b.health;
-                b.MoveNow(4);
-                yield return c.Frames(10);
-                b.Shadow.TakeDamage(new DamageInfo(1, DamageType.Whip, c.p, Vector2.zero, "test"));
-                c.Expect(b.health == h0, $"mid-dive the shadow can't be hurt ({h0} -> {b.health})");
+                yield return MirrorSettle(c, x, below);
                 for (int i = 0; i < 200 && !b.Resting; i++) yield return new WaitForFixedUpdate();
-                c.Expect(b.Above != wasAbove && mi.InB(b.pos.y) == wasAbove && mi.InB(b.Shadow.pos.y) != wasAbove, $"after its dive the swan swims the other lake and its shadow this one (above {wasAbove} -> {b.Above})");
-                ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_twinswan_swapped.png"));
-            }
-            yield return StrikeShadow(70);
-
-            // ---- and on, move after move with the shadow struck after each, until it is dead
-            for (int round = 0; round < 60 && !b.Dead; round++)
-            {
-                int k = round % 5;
-                if (k == 3) { yield return StrikeShadow(70); continue; }
-                yield return MirrorSettle(c, k == 2 ? 6f : 8f, k == 1);
+                yield return MirrorSettle(c, x, below);
                 int h0 = c.run.health;
+                bool shotTaken = false;
+                string hitNote = null;
+                int walk = -1;
+                var warnedAt = new int[beams.Count]; for (int j = 0; j < warnedAt.Length; j++) warnedAt[j] = -1;
                 b.MoveNow(k);
-                for (int i = 0; i < 260 && !b.Resting; i++)
+                for (int i = 0; i < 300; i++)
                 {
                     yield return new WaitForFixedUpdate();
-                    if (k == 1 && b.PeckWarning) c.Bot(Seq((1, F(x: c.p.pos.x < 9.6f ? 1 : 0))));     // (towards the lake, away from the lamp's ring)
-                    if (k == 2) WeaveFeathers(c, 1.6f, 10.4f);
+                    if (k == 0 || (k == 9 && !below) || k == 7) WeaveFeathers(c, 1.6f, 10.4f);
+                    if (k == 1) WeaveFeathers(c, 1.6f, 10.4f);       // (the fan's orbs come down slantwise: into the widest gap between them)
+                    if (k == 2 && b.Casting) c.Bot(Seq((1, F(x: b.SmiteX < c.p.pos.x ? 1 : -1))));
+                    if (k == 3) DodgeBlades(c);
+                    if (k == 4)
+                    {
+                        // (on the move after the "!": the hands come up where the player was)
+                        if (c.p.pos.x < 8.5f) walk = 1; else if (c.p.pos.x > 23f) walk = -1;      // (clear of the moon lamps at 3 and 28)
+                        c.Bot(Seq((1, F(x: walk))));
+                    }
+                    if (k == 5) WeaveFeathers(c, 1.6f, 14f);
+                    if (k == 9 && below)
+                    {
+                        // the song: the lamps one after another, in time - between two of them is clear
+                        for (int j = 0; j < beams.Count; j++) if (beams[j] != null && beams[j].Warning && warnedAt[j] < 0) warnedAt[j] = i;
+                    }
+                    if (!shotTaken && i == 50) { shotTaken = true; ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, shot)); }
+                    if (c.run.health < h0 && hitNote == null)
+                    {
+                        hitNote = $" hit at frame {i}, player {c.p.Center.x:0.0},{c.p.Center.y:0.0} grounded {c.p.grounded}";
+                        foreach (var e in c.world.Entities) if (e is BossShot s && !s.Dead) hitNote += $"; {s.displayName} {s.Center.x:0.0},{s.Center.y:0.0} v {s.vel.x:0.0},{s.vel.y:0.0}";
+                    }
+                    if (i > 40 && b.Resting && c.Count<BossShot>() == 0 && BeamsQuiet() && (k != 9 || i > 200)) break;
                 }
-                if (k == 2) for (int i = 0; i < 200 && c.Count<BossShot>() > 0; i++) { yield return new WaitForFixedUpdate(); WeaveFeathers(c, 1.6f, 10.4f); }
-                c.Expect(c.run.health == h0, $"round {round}: move {k} dodged ({h0} -> {c.run.health})");
-                yield return StrikeShadow(70);
+                c.Bot(Seq((1, F())));
+                c.Expect(c.run.health == h0, $"{shot.Replace(".png", "").Replace("boss_mirthmourn_", "")}: dodged ({h0} -> {c.run.health}){hitNote}");
+                if (k == 9 && below)
+                {
+                    // (a lamp broken above - a blade on it while the white one was fought - has gone out below: it is not sung)
+                    var order = new System.Collections.Generic.List<int>();
+                    int lit = 0;
+                    for (int j = 0; j < beams.Count; j++) if (beams[j] != null && !beams[j].IsOut) { lit++; order.Add(warnedAt[j]); }
+                    bool all = lit >= 2 && order.TrueForAll(v => v >= 0), inTime = true;
+                    var sorted = new System.Collections.Generic.List<int>(order); sorted.Sort();
+                    for (int j = 1; j < sorted.Count; j++) if (sorted[j] - sorted[j - 1] < 20) inTime = false;
+                    c.Expect(all && inTime, $"the song: every lamp still alight goes, one after another in time ({lit} alight, warned at frames {string.Join(", ", order)})");
+                }
             }
-            c.Expect(b.Dead, $"struck on its shadow after each move, the twin swan dies (health {b.health}, swings {swings})");
-            yield return c.Frames(30);
-            c.Expect(b.Shadow == null || b.Shadow.Dead, "its shadow is gone with it");
-            ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_twinswan_dead.png"));
+
+            // ---- phase 1, the white one: light rain, the fan, the smite; the dark one's orbs out of the lake
+            yield return RunMove(0, false, 7f, "boss_mirthmourn_rain.png");
+            yield return RunMove(1, false, 7f, "boss_mirthmourn_fan.png");
+            yield return RunMove(2, false, 7f, "boss_mirthmourn_smite.png");
+            yield return RunMove(9, false, 7f, "boss_mirthmourn_orbs.png");
+            {
+                int s0 = b.health;
+                yield return MirrorSettle(c, 7f, false);
+                yield return Strike(b, 90);
+                c.Expect(b.health < s0, $"resting low after its move, the white one is struck from the floor ({s0} -> {b.health})");
+            }
+            // down to half: the dark one's hands pull the player into the world below
+            for (int i = 0; i < 40 && b.Now == MoonSpirit.Phase.White; i++)
+            {
+                yield return MirrorSettle(c, 7f, false);
+                b.MoveNow(i % 3);
+                for (int f = 0; f < 260 && !b.Resting; f++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    WeaveFeathers(c, 1.6f, 10.4f);
+
+                    if (b.Casting && i % 3 == 2) c.Bot(Seq((1, F(x: b.SmiteX < c.p.pos.x ? 1 : -1))));
+                }
+                yield return Strike(b, 70);
+            }
+            c.Expect(b.health == 10 && b.Now == MoonSpirit.Phase.PullDown, $"half of the bar gone, the pull begins (health {b.health}, {b.Now})");
+            for (int i = 0; i < 200 && b.Now != MoonSpirit.Phase.Night; i++) yield return new WaitForFixedUpdate();
+            ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_mirthmourn_pulled.png"));
+            c.Expect(b.Now == MoonSpirit.Phase.Night && mi.InB(c.p.pos.y), $"pulled down through the lake: now the dark one, in the world below (player y {c.p.pos.y:0.0})");
+            {
+                int h0 = b.health;
+                b.TakeDamage(new DamageInfo(1, DamageType.Whip, c.p, Vector2.zero, "test"));
+                c.Expect(b.health == h0, "now a blow on the white one is turned aside");
+            }
+
+            // ---- phase 1, the dark one: the blades, the hands, nightfall; the white one's song
+            yield return RunMove(3, true, 8f, "boss_mirthmourn_blades.png");
+            yield return RunMove(4, true, 8f, "boss_mirthmourn_hands.png");
+            yield return RunMove(5, true, 8f, "boss_mirthmourn_nightfall.png");
+            yield return RunMove(9, true, 6f, "boss_mirthmourn_song.png");      // (between the lamps at 3 and 9)
+            for (int i = 0; i < 50 && b.Now == MoonSpirit.Phase.Night; i++)
+            {
+                yield return MirrorSettle(c, 8f, true);
+                yield return Strike(b.Night, 80);
+            }
+            // (the merging: the dark one comes up into the world above and the two stand either side before they join)
+            bool bothAbove = false;
+            string mergeNote = "";
+            for (int i = 0; i < 400 && b.Now != MoonSpirit.Phase.Eclipse; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                if (b.Now == MoonSpirit.Phase.Merge && i % 20 == 0)
+                    mergeNote += $" [{i}: night {(b.Night == null ? "none" : $"{b.Night.pos.x:0.0},{b.Night.pos.y:0.0}{(b.Night.Dead ? " dead" : "")}")}, white {b.pos.x:0.0},{b.pos.y:0.0}]";
+                if (b.Night != null && !b.Night.Dead && !mi.InB(b.Night.pos.y) && !mi.InB(b.pos.y) && Mathf.Abs(b.Night.pos.x - b.pos.x) > 6f)
+                {
+                    if (!bothAbove) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_mirthmourn_merging.png"));
+                    bothAbove = true;
+                }
+            }
+            c.Expect(bothAbove, $"the merging: the dark one rose into the world above and the two stood either side of the hall before they joined{mergeNote}");
+            ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_mirthmourn_merged.png"));
+            c.Expect(b.Now == MoonSpirit.Phase.Eclipse && !mi.InB(c.p.pos.y) && b.maxHealth == 24 && b.health == 24 && (b.Night == null || b.Night.Dead),
+                $"the dark one beaten: lifted back up, and the two come up as one with 24 (phase {b.Now}, player above {!mi.InB(c.p.pos.y)}, health {b.health}/{b.maxHealth})");
+
+            // ---- phase 2: the row of hands (a gap in it), the broken moon, then struck down
+            {
+                yield return MirrorSettle(c, 7f, false);
+                for (int i = 0; i < 300 && !b.Resting; i++) yield return new WaitForFixedUpdate();
+                yield return MirrorSettle(c, 7f, false);
+                int h0 = c.run.health;
+                b.MoveNow(10);
+                string hitNote = null;
+                bool movedOff = false;
+                for (int i = 0; i < 420; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    WeaveFeathers(c, Mathf.Max(1.6f, c.p.pos.x - 2.2f), Mathf.Min(24f, c.p.pos.x + 2.2f));       // (the fingertips show the whole row: it steps into the nearest gap)
+                    if (b.Relocating) movedOff = true;
+                    if (c.run.health < h0 && hitNote == null)
+                    {
+                        hitNote = $" hit at frame {i}, player {c.p.pos.x:0.00},{c.p.pos.y:0.00} vy {c.p.vel.y:0.0} grounded {c.p.grounded}";
+                        foreach (var e in c.world.Entities) if (e is BossShot s && !s.Dead && Mathf.Abs(s.pos.x - c.p.pos.x) < 3f) hitNote += $"; {s.displayName} {s.pos.x:0.0},{s.pos.y:0.0} hang {s.hang:0.00}";
+                    }
+                    if (i == 70) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_mirthmourn_handrow.png"));
+                    if (i > 60 && b.Resting) break;
+                }
+                c.Expect(c.run.health == h0, $"the row of hands: dodged, standing in a gap of the row ({h0} -> {c.run.health}){hitNote}");
+                c.Expect(movedOff, "after its move the merged one glides off to rest a few steps away, not where the player waited");
+            }
+            {
+                yield return MirrorSettle(c, 5f, false);
+                for (int i = 0; i < 200 && !b.Resting; i++) yield return new WaitForFixedUpdate();
+                yield return MirrorSettle(c, 5f, false);
+                int h0 = c.run.health;
+                b.MoveNow(8);
+                string hornNote = null, trace = "";
+                var horns = new System.Collections.Generic.List<MoonHorn>();
+                for (int i = 0; i < 330; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    JumpLowBlades(c);
+                    foreach (var e in c.world.Entities) if (e is MoonHorn mh && !mh.Dead && !horns.Contains(mh)) horns.Add(mh);
+                    if (i >= 80 && i <= 116 && i % 4 == 0)
+                    {
+                        trace += $" | f{i} p {c.p.pos.x:0.0},{c.p.pos.y:0.00} g {(c.p.grounded ? 1 : 0)}";
+                        foreach (var e in c.world.Entities) if (e is MoonHorn mh && !mh.Dead) trace += $" h {mh.pos.x:0.0},{mh.pos.y:0.0} v {mh.vel.x:0.0} hang {mh.hang:0.0}";
+                    }
+                    if (c.run.health < h0 && hornNote == null)
+                    {
+                        hornNote = $" hit at frame {i}, player {c.p.pos.x:0.00},{c.p.pos.y:0.00} grounded {c.p.grounded}";
+                        foreach (var e in c.world.Entities) if (e is MoonHorn mh && !mh.Dead) hornNote += $"; horn {mh.pos.x:0.0},{mh.pos.y:0.0} v {mh.vel.x:0.0}";
+                    }
+                    if (i == 60) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_mirthmourn_horns.png"));
+                    if (i > 60 && c.Count<MoonHorn>() == 0) break;
+                }
+                c.Expect(c.run.health == h0, $"the broken moon: the low horn jumped, the high one let pass ({h0} -> {c.run.health}){hornNote}{trace}");
+                c.Expect(horns.Count == 2 && horns.TrueForAll(h => h.Caught), $"the broken moon: both horns came home to it, off the walls - neither broke ({horns.FindAll(h => h.Caught).Count} of {horns.Count} caught)");
+            }
+            // (the sweep of light: across and back, the orbs falling behind it - stand between, step over)
+            {
+                yield return MirrorSettle(c, 12f, false);
+                for (int i = 0; i < 200 && !b.Resting; i++) yield return new WaitForFixedUpdate();
+                yield return MirrorSettle(c, 12f, false);
+                int h0 = c.run.health;
+                b.MoveNow(11);
+                string hitNote = null;
+                bool swept = false;
+                for (int i = 0; i < 600; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    if (b.Sweeping) swept = true;
+                    WeaveFeathers(c, Mathf.Max(1.6f, c.p.pos.x - 2.2f), Mathf.Min(c.world.Grid.Width - 1.6f, c.p.pos.x + 2.2f));      // (the nearest gap: the orbs come one by one)
+                    if (c.run.health < h0 && hitNote == null)
+                    {
+                        hitNote = $" hit at frame {i}, player {c.p.pos.x:0.00},{c.p.pos.y:0.00}";
+                        foreach (var e in c.world.Entities) if (e is BossShot s && !s.Dead && Mathf.Abs(s.pos.x - c.p.pos.x) < 3f) hitNote += $"; {s.displayName} {s.pos.x:0.0},{s.pos.y:0.0} hang {s.hang:0.00}";
+                    }
+                    if (i == 120) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_mirthmourn_sweep.png"));
+                    if (i > 60 && swept && !b.Sweeping && c.Count<BossShot>() == 0) break;
+                }
+                c.Expect(swept && c.run.health == h0, $"the sweep of light: across and back, every orb stepped from ({h0} -> {c.run.health}){hitNote}");
+            }
+            // (the merged one's five fast blades)
+            {
+                yield return MirrorSettle(c, 14f, false);
+                for (int i = 0; i < 300 && !b.Resting; i++) yield return new WaitForFixedUpdate();
+                yield return MirrorSettle(c, 14f, false);
+                int h0 = c.run.health, called = 0;
+                string trace = "";
+                int run = b.pos.x > c.p.pos.x ? 1 : -1;      // (towards it and on under it: the room it has is the far side)
+                b.MoveNow(3);
+                string hitNote = null;
+                for (int i = 0; i < 300; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    int n = 0;
+                    foreach (var e in c.world.Entities) if (e is SpiritShot bs && !bs.Dead && bs.displayName == "a blade of night") n++;
+                    called = Mathf.Max(called, n);
+                    // (five, fast, each at where the player is as it is let go: it keeps running, and turns at a wall)
+                    if (c.p.pos.x < 3f) run = 1; else if (c.p.pos.x > c.world.Grid.Width - 3f) run = -1;
+                    c.Bot(Seq((1, F(x: run))));
+                    if (i % 6 == 0 && i > 30 && i < 200)
+                    {
+                        trace += $" | f{i} p {c.p.pos.x:0.0},{c.p.pos.y:0.0}";
+                        foreach (var e in c.world.Entities) if (e is SpiritShot bs && !bs.Dead && bs.hang <= 0f) trace += $" b {bs.Center.x:0.0},{bs.Center.y:0.0} v {bs.vel.x:0},{bs.vel.y:0}";
+                    }
+                    if (c.run.health < h0 && hitNote == null) hitNote = $" hit at frame {i}, player {c.p.pos.x:0.00},{c.p.pos.y:0.00}{trace}";
+                    if (i > 60 && b.Resting && c.Count<BossShot>() == 0) break;
+                }
+                c.Expect(called == 5 && c.run.health == h0, $"the merged one's blades: five called up, all dodged ({called}; {h0} -> {c.run.health}){hitNote}");
+            }
+            for (int round = 0; round < 70 && !b.Dead; round++)
+            {
+                yield return MirrorSettle(c, 7f, false);
+                yield return Strike(b, 80);
+            }
+            c.Expect(b.Dead, $"struck after its moves, mirth and mourn is beaten (health {b.health}, swings {swings})");
+            ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_mirthmourn_dead.png"));
         }
 
         static IEnumerator ReflectionCase(Ctx c)

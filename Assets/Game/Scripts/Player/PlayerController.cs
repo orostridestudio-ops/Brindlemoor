@@ -1017,6 +1017,23 @@ namespace Gloomdelve
             Sfx.Play("sticky", pos, 0.4f, 1.7f);
         }
 
+        /// <summary>
+        /// Moved at once to 'at' (its feet there), standing still, with a moment of grace: taken through the lake by
+        /// Mirth and Mourn (the hands of shadow pull the player down, the light lifts them back up).
+        /// </summary>
+        public void WarpTo(Vector2 at)
+        {
+            motor = MotorState.At(at);
+            motor.facing = facing;
+            motor.grounded = false;
+            motor.apexY = at.y;
+            pos = prevPos = motor.pos;
+            vel = Vector2.zero;
+            grounded = false;
+            invuln = Mathf.Max(invuln, 0.8f);
+            transform.position = new Vector3(pos.x, pos.y, transform.position.z);
+        }
+
         /// <summary>Frozen solid for a moment: no damage, but no control either.</summary>
         public void Freeze(float seconds)
         {

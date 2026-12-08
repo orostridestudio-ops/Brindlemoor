@@ -1616,13 +1616,6 @@ MonoBehaviour:
     pitchJitter: 0.06
     minInterval: 0.03
     hearRange: 20
-  - id: warden_wail
-    clips:
-    - {fileID: 8300000, guid: b9631fd29ea04194ea36314f52f2817e, type: 3}
-    volume: 0.8
-    pitchJitter: 0.06
-    minInterval: 0.03
-    hearRange: 18
   music:
   - id: title
     clip: {fileID: 8300000, guid: 410c435d7a82a154197c7a61fb5c7b00, type: 3}

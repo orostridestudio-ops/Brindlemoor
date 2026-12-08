@@ -308,12 +308,22 @@ MonoBehaviour:
     prefab: {fileID: 6976676817637016981, guid: 7be92af044453014d9da44f5c770348c, type: 3}
   - id: ashwing
     prefab: {fileID: 7293451118455865517, guid: 4bb7095ba3e447f498ca9892dd834682, type: 3}
-  - id: twinswan
-    prefab: {fileID: 6724575815858487313, guid: ece9155fd7948bf4ba00a5ee3df56d8f, type: 3}
-  - id: twinswanshadow
-    prefab: {fileID: 1219108965819126243, guid: 661bdb078dbb22e42a2705459730124e, type: 3}
-  - id: swanfeather
-    prefab: {fileID: 3785867962240957594, guid: 2e8edd172e92530448b6025b86de0abd, type: 3}
+  - id: moonspirit
+    prefab: {fileID: 7566560896224207079, guid: 04b489a930007544b81bc7cea2d15f3e, type: 3}
+  - id: nightspirit
+    prefab: {fileID: 3422318866776738769, guid: b2253dcd4cb3de744905fc11ee39ba3f, type: 3}
+  - id: lightorb
+    prefab: {fileID: 5525650854072246168, guid: b7288cbb6fcd4fc4cae6985941a4265f, type: 3}
+  - id: darkorb
+    prefab: {fileID: 5801034881393173495, guid: 65fe12355710ec14fb2a4b1fee0c0216, type: 3}
+  - id: nightblade
+    prefab: {fileID: 3866709398252511366, guid: 532f95b1d5c5c6142a512af67a6cd001, type: 3}
+  - id: shadowhand
+    prefab: {fileID: 4232405217785805715, guid: 0ee2131f857d85049b5a4c741ee080d2, type: 3}
+  - id: moonhorn
+    prefab: {fileID: 7170742384931576039, guid: e33e4efc9728d6544ba7ae20463b2455, type: 3}
+  - id: nighthorn
+    prefab: {fileID: 6884732256448583146, guid: 77c52a1f3ec89cb4fbc09951be6bcdcc, type: 3}
   - id: reflection
     prefab: {fileID: 1141057303789887562, guid: 5399346771ec98d4c9c13c1749f612ae, type: 3}
   - id: reflectionstone
@@ -384,8 +394,6 @@ MonoBehaviour:
     prefab: {fileID: 1637407754870029646, guid: d0aa685863fd78644aed4cbaeed55f91, type: 3}
   - id: tendril
     prefab: {fileID: 6212438178658104716, guid: 7687771b53a978240afc4c2f4f594a52, type: 3}
-  - id: warden
-    prefab: {fileID: 1924136200737026320, guid: 7288a4b403e39ce4493b5a4d510a4ca7, type: 3}
   - id: sunstake
     prefab: {fileID: 6189737859007565127, guid: a0263681f09a6c74e8ff62c78a158077, type: 3}
   - id: sunember
@@ -394,8 +402,6 @@ MonoBehaviour:
     prefab: {fileID: 4780311529467987059, guid: 8a5eb0fa380467547b4ca5f1ebd1ecbd, type: 3}
   - id: eclipseking
     prefab: {fileID: 3448577782961264555, guid: 7db1d3c91daaefb47a78bcd41c08d8aa, type: 3}
-  - id: gloomorb
-    prefab: {fileID: 7832127820332425931, guid: 767c7e73031f16d4a95cceec37d7850a, type: 3}
   - id: venomshot
     prefab: {fileID: 2050318368188993514, guid: f9d85c5442c41174ebccbfbb10b28678, type: 3}
   - id: feathershot

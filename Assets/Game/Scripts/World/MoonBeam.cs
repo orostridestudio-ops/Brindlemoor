@@ -6,7 +6,7 @@ namespace Gloomdelve
     /// A moon lamp's reflection, under the lake: the lamp's shadow, and the wave of light it gives out - the way the
     /// bell snail's note goes out (its own pictures, in moonlight). With the player near it, it flickers and a faint
     /// dashed ring shows how far the wave will go (1 s, the warning); then the wave spreads out in rings: whoever is
-    /// still inside loses 1. Then it rests (2.4 s). The Moonsilk Veil keeps it from harming. The Twin Swan's song sets
+    /// still inside loses 1. Then it rests (2.4 s). The Moonsilk Veil keeps it from harming. Mirth and Mourn's song sets
     /// every one in the hall going at once. Its lamp above broken, it goes out.
     /// </summary>
     public class MoonBeam : Entity
@@ -19,6 +19,9 @@ namespace Gloomdelve
         public Material ringMaterial;
         [Tooltip("The warning: a dashed ring at the edge of its reach (the bell snail's, 6 cells across, scaled to the reach).")] public Sprite warnSprite;
         [Tooltip("The wave: a ring drawn three times growing out from the lamp (the bell snail's).")] public Sprite waveSprite;
+
+        [Tooltip("Set by Mirth and Mourn in their hall: it never goes of itself when the player comes near - only when the white spirit sings it.")]
+        [System.NonSerialized] public bool waitsForSong;
 
         enum Phase { Rest, Warn, Out }
         Phase phase;
@@ -62,7 +65,8 @@ namespace Gloomdelve
         /// <summary>The lamp above was broken.</summary>
         public void GoOut() { phase = Phase.Out; }
 
-        /// <summary>Going at once (after its warning), wherever the player is: the Twin Swan's song.</summary>
+        /// <summary>Going now (after its warning), wherever the player is: Mirth and Mourn's song (the white spirit, from the world
+        /// above - it sings the lamps of its hall one after another).</summary>
         public void Sing() { if (phase == Phase.Rest) { phase = Phase.Warn; t = warnTime; Sfx.Play("crystal_hum", pos, 0.6f, 1.9f); } }
 
         public override void Tick(float dt)
@@ -73,7 +77,7 @@ namespace Gloomdelve
             var p = World.Player;
             if (phase == Phase.Rest)
             {
-                if (t <= 0f && p != null && !p.IsDead && (p.Center - Head).sqrMagnitude < sight * sight && World.LineClear(Head, p.Center))
+                if (!waitsForSong && t <= 0f && p != null && !p.IsDead && (p.Center - Head).sqrMagnitude < sight * sight && World.LineClear(Head, p.Center))
                 {
                     phase = Phase.Warn; t = warnTime;
                     Sfx.Play("crystal_hum", pos, 0.6f, 1.9f);

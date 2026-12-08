@@ -5,7 +5,7 @@ namespace Gloomdelve.EditorTools
 {
     /// <summary>
     /// The bosses that used to be their area's creature at double size, drawn for themselves: the Forge Brute,
-    /// the Yeti King, the Storm Hawk, the Rot Heart and the Hollow Warden. (The Broodmother is in
+    /// the Yeti King, the Storm Hawk and the Rot Heart. (The Broodmother is in
     /// ArtGenerator.cs, the Dune Queen with her area, the Facet with the Geode.) All face right; flat tones,
     /// lit from the upper right, one dark pixel of outline.
     /// </summary>
@@ -66,7 +66,6 @@ namespace Gloomdelve.EditorTools
             StormHawkArt();
             RotHeartArt();
             GearWyrmArt();
-            WardenArt();
             EclipseKingArt();
         }
 
@@ -688,60 +687,5 @@ namespace Gloomdelve.EditorTools
             }
         }
 
-        /// <summary>
-        /// The Hollow Warden: a robe with nothing in it but two cold lights - a hood under a broken crown, sleeves
-        /// that end in hands of bone, a hem in tatters that never touches the floor. 0 / 1 floating.
-        /// </summary>
-        static void WardenArt()
-        {
-            Color32 ol = C(18, 10, 34), dD = C(44, 26, 76), d = C(76, 48, 118), m = C(116, 80, 164), l = C(166, 130, 212);
-            Color32 dark = C(12, 7, 24), bone = C(232, 226, 242), boneD = C(170, 160, 198), glow = C(140, 255, 230), glowL = C(240, 255, 250);
-            Color32 gold = C(236, 190, 70), goldD = C(170, 120, 36);
-            int[] rags = { 2, 8, 4, 9, 1, 6, 9, 3, 7, 0, 8, 5 };      // how far down each rag of the hem hangs
-            for (int f = 0; f < 2; f++)
-            {
-                var p = Framed(68, 76);
-                // (flat, as the small creatures are: one tone to a shape, a rim of shadow under it, a few large marks)
-                Color32 mm = C(116, 80, 165), mh = C(116, 80, 166);      // the mantle and the hood: the robe's tone, shapes of their own
-                // sleeves and hands of bone: three long fingers each
-                Bar(p, 18, 44, 8, 34 - f, 3, d); Bar(p, 50, 44, 60, 36 + f, 3, d);
-                p.Line(7, 31 - f, 3, 26 - f, bone); p.Line(8, 31 - f, 7, 24 - f, bone); p.Line(9, 31 - f, 11, 25 - f, bone);
-                p.Line(61, 33 + f, 65, 28 + f, bone); p.Line(60, 33 + f, 61, 26 + f, bone); p.Line(59, 33 + f, 57, 27 + f, bone);
-                // the robe: narrow at the shoulders, wide at the hem, in tatters; one side of it in shadow
-                for (int y = 4; y <= 48; y++)
-                {
-                    float k = (48 - y) / 44f;
-                    int half = Mathf.RoundToInt(Mathf.Lerp(15f, 25f, k));
-                    for (int x = 34 - half; x <= 34 + half; x++)
-                    {
-                        // the hem hangs in long pointed rags, no two alike (they shift a little as it floats)
-                        int strip = (x - 9 + f) / 5, into = (x - 9 + f) % 5;
-                        int rag = 4 + (9 - rags[strip % rags.Length]) + Mathf.Abs(into - 2) * 2;
-                        if (y < rag) continue;
-                        float u = (x - 34f) / half;
-                        p.Set(x, y, u < -0.45f ? d : m);
-                    }
-                }
-                // two deep folds
-                p.Rect(29, 12, 2, 16, d); p.Rect(41, 10, 2, 18, d);
-                p.Rect(22, 30, 25, 2, dD); p.Rect(31, 28, 6, 6, gold); p.Rect(33, 30, 2, 2, goldD);       // a belt and its clasp
-                // the mantle over its shoulders, the hood
-                p.Ellipse(34f, 46f, 19f, 7f, mm);
-                Shade(p, mm, d, l, 3, 3, 0);
-                p.Ellipse(34f, 58f, 14f, 14f, mh);
-                Shade(p, mh, d, l, 2, 3, 2);
-                // nothing in the hood but two lights
-                p.Ellipse(36f, 56f, 9f, 10f, dark);
-                // the broken crown
-                p.Rect(24, 68, 21, 2, gold); p.Rect(24, 68, 21, 1, goldD);
-                p.Rect(24, 70, 2, 3, gold); p.Rect(30, 70, 2, 5, gold); p.Rect(36, 70, 2, 2, goldD); p.Rect(42, 70, 2, 4, gold);
-                p.Outline(ol);
-                int e = f == 1 ? 1 : 0;
-                p.Rect(31, 57, 4, 2 + e, glow); p.Rect(39, 57, 4, 2 + e, glow); p.Set(33, 58, glowL); p.Set(41, 58, glowL);
-                p.Set(30, 59 + e, glow); p.Set(43, 59 + e, glow);                              // the lights slant: it is not pleased
-                p.Set(36, 51, C(60, 140, 130)); p.Set(37, 50, C(60, 140, 130));                // a breath of cold
-                Save(p, $"Sprites/Bosses/warden_{f}", FramedPivot(68, 76, 34, 2));
-            }
-        }
     }
 }

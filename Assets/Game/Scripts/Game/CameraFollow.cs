@@ -11,6 +11,8 @@ namespace Gloomdelve
         public float smoothTime = 0.12f;
         public float lookAhead = 1.2f;
         public float verticalBias = 0.6f;
+        [Tooltip("In a hall whose floor is a sealed lake's face (Mirth and Mourn's): how far the view leans into the player's world.")]
+        public float sealedFaceLean = 3f;
 
         Camera cam;
         PlayerController target;
@@ -71,8 +73,12 @@ namespace Gloomdelve
         {
             if (target != null)
             {
-                // (the Mirrormere: followed where it is seen - the world below is drawn upside down, so up there is down here)
-                Vector2 goal = MirrorInfo.Seen((Vector2)target.transform.position + new Vector2(0f, verticalBias + target.LookOffset));
+                // (the Mirrormere: followed where it is seen - the world below is drawn upside down, so up there is down here;
+                // in a hall whose floor is the sealed lake the player always stands on the face between the two worlds:
+                // the view leans into the world they are in, so it is not half the other one)
+                var mi = MirrorInfo.Active;
+                float lean = mi != null && mi.sealedFace ? sealedFaceLean : 0f;
+                Vector2 goal = MirrorInfo.Seen((Vector2)target.transform.position + new Vector2(0f, verticalBias + lean + target.LookOffset));
                 float wantAhead = Mathf.Abs(target.vel.x) > 1f ? Mathf.Sign(target.vel.x) * lookAhead : lookAheadX * 0.98f;
                 lookAheadX = Mathf.MoveTowards(lookAheadX, wantAhead, Time.deltaTime * 3f);
                 goal.x += lookAheadX;

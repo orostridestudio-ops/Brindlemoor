@@ -74,10 +74,15 @@ namespace Gloomdelve.EditorTools
             KeepMirrormere(e + "moonglass_bolt", mid); KeepMirrormere(e + "koi_ripple", mid);
             for (int i = 0; i < 3; i++) { KeepMirrormere($"{t}moonlamp_{i}"); KeepMirrormere($"{t}moonlampbelow_{i}"); }
             KeepMirrormere("Sprites/Items/moonsilkveil", PItem); KeepMirrormere("Sprites/Items/quicksilverlens", PItem);
-            // the bosses: the Twin Swan and its shadow (on the water line), its feathers, the Reflection (its body is the
-            // left 32 px of each picture - the blade, the sling or the arm reach out to the right: turned on the body)
+            // the bosses: Mirth and Mourn - the laughing white spirit, the sorrowful dark one and the two as one (each:
+            // floating, floating with the wings a little up, casting; hung from the tips of their trailing veils), the
+            // pieces of their moves; the Reflection (its body is the left 32 px of each picture - the blade, the sling
+            // or the arm reach out to the right: turned on the body)
             string b = "Sprites/Bosses/";
-            KeepMirrormere(b + "twinswan_0"); KeepMirrormere(b + "twinswanshadow_0"); KeepMirrormere(b + "swanfeather", mid);
+            var foot = new Vector2(0.5f, 0f);
+            for (int i = 0; i < 3; i++) { KeepMirrormere($"{b}moonspirit_{i}", foot); KeepMirrormere($"{b}nightspirit_{i}", foot); KeepMirrormere($"{b}eclipsespirit_{i}", foot); }
+            foreach (var n in new[] { "lightorb", "darkorb", "lightpillar", "moonhorn", "nighthorn", "nightblade" }) KeepMirrormere(b + n, mid);
+            for (int i = 0; i < 3; i++) KeepMirrormere($"{b}shadowhand_{i}", foot);      // (rising out of the floor)
             var sizes = new[] { 32, 32, 58, 44, 44 };
             for (int i = 0; i < 5; i++) KeepMirrormere($"{b}reflection_{i}", new Vector2(16f / sizes[i], HandFileThere($"{b}reflection_{i}") ? Standing(LoadPx($"{b}reflection_{i}")).y : 0f));
             // its run: the player's four steps in its colours (in a sheet: hung as sheets.json says - its feet where the

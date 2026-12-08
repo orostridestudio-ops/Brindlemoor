@@ -991,29 +991,6 @@
             ]
         },
         {
-            "sheet": "Sprites/Bosses/warden_sheet",
-            "frames": [
-                {
-                    "name": "warden_0",
-                    "x": 0,
-                    "y": 0,
-                    "w": 76,
-                    "h": 80,
-                    "px": 0.5,
-                    "py": 0.02500000037252903
-                },
-                {
-                    "name": "warden_1",
-                    "x": 78,
-                    "y": 0,
-                    "w": 76,
-                    "h": 80,
-                    "px": 0.5,
-                    "py": 0.02500000037252903
-                }
-            ]
-        },
-        {
             "sheet": "Sprites/Bosses/yetiking_sheet",
             "frames": [
                 {
@@ -7110,6 +7087,134 @@
                     "y": 0,
                     "w": 28,
                     "h": 18,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Bosses/eclipsespirit_sheet",
+            "frames": [
+                {
+                    "name": "eclipsespirit_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 111,
+                    "h": 100,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "eclipsespirit_1",
+                    "x": 113,
+                    "y": 0,
+                    "w": 111,
+                    "h": 100,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "eclipsespirit_2",
+                    "x": 226,
+                    "y": 0,
+                    "w": 111,
+                    "h": 100,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Bosses/moonspirit_sheet",
+            "frames": [
+                {
+                    "name": "moonspirit_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 93,
+                    "h": 84,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "moonspirit_1",
+                    "x": 95,
+                    "y": 0,
+                    "w": 93,
+                    "h": 84,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "moonspirit_2",
+                    "x": 190,
+                    "y": 0,
+                    "w": 93,
+                    "h": 84,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Bosses/nightspirit_sheet",
+            "frames": [
+                {
+                    "name": "nightspirit_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 93,
+                    "h": 84,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "nightspirit_1",
+                    "x": 95,
+                    "y": 0,
+                    "w": 93,
+                    "h": 84,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "nightspirit_2",
+                    "x": 190,
+                    "y": 0,
+                    "w": 93,
+                    "h": 84,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Bosses/shadowhand_sheet",
+            "frames": [
+                {
+                    "name": "shadowhand_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 18,
+                    "h": 22,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "shadowhand_1",
+                    "x": 20,
+                    "y": 0,
+                    "w": 18,
+                    "h": 22,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "shadowhand_2",
+                    "x": 40,
+                    "y": 0,
+                    "w": 18,
+                    "h": 22,
                     "px": 0.5,
                     "py": 0.0
                 }

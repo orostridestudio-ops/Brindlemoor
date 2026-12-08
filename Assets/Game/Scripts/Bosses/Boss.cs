@@ -17,15 +17,11 @@ namespace Gloomdelve
         [Tooltip("Seconds before the same kind of trap can hurt it again (a flame or a saw touches every step).")] public float trapGuardTime = 0.5f;
         float trapGuard;
 
-        /// <summary>A boss no trap can hurt at all (the Hollow Warden: it is not flesh). A bomb still takes its point.</summary>
-        protected virtual bool TrapProof => false;
         /// <summary>The player's own blows: blade, stomp, something thrown. Everything else is a bomb or a trap.</summary>
         static bool FromPlayer(DamageType t) => t == DamageType.Whip || t == DamageType.Stomp || t == DamageType.Thrown;
         [Tooltip("Gold chunks dropped on death.")] public int goldChunks = 10;
         [Tooltip("Not used any more: every boss leaves the same for the village - Villagers.EmbersPerBoss and SparksPerBoss.")] public int emberDrop = 3;
         [Tooltip("Prefab id dropped on death along with the gold (the max-health item). Empty = nothing.")] public string rewardId = "heartvessel";
-
-        [Tooltip("Projectile prefab used by the shots of this boss (venom, embers, feathers, orbs).")] public string bossShotId = "gloomorb";
 
         [Header("Stomping")]
         [Tooltip("Stomps in a row that count before the boss answers back (each boss in its own way).")]
@@ -243,7 +239,7 @@ namespace Gloomdelve
                 return base.TakeDamage(new DamageInfo(Mathf.Min(d.amount, maxHitDamage) * Mathf.Max(1, times), d.type, d.source, Vector2.zero, d.cause));
             if (d.type != DamageType.Explosion)
             {
-                if (TrapProof || trapGuard > 0f) return false;
+                if (trapGuard > 0f) return false;
                 trapGuard = trapGuardTime;
             }
             return base.TakeDamage(new DamageInfo(1, d.type, d.source, Vector2.zero, d.cause));
@@ -372,10 +368,10 @@ namespace Gloomdelve
             Fx.Text(new Vector2(Center.x, pos.y + size.y + 0.45f), "!", new Color(1f, 0.85f, 0.3f), 0.55f);
         }
 
-        /// <summary>Fires one straight shot.</summary>
-        protected BossShot FireShot(Vector2 from, Vector2 velocity, string shotId = null, Color? tint = null)
+        /// <summary>Fires one straight shot (shotId: the shot's prefab - each boss names its own).</summary>
+        protected BossShot FireShot(Vector2 from, Vector2 velocity, string shotId, Color? tint = null)
         {
-            var s = World.SpawnById(string.IsNullOrEmpty(shotId) ? bossShotId : shotId, from) as BossShot;
+            var s = World.SpawnById(shotId, from) as BossShot;
             if (s == null) return null;
             s.vel = velocity; s.owner = this;
             if (tint.HasValue) s.Tint(tint.Value);
@@ -383,7 +379,7 @@ namespace Gloomdelve
         }
 
         /// <summary>Fires a fan of shots aimed at a point; spread is the angle between neighbours in degrees.</summary>
-        protected void FanAt(Vector2 from, Vector2 target, int count, float spread, float speed, string shotId = null)
+        protected void FanAt(Vector2 from, Vector2 target, int count, float spread, float speed, string shotId)
         {
             Vector2 d = target - from;
             float baseAngle = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;

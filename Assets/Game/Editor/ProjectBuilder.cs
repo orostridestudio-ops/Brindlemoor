@@ -448,7 +448,6 @@ namespace Gloomdelve.EditorTools
             Anim("forgebrute_walk", F(bo + "forgebrute_0", bo + "forgebrute_1"), 4f); Anim("forgebrute_charge", F(bo + "forgebrute_2"), 1); Anim("forgebrute_dazed", F(bo + "forgebrute_3"), 1);
             Anim("yetiking_idle", F(bo + "yetiking_0"), 1); Anim("yetiking_throw", F(bo + "yetiking_1"), 1); Anim("yetiking_crouch", F(bo + "yetiking_2"), 1); Anim("yetiking_slide", F(bo + "yetiking_3"), 1);
             Anim("stormhawk_fly", F(bo + "stormhawk_0", bo + "stormhawk_1"), 6f); Anim("stormhawk_dive", F(bo + "stormhawk_2"), 1);
-            Anim("warden_float", F(bo + "warden_0", bo + "warden_1"), 3f);
             for (int ek = 0; ek < 2; ek++)
             {
                 string es = bo + "eclipseshell_" + ek + "_", en = ek == 0 ? "" : "_cracked";
@@ -565,7 +564,7 @@ namespace Gloomdelve.EditorTools
                 ["boss_roar_big"] = 20f, ["boss_hurt"] = 20f, ["boss_death"] = 24f, ["boss_leap"] = 18f,
                 ["yeti_roar"] = 20f, ["bull_bellow"] = 20f, ["eclipse_roar"] = 20f, ["eclipse_tell"] = 20f, ["kraken_bellow"] = 20f,
                 ["steam_horn"] = 20f, ["gear_grind"] = 18f, ["crystal_groan"] = 20f, ["queen_screech"] = 20f, ["tomb_moan"] = 20f,
-                ["shroom_groan"] = 20f, ["heart_throb"] = 18f, ["warden_wail"] = 18f, ["spider_hiss"] = 18f, ["hawk_screech"] = 16f,
+                ["shroom_groan"] = 20f, ["heart_throb"] = 18f, ["spider_hiss"] = 18f, ["hawk_screech"] = 16f,
                 ["wraith"] = 24f,
             };
             var old = new Dictionary<string, SfxLibrary.Entry>();
@@ -1758,7 +1757,7 @@ namespace Gloomdelve.EditorTools
                 list.AddRange(add);
                 cfg.stages = list.ToArray();
             }
-            // ... and the Mirrormere: three levels and the Twin Swan's lake.
+            // ... and the Mirrormere: three levels and Mirth and Mourn's lake.
             if (!System.Array.Exists(cfg.stages, st => st.area == mirror))
             {
                 var list = new List<StageDef>(cfg.stages);
@@ -1767,7 +1766,7 @@ namespace Gloomdelve.EditorTools
                 for (int lv = 1; lv <= 3; lv++) list.Add(new StageDef { displayName = $"{blocks}-{lv}", kind = LevelKind.Area, area = mirror, levelNumber = lv });
                 cfg.stages = list.ToArray();
             }
-            // (the Twin Swan's lake follows the Mirrormere's third level - added on its own, for a catalogue that has the
+            // (Mirth and Mourn's lake follows the Mirrormere's third level - added on its own, for a catalogue that has the
             // three levels already)
             if (!System.Array.Exists(cfg.stages, st => st.area == mirror && st.kind == LevelKind.Boss && !st.lateBoss))
             {
@@ -1887,11 +1886,9 @@ namespace Gloomdelve.EditorTools
             ["Heart"] = (new Color(1f, 0.35f, 0.4f), 2f, 0.6f, 0.2f, true, true, new Vector2(0f, 0.2f)),
             ["EmberBat"] = (new Color(1f, 0.5f, 0.2f), 2.6f, 0.8f, 0.3f, false, true, new Vector2(0f, 0.3f)),
             ["Wraith"] = (new Color(1f, 0.25f, 0.2f), 5f, 1.2f, 0.2f, true, true, new Vector2(0f, 0.5f)),
-            ["Warden"] = (new Color(0.75f, 0.5f, 1f), 6f, 1.3f, 0.2f, true, true, new Vector2(0f, 0.9f)),
             ["EclipseKing"] = (new Color(1f, 0.8f, 0.4f), 4.5f, 0.4f, 0.2f, true, true, new Vector2(0.4f, 1.9f)),
             ["SunEmber"] = (new Color(1f, 0.75f, 0.35f), 2.4f, 1f, 0.2f, false, true, new Vector2(0f, 0.2f)),
             ["SunWave"] = (new Color(1f, 0.75f, 0.35f), 4.5f, 1.1f, 0.2f, false, true, new Vector2(0f, 1.8f)),
-            ["GloomOrb"] = (new Color(0.75f, 0.5f, 1f), 2.4f, 1f, 0.2f, false, true, new Vector2(0f, 0.15f)),
             ["Shopkeeper"] = (new Color(1f, 0.8f, 0.5f), 7f, 0.9f, 0.08f, false, true, new Vector2(0f, 1.5f)),
             ["DoorExit"] = (new Color(0.6f, 0.9f, 1f), 3.6f, 0.8f, 0.15f, true, true, new Vector2(0f, 0.7f)),
             // Sporegloom: the plants are the lamps of the dark; a sleeping lurecap glows exactly like one
@@ -2605,20 +2602,36 @@ namespace Gloomdelve.EditorTools
                     e.animCounter = null; e.counterFx = anims["cfx_gust"]; e.counterMotion = Boss.CounterMotion.Flap; e.counterFxScale = 2.2f;
                     e.bloodColor = new Color(1f, 0.6f, 0.2f);
                 }));
-            // the Mirrormere's bosses: the Twin Swan (only its shadow, in the other world, can be hurt), its feathers;
-            // the Reflection, a dark copy of the player, and its sling stone
-            Reg("twinswan", Make<TwinSwan>("TwinSwan", "Enemies", "The Twin Swan", new Vector2(3f, 2.6f), ArtGenerator.S("Sprites/Bosses/twinswan_0"), null, 15,
+            // the Mirrormere's bosses: Mirth and Mourn (the laughing white spirit above the lake, the sorrowful dark one
+            // under it, phase 2 the two as one) and the pieces of their moves; the Reflection, a dark copy of the
+            // player, and its sling stone
+            Sprite[] Spirit(string n) { var f = new Sprite[3]; for (int i = 0; i < 3; i++) f[i] = ArtGenerator.S($"Sprites/Bosses/{n}_{i}"); return f; }
+            Reg("moonspirit", Make<MoonSpirit>("MoonSpirit", "Enemies", "Mirth and Mourn", new Vector2(2.6f, 4.2f), ArtGenerator.S("Sprites/Bosses/moonspirit_0"), null, 15,
                 (e, go, sr) =>
                 {
-                    e.maxHealth = 24; e.contactDamage = 0; e.goldDrop = 0; e.heartDropChance = 0f; e.rewardId = "heartvessel"; e.stompable = false;
-                    e.frame = ArtGenerator.S("Sprites/Bosses/twinswan_0"); e.beamMaterial = unlitMat;
+                    e.maxHealth = 20; e.phaseOneHealth = 20; e.whiteShare = 10; e.mergedHealth = 24;
+                    e.contactDamage = 0; e.goldDrop = 0; e.heartDropChance = 0f; e.rewardId = "heartvessel"; e.stompable = false; e.gravity = 0f;
+                    e.flipWithFacing = false;
+                    e.frames = Spirit("moonspirit"); e.mergedFrames = Spirit("eclipsespirit");
+                    e.pillarSprite = ArtGenerator.S("Sprites/Bosses/lightpillar");
                     e.animCounter = null; e.counterFx = anims["cfx_gust"]; e.counterMotion = Boss.CounterMotion.Flap; e.counterFxScale = 2f;
-                    e.bloodColor = new Color(0.85f, 0.9f, 1f);
+                    e.bloodColor = new Color(0.95f, 0.95f, 1f);
                 }));
-            Reg("twinswanshadow", Make<TwinSwanShadow>("TwinSwanShadow", "Enemies", "the Twin Swan's shadow", new Vector2(3f, 2.6f), ArtGenerator.S("Sprites/Bosses/twinswanshadow_0"), null, 15,
-                (e, go, sr) => { e.frame = ArtGenerator.S("Sprites/Bosses/twinswanshadow_0"); }));
-            Reg("swanfeather", Make<BossShot>("SwanFeather", "Enemies", "a feather", new Vector2(0.5f, 0.3f), ArtGenerator.S("Sprites/Bosses/swanfeather"), null, 32,
-                (e, go, sr) => { e.flipWithFacing = false; e.faceVelocity = true; e.lifetime = 6f; e.burstColor = new Color(0.9f, 0.95f, 1f); }));
+            Reg("nightspirit", Make<NightSpirit>("NightSpirit", "Enemies", "Mirth and Mourn", new Vector2(2.6f, 4.2f), ArtGenerator.S("Sprites/Bosses/nightspirit_0"), null, 15,
+                (e, go, sr) => { e.frames = Spirit("nightspirit"); e.contactDamage = 0; e.gravity = 0f; e.flipWithFacing = false; e.goldDrop = 0; e.heartDropChance = 0f; e.bloodColor = new Color(0.6f, 0.45f, 0.95f); }));
+            Reg("lightorb", Make<BossShot>("LightOrb", "Enemies", "an orb of light", new Vector2(0.55f, 0.55f), ArtGenerator.S("Sprites/Bosses/lightorb"), null, 32,
+                (e, go, sr) => { e.flipWithFacing = false; e.burstColor = new Color(1f, 0.9f, 0.55f); sr.sharedMaterial = unlitMat; }));
+            Reg("darkorb", Make<SpiritShot>("DarkOrb", "Enemies", "an orb of darkness", new Vector2(0.55f, 0.55f), ArtGenerator.S("Sprites/Bosses/darkorb"), null, 32,
+                (e, go, sr) => { e.flipWithFacing = false; e.burstColor = new Color(0.45f, 0.95f, 0.9f); }));
+            Reg("nightblade", Make<SpiritShot>("NightBlade", "Enemies", "a blade of night", new Vector2(0.6f, 0.6f), ArtGenerator.S("Sprites/Bosses/nightblade"), null, 32,
+                (e, go, sr) => { e.flipWithFacing = false; e.faceVelocity = true; e.unbreakable = true; e.burstColor = new Color(0.45f, 0.95f, 0.9f); sr.sharedMaterial = unlitMat; }));
+            var handRise = Anim("shadowhand_rise", F("Sprites/Bosses/shadowhand_0", "Sprites/Bosses/shadowhand_1", "Sprites/Bosses/shadowhand_2"), 16f, false);
+            Reg("shadowhand", Make<BossShot>("ShadowHand", "Enemies", "a hand of shadow", new Vector2(0.8f, 0.9f), ArtGenerator.S("Sprites/Bosses/shadowhand_2"), handRise, 32,
+                (e, go, sr) => { e.flipWithFacing = false; e.unbreakable = true; e.burstColor = new Color(0.45f, 0.3f, 0.8f); }));
+            Reg("moonhorn", Make<MoonHorn>("MoonHorn", "Enemies", "a horn of the moon", new Vector2(0.8f, 0.8f), ArtGenerator.S("Sprites/Bosses/moonhorn"), null, 32,
+                (e, go, sr) => { e.flipWithFacing = false; e.unbreakable = true; e.burstColor = new Color(1f, 0.9f, 0.55f); }));
+            Reg("nighthorn", Make<MoonHorn>("NightHorn", "Enemies", "a horn of the moon", new Vector2(0.8f, 0.8f), ArtGenerator.S("Sprites/Bosses/nighthorn"), null, 32,
+                (e, go, sr) => { e.flipWithFacing = false; e.unbreakable = true; e.burstColor = new Color(0.45f, 0.95f, 0.9f); }));
             Reg("reflection", Make<Reflection>("Reflection", "Enemies", "Nnarb", new Vector2(0.6f, 0.85f), ArtGenerator.S("Sprites/Bosses/reflection_0"), null, 15,
                 (e, go, sr) =>
                 {
@@ -2760,8 +2773,6 @@ namespace Gloomdelve.EditorTools
                 (e, g, s) => { e.flipWithFacing = false; }));
             Reg("tendril", Make<BossShot>("Tendril", "Enemies", "tendril", new Vector2(1.6f, 0.45f), BS("tendril"), null, 32,
                 (e, g, s) => { e.flipWithFacing = false; e.flipByVelocity = true; e.unbreakable = true; e.lifetime = 6f; e.burstColor = new Color(0.62f, 1f, 0.5f); }));
-            Reg("warden", Make<Warden>("Warden", "Enemies", "Hollow Warden", new Vector2(1.7f, 2.2f), BS("warden_0"), anims["warden_float"], 31,
-                (e, go, sr) => { e.maxHealth = 32; e.contactDamage = 2; e.stompable = false; e.goldDrop = 0; e.heartDropChance = 0f; e.rewardId = ""; e.animFloat = anims["warden_float"]; e.bloodColor = new Color(0.7f, 0.4f, 1f); }));
             // the last boss: the Eclipse King, and the embers off the stone in his chest (which he drops when he falls)
             // (the stakes of light its core plants when it calls the column: one blow breaks one)
             Reg("sunstake", Make<SunStake>("SunStake", "Enemies", "stake of light", new Vector2(0.7f, 1.7f), BS("sunstake_0"), anims["sunstake"], 16,
@@ -2784,8 +2795,6 @@ namespace Gloomdelve.EditorTools
                     e.slashFx = anims["sunslash"]; e.beamSprite = BS("sunbeam"); e.slamFx = anims["sunburst"]; e.blastFx = anims["sunblast"];
                     e.bloodColor = new Color(1f, 0.8f, 0.35f);
                 }));
-            Reg("gloomorb", Make<BossShot>("GloomOrb", "Enemies", "gloom orb", new Vector2(0.35f, 0.35f), BS("orb"), null, 32,
-                (e, go, sr) => { e.flipWithFacing = false; }));
             Reg("venomshot", Make<BossShot>("VenomShot", "Enemies", "venom", new Vector2(0.4f, 0.4f), BS("venom_0"), anims["venom_fly"], 32,
                 (e, go, sr) => { e.flipWithFacing = false; e.faceVelocity = true; e.burstColor = new Color(0.55f, 0.95f, 0.4f); }));
             Reg("feathershot", Make<BossShot>("FeatherShot", "Enemies", "feather", new Vector2(0.35f, 0.35f), BS("feather"), null, 32,
@@ -3637,7 +3646,7 @@ namespace Gloomdelve.EditorTools
                     gscroll.verticalScrollbar = bar;
                     gscroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.Permanent;
                 }
-                ach.icons = new Image[n]; ach.frames = new Image[n]; ach.locks = new Image[n]; ach.tiles = new Button[n]; ach.pictures = new Sprite[n];
+                ach.icons = new Image[n]; ach.frames = new Image[n]; ach.locks = new Image[n]; ach.tiles = new Button[n]; ach.pictures = new Sprite[n]; ach.ids = new string[n];
                 for (int i = 0; i < n; i++)
                 {
                     var go = UIBuilder.Node(grid.transform, "Tile" + i);
@@ -3648,6 +3657,7 @@ namespace Gloomdelve.EditorTools
                     at.focus = UIBuilder.Img(go.transform, "Focus", UIBuilder.softSlotSprite != null ? UIBuilder.softSlotSprite : UIBuilder.slotSprite, new Color(1f, 0.82f, 0.4f, 0.6f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(tile + 20, tile + 20), true);
                     at.focus.enabled = false;
                     ach.tiles[i] = b;
+                    ach.ids[i] = Achievements.All[i].id;
                     ach.pictures[i] = ArtGenerator.S("UI/" + Achievements.All[i].Icon);
                     ach.icons[i] = UIBuilder.Img(go.transform, "Icon", ach.pictures[i], Color.white, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(96, 96));
                     ach.frames[i] = UIBuilder.Img(go.transform, "Frame", ArtGenerator.S("UI/ach_frame"), Color.white, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(tile, tile));
@@ -4596,6 +4606,15 @@ namespace Gloomdelve.EditorTools
 
         static void Build(string folder, string[] defines)
         {
+            // never a game whose menu or achievements are out of step with the code (see CheckAchievements)
+            var wrong = CheckAchievements();
+            if (wrong.Count > 0)
+            {
+                foreach (var w in wrong) Debug.LogError("[Build] " + w);
+                Debug.LogError("[Build] Result: Failed - fix the above (a new achievement or boss: run Brindlemoor > Build Everything first)");
+                if (Application.isBatchMode) EditorApplication.Exit(1);
+                return;
+            }
             string outDir = Path.Combine(Directory.GetCurrentDirectory(), folder);
             Directory.CreateDirectory(outDir);
             SetupWindow();
@@ -4621,6 +4640,56 @@ namespace Gloomdelve.EditorTools
             var report = UnityEditor.BuildPipeline.BuildPlayer(opts);
             Debug.Log($"[Build] Result: {report.summary.result}, size {report.summary.totalSize / (1024 * 1024)} MB, errors {report.summary.totalErrors}");
             if (Application.isBatchMode) EditorApplication.Exit(report.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded ? 0 : 1);
+        }
+
+        /// <summary>
+        /// What would make the achievements wrong in a build: a boss of the game (a boss hall of GameConfig) with no
+        /// achievement in Achievements.BossList, an achievement with no picture file (Art/UI/ach_&lt;id&gt;.png), or a
+        /// title menu built from another list than Achievements.All (its tiles are made by Build Everything only).
+        /// </summary>
+        static List<string> CheckAchievements()
+        {
+            var wrong = new List<string>();
+            var cfg = AssetDatabase.LoadAssetAtPath<GameConfig>(G + "Data/GameConfig.asset");
+            var reg = AssetDatabase.LoadAssetAtPath<PrefabRegistry>(G + "Data/PrefabRegistry.asset");
+            if (cfg != null && cfg.stages != null && reg != null)
+                foreach (var st in cfg.stages)
+                {
+                    if (st == null || (st.kind != LevelKind.Boss && st.kind != LevelKind.Final) || st.handcrafted == null) continue;
+                    string bossId = "";
+                    foreach (var line in st.handcrafted.text.Split('\n'))
+                    {
+                        string l = line.Trim();
+                        if (l == "---") break;
+                        if (l.StartsWith("boss:")) bossId = l.Substring(5).Trim();
+                    }
+                    var entry = bossId.Length > 0 ? reg.entries.Find(en => en != null && en.id == bossId) : null;
+                    var name = entry != null && entry.prefab != null ? entry.prefab.displayName : null;
+                    if (name != null && Achievements.BossId(name) == null)
+                        wrong.Add($"the boss {name} ({st.handcrafted.name}) has no achievement: add it to Achievements.BossList");
+                }
+            foreach (var a in Achievements.All)
+                if (!File.Exists(Path.Combine(Directory.GetCurrentDirectory(), "Assets/Game/Art/UI/" + a.Icon + ".png")))
+                    wrong.Add($"the achievement {a.title} has no picture: Assets/Game/Art/UI/{a.Icon}.png");
+            // the menu's tiles: the ids it was built with, read from the scene file as it is on disk
+            var built = new List<string>();
+            string scene = Path.Combine(Directory.GetCurrentDirectory(), G + "Scenes/MainMenu.unity");
+            if (File.Exists(scene))
+            {
+                bool inIds = false;
+                foreach (var raw in File.ReadLines(scene))
+                {
+                    if (raw.StartsWith("  ids:")) { inIds = true; continue; }
+                    if (!inIds) continue;
+                    if (raw.StartsWith("  - ")) built.Add(raw.Substring(4).Trim());
+                    else break;
+                }
+            }
+            var want = new List<string>();
+            foreach (var a in Achievements.All) want.Add(a.id);
+            if (string.Join(",", built) != string.Join(",", want))
+                wrong.Add($"the title menu has {built.Count} achievement tiles built for another list than Achievements.All ({want.Count}): run Build Everything");
+            return wrong;
         }
 
         [MenuItem("Brindlemoor/Open Main Menu Scene", priority = 40)]

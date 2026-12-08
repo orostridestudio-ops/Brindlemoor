@@ -1,6 +1,7 @@
-name: The Swan's Mere
-boss: twinswan
+name: The Mere of Two Moons
+boss: moonspirit
 mirror: yes
+mirrorFace: sealed
 ---
 XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 X..............................X
@@ -11,6 +12,6 @@ X..............................X
 X..............................X
 X..............................X
 X..............................X
-X..S.l..........Z...........G..X
-X##########..........##########X
+X..............................X
+XS.l.....l.....l..Z..l.....l..GX
 XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX

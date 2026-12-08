@@ -8,13 +8,16 @@ namespace Gloomdelve
     /// them, onStats), then a grid of tiles, one for each achievement (Achievements.All). An earned one shows its
     /// picture in a gold frame; one not yet earned is dimmed in a grey frame behind a lock (a secret one shows a
     /// question mark). A tile pressed shows its name and what earns it in a box beside it (pressed again: hidden).
+    /// Each tile knows the id of its achievement (ids, set when the menu is built): what it shows is always that one's,
+    /// never whatever happens to stand at its place in the list now.
     /// </summary>
     public class AchievementsPanel : MonoBehaviour
     {
         public TMPro.TMP_Text count;
         public Image[] icons, frames, locks;
         public Button[] tiles;
-        [Tooltip("The pictures of the achievements, in the order of Achievements.All.")] public Sprite[] pictures;
+        [Tooltip("The id of each tile's achievement (Achievements.All when the menu was built).")] public string[] ids;
+        [Tooltip("Each tile's picture (its achievement's, ach_<id>).")] public Sprite[] pictures;
         [Tooltip("What a secret one not yet earned shows instead of its picture.")] public Sprite secretPicture;
         [Tooltip("The frame round an earned one, and round one not yet earned.")] public Sprite frameEarned, frameLocked;
         public Button back;
@@ -55,11 +58,11 @@ namespace Gloomdelve
         public void Refresh()
         {
             onStats?.Invoke();
-            var all = Achievements.All;
-            if (count != null) count.text = $"{Achievements.EarnedCount} / {all.Length}";
-            for (int i = 0; i < all.Length; i++)
+            if (count != null) count.text = $"{Achievements.EarnedCount} / {Achievements.All.Length}";
+            for (int i = 0; tiles != null && i < tiles.Length; i++)
             {
-                var a = all[i];
+                var a = Def(i);
+                if (a == null) continue;
                 bool got = Achievements.IsEarned(a.id);
                 bool secret = a.hidden && !got;
                 if (icons != null && i < icons.Length && icons[i] != null)
@@ -76,9 +79,8 @@ namespace Gloomdelve
         /// <summary>The box with the name and what earns it, beside tile i.</summary>
         public void ShowTip(int i)
         {
-            var all = Achievements.All;
-            if (tip == null || i < 0 || i >= all.Length || tiles == null || i >= tiles.Length || tiles[i] == null) return;
-            var a = all[i];
+            var a = Def(i);
+            if (tip == null || a == null || tiles == null || i >= tiles.Length || tiles[i] == null) return;
             bool got = Achievements.IsEarned(a.id);
             bool secret = a.hidden && !got;
             tipOf = i;
@@ -104,6 +106,9 @@ namespace Gloomdelve
             tip.gameObject.SetActive(true);
             tip.SetAsLastSibling();
         }
+
+        /// <summary>Tile i's achievement (by the id it was built with), or null.</summary>
+        AchievementDef Def(int i) => ids != null && i >= 0 && i < ids.Length ? Achievements.Find(ids[i]) : null;
 
         /// <summary>Tile i pressed: its box shown, or hidden when it was showing.</summary>
         public void ToggleTip(int i)

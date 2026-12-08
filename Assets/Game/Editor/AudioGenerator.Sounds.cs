@@ -194,7 +194,6 @@ namespace Gloomdelve.EditorTools
             Sfx("shroom_groan", 0.9f, b => { Swell(b, 0, 0.85f, 90, 70, p => Saw(p) * 0.5f + Sin(p) * 0.5f, 0.5f, 0.08f, 5f); Breath(b, 0, 0.85f, 0.3f, 0.12f, 0.06f); }, 0.7f);
             Sfx("heart_throb", 0.6f, b => { Tone(b, 0, 0.18f, 80, 50, Sin, 0.9f); Tone(b, 0.22f, 0.25f, 75, 45, Sin, 0.8f); }, 0.75f);
             Sfx("tomb_moan", 1.0f, b => { Growl(b, 0, 0.95f, 95, 75, 0.4f, 0.05f, 7f); Breath(b, 0, 0.95f, 0.45f, 0.12f, 0.06f); }, 0.7f);
-            Sfx("warden_wail", 0.9f, b => { Swell(b, 0, 0.85f, 520, 400, Sin, 0.45f, 0.05f, 6f); Swell(b, 0.05f, 0.8f, 560, 430, Sin, 0.3f, 0.05f, 6.5f); Breath(b, 0, 0.8f, 0.15f, 0.08f, 0.05f); }, 0.55f);
         }
     }
 }

@@ -82,6 +82,8 @@ namespace Gloomdelve
             ("The Waxmoth", "boss_waxmoth", "waxmoth", "Lights Out"),
             ("The Cinder Tortoise", "boss_cindertortoise", "cindertortoise", "Slow and Steady"),
             ("Ashwing", "boss_ashwing", "ashwing", "Ashes to Ashes"),
+            ("Mirth and Mourn", "boss_mirth_mourn", "moonspirit", "Two Moons"),
+            ("Nnarb", "boss_nnarb", "reflection", "Mirror, Mirror"),
             ("Eclipse King", "boss_eclipse_king", "eclipseking", "Totality"),
         };
 

@@ -1866,7 +1866,7 @@ namespace Gloomdelve.EditorTools
         {
             const string o = "Sprites/Bosses/";
             BroodmotherArt();
-            OldBossesArt();      // the Forge Brute, the Yeti King, the Storm Hawk, the Rot Heart, the Hollow Warden, the Cogwyrm
+            OldBossesArt();      // the Forge Brute, the Yeti King, the Storm Hawk, the Rot Heart, the Cogwyrm
             {
                 // the Yeti King's snow boulder (it grows and turns at runtime)
                 var p = new Px(20, 20);
@@ -1907,11 +1907,6 @@ namespace Gloomdelve.EditorTools
                 p.Set(3, 7, dim); p.Set(3, 8, dim); p.Set(12, 7, dim); p.Set(12, 8, dim);                                // left / right: not used here
                 p.Outline(C(18, 16, 28));
                 Save(p, "UI/Glyphs/updown", PCenter);
-            }
-            {
-                var p = new Px(9, 9);
-                p.Disc(4f, 4f, 3.4f, C(150, 90, 230)); p.Disc(4f, 4f, 2f, C(214, 170, 255)); p.Set(4, 4, C(255, 255, 255));
-                Save(p, o + "orb", PCenter);
             }
             // venom glob (Broodmother's spit): two frames, the drip trails behind (art points right)
             for (int f = 0; f < 2; f++)
@@ -3242,10 +3237,11 @@ namespace Gloomdelve.EditorTools
             }
 
             const string pr = "Sprites/Props/";
-            // doors (16x24, bottom pivot)
+            // doors (drawn 16x24, bottom pivot; on a sheet with 2 px to spare left, right and above: the arch reaches a row
+                // over the 24, and its outline one more - cut off at the top edge it lost its outline there)
             for (int k = 0; k < 3; k++)
             {
-                var p = new Px(16, 24);
+                var p = Px.Framed(16, 24, 2);
                 Color32 wood = C(124, 82, 46), woodD = C(80, 50, 26), woodL = C(168, 118, 70), inside = k == 0 ? C(14, 10, 16) : C(18, 26, 22);
                 p.Rect(1, 0, 14, 20, wood);
                 p.Disc(8, 18, 7f, wood);
@@ -3268,7 +3264,7 @@ namespace Gloomdelve.EditorTools
                     p.Rect(7, 7, 2, 3, C(220, 180, 60));
                 }
                 p.Outline(C(30, 20, 14));
-                Save(p, pr + (k == 0 ? "door_entrance" : k == 1 ? "door_exit" : "door_locked"), new Vector2(0.5f, 1f / 24f));
+                Save(p, pr + (k == 0 ? "door_entrance" : k == 1 ? "door_exit" : "door_locked"), Px.FramedPivot(16, 24, 8f, 1f, 2));
             }
             // stone gatehouse behind a door that stands in the open (outdoor surface): see Door.housingSprite
             {

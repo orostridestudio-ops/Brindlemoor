@@ -94,6 +94,17 @@ namespace Gloomdelve
         {
             var m = World.Grid.mirror;
             if (m == null || !CanCrossMirror) return;
+            if (m.sealedFace)
+            {
+                // (the face sealed: what comes down on it lies on it, as on any floor)
+                float face = m.FaceFloor(pos.y + size.y * 0.5f);
+                if (pos.y < face && pos.y > face - 2.5f && vel.y <= 0f)
+                {
+                    pos.y = face; vel.y = 0f; grounded = true;
+                    OnSealedFace();
+                }
+                return;
+            }
             if (!m.Cross(ref pos, ref vel, size.y, prevPos.y + size.y * 0.5f)) return;
             prevPos = pos;
             grounded = false;
@@ -104,6 +115,8 @@ namespace Gloomdelve
         protected virtual bool CanCrossMirror => true;
         /// <summary>It has just come up out of the other world's lake.</summary>
         protected virtual void OnMirrored() { }
+        /// <summary>It has come down on a sealed lake's face (it lies there, as on a floor).</summary>
+        protected virtual void OnSealedFace() { }
 
         public virtual bool TakeDamage(in DamageInfo d) => false;
 

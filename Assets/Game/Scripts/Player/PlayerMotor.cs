@@ -180,6 +180,18 @@ namespace Gloomdelve
         static void Mirror(ref MotorState s, TileGrid g, MotorStats st, float midBefore)
         {
             if (g.mirror == null || s.mode != MotorMode.Normal) return;
+            if (g.mirror.sealedFace)
+            {
+                // (the face sealed: it bears the feet as the shore does - never a way through)
+                float face = g.mirror.FaceFloor(s.pos.y + st.height * 0.5f);
+                if (s.pos.y < face && s.pos.y > face - 2.5f && s.vel.y <= 0f)
+                {
+                    s.pos.y = face; s.vel.y = 0f;
+                    s.grounded = true; s.jumping = false;
+                    s.apexY = s.pos.y; s.fallDistance = 0f;
+                }
+                return;
+            }
             if (!g.mirror.Cross(ref s.pos, ref s.vel, st.height, midBefore, st.jumpVelocity)) return;
             s.mirrored = true;
             s.grounded = false;

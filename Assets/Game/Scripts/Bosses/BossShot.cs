@@ -98,6 +98,9 @@ namespace Gloomdelve
             if (flipByVelocity) sr.flipX = vel.x < 0f;
         }
 
+        /// <summary>How long this one lasts from now (once made: 'lifetime' alone is read only as it is made).</summary>
+        public void Last(float seconds) { lifetime = seconds; life = seconds; }
+
         /// <summary>Recolours the shot (each boss has its own colour) and its burst.</summary>
         public void Tint(Color c)
         {
@@ -122,6 +125,9 @@ namespace Gloomdelve
             }
             Despawn();
         }
+
+        /// <summary>A sealed lake's face is a floor: a shot that comes down on it bursts there, as on rock.</summary>
+        protected override void OnSealedFace() => Burst();
 
         public override void OnWhipped(PlayerController p, int damage, int dir) { if (unbreakable) return; Sfx.Play("hit", pos); Burst(false); }
         public override void OnExplosion(Vector2 center, float radius, Entity source, int generation, int damage) { if (!unbreakable) Burst(); }

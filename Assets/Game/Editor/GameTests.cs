@@ -1046,7 +1046,7 @@ namespace Gloomdelve.EditorTools
                 Check("mirrormere: the moon koi's leap never goes through rock (either world, either side)", leaps > 0 && inRock == 0,
                     $"{inRock} of {leaps} leaps in rock{where}");
             }
-            // the Mirrormere's boss halls: the Twin Swan's way out is above, the Reflection's below (it turns the hall
+            // the Mirrormere's boss halls: Mirth and Mourn's way out is above (the fight ends there, back in the world above), the Reflection's below (it turns the hall
             // over at half its strength and the fight ends down there)
             {
                 string Where(string file)
@@ -1061,8 +1061,8 @@ namespace Gloomdelve.EditorTools
                     return exitB != doorB ? "door apart from exit" : entryB ? "entrance below" : exitB ? "below" : "above";
                 }
                 string swan = Where("Boss_Mirrormere"), refl = Where("Boss_Reflection");
-                Check("mirrormere: the Twin Swan's hall has its way out above, the Reflection's below", swan == "above" && refl == "below",
-                    $"twin swan {swan}, reflection {refl}");
+                Check("mirrormere: Mirth and Mourn's hall has its way out above, the Reflection's below", swan == "above" && refl == "below",
+                    $"mirth and mourn {swan}, reflection {refl}");
             }
             // the Reflection is the player's outline wrapped in one row of glow: every picture of it hangs so its feet are
             // where the player's are - the lowest row drawn on (the glow) one pixel lower than the player's lowest (it

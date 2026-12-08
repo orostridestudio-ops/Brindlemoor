@@ -20,6 +20,16 @@ namespace Gloomdelve
         public const float MaxRise = 17.5f;
 
         public bool InB(float y) => y < bTop + 0.5f * (aLake - bTop);
+
+        /// <summary>
+        /// The lake's face sealed (Mirth and Mourn's hall, "mirrorFace: sealed"): hard as glass, the floor of both worlds -
+        /// the player and whatever falls stand on its line, a boss's shot breaks on it, and nobody goes through to the
+        /// other world (the boss takes the player there itself).
+        /// </summary>
+        public bool sealedFace;
+
+        /// <summary>Where the sealed face bears feet in the band of 'y': on the lake's line itself (a step down from the shores).</summary>
+        public float FaceFloor(float y) => InB(y) ? bLake : aLake;
         public int BandHeight => aTop - aLake;
 
         /// <summary>How deep the lake's face is (tiles): the shimmering strip hangs from A's lake line, and B is seen
