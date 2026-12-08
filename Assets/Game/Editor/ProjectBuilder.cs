@@ -4630,6 +4630,7 @@ namespace Gloomdelve.EditorTools
         {
             // never a game whose menu or achievements are out of step with the code (see CheckAchievements)
             var wrong = CheckAchievements();
+            wrong.AddRange(CheckHalls());
             if (wrong.Count > 0)
             {
                 foreach (var w in wrong) Debug.LogError("[Build] " + w);
@@ -4669,6 +4670,29 @@ namespace Gloomdelve.EditorTools
         /// achievement in Achievements.BossList, an achievement with no picture file (Art/UI/ach_&lt;id&gt;.png), or a
         /// title menu built from another list than Achievements.All (its tiles are made by Build Everything only).
         /// </summary>
+        /// <summary>
+        /// Every hand-made level (Data/Levels) read as the game reads it: a symbol in a map that means nothing - one
+        /// mistyped, or a hall's own thing that was not declared in its header ("marks:") - is refused. (A letter added
+        /// to the legend every hall shares once turned the glowing mushrooms of two halls into moon lamps.)
+        /// </summary>
+        static List<string> CheckHalls()
+        {
+            var wrong = new List<string>();
+            var cfg = AssetDatabase.LoadAssetAtPath<GameConfig>(G + "Data/GameConfig.asset");
+            foreach (var path in Directory.GetFiles(G + "Data/Levels", "*.txt"))
+            {
+                var ta = AssetDatabase.LoadAssetAtPath<TextAsset>(path.Replace("\\", "/"));
+                if (ta == null) continue;
+                try
+                {
+                    var d = HandcraftedLevel.Parse(ta.text, ta.name, LevelKind.Boss, 1, cfg != null ? cfg.customMarkers : null);
+                    if (d.unknownMarks.Count > 0) wrong.Add($"{ta.name}: symbols that mean nothing in the map: {string.Join(" ", d.unknownMarks)} (a hall's own thing goes in its header: \"marks: x=id\")");
+                }
+                catch (System.Exception e) { wrong.Add($"{ta.name}: {e.Message}"); }
+            }
+            return wrong;
+        }
+
         static List<string> CheckAchievements()
         {
             var wrong = new List<string>();

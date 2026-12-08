@@ -679,7 +679,7 @@ namespace Gloomdelve.EditorTools
                         var stall = Villagers.WaresOf(pip, cfg.shop, 777);
                         var sheet = stall.Find(o => o.id == Story.Paper);
                         Check("story: the Peddler sells paper for an ember, and the mountain's own shelves and chests never carry it",
-                            sheet != null && sheet.icon != null && !sheet.isUpgrade && Villagers.EmberPrice(sheet, pip) == 1 && stall.Count == 7 && !pip.blueprints && stall.Exists(o => o.id == "bombs") && stall.Exists(o => o.id == "pebbles") && stall.Exists(o => o.id == "lampoil") && stall.Exists(o => o.id == FlareGear.OfferId) && stall.Exists(o => o.id == "vigor") && cfg.FindGear(Story.HammerGear) != null
+                            sheet != null && sheet.icon != null && !sheet.isUpgrade && Villagers.EmberPrice(sheet, pip) == 1 && stall.Count == 8 && stall.Exists(o => o.id == Villagers.KeyFlute) && !pip.blueprints && stall.Exists(o => o.id == "bombs") && stall.Exists(o => o.id == "pebbles") && stall.Exists(o => o.id == "lampoil") && stall.Exists(o => o.id == FlareGear.OfferId) && stall.Exists(o => o.id == "vigor") && cfg.FindGear(Story.HammerGear) != null
                             && cfg.prefabs.Get(Story.PillarId) is RunePillar && cfg.prefabs.Get(Story.StrangerId) is Stranger && cfg.prefabs.Get(Story.GhostId) is Ghost
                             && cfg.quests != null && cfg.quests.Find(Story.QuestSigns) != null && System.Array.IndexOf(cfg.player.startingGear, Story.HammerGear) < 0);
                     }
@@ -1045,6 +1045,24 @@ namespace Gloomdelve.EditorTools
                 }
                 Check("mirrormere: the moon koi's leap never goes through rock (either world, either side)", leaps > 0 && inRock == 0,
                     $"{inRock} of {leaps} leaps in rock{where}");
+            }
+            // what belongs to one hall stays in it: the moon lamps only in the Mirrormere's hall (its own mark, in its header)
+            {
+                int Count(string file, string id)
+                {
+                    var ta = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Game/Data/Levels/" + file + ".txt");
+                    return ta == null ? -1 : HandcraftedLevel.Parse(ta.text, file, LevelKind.Boss, 1, cfg.customMarkers).spawns.Count(sp => sp.id == id);
+                }
+                int lampsElsewhere = 0; string where = "";
+                foreach (var path in System.IO.Directory.GetFiles("Assets/Game/Data/Levels", "*.txt"))
+                {
+                    string f = System.IO.Path.GetFileNameWithoutExtension(path);
+                    if (f == "Boss_Mirrormere") continue;
+                    int n = Count(f, Mirrormere.LampId);
+                    if (n > 0) { lampsElsewhere += n; where += " " + f; }
+                }
+                int mere = Count("Boss_Mirrormere", Mirrormere.LampId);
+                Check("halls: moon lamps only in the Mirrormere's hall, none in any other", lampsElsewhere == 0 && mere == 5, $"lamps elsewhere {lampsElsewhere}{where}; in the mere's hall {mere}");
             }
             // the Mirrormere's boss halls: Mirth and Mourn's way out is above (the fight ends there, back in the world above), the Reflection's below (it turns the hall
             // over at half its strength and the fight ends down there)

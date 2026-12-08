@@ -2,6 +2,7 @@ name: The Mere of Two Moons
 boss: moonspirit
 mirror: yes
 mirrorFace: sealed
+marks: l=moonlamp
 ---
 XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 X..............................X

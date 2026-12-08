@@ -24,6 +24,8 @@ namespace Gloomdelve
     {
         public string name;
         public LevelKind kind;
+        /// <summary>Symbols of a hand-made map that mean nothing (HandcraftedLevel): left empty, and refused by the build.</summary>
+        public readonly HashSet<char> unknownMarks = new HashSet<char>();
         public int seed;
         public int attempts;
         public TileGrid grid;

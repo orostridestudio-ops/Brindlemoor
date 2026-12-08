@@ -31,7 +31,7 @@ namespace Gloomdelve.EditorTools
                         if (pal.TryGetValue(rows[y][x], out var col)) o.Set(x, rows.Length - 1 - y, col);
                 var q = Padded(o, 2);
                 q.Outline(C(12, 14, 30));
-                Save(q, "Sprites/Items/" + Villagers.KeyFlute, PCenter);
+                Save(q, "Sprites/Items/" + Villagers.KeyFlute, new Vector2(0.5f, 1f / q.h));       // (stands on a shelf: its foot is the lowest row drawn on, the outline's)
             }
             {
                 var p = new Px(28, 28);

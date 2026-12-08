@@ -11,12 +11,15 @@ namespace Gloomdelve
     ///         v stalactite  w crusher  $ gold vein  T gold  * gem  S entrance  G exit  Y Heartstone on altar
     ///         s snake  b bat  x spider  t toad  r brute  e ember bat  o rock  u pot  c crate  k bomb bag  q rope pile
     ///         Z boss (id from the header line "boss: id")  h treasure chest  K shopkeeper  M shop item
-    ///         l moon lamp (header "mirror: yes": the hall is doubled under a lake, Mirrormere.FoldArena;
+    ///         (header "mirror: yes": the hall is doubled under a lake, Mirrormere.FoldArena;
     ///         "mirrorExit: below" puts its way out in the world below; "mirrorFace: sealed" makes the lake's face a
     ///         floor of glass that nothing goes through - markers on the lake's row stand on it; a mirror hall with a boss
     ///         leans the view into the world the player is in)
     ///         1-9 signs   a water   : dry basin the water may rise into (header "tide: seconds" gives it a tide)
     ///         + any symbol from GameConfig.customMarkers
+    ///         + the hall's own marks, from its header: "marks: l=moonlamp, ..." - what belongs to one hall only is said
+    ///         there, never added to the legend every hall shares (a letter another hall already uses would change it)
+    ///         Any other symbol is not known: it is left empty and listed (LevelData.unknownMarks; the build refuses it).
     /// </summary>
     public static class HandcraftedLevel
     {
@@ -39,6 +42,14 @@ namespace Gloomdelve
                 int c = l.IndexOf(':');
                 if (c > 0) header[l.Substring(0, c).Trim()] = l.Substring(c + 1).Trim();
             }
+            // the hall's own marks ("marks: l=moonlamp, k=..."): they come before every shared one
+            var own = new Dictionary<char, string>();
+            if (header.TryGetValue("marks", out var marks))
+                foreach (var part in marks.Split(','))
+                {
+                    var kv = part.Split('=');
+                    if (kv.Length == 2 && kv[0].Trim().Length == 1 && kv[1].Trim().Length > 0) own[kv[0].Trim()[0]] = kv[1].Trim();
+                }
             var rows = new List<string>();
             for (; i < lines.Length; i++)
             {
@@ -66,6 +77,7 @@ namespace Gloomdelve
                     char ch = x < row.Length ? row[x] : 'X';
                     var cell = new Vector2Int(x, y);
                     TileType t = TileType.Empty;
+                    if (own.TryGetValue(ch, out var ownId)) { d.spawns.Add(new SpawnPoint(ownId, cell)); g.SetRaw(x, y, t); continue; }
                     switch (ch)
                     {
                         case '#': t = TileType.Dirt; break;
@@ -130,7 +142,6 @@ namespace Gloomdelve
                         case '&': d.spawns.Add(new SpawnPoint("codexchest", cell, 0, 0, Codex.Key)); break;      // the chest that holds the Field Guide (end of the tutorial)
                         case 'd': d.spawns.Add(new SpawnPoint("kennel", cell)); break;             // the kennel (it keeps the village dog)
                         case 'n': d.spawns.Add(new SpawnPoint("kennelroom", cell)); break;         // the room inside the kennel (in the first cell of its floor, by its little door)
-                        case 'l': d.spawns.Add(new SpawnPoint(Mirrormere.LampId, cell)); break;      // a moon lamp (a Mirrormere hall: its beam burns in the world below)
                         default:
                             if (ch >= '1' && ch <= '9')
                             {
@@ -143,6 +154,7 @@ namespace Gloomdelve
                                 t = cm.tile;
                                 if (!string.IsNullOrEmpty(cm.spawnId)) d.spawns.Add(new SpawnPoint(cm.spawnId, cell, -1));
                             }
+                            else if (ch != '.' && ch != ' ') d.unknownMarks.Add(ch);
                             break;
                     }
                     g.SetRaw(x, y, t);
