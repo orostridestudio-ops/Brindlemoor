@@ -12664,7 +12664,12 @@ namespace Gloomdelve
             c.run.ropes = 6;
             // beside the ledge (wall on the right): hook goes over the lip
             c.Bot(Seq((3, F()), (1, F(rope: true)), (40, F())));
-            yield return c.Frames(44);
+            // (the hook seen on its way over the lip, then down on it)
+            for (int i = 0; i < 44 && RopeAt(c, 6) == null; i++) yield return new WaitForFixedUpdate();
+            ScreenCapture.CaptureScreenshot(Path.Combine(outDir, "rope_lip_swing_0.png"));
+            yield return new WaitForSecondsRealtime(0.07f);
+            ScreenCapture.CaptureScreenshot(Path.Combine(outDir, "rope_lip_swing_1.png"));
+            yield return c.Frames(30);
             var a = RopeAt(c, 6);
             c.Expect(a != null && a.Hold == RopeProjectile.HoldKind.Lip && a.HoldSide == 1, "ledge: lip hold on the right (got " + (a != null ? a.Hold + "/" + a.HoldSide : "no rope") + ")");
             ScreenCapture.CaptureScreenshot(Path.Combine(outDir, "rope_lip.png"));

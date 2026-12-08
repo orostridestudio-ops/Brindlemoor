@@ -2903,6 +2903,43 @@ namespace Gloomdelve.EditorTools
                 lip.Set(26, 19, ml); lip.Set(27, 20, m);
                 Save(lip, "Center/rope_lip", new Vector2(8f / 32f, 8f / 24f));
 
+                // The hook on its way over the lip (RopeProjectile.lipSwing): straight up, then half over - both 32x40 with
+                // the same rope column and bend as rope_lip (pivot at its 8,8), so one follows the other without a jump.
+                {
+                    var lying = Current(lip, "Center/rope_lip");          // (the anchor as the lip picture has it now: hand edits kept)
+                    void RopeUp(Px q, int to) { for (int y = 0; y < to; y++) { q.Set(7, y, y % 4 < 2 ? rc : rcd); q.Set(8, y, y % 4 < 2 ? rcd : rc); } }
+                    // straight up: the rope on past the lip, the anchor turned a quarter about its ring (20,17) - pixel for pixel
+                    var up = new Px(32, 40);
+                    RopeUp(up, 28);
+                    for (int y = 0; y < lying.h; y++)
+                        for (int x = 20; x < lying.w; x++)
+                        {
+                            var c = lying.Get(x, y);
+                            if (c.a > 0) up.Set(8 - (y - 17), 28 + (x - 20), c);
+                        }
+                    Save(up, "Center/rope_lip_swing_0", new Vector2(8f / 32f, 8f / 40f));
+                    // half over (45 degrees), drawn for itself: a stepped rope out from the bend, the anchor on the slant
+                    var half = new Px(32, 40);
+                    RopeUp(half, 16);
+                    for (int k = 0; k < 8; k++)
+                    {
+                        bool light = (k / 2) % 2 == 0;
+                        half.Set(8 + k, 16 + k, light ? rc : rcd); half.Set(9 + k, 16 + k, light ? rcd : rc);
+                    }
+                    int rx = 17, ry = 24;
+                    void A(int dx, int dy, Color32 c) => half.Set(rx + dx, ry + dy, c);
+                    A(1, -1, m); A(0, 0, ml); A(-1, 1, m); A(0, -1, md); A(-1, 0, md);           // the ring, across the rope
+                    for (int k = 1; k <= 4; k++) A(k, k, m);                                       // the shank, two pixels thick
+                    for (int k = 2; k <= 4; k++) A(k, k - 1, m);
+                    for (int k = 1; k <= 3; k++) A(k, k + 1, md);                                  // its top edge, darker
+                    A(7, 3, m); A(6, 4, m); A(5, 5, ml); A(4, 6, ml); A(3, 7, m);                 // the head, across the shank
+                    A(6, 5, ml); A(5, 6, m); A(7, 4, md);
+                    A(4, 8, ml); A(3, 8, m); A(3, 9, m);                                           // the upper fluke
+                    A(4, 2, md); A(5, 1, m); A(5, 2, md);                                          // the lower flukes, biting down
+                    A(8, 4, m); A(8, 3, md);
+                    Save(half, "Center/rope_lip_swing_1", new Vector2(8f / 32f, 8f / 40f));
+                }
+
                 // Piton driven into a wall face beside the rope. 32x16: wall starts at x 16.
                 var pit = new Px(32, 16);
                 for (int y = 0; y < 11; y++) { pit.Set(7, y, y % 4 < 2 ? rc : rcd); pit.Set(8, y, y % 4 < 2 ? rcd : rc); }

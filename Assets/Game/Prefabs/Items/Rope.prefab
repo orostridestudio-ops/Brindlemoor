@@ -59,6 +59,10 @@ MonoBehaviour:
   lipSprite: {fileID: 21300000, guid: 127ea9b2da477e341aa63da0f09c1761, type: 3}
   pitonSprite: {fileID: 21300000, guid: cdcd8eda2720e1446959e579ea37c579, type: 3}
   material: {fileID: 2100000, guid: da14ca7730f8b7e419ee60026776113d, type: 2}
+  lipSwingSprites:
+  - {fileID: -548635829, guid: c0c56c7cc353a3c43ac43836fc8568fc, type: 3}
+  - {fileID: -1137102458, guid: c0c56c7cc353a3c43ac43836fc8568fc, type: 3}
+  lipSwing: 0.16
 --- !u!1 &7711737205301903149
 GameObject:
   m_ObjectHideFlags: 0

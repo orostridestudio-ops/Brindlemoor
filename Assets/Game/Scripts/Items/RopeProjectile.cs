@@ -8,6 +8,8 @@ namespace Gloomdelve
     /// falls back, and on the way down it catches the first wall or ledge beside it - the highest hold below
     /// its top, never one the thrower could reach by hand (LowestHoldRow). With nothing to hold it lands and can
     /// be picked up again (not wasted). A hooked rope stays for good (a blast still tears it down).
+    /// Hooked over a ledge's lip, the hook is seen going over: straight up, half over, then down on the ledge
+    /// (lipSwingSprites, lipSwing seconds in all) - pictures drawn for it, never a picture turned in the game.
     /// </summary>
     public class RopeProjectile : Entity
     {
@@ -23,6 +25,9 @@ namespace Gloomdelve
         [Tooltip("Piton driven into a wall face beside the rope top.")]
         public Sprite pitonSprite;
         public Material material;
+        [Tooltip("The hook on its way over a ledge's lip, in order (straight up, half over): drawn like lipSprite, 32x40, the same pivot pixel.")]
+        public Sprite[] lipSwingSprites;
+        [Tooltip("Seconds the hook takes to go over a ledge's lip and come down on it.")] public float lipSwing = 0.16f;
 
         /// <summary>What the hooked rope is holding on to (decides how the hook is drawn).</summary>
         public enum HoldKind { Ceiling, Lip, LipBelow, Face, Corner, None }
@@ -38,6 +43,9 @@ namespace Gloomdelve
         int seekRow = -1;
         readonly List<Vector2Int> cells = new List<Vector2Int>();
         readonly List<SpriteRenderer> segs = new List<SpriteRenderer>();
+        // going over a lip: the rope's top bent over at the end (shown last), the hook on its way over, how far it is (0..1)
+        SpriteRenderer lipPiece;
+        float lipT = -1f;
 
         public const float DefaultRiseSpeed = 16f;
         public enum Rise { Rising, Hooked, NoHold }
@@ -232,7 +240,14 @@ namespace Gloomdelve
                         default: sp = topSprite; break;
                     }
                 }
-                AddPiece(sp, cells.Count - 1 - i + 0.5f + dy, flip);
+                var piece = AddPiece(sp, cells.Count - 1 - i + 0.5f + dy, flip);
+                if (i == 0 && sp == lipSprite && lipSwing > 0f && lipSwingSprites != null && lipSwingSprites.Length > 0)
+                {
+                    // the hook goes over the lip first, picture by picture, before it lies bent over it
+                    lipPiece = piece;
+                    lipPiece.sprite = lipSwingSprites[0];
+                    lipT = 0f;
+                }
             }
             // the hook visibly holds on to the wall beside the rope top
             if ((Hold == HoldKind.Face || Hold == HoldKind.Corner) && pitonSprite != null)
@@ -240,7 +255,20 @@ namespace Gloomdelve
             transform.position = pos;
         }
 
-        void AddPiece(Sprite sp, float y, bool flip)
+        protected override void LateUpdate()
+        {
+            base.LateUpdate();
+            if (lipT < 0f) return;
+            lipT += Time.deltaTime / lipSwing;
+            if (lipPiece == null) { lipT = -1f; return; }
+            int n = lipSwingSprites.Length;
+            // each picture of the way over for an equal share of the time, then down on the ledge, bent over it
+            if (lipT < 1f) { lipPiece.sprite = lipSwingSprites[Mathf.Min(n - 1, (int)(lipT * n))]; return; }
+            lipT = -1f;
+            lipPiece.sprite = lipSprite;
+        }
+
+        SpriteRenderer AddPiece(Sprite sp, float y, bool flip)
         {
             var go = new GameObject("seg");
             go.transform.SetParent(transform, false);
@@ -251,6 +279,7 @@ namespace Gloomdelve
             s.sortingOrder = 5;
             go.transform.localPosition = new Vector3(0f, y, 0f);
             segs.Add(s);
+            return s;
         }
 
         void Remove()

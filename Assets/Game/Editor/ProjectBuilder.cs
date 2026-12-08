@@ -2919,7 +2919,7 @@ namespace Gloomdelve.EditorTools
                 (e, g, s) =>
                 {
                     e.segmentSprite = ArtGenerator.S("Center/rope_seg"); e.topSprite = ArtGenerator.S("Center/rope_top"); e.bottomSprite = ArtGenerator.S("Center/rope_end");
-                    e.lipSprite = ArtGenerator.S("Center/rope_lip"); e.pitonSprite = ArtGenerator.S("Center/rope_piton");
+                    e.lipSprite = ArtGenerator.S("Center/rope_lip"); e.pitonSprite = ArtGenerator.S("Center/rope_piton"); e.lipSwingSprites = new[] { ArtGenerator.S("Center/rope_lip_swing_0"), ArtGenerator.S("Center/rope_lip_swing_1") };
                     e.material = spriteMat; e.flipWithFacing = false;
                 }));
 
