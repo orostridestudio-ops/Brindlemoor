@@ -6,7 +6,8 @@ using UnityEngine;
 
 namespace Gloomdelve.EditorTools
 {
-    /// <summary>Synthesises all sound effects and music loops as WAV files (original, generated from code).</summary>
+    /// <summary>Synthesises the sound effects as WAV files (original, generated from code); the music is written here as
+    /// scores and played by real instruments (RenderMusic, AudioGenerator.Battle).</summary>
     public static partial class AudioGenerator
     {
         public const string Root = "Assets/Game/Audio/";
@@ -59,27 +60,30 @@ namespace Gloomdelve.EditorTools
             }
         }
 
-        /// <summary>A sound that is there already is an asset of its own: it is kept (delete it to have it made again from here).</summary>
-        /// <summary>Where the files go instead of Root, while something is written only to be listened to first.</summary>
-        static string writeRoot;
-
+        /// <summary>A sound under Audio/: its peak brought to 0.9, times gain. A sound that is there already is an asset of
+        /// its own: it is kept (delete it to have it made again from here).</summary>
         static void WriteWav(string rel, float[] data, float gain = 1f)
         {
-            string path = Path.Combine(Directory.GetCurrentDirectory(), (writeRoot ?? Root) + rel + ".wav");
+            string path = Path.Combine(Directory.GetCurrentDirectory(), Root + rel + ".wav");
             if (File.Exists(path)) return;
-            Directory.CreateDirectory(Path.GetDirectoryName(path));
             float peak = 0.0001f;
             foreach (var v in data) peak = Mathf.Max(peak, Mathf.Abs(v));
-            float norm = Mathf.Min(1f, 0.9f / peak) * gain;
+            WritePcm16(path, data, SR, Mathf.Min(1f, 0.9f / peak) * gain);
+        }
+
+        /// <summary>A 16-bit mono WAV of these samples, each times scale (clipped at full scale).</summary>
+        static void WritePcm16(string path, float[] data, int sampleRate, float scale)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
             using (var fs = new FileStream(path, FileMode.Create))
             using (var w = new BinaryWriter(fs))
             {
                 int bytes = data.Length * 2;
                 w.Write(new[] { 'R', 'I', 'F', 'F' }); w.Write(36 + bytes);
                 w.Write(new[] { 'W', 'A', 'V', 'E' }); w.Write(new[] { 'f', 'm', 't', ' ' });
-                w.Write(16); w.Write((short)1); w.Write((short)1); w.Write(SR); w.Write(SR * 2); w.Write((short)2); w.Write((short)16);
+                w.Write(16); w.Write((short)1); w.Write((short)1); w.Write(sampleRate); w.Write(sampleRate * 2); w.Write((short)2); w.Write((short)16);
                 w.Write(new[] { 'd', 'a', 't', 'a' }); w.Write(bytes);
-                foreach (var v in data) w.Write((short)Mathf.Clamp(v * norm * 32767f, -32768f, 32767f));
+                foreach (var v in data) w.Write((short)Mathf.Clamp(v * scale * 32767f, -32768f, 32767f));
             }
         }
 
@@ -230,9 +234,12 @@ namespace Gloomdelve.EditorTools
 
             MoreSounds();
 
-            Songs();
+            // the music is not made here: it is played through a SoundFont (RenderMusic), outside every build
+            foreach (var id in MusicIds)
+                if (!File.Exists(Path.Combine(Directory.GetCurrentDirectory(), $"{Root}Music/{id}.wav")))
+                    Debug.LogError($"[Audio] Music/{id}.wav is missing: make it with -executeMethod Gloomdelve.EditorTools.AudioGenerator.RenderMusic -songs {id}");
             AssetDatabase.Refresh();
-            Debug.Log($"[Audio] Generated {SfxIds.Count} sfx + {MusicIds.Count} music loops");
+            Debug.Log($"[Audio] Generated {SfxIds.Count} sfx");
         }
     }
 }

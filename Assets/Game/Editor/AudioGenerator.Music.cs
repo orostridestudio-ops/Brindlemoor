@@ -5,34 +5,29 @@ using UnityEngine;
 namespace Gloomdelve.EditorTools
 {
     /// <summary>
-    /// The music: a small band of soft instruments (plucked strings, an electric piano, warm pads, a breathy flute,
-    /// bells, a marimba, a round bass) played from chords - no drums (only the fights have them: AudioGenerator.Battle), no wind or drips behind it: only the notes,
-    /// with a little room reverb and a soft low-pass over the whole, so nothing is shrill. One tune for each place,
-    /// written to its mood. Each loop is played three times and the middle time kept: the echoes of its last bars ring on into its first, and a note struck a hair before the bar
-    /// line is whole at both ends, so the loop has no seam.
-    /// As with the sounds, a file that is there already is kept (delete it to have it made again from here).
+    /// The music, written as scores: a small band (plucked strings, an electric piano, warm pads, a flute, bells, a
+    /// marimba, a bass) played from chords - no drums (only the fights have them: AudioGenerator.Battle). One tune for
+    /// each place, written to its mood. Each is taken down as notes and played by real instruments (RenderMusic): which
+    /// General MIDI instrument plays each part is Program in AudioGenerator.Battle.
     /// </summary>
     public static partial class AudioGenerator
     {
         // ------------------------------------------------------------------ the score
 
-        /// <summary>One tune being written: its tempo and key, a chord for every bar, and the buffer it plays into.</summary>
+        /// <summary>One tune being written: its tempo and key, and a chord for every bar.</summary>
         class Score
         {
-            public float[] b;
-            public float beat, loop, swing;
+            public float beat, swing;
             public int bars, key;
             public int[] scale;
             public int[][] chord;          // per bar: the chord's notes, semitones from the key
-            public int pass;
             public System.Random rng;
-            public float Off => pass * loop;
             /// <summary>Seconds of a place in the bar (beats from the start of the tune); offbeat eighths lean late by the swing.</summary>
             public float T(float beats)
             {
                 float whole = Mathf.Floor(beats), f = beats - whole;
                 if (Mathf.Abs(f - 0.5f) < 0.01f) f += swing * 0.5f;
-                return Off + (whole + f) * beat;
+                return (whole + f) * beat;
             }
             public float Hz(int semi) => NoteHz(key + semi);
             /// <summary>A little life: notes a few milliseconds early or late, a little softer or louder.</summary>
@@ -48,256 +43,31 @@ namespace Gloomdelve.EditorTools
 
         delegate void Compose(Score s);
 
-        /// <summary>Plays a tune three times into one buffer, rings it through the room and a gentle low-pass, and keeps the middle time round.</summary>
-        static void Song(string id, int bpm, int bars, int key, int[] scale, int[][] chords, float swing, float reverb, float room, float cutoff, float gain, int seed, Compose compose)
+        /// <summary>Writes one tune (compose: its parts over the score) and takes it down as MIDI. gain: how loud it is
+        /// against the others, 0.55 the usual.</summary>
+        static void Song(string id, int bpm, int bars, int key, int[] scale, int[][] chords, float swing, float gain, int seed, Compose compose)
         {
-            float beat = 60f / bpm, loop = bars * 4 * beat;
-            int L = Mathf.CeilToInt(loop * SR);
-            var s = new Score { beat = beat, loop = loop, bars = bars, key = key, scale = scale, chord = chords, swing = swing, b = new float[L * 3 + SR * 4] };
-            if (score != null)
-            {
-                // taken down as notes (AudioGenerator.Battle: a MIDI file to be played through real instruments)
-                score.Clear();
-                s.pass = 0; s.rng = new System.Random(seed); noiseState = (uint)seed * 2654435761u + 7u;
-                compose(s);
-                WriteMidi(id, bars * 4, beat, gain);
-                return;
-            }
-            for (int pass = 0; pass < 3; pass++)
-            {
-                s.pass = pass;
-                s.rng = new System.Random(seed);
-                noiseState = (uint)seed * 2654435761u + 7u;
-                compose(s);
-            }
-            Reverb(s.b, reverb * 0.6f, room * 0.95f);      // (a little room, not a wash: every note stays clear)
-            LowPass(s.b, cutoff * 2.2f);         // (only the very top taken off: clear, never fizzy)
-            var outBuf = new float[L];
-            Array.Copy(s.b, L, outBuf, 0, L);
-            // every tune as loud as the others on average (not by its loudest moment), so going from one place to the
-            // next never jumps: gain 0.55 is the usual level; the peaks are kept under full scale
-            double sum = 0; float peak = 0.0001f;
-            foreach (var v in outBuf) { sum += v * v; peak = Mathf.Max(peak, Mathf.Abs(v)); }
-            float rms = Mathf.Max(0.00001f, (float)Math.Sqrt(sum / outBuf.Length));
-            float k = Mathf.Min(0.12f * (gain / 0.55f) / rms, 0.95f / peak);
-            WriteWav("Music/" + id, outBuf, k / Mathf.Min(1f, 0.9f / peak));        // (WriteWav scales the peak to 0.9 first)
-        }
-
-        // ------------------------------------------------------------------ the room and the polish
-
-        static void LowPass(float[] b, float hz)
-        {
-            float a = 1f - Mathf.Exp(-2f * Mathf.PI * hz / SR), y = 0f;
-            for (int i = 0; i < b.Length; i++) { y += (b[i] - y) * a; b[i] = y; }
-        }
-
-        /// <summary>A small hall (Freeverb, made mono): eight damped echoes of the room, smeared by four all-passes.</summary>
-        static void Reverb(float[] b, float mix, float room, float damp = 0.35f)
-        {
-            if (mix <= 0f) return;
-            int[] combs = { 558, 594, 638, 678, 711, 745, 778, 808 };
-            int[] alls = { 278, 220, 170, 112 };
-            var cb = new float[combs.Length][]; var cs = new float[combs.Length]; var ci = new int[combs.Length];
-            for (int k = 0; k < combs.Length; k++) cb[k] = new float[combs[k]];
-            var ab = new float[alls.Length][]; var ai = new int[alls.Length];
-            for (int k = 0; k < alls.Length; k++) ab[k] = new float[alls[k]];
-            for (int i = 0; i < b.Length; i++)
-            {
-                float input = b[i] * 0.015f, wet = 0f;
-                for (int k = 0; k < combs.Length; k++)
-                {
-                    float o = cb[k][ci[k]];
-                    cs[k] = o * (1f - damp) + cs[k] * damp;
-                    cb[k][ci[k]] = input + cs[k] * room;
-                    if (++ci[k] >= combs[k]) ci[k] = 0;
-                    wet += o;
-                }
-                for (int k = 0; k < alls.Length; k++)
-                {
-                    float bo = ab[k][ai[k]];
-                    float o = -wet + bo;
-                    ab[k][ai[k]] = wet + bo * 0.5f;
-                    if (++ai[k] >= alls[k]) ai[k] = 0;
-                    wet = o;
-                }
-                b[i] += wet * 3f * mix;
-            }
+            float beat = 60f / bpm;
+            var s = new Score { beat = beat, bars = bars, key = key, scale = scale, chord = chords, swing = swing, rng = new System.Random(seed) };
+            score = new List<Note>();
+            try { compose(s); WriteMidi(id, bars * 4, beat, gain); }
+            finally { score = null; }
         }
 
         // ------------------------------------------------------------------ the instruments
-        // (each writes one note: start in seconds, length in seconds, pitch in Hz, loudness)
+        // (each takes one note down: start in seconds, length in seconds, pitch in Hz, loudness)
 
-        static float Env(float t, float dur, float attack, float release)
-        {
-            if (t < attack) return t / attack;
-            if (t > dur) return Mathf.Max(0f, 1f - (t - dur) / release);
-            return 1f;
-        }
-
-        /// <summary>A plucked string (Karplus-Strong): a guitar, a harp, an oud. bright 0..1 is how hard and near the bridge.</summary>
-        static void Pluck(float[] b, float t0, float dur, float f, float vol, float bright = 0.5f, float ring = 1.6f)
-        {
-            if (Noted(Part.Pluck, t0, dur, f, vol)) return;
-            int s0 = (int)(t0 * SR); if (s0 < 0) return;
-            float D = SR / f - 0.5f;
-            int n = (int)((dur + 0.25f) * SR), M = Mathf.NextPowerOfTwo((int)D + 4), exc = (int)D + 1;
-            var y = new float[M];
-            float g = Mathf.Pow(10f, -3f / (ring * f)), e = 0f;
-            for (int i = 0; i < n && s0 + i < b.Length; i++)
-            {
-                float v;
-                if (i < exc) { e += (Noise() - e) * (0.15f + 0.8f * bright); v = e; }
-                else
-                {
-                    float rp = i - D; int r0 = Mathf.FloorToInt(rp); float fr = rp - r0;
-                    float a0 = y[r0 & (M - 1)] * (1f - fr) + y[(r0 + 1) & (M - 1)] * fr;
-                    float a1 = y[(r0 - 1) & (M - 1)] * (1f - fr) + y[r0 & (M - 1)] * fr;
-                    v = g * 0.5f * (a0 + a1);
-                }
-                y[i & (M - 1)] = v;
-                float t = i / (float)SR;
-                b[s0 + i] += v * vol * Env(t, dur, 0.002f, 0.2f);
-            }
-        }
-
-        /// <summary>An electric piano (two-operator FM): a soft bell-like strike that settles into a round tone.</summary>
-        static void EPiano(float[] b, float t0, float dur, float f, float vol, float decay = 1.2f)
-        {
-            if (Noted(Part.EPiano, t0, dur, f, vol)) return;
-            int s0 = (int)(t0 * SR); if (s0 < 0) return;
-            int n = (int)((dur + 0.35f) * SR);
-            for (int i = 0; i < n && s0 + i < b.Length; i++)
-            {
-                float t = i / (float)SR;
-                float idx = 1.6f * Mathf.Exp(-t * 4f) + 0.25f;
-                float ph = 2f * Mathf.PI * f * t;
-                float x = Mathf.Sin(ph + idx * Mathf.Sin(ph)) * 0.8f + Mathf.Sin(ph * 2f) * 0.08f * Mathf.Exp(-t * 6f);
-                b[s0 + i] += x * vol * Mathf.Exp(-t / decay) * Env(t, dur, 0.004f, 0.3f);
-            }
-        }
-
-        /// <summary>A band-limited saw (only the harmonics under maxHz: no fizz, no aliasing).</summary>
-        static float SoftSaw(float ph, float f, float maxHz = 3200f)
-        {
-            int H = Mathf.Clamp((int)(maxHz / f), 1, 10);
-            float x = 0f;
-            for (int k = 1; k <= H; k++) x += Mathf.Sin(ph * k) / k;
-            return x * 0.55f;
-        }
-
-        /// <summary>A warm pad: three slightly detuned soft saws, swelling in and out.</summary>
-        static void Pad(float[] b, float t0, float dur, float f, float vol, float attack = 0.8f, float release = 1.2f, float maxHz = 2400f)
-        {
-            if (Noted(Part.Pad, t0, dur, f, vol)) return;
-            int s0 = (int)(t0 * SR); if (s0 < 0) return;
-            int n = (int)((dur + release) * SR);
-            float[] det = { 1f, 1.004f, 0.9965f };
-            for (int i = 0; i < n && s0 + i < b.Length; i++)
-            {
-                float t = i / (float)SR, x = 0f;
-                for (int v = 0; v < 3; v++) x += SoftSaw(2f * Mathf.PI * f * det[v] * t + v * 1.7f, f, maxHz);
-                b[s0 + i] += x * 0.33f * vol * Env(t, dur, Mathf.Min(attack, dur * 0.5f), release);
-            }
-        }
-
-        /// <summary>A choir-like pad for the vault: voices singing "ah" (harmonics shaped by the vowel's two formants).</summary>
-        static void Choir(float[] b, float t0, float dur, float f, float vol)
-        {
-            if (Noted(Part.Choir, t0, dur, f, vol)) return;
-            int s0 = (int)(t0 * SR); if (s0 < 0) return;
-            int n = (int)((dur + 1.2f) * SR);
-            int H = Mathf.Clamp((int)(3500f / f), 1, 24);
-            var w = new float[H + 1];
-            for (int k = 1; k <= H; k++) { float fk = f * k; w[k] = Mathf.Exp(-Sq2((fk - 700f) / 180f)) + 0.6f * Mathf.Exp(-Sq2((fk - 1150f) / 220f)) + 0.35f / k; }
-            float[] det = { 1f, 1.005f, 0.995f };
-            for (int i = 0; i < n && s0 + i < b.Length; i++)
-            {
-                float t = i / (float)SR, x = 0f;
-                for (int v = 0; v < 3; v++)
-                {
-                    float ph = 2f * Mathf.PI * f * det[v] * (t + 0.002f * Mathf.Sin(t * 5f + v));
-                    for (int k = 1; k <= H; k++) x += Mathf.Sin(ph * k + v) * w[k];
-                }
-                b[s0 + i] += x * 0.12f * vol * Env(t, dur, Mathf.Min(0.9f, dur * 0.5f), 1.2f);
-            }
-        }
-        static float Sq2(float x) => x * x;
-
-        /// <summary>A breathy flute: a near-pure tone with a touch of breath at the start and a vibrato that comes in late.</summary>
-        static void Flute(float[] b, float t0, float dur, float f, float vol, float breath = 0.06f)
-        {
-            if (Noted(Part.Flute, t0, dur, f, vol)) return;
-            int s0 = (int)(t0 * SR); if (s0 < 0) return;
-            int n = (int)((dur + 0.15f) * SR);
-            float ph = 0f, y = 0f;
-            for (int i = 0; i < n && s0 + i < b.Length; i++)
-            {
-                float t = i / (float)SR;
-                float vib = 1f + 0.004f * Mathf.Sin(t * 2f * Mathf.PI * 5f) * Mathf.Clamp01((t - 0.25f) * 3f);
-                ph += 2f * Mathf.PI * f * vib / SR;
-                y += (Noise() - y) * 0.3f;
-                float x = Mathf.Sin(ph) + 0.12f * Mathf.Sin(ph * 2f) + 0.04f * Mathf.Sin(ph * 3f) + y * breath * (0.4f + Mathf.Exp(-t * 8f));
-                b[s0 + i] += x * vol * Env(t, dur, 0.06f, 0.12f);
-            }
-        }
-
-        /// <summary>A warm horn for slow, low tunes: soft odd-leaning harmonics that open as the note swells.</summary>
-        static void Horn(float[] b, float t0, float dur, float f, float vol)
-        {
-            if (Noted(Part.Horn, t0, dur, f, vol)) return;
-            int s0 = (int)(t0 * SR); if (s0 < 0) return;
-            int n = (int)((dur + 0.2f) * SR);
-            for (int i = 0; i < n && s0 + i < b.Length; i++)
-            {
-                float t = i / (float)SR, ph = 2f * Mathf.PI * f * t * (1f + 0.003f * Mathf.Sin(t * 30f));
-                float open = Mathf.Clamp01(t / 0.15f);
-                float x = Mathf.Sin(ph) + 0.45f * open * Mathf.Sin(ph * 2f) + 0.25f * open * Mathf.Sin(ph * 3f) + 0.1f * open * Mathf.Sin(ph * 4f);
-                b[s0 + i] += x * 0.6f * vol * Env(t, dur, 0.08f, 0.18f);
-            }
-        }
-
-        /// <summary>A bell or a celesta: a pure tone with a couple of bell partials that die away first.</summary>
-        static void Bell(float[] b, float t0, float dur, float f, float vol, float ring = 1.4f, bool glass = false)
-        {
-            if (Noted(glass ? Part.Glass : Part.Bell, t0, dur, f, vol)) return;
-            int s0 = (int)(t0 * SR); if (s0 < 0) return;
-            int n = (int)((dur + ring) * SR);
-            float r2 = glass ? 2.76f : 4f, r3 = glass ? 5.4f : 2f;
-            for (int i = 0; i < n && s0 + i < b.Length; i++)
-            {
-                float t = i / (float)SR, ph = 2f * Mathf.PI * f * t;
-                float x = Mathf.Sin(ph) * Mathf.Exp(-t / ring) + 0.25f * Mathf.Sin(ph * r2) * Mathf.Exp(-t / (ring * 0.25f)) + 0.12f * Mathf.Sin(ph * r3) * Mathf.Exp(-t / (ring * 0.4f));
-                b[s0 + i] += x * vol * Mathf.Min(1f, t / 0.003f);
-            }
-        }
-
-        /// <summary>A marimba or kalimba: a wooden knock, quick to fade.</summary>
-        static void Marimba(float[] b, float t0, float f, float vol, float decay = 0.35f)
-        {
-            if (Noted(Part.Marimba, t0, decay * 2f, f, vol)) return;
-            int s0 = (int)(t0 * SR); if (s0 < 0) return;
-            int n = (int)(decay * 4f * SR);
-            for (int i = 0; i < n && s0 + i < b.Length; i++)
-            {
-                float t = i / (float)SR, ph = 2f * Mathf.PI * f * t;
-                float x = Mathf.Sin(ph) * Mathf.Exp(-t / decay) + 0.3f * Mathf.Sin(ph * 4f) * Mathf.Exp(-t / (decay * 0.15f));
-                b[s0 + i] += x * vol * Mathf.Min(1f, t / 0.002f);
-            }
-        }
-
-        /// <summary>A round bass: a sine with a little of its octave, a soft start.</summary>
-        static void Bass(float[] b, float t0, float dur, float f, float vol)
-        {
-            if (Noted(Part.Bass, t0, dur, f, vol)) return;
-            int s0 = (int)(t0 * SR); if (s0 < 0) return;
-            int n = (int)((dur + 0.08f) * SR);
-            for (int i = 0; i < n && s0 + i < b.Length; i++)
-            {
-                float t = i / (float)SR, ph = 2f * Mathf.PI * f * t;
-                float x = Mathf.Sin(ph) + 0.28f * Mathf.Sin(ph * 2f) * Mathf.Exp(-t * 3f) + 0.08f * Mathf.Sin(ph * 3f) * Mathf.Exp(-t * 6f);
-                b[s0 + i] += x * vol * Mathf.Exp(-t * 0.6f) * Env(t, dur, 0.008f, 0.07f);
-            }
-        }
+        static void Pluck(float t0, float dur, float f, float vol) => NoteDown(Part.Pluck, t0, dur, f, vol);
+        static void EPiano(float t0, float dur, float f, float vol) => NoteDown(Part.EPiano, t0, dur, f, vol);
+        static void Pad(float t0, float dur, float f, float vol) => NoteDown(Part.Pad, t0, dur, f, vol);
+        static void Choir(float t0, float dur, float f, float vol) => NoteDown(Part.Choir, t0, dur, f, vol);
+        static void Flute(float t0, float dur, float f, float vol) => NoteDown(Part.Flute, t0, dur, f, vol);
+        static void Horn(float t0, float dur, float f, float vol) => NoteDown(Part.Horn, t0, dur, f, vol);
+        static void Bell(float t0, float dur, float f, float vol) => NoteDown(Part.Bell, t0, dur, f, vol);
+        static void Glass(float t0, float dur, float f, float vol) => NoteDown(Part.Glass, t0, dur, f, vol);
+        static void Bass(float t0, float dur, float f, float vol) => NoteDown(Part.Bass, t0, dur, f, vol);
+        /// <summary>A marimba or kalimba: its note lasts as long as the wood rings (decay seconds, twice over).</summary>
+        static void Marimba(float t0, float f, float vol, float decay) => NoteDown(Part.Marimba, t0, decay * 2f, f, vol);
 
         // ------------------------------------------------------------------ the parts
 
@@ -318,7 +88,7 @@ namespace Gloomdelve.EditorTools
 
         static int ChordRoot(Score s, int bar) => s.Chord(bar)[0];
 
-        delegate void Inst(float[] b, float t0, float dur, float f, float vol);
+        delegate void Inst(float t0, float dur, float f, float vol);
 
         /// <summary>The chord struck at the given beats of every bar (beat, length).</summary>
         static void Comp(Score s, Inst inst, float[] hits, int center, float vol, int fromBar = 0, int toBar = int.MaxValue)
@@ -329,7 +99,7 @@ namespace Gloomdelve.EditorTools
                 for (int h = 0; h + 1 < hits.Length; h += 2)
                 {
                     float vel = s.Vel;
-                    for (int i = 0; i < v.Count; i++) inst(s.b, s.T(bar * 4 + hits[h]) + i * 0.012f + s.Jitter, hits[h + 1] * s.beat, s.Hz(v[i]), vol * vel);
+                    for (int i = 0; i < v.Count; i++) inst(s.T(bar * 4 + hits[h]) + i * 0.012f + s.Jitter, hits[h + 1] * s.beat, s.Hz(v[i]), vol * vel);
                 }
             }
         }
@@ -338,7 +108,7 @@ namespace Gloomdelve.EditorTools
         static void Hold(Score s, Inst inst, int center, float vol, int fromBar = 0, int toBar = int.MaxValue)
         {
             for (int bar = fromBar; bar < Mathf.Min(s.bars, toBar); bar++)
-                foreach (int n in Voice(s.Chord(bar), center)) inst(s.b, s.T(bar * 4), 4f * s.beat, s.Hz(n), vol);
+                foreach (int n in Voice(s.Chord(bar), center)) inst(s.T(bar * 4), 4f * s.beat, s.Hz(n), vol);
         }
 
         /// <summary>The chord broken into notes, one every step (beats), going through the pattern of chord tones
@@ -354,7 +124,7 @@ namespace Gloomdelve.EditorTools
                     int p = pattern[k % pattern.Length];
                     if (p < 0) continue;
                     int n = v[(p % 10) % v.Count] + 12 * (p / 10);
-                    inst(s.b, s.T(bar * 4 + at) + s.Jitter, step * len * s.beat, s.Hz(n), vol * s.Vel);
+                    inst(s.T(bar * 4 + at) + s.Jitter, step * len * s.beat, s.Hz(n), vol * s.Vel);
                 }
             }
         }
@@ -372,21 +142,21 @@ namespace Gloomdelve.EditorTools
                 switch (style)
                 {
                     case 0:
-                        Bass(s.b, s.T(bar * 4) + s.Jitter, 1.8f * s.beat, s.Hz(lo), vol);
-                        Bass(s.b, s.T(bar * 4 + 2) + s.Jitter, 1.4f * s.beat, s.Hz(lo + 7), vol * 0.8f);
-                        if (bar % 2 == 1) Bass(s.b, s.T(bar * 4 + 3.5f), 0.45f * s.beat, s.Hz(lo + 12), vol * 0.6f);
+                        Bass(s.T(bar * 4) + s.Jitter, 1.8f * s.beat, s.Hz(lo), vol);
+                        Bass(s.T(bar * 4 + 2) + s.Jitter, 1.4f * s.beat, s.Hz(lo + 7), vol * 0.8f);
+                        if (bar % 2 == 1) Bass(s.T(bar * 4 + 3.5f), 0.45f * s.beat, s.Hz(lo + 12), vol * 0.6f);
                         break;
                     case 1:
-                        for (int e = 0; e < 8; e++) Bass(s.b, s.T(bar * 4 + e * 0.5f) + s.Jitter, 0.42f * s.beat, s.Hz(lo + (e % 4 == 3 ? 12 : 0) + (e == 6 && bar % 2 == 1 ? 7 : 0)), vol * (e % 2 == 0 ? 1f : 0.7f));
+                        for (int e = 0; e < 8; e++) Bass(s.T(bar * 4 + e * 0.5f) + s.Jitter, 0.42f * s.beat, s.Hz(lo + (e % 4 == 3 ? 12 : 0) + (e == 6 && bar % 2 == 1 ? 7 : 0)), vol * (e % 2 == 0 ? 1f : 0.7f));
                         break;
                     case 2:
-                        Bass(s.b, s.T(bar * 4), 3.9f * s.beat, s.Hz(lo), vol);
+                        Bass(s.T(bar * 4), 3.9f * s.beat, s.Hz(lo), vol);
                         break;
                     default:
                         int next = ChordRoot(s, bar + 1) % 12; if (next > 6) next -= 12; next += octave;
                         int third = c.Length > 1 ? (c[1] - c[0]) : 4, fifth = c.Length > 2 ? (c[2] - c[0]) : 7;
                         int[] walk = { lo, lo + third, lo + fifth, next + (next > lo + fifth ? -1 : 1) };
-                        for (int q = 0; q < 4; q++) Bass(s.b, s.T(bar * 4 + q) + s.Jitter, 0.9f * s.beat, s.Hz(walk[q]), vol * (q == 0 ? 1f : 0.8f));
+                        for (int q = 0; q < 4; q++) Bass(s.T(bar * 4 + q) + s.Jitter, 0.9f * s.beat, s.Hz(walk[q]), vol * (q == 0 ? 1f : 0.8f));
                         break;
                 }
             }
@@ -471,17 +241,11 @@ namespace Gloomdelve.EditorTools
         static void Play(Score s, Inst inst, List<Vector3> notes, float vol)
         {
             vol *= TuneLevel;
-            foreach (var n in notes) inst(s.b, s.T(n.x) + s.Jitter, n.y * s.beat * 0.95f, s.Hz((int)n.z), vol * s.Vel);
+            foreach (var n in notes) inst(s.T(n.x) + s.Jitter, n.y * s.beat * 0.95f, s.Hz((int)n.z), vol * s.Vel);
         }
 
-        static Inst PluckI(float bright, float ring = 1.6f) => (b, t, d, f, v) => Pluck(b, t, d, f, v, bright, ring);
-        static Inst EPianoI(float decay = 1.2f) => (b, t, d, f, v) => EPiano(b, t, d, f, v, decay);
-        static Inst PadI(float attack = 0.8f, float release = 1.2f, float maxHz = 2400f) => (b, t, d, f, v) => Pad(b, t, d, f, v, attack, release, maxHz);
-        static Inst BellI(float ring = 1.4f, bool glass = false) => (b, t, d, f, v) => Bell(b, t, d, f, v, ring, glass);
-        static Inst MarimbaI(float decay = 0.35f) => (b, t, d, f, v) => Marimba(b, t, f, v, decay);
-        static readonly Inst FluteI = (b, t, d, f, v) => Flute(b, t, d, f, v);
-        static readonly Inst HornI = Horn;
-        static readonly Inst ChoirI = Choir;
+        static readonly Inst PluckI = Pluck, EPianoI = EPiano, PadI = Pad, BellI = Bell, GlassI = Glass, FluteI = Flute, HornI = Horn, ChoirI = Choir;
+        static Inst MarimbaI(float decay = 0.35f) => (t, d, f, v) => Marimba(t, f, v, decay);
 
         // ------------------------------------------------------------------ the tunes
 
@@ -492,10 +256,10 @@ namespace Gloomdelve.EditorTools
             Song("village", 76, 16, -9, Major,
                 new[] { Ch(5, Maj7), Ch(4, Min7), Ch(2, Min7), Ch(0, Maj7), Ch(5, Maj7), Ch(4, Min7), Ch(2, Min7), Ch(7, Dom7),
                         Ch(9, Min7), Ch(4, Min7), Ch(5, Maj7), Ch(0, Maj7), Ch(2, Min7), Ch(4, Min7), Ch(5, Maj7), Ch(7, Sus4) },
-                0.33f, 0.22f, 0.8f, 3400f, 0.55f, 11, s =>
+                0.33f, 0.55f, 11, s =>
                 {
-                    Comp(s, EPianoI(1.6f), new[] { 0f, 1.5f, 1.5f, 2f }, 2, 0.13f);
-                    Arp(s, PluckI(0.35f, 1.2f), 0.5f, new[] { 0, 2, 1, 2, 10, 2, 1, -1 }, 14, 0.13f, 1.6f, 2);
+                    Comp(s, EPianoI, new[] { 0f, 1.5f, 1.5f, 2f }, 2, 0.13f);
+                    Arp(s, PluckI, 0.5f, new[] { 0, 2, 1, 2, 10, 2, 1, -1 }, 14, 0.13f, 1.6f, 2);
                     BassLine(s, 3, -24, 0.42f);
                     Play(s, FluteI, Melody(s, 16, 0.45f, 8, 16, 3), 0.17f);
                 });
@@ -503,22 +267,22 @@ namespace Gloomdelve.EditorTools
             // the title: dawn over the mountain, still and wide. Pads, a slow harp, a few bell notes.
             Song("title", 68, 16, -7, Major,
                 new[] { Ch(0, Maj7), Ch(-3, Min7), Ch(-5, Maj7), Ch(-3, Sus4), Ch(0, Maj7), Ch(4, Min7), Ch(-5, Maj7), Ch(-3, Maj) },
-                0f, 0.32f, 0.84f, 3000f, 0.55f, 21, s =>
+                0f, 0.55f, 21, s =>
                 {
-                    Hold(s, PadI(1.5f, 2f, 1800f), 2, 0.07f);
-                    Arp(s, PluckI(0.25f, 2f), 0.5f, new[] { 0, 1, 2, 10, 2, 1, 0, -1 }, 7, 0.12f, 2f);
+                    Hold(s, PadI, 2, 0.07f);
+                    Arp(s, PluckI, 0.5f, new[] { 0, 1, 2, 10, 2, 1, 0, -1 }, 7, 0.12f, 2f);
                     BassLine(s, 2, -24, 0.3f);
-                    Play(s, BellI(1.8f), Melody(s, 19, 0.3f, 4, 16, 5), 0.13f);
+                    Play(s, BellI, Melody(s, 19, 0.3f, 4, 16, 5), 0.13f);
                 });
 
             // Mossroot Caverns: a green, dripping wood under the stone. D dorian, a kalimba picking out the chords,
             // a soft pad, a wooden flute.
             Song("mossroot", 100, 16, -7, Dorian,
                 new[] { Ch(0, Min7), Ch(5, Maj), Ch(0, Min7), Ch(-2, Maj), Ch(0, Min7), Ch(5, Maj), Ch(3, Maj7), Ch(-2, Maj) },
-                0.1f, 0.2f, 0.78f, 3800f, 0.55f, 31, s =>
+                0.1f, 0.55f, 31, s =>
                 {
                     Arp(s, MarimbaI(0.4f), 0.5f, new[] { 0, 2, 1, 2, 0, 2, 10, 2 }, 9, 0.16f);
-                    Hold(s, PadI(1f, 1.2f, 1500f), 0, 0.045f);
+                    Hold(s, PadI, 0, 0.045f);
                     BassLine(s, 0, -24, 0.4f);
                     Play(s, FluteI, Melody(s, 14, 0.55f, 4, 16, 7), 0.16f);
                 });
@@ -527,10 +291,10 @@ namespace Gloomdelve.EditorTools
             // a dark warm horn.
             Song("emberdeep", 108, 16, -5, Phrygian,
                 new[] { Ch(0, Min), Ch(1, Maj), Ch(0, Min), Ch(-2, Min), Ch(0, Min), Ch(1, Maj), Ch(3, Maj), Ch(1, Maj) },
-                0f, 0.16f, 0.75f, 3000f, 0.6f, 41, s =>
+                0f, 0.6f, 41, s =>
                 {
                     BassLine(s, 0, -24, 0.4f);
-                    Hold(s, PadI(0.4f, 0.8f, 1400f), -2, 0.06f);
+                    Hold(s, PadI, -2, 0.06f);
                     Play(s, HornI, Melody(s, 4, 0.4f, 4, 16, 9), 0.2f);
                 });
 
@@ -538,10 +302,10 @@ namespace Gloomdelve.EditorTools
             // a high flute.
             Song("sunfall", 94, 16, -12, Mixolydian,
                 new[] { Ch(0, Maj), Ch(-2, Maj), Ch(5, Maj), Ch(0, Sus2), Ch(-3, Min7), Ch(5, Maj), Ch(7, Sus4), Ch(-2, Maj) },
-                0f, 0.3f, 0.82f, 4200f, 0.55f, 51, s =>
+                0f, 0.55f, 51, s =>
                 {
-                    Arp(s, PluckI(0.55f, 1.8f), 0.5f, new[] { 0, 1, 2, 10, 11, 10, 2, 1 }, 12, 0.13f, 1.4f);
-                    Hold(s, PadI(1.2f, 1.5f, 2200f), 7, 0.06f);
+                    Arp(s, PluckI, 0.5f, new[] { 0, 1, 2, 10, 11, 10, 2, 1 }, 12, 0.13f, 1.4f);
+                    Hold(s, PadI, 7, 0.06f);
                     BassLine(s, 0, -12, 0.36f);
                     Play(s, FluteI, Melody(s, 24, 0.5f, 4, 16, 11), 0.15f);
                 });
@@ -549,21 +313,21 @@ namespace Gloomdelve.EditorTools
             // Frostdeep Hollows: still, cold, glittering. B minor, a celesta, a glassy pad, slow bells.
             Song("frostdeep", 66, 16, -10, Minor,
                 new[] { Ch(0, Min9), Ch(-4, Maj7), Ch(5, Min7), Ch(7, Sus4), Ch(0, Min9), Ch(-4, Maj7), Ch(-2, Maj), Ch(7, Min7) },
-                0f, 0.42f, 0.86f, 3600f, 0.55f, 61, s =>
+                0f, 0.55f, 61, s =>
                 {
-                    Hold(s, PadI(1.8f, 2.2f, 1600f), 7, 0.06f);
-                    Arp(s, BellI(1.2f), 1f, new[] { 10, 2, 1, 11 }, 19, 0.09f);
+                    Hold(s, PadI, 7, 0.06f);
+                    Arp(s, BellI, 1f, new[] { 10, 2, 1, 11 }, 19, 0.09f);
                     BassLine(s, 2, -12, 0.26f);
-                    Play(s, BellI(2.2f, true), Melody(s, 24, 0.28f, 4, 16, 13), 0.14f);
+                    Play(s, GlassI, Melody(s, 24, 0.28f, 4, 16, 13), 0.14f);
                 });
 
             // Sporegloom: a dim, breathing fungus dark. C# minor with the flat second, a wavering pad, a low drone,
             // soft marimba notes.
             Song("sporegloom", 80, 16, -20, Phrygian,
                 new[] { Ch(0, Min), Ch(1, Maj7), Ch(0, Min), Ch(-2, Maj), Ch(0, Min), Ch(-4, Maj7), Ch(1, Maj), Ch(-1, Dom7) },
-                0f, 0.36f, 0.85f, 2600f, 0.6f, 71, s =>
+                0f, 0.6f, 71, s =>
                 {
-                    Hold(s, (b, t, d, f, v) => Pad(b, t, d, f * (1f + 0.003f), v, 1.4f, 1.6f, 1200f), 12, 0.07f);
+                    Hold(s, PadI, 12, 0.07f);
                     BassLine(s, 2, 0, 0.32f);
                     Arp(s, MarimbaI(0.5f), 1.5f, new[] { 10, 2, 1 }, 14, 0.1f);
                     Play(s, FluteI, Melody(s, 12, 0.35f, 4, 16, 15), 0.15f);
@@ -573,43 +337,43 @@ namespace Gloomdelve.EditorTools
             // electric piano chopping the chords.
             Song("gearworks", 118, 16, -14, Minor,
                 new[] { Ch(0, Min), Ch(-4, Maj), Ch(5, Min), Ch(7, Dom7), Ch(0, Min), Ch(3, Maj), Ch(-2, Maj), Ch(7, Dom7) },
-                0f, 0.14f, 0.72f, 3600f, 0.6f, 81, s =>
+                0f, 0.6f, 81, s =>
                 {
                     BassLine(s, 0, -12, 0.36f);
-                    Comp(s, EPianoI(0.4f), new[] { 0.5f, 0.3f, 1.5f, 0.3f, 2.5f, 0.3f, 3.5f, 0.3f }, 12, 0.1f);
+                    Comp(s, EPianoI, new[] { 0.5f, 0.3f, 1.5f, 0.3f, 2.5f, 0.3f, 3.5f, 0.3f }, 12, 0.1f);
                     Play(s, HornI, Melody(s, 12, 0.55f, 4, 16, 17), 0.17f);
                 });
 
             // Sandsunk Tombs: a desert and its old dead. D hijaz, an oud plucked over a held drone, a reedy flute.
             Song("sandsunk", 92, 16, -7, Hijaz,
                 new[] { Ch(0, Maj), Ch(1, Maj), Ch(0, Maj), Ch(-2, Min), Ch(0, Maj), Ch(1, Maj), Ch(5, Min), Ch(0, Maj) },
-                0f, 0.24f, 0.8f, 3600f, 0.55f, 91, s =>
+                0f, 0.55f, 91, s =>
                 {
                     BassLine(s, 2, -24, 0.3f);
-                    for (int bar = 0; bar < s.bars; bar++) Bass(s.b, s.T(bar * 4), 3.9f * s.beat, s.Hz(-17), 0.12f);    // the drone's fifth
-                    Arp(s, PluckI(0.6f, 1.2f), 1f, new[] { 0, -1, 2, 1 }, 7, 0.1f, 1.2f);
-                    Play(s, PluckI(0.65f, 1.4f), Melody(s, 12, 0.7f, 2, 16, 19), 0.22f);
+                    for (int bar = 0; bar < s.bars; bar++) Bass(s.T(bar * 4), 3.9f * s.beat, s.Hz(-17), 0.12f);    // the drone's fifth
+                    Arp(s, PluckI, 1f, new[] { 0, -1, 2, 1 }, 7, 0.1f, 1.2f);
+                    Play(s, PluckI, Melody(s, 12, 0.7f, 2, 16, 19), 0.22f);
                     Play(s, FluteI, Melody(s, 19, 0.35f, 8, 16, 23), 0.1f);
                 });
 
             // Shardlight Geode: wonder among the crystals. E lydian, glass bells sparkling, a shimmering pad, a soft pulse.
             Song("geode", 86, 16, -5, Lydian,
                 new[] { Ch(0, Maj7), Ch(2, Maj), Ch(0, Maj7), Ch(-3, Min7), Ch(-7, Maj7), Ch(-5, Maj), Ch(0, Maj7), Ch(2, Add9) },
-                0f, 0.36f, 0.84f, 4400f, 0.55f, 101, s =>
+                0f, 0.55f, 101, s =>
                 {
-                    Arp(s, BellI(0.9f, true), 0.5f, new[] { 0, 2, 1, 10, 2, 11, 1, 2 }, 19, 0.08f);
-                    Hold(s, PadI(1.4f, 1.8f, 2600f), 7, 0.055f);
+                    Arp(s, GlassI, 0.5f, new[] { 0, 2, 1, 10, 2, 11, 1, 2 }, 19, 0.08f);
+                    Hold(s, PadI, 7, 0.055f);
                     BassLine(s, 0, -12, 0.32f);
-                    Play(s, BellI(1.6f), Melody(s, 24, 0.45f, 4, 16, 25), 0.12f);
+                    Play(s, BellI, Melody(s, 24, 0.45f, 4, 16, 25), 0.12f);
                 });
 
             // Drowned Grotto: under the water, slow and swaying. F minor, a watery electric piano, bubbles, a deep bass,
             // everything a little dulled by the water.
             Song("grotto", 70, 16, -16, Minor,
                 new[] { Ch(0, Min9), Ch(-4, Maj7), Ch(5, Min9), Ch(7, Sus4), Ch(0, Min9), Ch(-4, Maj7), Ch(3, Maj7), Ch(7, Dom7) },
-                0.2f, 0.34f, 0.85f, 2200f, 0.6f, 111, s =>
+                0.2f, 0.6f, 111, s =>
                 {
-                    Comp(s, (b, t, d, f, v) => { EPiano(b, t, d, f, v, 2f); EPiano(b, t + 0.011f, d, f * 1.006f, v * 0.6f, 2f); }, new[] { 0f, 2.5f, 2.5f, 1.5f }, 12, 0.11f);
+                    Comp(s, EPianoI, new[] { 0f, 2.5f, 2.5f, 1.5f }, 12, 0.11f);
                     BassLine(s, 0, -12, 0.42f);
                     Play(s, FluteI, Melody(s, 15, 0.35f, 4, 16, 27), 0.15f);
                 });
@@ -618,11 +382,11 @@ namespace Gloomdelve.EditorTools
             // in a quick ostinato, a marimba in the branches, a light pad, a flute high up.
             Song("briarwood", 112, 16, -2, Major,
                 new[] { Ch(0, Maj), Ch(-2, Maj), Ch(5, Add9), Ch(0, Maj), Ch(9, Min7), Ch(5, Maj), Ch(-2, Maj), Ch(7, Sus4) },
-                0.12f, 0.22f, 0.8f, 4200f, 0.55f, 141, s =>
+                0.12f, 0.55f, 141, s =>
                 {
-                    Arp(s, PluckI(0.6f, 1.2f), 0.5f, new[] { 0, 1, 2, 1, 0, 2, 1, 2 }, 12, 0.13f);
+                    Arp(s, PluckI, 0.5f, new[] { 0, 1, 2, 1, 0, 2, 1, 2 }, 12, 0.13f);
                     Arp(s, MarimbaI(0.3f), 1f, new[] { 2, 0, 1, 0 }, 0, 0.08f);
-                    Hold(s, PadI(0.9f, 1.2f, 1800f), 0, 0.04f);
+                    Hold(s, PadI, 0, 0.04f);
                     BassLine(s, 0, -24, 0.38f);
                     Play(s, FluteI, Melody(s, 19, 0.6f, 4, 16, 41), 0.15f);
                 });
@@ -631,11 +395,11 @@ namespace Gloomdelve.EditorTools
             // a low buzzing drone, soft electric piano chords, a horn far off.
             Song("waxhive", 98, 16, 2, Dorian,
                 new[] { Ch(0, Min7), Ch(5, Maj), Ch(0, Min7), Ch(-2, Maj7), Ch(3, Maj), Ch(5, Dom7), Ch(0, Min9), Ch(-5, Sus4) },
-                0.18f, 0.24f, 0.7f, 3200f, 0.55f, 173, s =>
+                0.18f, 0.55f, 173, s =>
                 {
                     Arp(s, MarimbaI(0.32f), 0.5f, new[] { 0, 2, 1, 2, 0, 2, 1, 3 }, 12, 0.11f);
-                    Hold(s, PadI(0.7f, 1.4f, 900f), -12, 0.05f);
-                    Arp(s, EPianoI(0.6f), 2f, new[] { 0, 1, 2 }, 0, 0.06f);
+                    Hold(s, PadI, -12, 0.05f);
+                    Arp(s, EPianoI, 2f, new[] { 0, 1, 2 }, 0, 0.06f);
                     BassLine(s, 1, -24, 0.36f);
                     Play(s, HornI, Melody(s, 7, 0.45f, 4, 16, 53), 0.1f);
                 });
@@ -644,10 +408,10 @@ namespace Gloomdelve.EditorTools
             // struck on the bars like cooling rock, a pulsing bass, a horn calling over the lava.
             Song("caldera", 84, 16, 4, HarmonicMinor,
                 new[] { Ch(0, Min), Ch(1, Maj), Ch(0, Min), Ch(-4, Maj), Ch(-7, Min), Ch(1, Maj), Ch(-5, Maj), Ch(-1, Dom7) },
-                0.06f, 0.3f, 0.78f, 2600f, 0.6f, 199, s =>
+                0.06f, 0.6f, 199, s =>
                 {
-                    Hold(s, PadI(0.9f, 1.6f, 700f), -12, 0.07f);
-                    for (int bar = 0; bar < s.bars; bar++) Bell(s.b, s.T(bar * 4), 1.6f, s.Hz(ChordRoot(s, bar)), 0.08f, 2f);
+                    Hold(s, PadI, -12, 0.07f);
+                    for (int bar = 0; bar < s.bars; bar++) Bell(s.T(bar * 4), 1.6f, s.Hz(ChordRoot(s, bar)), 0.08f);
                     BassLine(s, 0, -24, 0.42f);
                     Arp(s, MarimbaI(0.25f), 1f, new[] { 0, 1, 2, 1 }, -12, 0.06f);
                     Play(s, HornI, Melody(s, 3, 0.4f, 4, 16, 67), 0.17f);
@@ -657,12 +421,12 @@ namespace Gloomdelve.EditorTools
             // answers itself an octave down (its reflection), a wide soft pad, bells on the bars, a flute over the lake.
             Song("mirrormere", 72, 16, 5, Lydian,
                 new[] { Ch(0, Maj7), Ch(2, Maj), Ch(-3, Min7), Ch(4, Min), Ch(0, Add9), Ch(2, Maj), Ch(7, Sus2), Ch(-5, Sus4) },
-                0.05f, 0.42f, 0.88f, 3400f, 0.55f, 227, s =>
+                0.05f, 0.55f, 227, s =>
                 {
                     Arp(s, MarimbaI(0.22f), 0.5f, new[] { 0, 1, 2, 3, 2, 1, 0, 2 }, 12, 0.07f);
                     Arp(s, MarimbaI(0.22f), 0.5f, new[] { 2, 1, 0, 1, 2, 3, 2, 1 }, -12, 0.045f);
-                    Hold(s, PadI(1.2f, 1.8f, 1400f), 0, 0.06f);
-                    for (int bar = 0; bar < s.bars; bar += 2) Bell(s.b, s.T(bar * 4), 2.2f, s.Hz(ChordRoot(s, bar) + 12), 0.06f, 3f);
+                    Hold(s, PadI, 0, 0.06f);
+                    for (int bar = 0; bar < s.bars; bar += 2) Bell(s.T(bar * 4), 2.2f, s.Hz(ChordRoot(s, bar) + 12), 0.06f);
                     BassLine(s, 2, -24, 0.3f);
                     Play(s, FluteI, Melody(s, 7, 0.35f, 4, 16, 89), 0.14f);
                 });
@@ -670,10 +434,10 @@ namespace Gloomdelve.EditorTools
             // The Sunken Vault: an old, solemn place of stone. C minor, a choir, low bells on the bars, a slow horn.
             Song("vault", 76, 16, -9, HarmonicMinor,
                 new[] { Ch(0, Min), Ch(-4, Maj), Ch(-7, Min), Ch(-5, Maj), Ch(0, Min), Ch(-4, Maj), Ch(-2, Maj), Ch(-5, Dom7) },
-                0f, 0.4f, 0.86f, 3000f, 0.6f, 121, s =>
+                0f, 0.6f, 121, s =>
                 {
                     Hold(s, ChoirI, 0, 0.5f);
-                    for (int bar = 0; bar < s.bars; bar += 2) Bell(s.b, s.T(bar * 4), 2f, s.Hz(ChordRoot(s, bar) - 12), 0.14f, 2.5f);
+                    for (int bar = 0; bar < s.bars; bar += 2) Bell(s.T(bar * 4), 2f, s.Hz(ChordRoot(s, bar) - 12), 0.14f);
                     BassLine(s, 2, -24, 0.32f);
                     Play(s, HornI, Melody(s, 0, 0.3f, 4, 16, 29), 0.2f);
                 });

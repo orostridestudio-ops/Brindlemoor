@@ -7,127 +7,25 @@ namespace Gloomdelve.EditorTools
     /// The fight music: the one tune every boss is fought to ("boss") and the last hall's own ("final"). Unlike the
     /// places' tunes these have drums - a kick, a snare, soft hats, toms and a deep taiko - a running string
     /// ostinato, brass stabs and a brass tune written out note by note, and they build: an intro of drums, the tune,
-    /// a broader middle, a fill back round. Kept clear and round (a low-pass over the whole, hats soft), so a long
-    /// fight never tires the ear.
+    /// a broader middle, a fill back round. Below them, how every tune is taken down as MIDI and played through a
+    /// SoundFont (RenderMusic).
     /// </summary>
     public static partial class AudioGenerator
     {
-        // ------------------------------------------------------------------ the drums
+        // ------------------------------------------------------------------ the drums and the band
 
-        /// <summary>A kick: a sine falling from a punch to a thump, a little click on top.</summary>
-        static void Kick(float[] b, float t0, float vol)
-        {
-            if (Noted(Part.Kick, t0, 0.1f, 0f, vol)) return;
-            int s0 = (int)(t0 * SR); if (s0 < 0) return;
-            int n = (int)(0.4f * SR);
-            float ph = 0f;
-            for (int i = 0; i < n && s0 + i < b.Length; i++)
-            {
-                float t = i / (float)SR;
-                float f = 48f + 110f * Mathf.Exp(-t * 28f);
-                ph += 2f * Mathf.PI * f / SR;
-                float x = Mathf.Sin(ph) * Mathf.Exp(-t * 7f) + Noise() * 0.06f * Mathf.Exp(-t * 300f);
-                b[s0 + i] += x * vol;
-            }
-        }
-
-        /// <summary>A snare: a short tone for the drum's body and a burst of filtered noise for its wires.</summary>
-        static void Snare(float[] b, float t0, float vol, float bright = 1f)
-        {
-            if (Noted(Part.Snare, t0, 0.1f, 0f, vol)) return;
-            int s0 = (int)(t0 * SR); if (s0 < 0) return;
-            int n = (int)(0.3f * SR);
-            float lo = 0f;
-            for (int i = 0; i < n && s0 + i < b.Length; i++)
-            {
-                float t = i / (float)SR;
-                float w = Noise(); lo += (w - lo) * 0.3f;
-                float wires = lo * 1.2f * Mathf.Exp(-t * 18f) * bright;
-                float body = Mathf.Sin(2f * Mathf.PI * (180f + 60f * Mathf.Exp(-t * 40f)) * t) * Mathf.Exp(-t * 22f);
-                b[s0 + i] += (wires * 0.35f + body * 0.6f) * vol;
-            }
-        }
-
-        /// <summary>A soft hat: a tick of high noise (closed), or a short wash (open).</summary>
-        static void Hat(float[] b, float t0, float vol, bool open = false)
-        {
-            if (Noted(open ? Part.HatOpen : Part.Hat, t0, 0.1f, 0f, vol)) return;
-            int s0 = (int)(t0 * SR); if (s0 < 0) return;
-            int n = (int)((open ? 0.3f : 0.06f) * SR);
-            float lo = 0f;
-            for (int i = 0; i < n && s0 + i < b.Length; i++)
-            {
-                float t = i / (float)SR;
-                float w = Noise(); lo += (w - lo) * 0.35f;
-                b[s0 + i] += lo * 0.6f * vol * Mathf.Exp(-t * (open ? 9f : 70f));
-            }
-        }
-
-        /// <summary>A tom (or, deep and long, a taiko): a sine that drops into its note, a thump of noise at the strike.</summary>
-        static void Tom(float[] b, float t0, float f, float vol, float decay = 0.25f)
-        {
-            if (Noted(decay > 0.35f ? Part.Taiko : Part.Tom, t0, 0.3f, f, vol)) return;
-            int s0 = (int)(t0 * SR); if (s0 < 0) return;
-            int n = (int)(decay * 4f * SR);
-            float ph = 0f, lo = 0f;
-            for (int i = 0; i < n && s0 + i < b.Length; i++)
-            {
-                float t = i / (float)SR;
-                ph += 2f * Mathf.PI * f * (1f + 0.6f * Mathf.Exp(-t * 30f)) / SR;
-                float w = Noise(); lo += (w - lo) * 0.1f;
-                b[s0 + i] += (Mathf.Sin(ph) * Mathf.Exp(-t / decay) + lo * 0.8f * Mathf.Exp(-t * 40f)) * vol;
-            }
-        }
-
-        static void Taiko(float[] b, float t0, float vol) => Tom(b, t0, 62f, vol, 0.42f);
-
-        /// <summary>A cymbal swell under a new section: a soft wash of noise, never a crash that stings.</summary>
-        static void Wash(float[] b, float t0, float vol)
-        {
-            if (Noted(Part.Wash, t0, 0.1f, 0f, vol)) return;
-            int s0 = (int)(t0 * SR); if (s0 < 0) return;
-            int n = (int)(1.6f * SR);
-            float lo = 0f, lo2 = 0f;
-            for (int i = 0; i < n && s0 + i < b.Length; i++)
-            {
-                float t = i / (float)SR;
-                float w = Noise(); lo += (w - lo) * 0.3f; lo2 += (w - lo2) * 0.06f;
-                b[s0 + i] += (lo - lo2) * vol * Mathf.Exp(-t * 2.2f) * Mathf.Min(1f, t / 0.01f);
-            }
-        }
-
-        // ------------------------------------------------------------------ the band
-
-        /// <summary>Brass: two soft saws a hair apart whose brightness opens as the note is blown, then settles.</summary>
-        static void Brass(float[] b, float t0, float dur, float f, float vol)
-        {
-            if (Noted(Part.Brass, t0, dur, f, vol)) return;
-            int s0 = (int)(t0 * SR); if (s0 < 0) return;
-            int n = (int)((dur + 0.15f) * SR);
-            for (int i = 0; i < n && s0 + i < b.Length; i++)
-            {
-                float t = i / (float)SR;
-                float bright = 600f + 1400f * Mathf.Clamp01(t / 0.07f) * (0.75f + 0.25f * Mathf.Exp(-t * 3f));
-                float vib = 1f + 0.003f * Mathf.Sin(t * 2f * Mathf.PI * 5.5f) * Mathf.Clamp01((t - 0.3f) * 3f);
-                float ph = 2f * Mathf.PI * f * vib * t;
-                float x = SoftSaw(ph, f, bright) + SoftSaw(ph * 1.003f + 1.3f, f, bright);
-                b[s0 + i] += x * 0.42f * vol * Env(t, dur, 0.03f, 0.12f);
-            }
-        }
-
-        /// <summary>Strings played short (spiccato): a quick soft saw, the bow lifted at once.</summary>
-        static void Spiccato(float[] b, float t0, float dur, float f, float vol)
-        {
-            if (Noted(Part.Strings, t0, dur, f, vol)) return;
-            int s0 = (int)(t0 * SR); if (s0 < 0) return;
-            int n = (int)((dur + 0.06f) * SR);
-            for (int i = 0; i < n && s0 + i < b.Length; i++)
-            {
-                float t = i / (float)SR, ph = 2f * Mathf.PI * f * t;
-                float x = SoftSaw(ph, f, 1600f) + SoftSaw(ph * 1.005f + 0.7f, f, 1600f) * 0.7f;
-                b[s0 + i] += x * 0.4f * vol * Mathf.Exp(-t * 6f) * Env(t, dur, 0.006f, 0.05f);
-            }
-        }
+        static void Kick(float t0, float vol) => NoteDown(Part.Kick, t0, 0.1f, 0f, vol);
+        static void Snare(float t0, float vol) => NoteDown(Part.Snare, t0, 0.1f, 0f, vol);
+        /// <summary>A hat: closed (a tick) or open (a short wash).</summary>
+        static void Hat(float t0, float vol, bool open = false) => NoteDown(open ? Part.HatOpen : Part.Hat, t0, 0.1f, 0f, vol);
+        /// <summary>A tom tuned to f (the kit's tom nearest it).</summary>
+        static void Tom(float t0, float f, float vol) => NoteDown(Part.Tom, t0, 0.3f, f, vol);
+        static void Taiko(float t0, float vol) => NoteDown(Part.Taiko, t0, 0.3f, 62f, vol);
+        /// <summary>A cymbal swell under a new section.</summary>
+        static void Wash(float t0, float vol) => NoteDown(Part.Wash, t0, 0.1f, 0f, vol);
+        static void Brass(float t0, float dur, float f, float vol) => NoteDown(Part.Brass, t0, dur, f, vol);
+        /// <summary>Strings played short (spiccato).</summary>
+        static void Spiccato(float t0, float dur, float f, float vol) => NoteDown(Part.Strings, t0, dur, f, vol);
 
         static readonly Inst BrassI = Brass, SpiccatoI = Spiccato;
         /// <summary>The drums against what is written for them: under the tune, never over it.</summary>
@@ -157,41 +55,41 @@ namespace Gloomdelve.EditorTools
                 bool fill = bar == to - 1 || (bar - from) % 8 == 7;
                 if (style == 2)
                 {
-                    Taiko(s.b, s.T(at), vol * 0.9f); Taiko(s.b, s.T(at + 1.5f), vol * 0.55f); Taiko(s.b, s.T(at + 2f), vol * 0.75f);
-                    Tom(s.b, s.T(at + 3f), 110f, vol * 0.45f); Tom(s.b, s.T(at + 3.5f), 92f, vol * 0.5f);
-                    if (fill) for (int k = 0; k < 8; k++) Snare(s.b, s.T(at + 2f + k * 0.25f), vol * (0.15f + 0.05f * k), 0.8f);
+                    Taiko(s.T(at), vol * 0.9f); Taiko(s.T(at + 1.5f), vol * 0.55f); Taiko(s.T(at + 2f), vol * 0.75f);
+                    Tom(s.T(at + 3f), 110f, vol * 0.45f); Tom(s.T(at + 3.5f), 92f, vol * 0.5f);
+                    if (fill) for (int k = 0; k < 8; k++) Snare(s.T(at + 2f + k * 0.25f), vol * (0.15f + 0.05f * k));
                     continue;
                 }
                 if (style == 0)
                 {
-                    Kick(s.b, s.T(at), vol * KickLevel); Kick(s.b, s.T(at + 1.5f), vol * KickLevel * 0.8f);
-                    Kick(s.b, s.T(at + 2f), vol * KickLevel * 0.9f);
-                    if (bar % 2 == 1 && !fill) Kick(s.b, s.T(at + 3.5f), vol * KickLevel * 0.7f);
-                    Snare(s.b, s.T(at + 1f), vol * 0.55f);
-                    if (!fill) Snare(s.b, s.T(at + 3f), vol * 0.55f);
+                    Kick(s.T(at), vol * KickLevel); Kick(s.T(at + 1.5f), vol * KickLevel * 0.8f);
+                    Kick(s.T(at + 2f), vol * KickLevel * 0.9f);
+                    if (bar % 2 == 1 && !fill) Kick(s.T(at + 3.5f), vol * KickLevel * 0.7f);
+                    Snare(s.T(at + 1f), vol * 0.55f);
+                    if (!fill) Snare(s.T(at + 3f), vol * 0.55f);
                     float step = sixteenths ? 0.25f : 0.5f;
                     for (float h = 0f; h < 3.99f; h += step)
-                        if (!(fill && h >= 2f)) Hat(s.b, s.T(at + h), vol * (h % 1f < 0.01f ? 0.16f : 0.1f), !sixteenths && Mathf.Abs(h - 3.5f) < 0.01f);
+                        if (!(fill && h >= 2f)) Hat(s.T(at + h), vol * (h % 1f < 0.01f ? 0.16f : 0.1f), !sixteenths && Mathf.Abs(h - 3.5f) < 0.01f);
                 }
                 else
                 {
-                    Taiko(s.b, s.T(at), vol * 0.35f);
-                    Kick(s.b, s.T(at), vol * KickLevel); Kick(s.b, s.T(at + 2.5f), vol * KickLevel * 0.75f);
-                    if (!fill) Snare(s.b, s.T(at + 2f), vol * 0.55f);
-                    for (int h = 0; h < 4; h++) if (!(fill && h >= 2)) Hat(s.b, s.T(at + h), vol * 0.12f);
+                    Taiko(s.T(at), vol * 0.35f);
+                    Kick(s.T(at), vol * KickLevel); Kick(s.T(at + 2.5f), vol * KickLevel * 0.75f);
+                    if (!fill) Snare(s.T(at + 2f), vol * 0.55f);
+                    for (int h = 0; h < 4; h++) if (!(fill && h >= 2)) Hat(s.T(at + h), vol * 0.12f);
                 }
                 if (fill)
                 {
                     // the fill: snare and toms rolling up into the next bar
-                    for (int k = 0; k < 8; k++) Snare(s.b, s.T(at + 2f + k * 0.25f), vol * (0.25f + 0.05f * k));
-                    Tom(s.b, s.T(at + 3f), 140f, vol * 0.4f); Tom(s.b, s.T(at + 3.25f), 120f, vol * 0.45f);
-                    Tom(s.b, s.T(at + 3.5f), 100f, vol * 0.5f); Tom(s.b, s.T(at + 3.75f), 82f, vol * 0.55f);
+                    for (int k = 0; k < 8; k++) Snare(s.T(at + 2f + k * 0.25f), vol * (0.25f + 0.05f * k));
+                    Tom(s.T(at + 3f), 140f, vol * 0.4f); Tom(s.T(at + 3.25f), 120f, vol * 0.45f);
+                    Tom(s.T(at + 3.5f), 100f, vol * 0.5f); Tom(s.T(at + 3.75f), 82f, vol * 0.55f);
                 }
             }
         }
 
         /// <summary>A soft cymbal wash on each of these bars (where a section begins).</summary>
-        static void Washes(Score s, float vol, params int[] bars) { foreach (int bar in bars) Wash(s.b, s.T(bar * 4), vol); }
+        static void Washes(Score s, float vol, params int[] bars) { foreach (int bar in bars) Wash(s.T(bar * 4), vol); }
 
         static void BattleSongs()
         {
@@ -200,12 +98,12 @@ namespace Gloomdelve.EditorTools
             // and the horns answering, a fill back round.
             Song("boss", 150, 32, -7, HarmonicMinor,
                 new[] { Ch(0, Min), Ch(-4, Maj), Ch(5, Min), Ch(7, Maj), Ch(0, Min), Ch(-4, Maj), Ch(-2, Maj), Ch(7, Dom7) },
-                0f, 0.14f, 0.72f, 2000f, 0.62f, 151, s =>
+                0f, 0.55f, 151, s =>
                 {
                     // intro (0-3): taiko and toms, the strings running, a pedal in the bass
                     Drums(s, 0, 4, 2, 0.42f);
                     Arp(s, SpiccatoI, 0.25f, new[] { 0, 0, 1, 0, 2, 0, 1, 0 }, -2, 0.11f, 0.7f, 0, 4);
-                    for (int bar = 0; bar < 4; bar++) for (int e = 0; e < 8; e++) Bass(s.b, s.T(bar * 4 + e * 0.5f), 0.4f * s.beat, s.Hz(-24), 0.22f * BassLevel);
+                    for (int bar = 0; bar < 4; bar++) for (int e = 0; e < 8; e++) Bass(s.T(bar * 4 + e * 0.5f), 0.4f * s.beat, s.Hz(-24), 0.22f * BassLevel);
                     // the tune (4-19): driving drums, eighths in the bass, the strings in sixteenths, brass stabs on the chords
                     Washes(s, 0.18f, 4, 12, 20, 28);
                     Drums(s, 4, 20, 0, 0.85f);
@@ -243,12 +141,12 @@ namespace Gloomdelve.EditorTools
             // and bells over taiko, the brass tune grave and wide, a breakdown on the bells alone, the whole band at the end.
             Song("final", 125, 32, -5, Hijaz,
                 new[] { Ch(0, Maj), Ch(1, Maj), Ch(-2, Min), Ch(0, Maj), Ch(5, Min), Ch(1, Maj), Ch(0, Maj), Ch(0, Maj) },
-                0f, 0.18f, 0.78f, 2000f, 0.62f, 263, s =>
+                0f, 0.55f, 263, s =>
                 {
                     // intro (0-3): choir and taiko, a bell on each bar
                     Drums(s, 0, 4, 2, 0.42f);
                     Hold(s, ChoirI, 0, 0.3f, 0, 4);
-                    for (int bar = 0; bar < 4; bar++) Bell(s.b, s.T(bar * 4), 2.5f, s.Hz(ChordRoot(s, bar)), 0.1f, 2.2f);
+                    for (int bar = 0; bar < 4; bar++) Bell(s.T(bar * 4), 2.5f, s.Hz(ChordRoot(s, bar)), 0.1f);
                     BassLine(s, 2, -24, 0.28f, 0, 4);
                     // the tune (4-19), twice: driving drums, the strings in eighths and sixteenths, the choir under it
                     Washes(s, 0.2f, 4, 12, 20, 28);
@@ -256,7 +154,7 @@ namespace Gloomdelve.EditorTools
                     BassLine(s, 1, -12, 0.2f, 4, 20);
                     Hold(s, ChoirI, 0, 0.18f, 4, 20);
                     Arp(s, SpiccatoI, 0.25f, new[] { 0, 0, 1, 0, 2, 0, 1, 0 }, -2, 0.09f, 0.7f, 4, 20);
-                    for (int bar = 4; bar < 20; bar += 2) Bell(s.b, s.T(bar * 4), 2f, s.Hz(ChordRoot(s, bar) + 12), 0.07f, 2.5f);
+                    for (int bar = 4; bar < 20; bar += 2) Bell(s.T(bar * 4), 2f, s.Hz(ChordRoot(s, bar) + 12), 0.07f);
                     var tune = Tune(0,
                         0, 1.5f, 7, 1.5f, 0.5f, 8, 2, 0.5f, 7, 2.5f, 0.5f, 4, 3, 1, 5,                   // E
                         4, 1.5f, 8, 5.5f, 0.5f, 5, 6, 2, 1,                                              // F
@@ -276,7 +174,7 @@ namespace Gloomdelve.EditorTools
                     Hold(s, ChoirI, 0, 0.22f, 20, 28);
                     BassLine(s, 2, -12, 0.28f, 20, 28);
                     var bells = new List<Vector3>(); foreach (var n in tune) if (n.x < 16) bells.Add(new Vector3(n.x + 80, n.y, n.z + 12));
-                    Play(s, BellI(1.6f), bells, 0.08f);
+                    Play(s, BellI, bells, 0.08f);
                     Arp(s, SpiccatoI, 0.5f, new[] { 0, 2, 1, 2 }, -2, 0.07f, 0.8f, 20, 28);
                     // the end (28-31): everything, brass stabs on the off-beats, the fill back to the top
                     Drums(s, 28, 32, 0, 0.95f, true);
@@ -289,24 +187,21 @@ namespace Gloomdelve.EditorTools
 
         // ------------------------------------------------------------------ the score as MIDI (real instruments)
 
-        /// <summary>The parts of a fight tune, each a General MIDI instrument (or a drum of the kit) when taken down.</summary>
+        /// <summary>The parts of a tune, each a General MIDI instrument (or a drum of the kit).</summary>
         enum Part { Brass, Horn, Strings, Choir, Bass, Bell, Taiko, Pad, Pluck, EPiano, Flute, Marimba, Glass, Kick, Snare, Hat, HatOpen, Tom, Wash }
 
         struct Note { public Part part; public float t, dur, vol; public int key; }
 
-        /// <summary>While a score is being taken down (RenderMusic) the notes go here instead of into the sound.</summary>
+        /// <summary>The notes of the tune being written (Song).</summary>
         static List<Note> score;
-        /// <summary>How long one time round of each tune taken down is (seconds).</summary>
-        static readonly Dictionary<string, float> midiLoops = new Dictionary<string, float>();
-        /// <summary>How loud each tune is wanted against the others (Song's gain: 0.55 the usual).</summary>
-        static readonly Dictionary<string, float> midiGains = new Dictionary<string, float>();
 
-        static bool Noted(Part p, float t0, float dur, float f, float vol)
+        /// <summary>Each tune taken down: its MIDI file, one time round (seconds), how loud it is wanted against the others.</summary>
+        static readonly Dictionary<string, (byte[] midi, float loop, float gain)> tunes = new Dictionary<string, (byte[] midi, float loop, float gain)>();
+
+        static void NoteDown(Part p, float t0, float dur, float f, float vol)
         {
-            if (score == null) return false;
             int key = f > 0f ? Mathf.RoundToInt(69f + 12f * Mathf.Log(f / 440f, 2f)) : 0;
             score.Add(new Note { part = p, t = Mathf.Max(0f, t0), dur = Mathf.Max(0.05f, dur), vol = vol, key = key });
-            return true;
         }
 
         // (channel, General MIDI program) of each part; the drums on channel 10 with their note of the kit
@@ -386,14 +281,10 @@ namespace Gloomdelve.EditorTools
             void Be32(int v) { file.Add((byte)(v >> 24)); file.Add((byte)(v >> 16)); file.Add((byte)(v >> 8)); file.Add((byte)v); }
             file.AddRange(System.Text.Encoding.ASCII.GetBytes("MThd")); Be32(6); file.AddRange(new byte[] { 0, 0, 0, 1, 0x03, 0xC0 });
             file.AddRange(System.Text.Encoding.ASCII.GetBytes("MTrk")); Be32(track.Count); file.AddRange(track);
-            string path = System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), (writeRoot ?? Root) + id + ".mid");
-            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path));
-            System.IO.File.WriteAllBytes(path, file.ToArray());
-            midiLoops[id] = beats * (us / 1000000f);        // (one time round as the file plays it: the tempo is in whole microseconds)
-            midiGains[id] = gain;
+            tunes[id] = (file.ToArray(), beats * (us / 1000000f), gain);        // (one time round as the file plays it: the tempo is in whole microseconds)
             // (FluidSynth starts notes on blocks of 64 samples, so where a time round is not a whole number of blocks each
             // round's notes land up to 1.5 ms apart - far under what is heard, and the cut blends its seam anyway)
-            Debug.Log($"[Audio] {id}.mid: {score.Count} notes, loop {midiLoops[id]:0.0000} s");
+            Debug.Log($"[Audio] {id}: {score.Count} notes, loop {tunes[id].loop:0.0000} s");
         }
 
         /// <summary>
@@ -420,23 +311,23 @@ namespace Gloomdelve.EditorTools
             string work = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "BrindlemoorMusic");
             System.IO.Directory.CreateDirectory(work);
             System.IO.Directory.CreateDirectory(outDir);
-            writeRoot = work.Replace('\\', '/') + "/";
-            score = new List<Note>(); midiLoops.Clear(); midiGains.Clear();
-            try { Songs(); }
-            finally { score = null; writeRoot = null; }
-            foreach (var kv in midiLoops)
+            tunes.Clear();
+            Songs();
+            foreach (var kv in tunes)
             {
                 if (only != null && !only.Contains(kv.Key)) continue;
                 string mid = System.IO.Path.Combine(work, kv.Key + ".mid"), full = System.IO.Path.Combine(work, kv.Key + "_full.wav");
+                System.IO.File.WriteAllBytes(mid, kv.Value.midi);
                 var psi = new System.Diagnostics.ProcessStartInfo(exes[0], $"-ni -q -g 0.5 -r 44100 -F \"{full}\" \"{sf2}\" \"{mid}\"") { UseShellExecute = false, CreateNoWindow = true };
                 using (var pr = System.Diagnostics.Process.Start(psi)) pr.WaitForExit();
-                CutLoop(full, System.IO.Path.Combine(outDir, kv.Key + ".wav"), kv.Value, midiGains.TryGetValue(kv.Key, out var gn) ? gn : 0.55f);
+                CutLoop(full, System.IO.Path.Combine(outDir, kv.Key + ".wav"), kv.Value.loop, kv.Value.gain);
                 Debug.Log($"[Audio] {kv.Key}.wav played through {System.IO.Path.GetFileName(sf2)}");
             }
         }
 
-        /// <summary>Keeps the middle time round of a 16-bit stereo WAV played three times, the first 80 ms blended from what
-        /// follows the end (so end to start is one sound), as loud on average as the other tunes.</summary>
+        /// <summary>Keeps the middle time round of a 16-bit WAV played three times, the first 80 ms blended from what follows
+        /// the end (so end to start is one sound), as loud on average as the other tunes, and written mono (the game's
+        /// sound is mono: the two sides averaged, as the import would).</summary>
         static void CutLoop(string fullPath, string outPath, float loop, float gain)
         {
             var bytes = System.IO.File.ReadAllBytes(fullPath);
@@ -451,26 +342,20 @@ namespace Gloomdelve.EditorTools
             int frames = dataLen / (2 * ch);
             float S(int f, int c) => f < frames ? System.BitConverter.ToInt16(bytes, dataAt + (f * ch + c) * 2) / 32768f : 0f;
             int s0 = Mathf.RoundToInt(loop * sr), n = Mathf.RoundToInt(loop * sr), fade = (int)(0.08f * sr);
-            var o = new float[n * ch];
+            var o = new float[n];
             double sum = 0; float peak = 0.0001f;
             for (int i = 0; i < n; i++)
+            {
                 for (int c = 0; c < ch; c++)
                 {
                     float v = S(s0 + i, c);
                     if (i < fade) { float k = i / (float)fade; v = Mathf.Lerp(S(s0 + n + i, c), v, k * k * (3f - 2f * k)); }
-                    o[i * ch + c] = v; sum += v * v; peak = Mathf.Max(peak, Mathf.Abs(v));
+                    o[i] += v / ch; sum += v * v; peak = Mathf.Max(peak, Mathf.Abs(v));
                 }
-            float rms = Mathf.Max(0.00001f, (float)System.Math.Sqrt(sum / o.Length));
-            float g = Mathf.Min(0.12f * (gain / 0.55f) / rms, 0.95f / peak);       // (as loud on average as Song makes them)
-            using (var fs = new System.IO.FileStream(outPath, System.IO.FileMode.Create))
-            using (var w = new System.IO.BinaryWriter(fs))
-            {
-                int dataBytes = o.Length * 2;
-                w.Write(new[] { 'R', 'I', 'F', 'F' }); w.Write(36 + dataBytes); w.Write(new[] { 'W', 'A', 'V', 'E' }); w.Write(new[] { 'f', 'm', 't', ' ' });
-                w.Write(16); w.Write((short)1); w.Write((short)ch); w.Write(sr); w.Write(sr * ch * 2); w.Write((short)(ch * 2)); w.Write((short)16);
-                w.Write(new[] { 'd', 'a', 't', 'a' }); w.Write(dataBytes);
-                foreach (var v in o) w.Write((short)Mathf.Clamp(v * g * 32767f, -32768f, 32767f));
             }
+            // (measured on both sides, so a tune stays as loud as it was approved at)
+            float rms = Mathf.Max(0.00001f, (float)System.Math.Sqrt(sum / ((double)n * ch)));
+            WritePcm16(outPath, o, sr, Mathf.Min(0.12f * (gain / 0.55f) / rms, 0.95f / peak));
         }
 
     }
