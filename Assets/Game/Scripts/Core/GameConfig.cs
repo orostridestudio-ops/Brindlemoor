@@ -67,6 +67,8 @@ namespace Gloomdelve
         [Header("Final level")]
         public float collapseInterval = 0.9f;
         public int heartstoneBonusGold = 5000;
-        [HideInInspector] public int economyVersion = 0;
+        /// <summary>The last DataMigrations step run on the data assets (Editor/DataMigrations.cs). Each step changes
+        /// the assets once; after that what a designer sets in the Inspector stays.</summary>
+        [HideInInspector, UnityEngine.Serialization.FormerlySerializedAs("economyVersion")] public int dataVersion = 0;
     }
 }

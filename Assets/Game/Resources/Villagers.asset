@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90ed93e52bcae7f42b7f336805ff2f27, type: 3}
+  m_Name: Villagers
+  m_EditorClassIdentifier: Assembly-CSharp::Gloomdelve.VillagerCatalog
+  villagers:
+  - id: smith
+    name: Hilde
+    role: the Smith
+    place: The forge is lit again
+    cagedLine: Break this open and my forge is yours!
+    homeLine: Steel and powder. Nothing leaves my forge dull.
+    wares:
+    - ironwhip
+    - blastpowder
+    - hobnailboots
+    - magnetcharm
+    - icepick
+    - sparkwrench
+    - minerspick
+    priceFactor: 1
+    blueprints: 1
+  - id: roper
+    name: Tam
+    role: the Ropemaker
+    place: The ropewalk is open again
+    cagedLine: I tied my own rope too short. Get me out!
+    homeLine: Boots with a spring in them. Climb well.
+    wares:
+    - springboots
+    - grapplinghook
+    - climbgloves
+    - iceboots
+    - sandstriders
+    - vinegrip
+    - combhooks
+    priceFactor: 1
+    blueprints: 1
+  - id: healer
+    name: Maren
+    role: the Healer
+    place: The apothecary is open again
+    cagedLine: Careful - but please hurry.
+    homeLine: One draught and your heart beats stronger till you sleep.
+    wares:
+    - wisp
+    - mendingcharm
+    - antidote
+    - dampener
+    priceFactor: 1
+    blueprints: 1
+  - id: mapper
+    name: Oswin
+    role: the Mapmaker
+    place: The map room is open again
+    cagedLine: I drew the way in. I never drew the way out.
+    homeLine: I know that mountain. Let my needle show you the way.
+    wares:
+    - spyglass
+    - lostletter
+    priceFactor: 1
+    blueprints: 1
+  - id: peddler
+    name: Pip
+    role: the Peddler
+    place: The market stall is back
+    cagedLine: Everything I own for an open door!
+    homeLine: Oil, flares, a draught for the heart, paper. All you need for one climb!
+    wares:
+    - bombs
+    - ropes
+    - pebbles
+    - lampoil
+    - flares
+    - vigor
+    - paper
+    - willowflute
+    priceFactor: 1
+    blueprints: 0
+  - id: lamplighter
+    name: Bera
+    role: the Lamplighter
+    place: The lamp tower burns again
+    cagedLine: My lamp went out. Then it came for me.
+    homeLine: Take oil. While your lamp burns, the dark is slow to find you.
+    wares:
+    - lantern
+    - firecloak
+    - divinghelm
+    priceFactor: 1
+    blueprints: 1

@@ -21,6 +21,14 @@ Tài liệu này chỉ ra **phải đụng vào đâu** khi thêm nội dung m�
 
 ---
 
+## 0a. Số liệu là của asset, không phải của code
+
+Mọi số liệu thiết kế chỉnh trong **Inspector** và được giữ nguyên khi chạy *Build Everything*: `AreaConfig` (quái, tỉ lệ bẫy, ánh sáng, màu, hình bản đồ, đồ nổi bật), `GameConfig` (danh sách chặng, sảnh của từng chặng boss, Custom Markers, danh sách đồ dùng), `ShopConfig` (giá, chữ, chỉ số, giá bản vẽ; món xoá đi thì không quay lại), `EquipmentDef`, `PlayerConfig`, quest, `SfxLibrary` (âm lượng tiếng và nhạc, tầm nghe), dân làng (`Assets/Game/Resources/Villagers.asset`: tên, lời, hàng bán, giá) và **số trên prefab** (máu, sát thương, tốc độ, thời gian, vàng rơi, đèn `Glow Light`, `Highlight`, các danh sách giá trị như `contents` của thùng).
+
+- `ProjectBuilder` chỉ ghi giá trị **khi tạo asset** (hoặc prefab) lần đầu. Với prefab, build vẫn dựng lại hình, animation và các liên kết tới asset khác; mọi giá trị không phải liên kết thì lấy từ prefab đang có.
+- Muốn đổi một giá trị cho bản dữ liệu đã có từ code (cân bằng lại, thêm món vào cửa hàng có sẵn, thêm chặng...): thêm **một bước mới** cuối danh sách trong `Editor/DataMigrations.cs`. Build chạy mỗi bước đúng một lần, `GameConfig.dataVersion` ghi bước cuối đã chạy. Không sửa giá trị trong khối tạo lần đầu để đổi bản đã có.
+- Kiểm chứng: **Brindlemoor > Tests > Designer Edits Survive A Build** (`DesignerEditTests.BatchRun`) sửa thử mỗi loại một giá trị, chạy Build Everything, kiểm tra còn nguyên rồi trả lại như cũ.
+
 ## 0. Hình và âm thanh là file asset
 
 Mọi hình (`Assets/Game/Art`) và âm thanh (`Assets/Game/Audio`) là **file asset**. Sửa bằng Aseprite, Photoshop, Audacity… rồi lưu đè là xong; Build Everything **không ghi đè** file đã có.
@@ -97,7 +105,7 @@ Món tiêu hao (không tick Is Upgrade): điền `Resource` + `Amount`. Resource
 
 Prefab có component `Pickup`: `Resource` (như trên), `Value`, `Label` (chữ hiện khi nhặt, ví dụ `ARROWS`), `Sfx`. Thêm một dòng vào `PrefabRegistry.asset` (id + prefab). Các dòng thêm tay được giữ lại khi chạy *Build Everything*.
 
-Để đặt trong phòng: dùng Custom Marker (mục 1). Để nó rơi ra từ thùng: thêm id vào danh sách `contents` của `crate` trong `ProjectBuilder.CreatePrefabs` (prefab có sẵn như Crate được sinh lại mỗi lần *Build Everything*, nên sửa trực tiếp trên prefab đó sẽ bị mất).
+Để đặt trong phòng: dùng Custom Marker (mục 1). Để nó rơi ra từ thùng: thêm id vào danh sách `contents` của `crate` trong `ProjectBuilder.CreatePrefabs` hoặc sửa thẳng danh sách đó trên prefab Crate (số liệu trên prefab được giữ khi *Build Everything*, mục 0a).
 
 ## 4. Đồ dùng mới (gear)
 
@@ -151,7 +159,7 @@ Prefab có sẵn trong dự án được sinh bằng code trong `ProjectBuilder.
 | Ambient Particles / Count | Hạt trôi trong không khí: Dust, Embers, Pollen, Spirits |
 | Backdrop Tint | Màu lớp đá parallax phía sau địa hình |
 
-Muốn một prefab tự phát sáng: thêm component **Glow Light** (màu, bán kính, độ nhấp nháy). Với prefab có sẵn, thêm một dòng vào bảng `glows` trong `ProjectBuilder`. Bloom, vignette, độ tương phản chỉnh trong `Assets/Game/Settings/PostFX.asset` (giá trị được giữ khi *Build Everything*).
+Muốn một prefab tự phát sáng: thêm component **Glow Light** (màu, bán kính, độ nhấp nháy). Prefab có sẵn thì chỉnh thẳng component đó trên prefab (bảng `glows` trong `ProjectBuilder` chỉ là giá trị lúc tạo prefab lần đầu). Bloom, vignette, độ tương phản chỉnh trong `Assets/Game/Settings/PostFX.asset` (giá trị được giữ khi *Build Everything*).
 
 ## 6. Khu mới (trọn gói)
 

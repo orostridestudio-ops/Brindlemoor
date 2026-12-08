@@ -573,14 +573,22 @@ namespace Gloomdelve.EditorTools
             foreach (var id in AudioGenerator.SfxIds)
             {
                 var clip = AssetDatabase.LoadAssetAtPath<AudioClip>($"{AudioGenerator.Root}Sfx/{id}.wav");
-                var e = old.TryGetValue(id, out var o) ? o : new SfxLibrary.Entry { id = id, volume = vol.TryGetValue(id, out var v) ? v : 0.8f };
+                // a sound's volume and reach are written when it first comes in; the library is the truth after that
+                var e = old.TryGetValue(id, out var o) ? o : new SfxLibrary.Entry { id = id, volume = vol.TryGetValue(id, out var v) ? v : 0.8f,
+                                                                                   hearRange = reach.TryGetValue(id, out var r) ? r : 0f };
                 e.clips = new[] { clip };
-                if (e.hearRange <= 0f && reach.TryGetValue(id, out var r)) e.hearRange = r;
                 lib.sounds.Add(e);
             }
+            // the same for the music: a piece's volume is written when it first comes in
+            var oldMusic = new Dictionary<string, SfxLibrary.Music>();
+            foreach (var m in lib.music) if (m != null && m.id != null) oldMusic[m.id] = m;
             lib.music.Clear();
             foreach (var id in AudioGenerator.MusicIds)
-                lib.music.Add(new SfxLibrary.Music { id = id, clip = AssetDatabase.LoadAssetAtPath<AudioClip>($"{AudioGenerator.Root}Music/{id}.wav"), volume = id == "title" ? 0.6f : 0.55f });
+            {
+                var m = oldMusic.TryGetValue(id, out var om) ? om : new SfxLibrary.Music { id = id, volume = id == "title" ? 0.6f : 0.55f };
+                m.clip = AssetDatabase.LoadAssetAtPath<AudioClip>($"{AudioGenerator.Root}Music/{id}.wav");
+                lib.music.Add(m);
+            }
             // a sound the code plays that has no file would be silence: said loudly here; and a sound nothing names (the
             // game's scripts, or this builder handing it out) is a forgotten file: said too
             var named = new System.Text.StringBuilder(System.IO.File.ReadAllText(G + "Editor/ProjectBuilder.cs"));
@@ -603,198 +611,29 @@ namespace Gloomdelve.EditorTools
 
         static GameConfig CreateConfigs(Dictionary<string, TileSet> ts, SfxLibrary sfx)
         {
-            var player = LoadOrCreate<PlayerConfig>(G + "Data/PlayerConfig.asset");
+            // Everything below follows one rule: the builder writes a value when it makes the asset (or the entry in a
+            // list), never again. From then on the asset is the truth and a designer tunes it in the Inspector; a change
+            // meant for everyone's copy of an asset that exists is a numbered step in DataMigrations.
+            var player = LoadOrCreate<PlayerConfig>(G + "Data/PlayerConfig.asset", out bool newPlayer);
+            if (newPlayer)
+            {
+                // the slingshot first: the first of the starting gear is what a run begins with in hand (RunState.NewRun)
+                player.startingGear = new[] { "slingshot", "bomb", "rope", "recall" };
+                EditorUtility.SetDirty(player);
+            }
+            // the people of Brindlemoor (Villagers.All reads this asset)
+            var villagers = LoadOrCreate<VillagerCatalog>(G + "Resources/" + VillagerCatalog.ResourceName + ".asset", out bool newVillagers);
+            if (newVillagers)
+            {
+                villagers.villagers = Villagers.FirstVillagers();
+                EditorUtility.SetDirty(villagers);
+                AssetDatabase.SaveAssets();
+            }
 
+            // The shop's offers, written when the asset is made (each with its icon, slot,
+            // modifiers and blueprint price); from then on ShopConfig is the truth - prices, texts and stats are tuned
+            // in the Inspector. To change a shipped offer for everyone, add a step to DataMigrations.
             var shop = LoadOrCreate<ShopConfig>(G + "Data/ShopConfig.asset", out bool newShop);
-            if (newShop || shop.offers.Count == 0)
-            {
-                shop.offers = new List<ShopOffer>
-                {
-                    new ShopOffer { id = "bombs", displayName = "Bomb Bag", price = 350, resource = Res.Bombs, amount = 3, description = "+3 bombs" },
-                    new ShopOffer { id = "ropes", displayName = "Rope Pile", price = 250, resource = Res.Ropes, amount = 3, description = "+3 ropes" },
-                    new ShopOffer { id = "heart", displayName = "Heart Tonic", price = 150, resource = Res.Health, amount = 3, description = "+3 health" },
-                    new ShopOffer { id = "springboots", displayName = "Spring Boots", price = 900, isUpgrade = true, description = "jump about 40% higher" },
-                    new ShopOffer { id = "ironwhip", displayName = "Tempered Blade", price = 750, isUpgrade = true, description = "blade deals 2 damage and reaches further" },
-                    new ShopOffer { id = "compass", displayName = "Compass", price = 450, isUpgrade = true, description = "marks the exit on screen" },
-                    new ShopOffer { id = "blastpowder", displayName = "Blast Powder", price = 800, isUpgrade = true, description = "bigger bomb blasts" },
-                };
-            }
-            // Defaults for the built-in offers (also migrates shop assets saved before resources / modifiers existed).
-            foreach (var o in shop.offers)
-            {
-                if (o.modifiers == null) o.modifiers = new StatModifiers();
-                if (!o.isUpgrade && string.IsNullOrEmpty(o.resource))
-                    o.resource = o.id == "bombs" ? Res.Bombs : o.id == "ropes" ? Res.Ropes : o.id == "heart" ? Res.Health : "";
-                if (o.isUpgrade && o.modifiers.IsZero)
-                {
-                    if (o.id == "springboots") o.modifiers.jumpBonus = 0.17f;
-                    else if (o.id == "ironwhip") { o.modifiers.whipDamageBonus = 1; o.modifiers.whipRangeBonus = 0.45f; }
-                    else if (o.id == "blastpowder") o.modifiers.blastRadiusBonus = 0.9f;
-                }
-            }
-            // Wearable equipment: every upgrade has a slot, and the frozen caves get their own two pieces.
-            // village-only wares: the Healer's draught and the Lamplighter's oil (never on the mountain shelves: not equipment)
-            if (shop.Find("vigor") == null)
-                shop.offers.Add(new ShopOffer { id = "vigor", displayName = "Heart Draught", price = 400, resource = "vigor", amount = 1, description = "+1 heart for this climb" });
-            // Healing: a sip is cheap, and there is more than one size of bottle. (The tonic used to cost 500 for a
-            // single point of health - a third of what a whole level pays.) A shelf carries one of the three.
-            { var tonic = shop.Find("heart"); if (tonic != null && tonic.price == 500) tonic.price = 150; }       // (150 is the price now: +3 health, 50 a heart)
-            { var flask = shop.Find("heart3"); if (flask != null && flask.price == 400) flask.price = 250; }
-            { var elixir = shop.Find("heartfull"); if (elixir != null && elixir.price == 800) elixir.price = 550; }
-            if (shop.Find("heart3") == null)
-                shop.offers.Add(new ShopOffer { id = "heart3", displayName = "Healing Flask", price = 250, resource = Res.Health, amount = 5, description = "+5 health" });
-            if (shop.Find("heartfull") == null)
-                shop.offers.Add(new ShopOffer { id = "heartfull", displayName = "Elixir of Dawn", price = 500, resource = Res.Health, amount = 99, description = "back to full health" });
-            if (shop.Find("lampoil") == null)
-                shop.offers.Add(new ShopOffer { id = "lampoil", displayName = "Lamp Oil", price = 200, resource = "lampoil", amount = 120, description = "the Reaper comes 2 minutes later" });
-            if (shop.Find(Story.Paper) == null)
-                shop.offers.Add(new ShopOffer { id = Story.Paper, displayName = "Sheet of Paper", price = 250, resource = Story.Paper, amount = 1,
-                    description = "a clean sheet and a stick of charcoal: for copying down what cannot be carried away" });
-            if (shop.Find(MapScreen.ItemId) == null)
-                shop.offers.Add(new ShopOffer { id = MapScreen.ItemId, displayName = "Map", price = 500, resource = MapScreen.ItemId, amount = 1,
-                    description = "yours for good. Hold the map button to unfold it: it draws each level as you walk it" });
-            // (no longer sold since 04/12 - every save has the map; the offer stays for its name and picture in the bag)
-            { var mo = shop.Find(MapScreen.ItemId); if (mo != null) mo.description = "yours for good. Hold the map button to unfold it: it draws each level as you walk it"; }
-            if (shop.Find("pebblepouch") == null)
-                shop.offers.Add(new ShopOffer { id = "pebblepouch", displayName = "Pebble Pouch", price = 450, isUpgrade = true, slot = "charm",
-                    description = "carry 10 more pebbles for the slingshot", modifiers = new StatModifiers { pebbleBonus = 10 } });
-            if (shop.Find("iceboots") == null)
-                shop.offers.Add(new ShopOffer { id = "iceboots", displayName = "Ice Cleats", price = 600, isUpgrade = true, slot = "feet",
-                    description = "spiked soles: no sliding on ice", modifiers = new StatModifiers { iceGrip = 1f } });
-            if (shop.Find("warmcoat") == null)
-                shop.offers.Add(new ShopOffer { id = "warmcoat", displayName = "Fur Coat", price = 650, isUpgrade = true, slot = "body",
-                    description = "snowballs only slow you instead of freezing you", modifiers = new StatModifiers { coldResist = 1f } });
-            if (shop.Find("sporemask") == null)
-                shop.offers.Add(new ShopOffer { id = "sporemask", displayName = "Spore Mask", price = 550, isUpgrade = true, slot = "charm",
-                    description = "spore clouds cannot make you dizzy", modifiers = new StatModifiers { sporeResist = 1f } });
-            if (shop.Find("heavyboots") == null)
-                shop.offers.Add(new ShopOffer { id = "heavyboots", displayName = "Heavy Boots", price = 600, isUpgrade = true, slot = "feet",
-                    description = "iron soles: conveyor belts cannot carry you", modifiers = new StatModifiers { beltGrip = 1f } });
-            if (shop.Find("magnetcharm") == null)
-                shop.offers.Add(new ShopOffer { id = "magnetcharm", displayName = "Magnet Charm", price = 650, isUpgrade = true, slot = "charm",
-                    description = "pulls shields aside: your blade cuts through a sentry's guard", modifiers = new StatModifiers { shieldPierce = 1f } });
-            if (shop.Find("lantern") == null)
-                shop.offers.Add(new ShopOffer { id = "lantern", displayName = "Lantern", price = 600, isUpgrade = true, slot = "charm",
-                    description = "your light reaches much further in the dark", modifiers = new StatModifiers { lightBonus = 0.6f } });
-            // Shardlight Geode: the two things worth having there
-            if (shop.Find("dampener") == null)
-                shop.offers.Add(new ShopOffer { id = "dampener", displayName = "Dampener", price = 600, isUpgrade = true, slot = "charm",
-                    description = "the shards of a bursting crystal pass through you", modifiers = new StatModifiers { shardWard = 1f } });
-            if (shop.Find("truthlens") == null)
-                shop.offers.Add(new ShopOffer { id = "truthlens", displayName = "Truth Lens", price = 500, isUpgrade = true, slot = "charm",
-                    description = "a mimic in disguise shows red", modifiers = new StatModifiers { mimicSight = 1f } });
-            // Sandsunk Tombs: the two things worth having there
-            if (shop.Find("sandstriders") == null)
-                shop.offers.Add(new ShopOffer { id = "sandstriders", displayName = "Sand Striders", price = 600, isUpgrade = true, slot = "feet",
-                    description = "wide woven soles: quicksand holds like stone", modifiers = new StatModifiers { sandGrip = 1f } });
-            if (shop.Find("wardscarab") == null)
-                shop.offers.Add(new ShopOffer { id = "wardscarab", displayName = "Warding Scarab", price = 550, isUpgrade = true, slot = "charm",
-                    description = "a mummy's grab cannot take your gold", modifiers = new StatModifiers { goldWard = 1f } });
-            // Drowned Grotto: the two things worth having there
-            if (shop.Find("flippers") == null)
-                shop.offers.Add(new ShopOffer { id = "flippers", displayName = "Flippers", price = 500, isUpgrade = true, slot = "feet",
-                    description = "webbed fins: you swim much faster", modifiers = new StatModifiers { swimBonus = 0.6f } });
-            if (shop.Find("divinghelm") == null)
-                shop.offers.Add(new ShopOffer { id = "divinghelm", displayName = "Diving Helm", price = 650, isUpgrade = true, slot = "body",
-                    description = "a brass helm: your breath lasts three times as long under water", modifiers = new StatModifiers { breathBonus = 2f } });
-            // Briarwood Canopy: the two things worth having there
-            if (shop.Find("briargloves") == null)
-                shop.offers.Add(new ShopOffer { id = "briargloves", displayName = "Briar Gloves", price = 500, isUpgrade = true, slot = "hand",
-                    description = "thick hide: brambles do nothing, a snapjaw bites 1 less", modifiers = new StatModifiers { thornGuard = 1f } });
-            if (shop.Find("vinegrip") == null)
-                shop.offers.Add(new ShopOffer { id = "vinegrip", displayName = "Vine Grip", price = 600, isUpgrade = true, slot = "charm",
-                    description = "vines are caught from further below and crossed faster", modifiers = new StatModifiers { vineReach = 0.8f } });
-            // Waxhive: honey kept off, and a better grip on the honey walls
-            if (shop.Find("beekeeperveil") == null)
-                shop.offers.Add(new ShopOffer { id = "beekeeperveil", displayName = "Beekeeper's Veil", price = 500, isUpgrade = true, slot = "body",
-                    description = "honey cannot slow you, and a glob of honey does you no harm", modifiers = new StatModifiers { honeyGuard = 1f } });
-            if (shop.Find("combhooks") == null)
-                shop.offers.Add(new ShopOffer { id = "combhooks", displayName = "Comb Hooks", price = 600, isUpgrade = true, slot = "hand",
-                    description = "climb the honey walls faster and leap further off them", modifiers = new StatModifiers { honeyClimb = 0.6f } });
-            // Frostdeep Hollows: the third piece, for the thin ice, the blocks and the gusts
-            if (shop.Find("icepick") == null)
-                shop.offers.Add(new ShopOffer { id = "icepick", displayName = "Ice Pick", price = 550, isUpgrade = true, slot = "hand",
-                    description = "no gust moves you while on your feet", modifiers = new StatModifiers { icePick = 1f } });
-            // Gearworks: the third piece, for its machines
-            if (shop.Find("sparkwrench") == null)
-                shop.offers.Add(new ShopOffer { id = "sparkwrench", displayName = "Spark Wrench", price = 600, isUpgrade = true, slot = "hand",
-                    description = "Tinkers leave your switches alone", modifiers = new StatModifiers { sparkWrench = 1f } });
-            // (04/12) one use each: the Ice Pick holds you against the gusts, the Spark Wrench keeps your switches as you set them
-            // Emberdeep Mines: the third piece - a pick for the use button (04/12: used, not worn), any rock in one blow
-            if (shop.Find(PickGear.Id) == null)
-                shop.offers.Add(new ShopOffer { id = PickGear.Id, displayName = "Miner's Pick", price = 600, isUpgrade = true });
-            {
-                var pick = shop.Find(PickGear.Id);
-                pick.slot = ""; pick.gear = PickGear.Id; pick.modifiers = new StatModifiers();
-                pick.description = "used, not worn: one blow breaks a cell of any rock in front, above or below; 1 damage";
-            }
-            shop.Find("icepick").description = "no gust moves you while on your feet";
-            shop.Find("sparkwrench").description = "Tinkers leave your switches alone";
-            // the villagers' new wares (25/11): Hilde's boots and cap, Tam's soft soles, Oswin's spyglass and letter, Bera's flares
-            // shot for the slingshot: one of the three consumables every mountain shelf may carry from the start (Blueprints)
-            if (shop.Find("pebbles") == null)
-                shop.offers.Add(new ShopOffer { id = "pebbles", displayName = "Pebble Sack", price = 100, resource = Res.Pebbles, amount = 5, description = "+5 pebbles for the slingshot" });
-            if (shop.Find("hobnailboots") == null)
-                shop.offers.Add(new ShopOffer { id = "hobnailboots", displayName = "Hobnail Boots", price = 700, isUpgrade = true, slot = "feet",
-                    description = "iron-studded soles: a stomp does 2 damage", modifiers = new StatModifiers { stompBonus = 1 } });
-            if (shop.Find("ironcap") == null)
-                shop.offers.Add(new ShopOffer { id = "ironcap", displayName = "Iron Cap", price = 550, isUpgrade = true, slot = "body",
-                    description = "what falls on your head does 1 less damage", modifiers = new StatModifiers { headGuard = 1f } });
-            if (shop.Find("softsoles") == null)
-                shop.offers.Add(new ShopOffer { id = "softsoles", displayName = "Soft-Sole Boots", price = 600, isUpgrade = true, slot = "feet",
-                    description = "a fall must be 12 tiles to hurt you, not 9", modifiers = new StatModifiers { fallBonus = 3f } });
-            if (shop.Find("spyglass") == null)
-                shop.offers.Add(new ShopOffer { id = "spyglass", displayName = "Spyglass", price = 500, isUpgrade = true, slot = "charm",
-                    description = "look up or down twice as far", modifiers = new StatModifiers { lookBonus = 1f } });
-            // Maren's spirit: worn, it turns a death away once
-            if (shop.Find("wisp") == null)
-                shop.offers.Add(new ShopOffer { id = "wisp", displayName = "Hearth Wisp", price = 1200, isUpgrade = true, slot = "charm",
-                    description = "once, a death is turned away: you rise with 5 health", modifiers = new StatModifiers { revive = 5 } });
-            // five more blueprints (26/11): Maren's charm and vial, Tam's hook and gloves, Bera's cloak
-            if (shop.Find("mendingcharm") == null)
-                shop.offers.Add(new ShopOffer { id = "mendingcharm", displayName = "Mending Charm", price = 900, isUpgrade = true, slot = "charm",
-                    description = "1 health back at the start of every level", modifiers = new StatModifiers { mend = 1 } });
-            if (shop.Find("antidote") == null)
-                shop.offers.Add(new ShopOffer { id = "antidote", displayName = "Antidote Vial", price = 500, isUpgrade = true, slot = "charm",
-                    description = "webs do not hold you, and venom does 1 less damage", modifiers = new StatModifiers { venomGuard = 1f } });
-            if (shop.Find("grapplinghook") == null)
-                shop.offers.Add(new ShopOffer { id = "grapplinghook", displayName = "Grappling Hook", price = 750, isUpgrade = true, slot = "charm",
-                    description = "ropes fly 3 tiles higher and hang 3 tiles longer", modifiers = new StatModifiers { ropeBonus = 3 } });
-            if (shop.Find("climbgloves") == null)
-                shop.offers.Add(new ShopOffer { id = "climbgloves", displayName = "Climbing Gloves", price = 550, isUpgrade = true, slot = "hand",
-                    description = "climb ladders and ropes half as fast again", modifiers = new StatModifiers { climbBonus = 0.5f } });
-            if (shop.Find("firecloak") == null)
-                shop.offers.Add(new ShopOffer { id = "firecloak", displayName = "Fire Cloak", price = 700, isUpgrade = true, slot = "body",
-                    description = "flame vents and burning ground do not hurt you", modifiers = new StatModifiers { fireGuard = 1f } });
-            shop.Find("firecloak").description = "flame vents, lava vents and burning ground do not hurt you";
-            // Cinderfall Caldera: lava costs 1 less, and a bridge to throw
-            if (shop.Find("obsidianboots") == null)
-                shop.offers.Add(new ShopOffer { id = "obsidianboots", displayName = "Obsidian Boots", price = 650, isUpgrade = true, slot = "feet",
-                    description = "soles of volcanic glass: lava does 1 less damage", modifiers = new StatModifiers { lavaGuard = 1f } });
-            if (shop.Find(FrostFlaskGear.OfferId) == null)
-                shop.offers.Add(new ShopOffer { id = FrostFlaskGear.OfferId, displayName = "Frost Flasks", price = 450, resource = FrostFlaskGear.AmmoId, amount = 2,
-                    description = "two flasks to throw: into lava, each freezes a bridge three cells wide for 8 seconds" });
-            // The Mirrormere: the beams under the lake, and a look at the other world
-            if (shop.Find("moonsilkveil") == null)
-                shop.offers.Add(new ShopOffer { id = "moonsilkveil", displayName = "Moonsilk Veil", price = 600, isUpgrade = true, slot = "body",
-                    description = "the waves of the moon lamps under the Mirrormere's lake do not hurt you", modifiers = new StatModifiers { beamWard = 1f } });
-            if (shop.Find("quicksilverlens") == null)
-                shop.offers.Add(new ShopOffer { id = "quicksilverlens", displayName = "Quicksilver Lens", price = 550, isUpgrade = true, slot = "charm",
-                    description = "the world on the other side of the Mirrormere's lake shows faintly over this one", modifiers = new StatModifiers { mirrorSight = 1f } });
-            if (shop.Find(Villagers.KeyLetter) == null)
-                shop.offers.Add(new ShopOffer { id = Villagers.KeyLetter, displayName = "Lost Letter", price = 750, resource = Villagers.KeyLetter, amount = 1,
-                    description = "yours for good. A level that holds a caged villager tells you so, and your map marks the cage" });
-            if (shop.Find(Villagers.KeyFlute) == null)        // (500 on the mountain's scale: two embers at Pip's)
-                shop.offers.Add(new ShopOffer { id = Villagers.KeyFlute, displayName = "Willow Flute", price = 500, resource = Villagers.KeyFlute, amount = 1,
-                    description = "yours for good. Play it from the bag; the singing crystals answer it" });
-            if (shop.Find(FlareGear.OfferId) == null)
-                shop.offers.Add(new ShopOffer { id = FlareGear.OfferId, displayName = "Flares", price = 400, resource = FlareGear.AmmoId, amount = 3,
-                    description = "three flares to throw: each burns red for half a minute and lights the dark" });
-            foreach (var o in shop.offers)
-            {
-                if (!o.isUpgrade || !string.IsNullOrEmpty(o.slot)) continue;
-                o.slot = o.id == "springboots" ? "feet" : o.id == "ironwhip" ? "hand" : "charm";
-            }
             var icons = new Dictionary<string, string>
             {
                 ["iceboots"] = "Sprites/Items/iceboots", ["warmcoat"] = "Sprites/Items/warmcoat", ["sporemask"] = "Sprites/Items/sporemask", ["heavyboots"] = "Sprites/Items/heavyboots", ["magnetcharm"] = "Sprites/Items/magnetcharm", ["lantern"] = "Sprites/Items/lantern",
@@ -819,9 +658,8 @@ namespace Gloomdelve.EditorTools
             icons["mendingcharm"] = "Sprites/Items/mendingcharm"; icons["antidote"] = "Sprites/Items/antidote"; icons["grapplinghook"] = "Sprites/Items/grapplinghook";
             icons["climbgloves"] = "Sprites/Items/climbgloves"; icons["firecloak"] = "Sprites/Items/firecloak"; icons[Villagers.KeyLetter] = "Sprites/Items/lostletter"; icons[Villagers.KeyFlute] = "Sprites/Items/" + Villagers.KeyFlute; icons[FlareGear.OfferId] = "Sprites/Items/flarepack";
             icons["vigor"] = "Sprites/NPC/ware_vigor"; icons["lampoil"] = "Sprites/NPC/ware_lampoil";
-            foreach (var o in shop.offers) if (icons.TryGetValue(o.id, out var ic)) o.icon = ArtGenerator.S(ic);
             // what the villagers ask for the blueprints (Blueprints), in embers: the strong pieces for every area dearer,
-            // an area's own piece and the consumables cheaper (a value set in the asset is kept)
+            // an area's own piece and the consumables cheaper
             var plans = new Dictionary<string, int>
             {
                 ["ironwhip"] = 4, ["springboots"] = 4, ["blastpowder"] = 3, ["hobnailboots"] = 3, ["spyglass"] = 2,
@@ -830,8 +668,128 @@ namespace Gloomdelve.EditorTools
                 ["mendingcharm"] = 3, ["antidote"] = 2, ["grapplinghook"] = 3, ["climbgloves"] = 2, ["firecloak"] = 3,
                 ["divinghelm"] = 2, ["vinegrip"] = 2, ["combhooks"] = 2, ["icepick"] = 2, ["sparkwrench"] = 2, ["minerspick"] = 2,
             };
-            foreach (var o in shop.offers) if (o.blueprintPrice <= 0 && plans.TryGetValue(o.id, out var bp)) o.blueprintPrice = bp;
-            EditorUtility.SetDirty(shop);
+            void Offer(ShopOffer o)
+            {
+                if (!newShop) return;       // (an offer for a shop asset that exists: a DataMigrations step)
+                if (o.modifiers == null) o.modifiers = new StatModifiers();
+                if (o.isUpgrade && o.slot == null) o.slot = "charm";
+                if (icons.TryGetValue(o.id, out var ic)) o.icon = ArtGenerator.S(ic);
+                if (plans.TryGetValue(o.id, out var bp)) o.blueprintPrice = bp;
+                shop.offers.Add(o);
+                EditorUtility.SetDirty(shop);
+            }
+            Offer(new ShopOffer { id = "bombs", displayName = "Bomb Bag", price = 350, resource = Res.Bombs, amount = 3, description = "+3 bombs" });
+            Offer(new ShopOffer { id = "ropes", displayName = "Rope Pile", price = 250, resource = Res.Ropes, amount = 3, description = "+3 ropes" });
+            Offer(new ShopOffer { id = "heart", displayName = "Heart Tonic", price = 150, resource = Res.Health, amount = 3, description = "+3 health" });
+            Offer(new ShopOffer { id = "springboots", displayName = "Spring Boots", price = 900, isUpgrade = true, slot = "feet", description = "jump about 40% higher",
+                modifiers = new StatModifiers { jumpBonus = 0.17f } });
+            Offer(new ShopOffer { id = "ironwhip", displayName = "Tempered Blade", price = 750, isUpgrade = true, slot = "hand", description = "blade deals 2 damage and reaches further",
+                modifiers = new StatModifiers { whipDamageBonus = 1, whipRangeBonus = 0.45f } });
+            Offer(new ShopOffer { id = "compass", displayName = "Compass", price = 450, isUpgrade = true, description = "marks the exit on screen" });
+            Offer(new ShopOffer { id = "blastpowder", displayName = "Blast Powder", price = 800, isUpgrade = true, description = "bigger bomb blasts",
+                modifiers = new StatModifiers { blastRadiusBonus = 0.9f } });
+            // village-only wares: the Healer's draught and the Lamplighter's oil (never on the mountain shelves: not equipment)
+            Offer(new ShopOffer { id = "vigor", displayName = "Heart Draught", price = 400, resource = "vigor", amount = 1, description = "+1 heart for this climb" });
+            // Healing: a sip is cheap, and there is more than one size of bottle. A shelf carries one of the three.
+            Offer(new ShopOffer { id = "heart3", displayName = "Healing Flask", price = 250, resource = Res.Health, amount = 5, description = "+5 health" });
+            Offer(new ShopOffer { id = "heartfull", displayName = "Elixir of Dawn", price = 500, resource = Res.Health, amount = 99, description = "back to full health" });
+            Offer(new ShopOffer { id = "lampoil", displayName = "Lamp Oil", price = 200, resource = "lampoil", amount = 120, description = "the Reaper comes 2 minutes later" });
+            Offer(new ShopOffer { id = Story.Paper, displayName = "Sheet of Paper", price = 250, resource = Story.Paper, amount = 1,
+                description = "a clean sheet and a stick of charcoal: for copying down what cannot be carried away" });
+            // (no longer sold since 04/12 - every save has the map; the offer stays for its name and picture in the bag)
+            Offer(new ShopOffer { id = MapScreen.ItemId, displayName = "Map", price = 500, resource = MapScreen.ItemId, amount = 1,
+                description = "yours for good. Hold the map button to unfold it: it draws each level as you walk it" });
+            Offer(new ShopOffer { id = "pebblepouch", displayName = "Pebble Pouch", price = 450, isUpgrade = true, slot = "charm",
+                description = "carry 10 more pebbles for the slingshot", modifiers = new StatModifiers { pebbleBonus = 10 } });
+            // Wearable equipment: every upgrade has a slot, and each area gets its own pieces.
+            Offer(new ShopOffer { id = "iceboots", displayName = "Ice Cleats", price = 600, isUpgrade = true, slot = "feet",
+                description = "spiked soles: no sliding on ice", modifiers = new StatModifiers { iceGrip = 1f } });
+            Offer(new ShopOffer { id = "warmcoat", displayName = "Fur Coat", price = 650, isUpgrade = true, slot = "body",
+                description = "snowballs only slow you instead of freezing you", modifiers = new StatModifiers { coldResist = 1f } });
+            Offer(new ShopOffer { id = "sporemask", displayName = "Spore Mask", price = 550, isUpgrade = true, slot = "charm",
+                description = "spore clouds cannot make you dizzy", modifiers = new StatModifiers { sporeResist = 1f } });
+            Offer(new ShopOffer { id = "heavyboots", displayName = "Heavy Boots", price = 600, isUpgrade = true, slot = "feet",
+                description = "iron soles: conveyor belts cannot carry you", modifiers = new StatModifiers { beltGrip = 1f } });
+            Offer(new ShopOffer { id = "magnetcharm", displayName = "Magnet Charm", price = 650, isUpgrade = true, slot = "charm",
+                description = "pulls shields aside: your blade cuts through a sentry's guard", modifiers = new StatModifiers { shieldPierce = 1f } });
+            Offer(new ShopOffer { id = "lantern", displayName = "Lantern", price = 600, isUpgrade = true, slot = "charm",
+                description = "your light reaches much further in the dark", modifiers = new StatModifiers { lightBonus = 0.6f } });
+            // Shardlight Geode: the two things worth having there
+            Offer(new ShopOffer { id = "dampener", displayName = "Dampener", price = 600, isUpgrade = true, slot = "charm",
+                description = "the shards of a bursting crystal pass through you", modifiers = new StatModifiers { shardWard = 1f } });
+            Offer(new ShopOffer { id = "truthlens", displayName = "Truth Lens", price = 500, isUpgrade = true, slot = "charm",
+                description = "a mimic in disguise shows red", modifiers = new StatModifiers { mimicSight = 1f } });
+            // Sandsunk Tombs: the two things worth having there
+            Offer(new ShopOffer { id = "sandstriders", displayName = "Sand Striders", price = 600, isUpgrade = true, slot = "feet",
+                description = "wide woven soles: quicksand holds like stone", modifiers = new StatModifiers { sandGrip = 1f } });
+            Offer(new ShopOffer { id = "wardscarab", displayName = "Warding Scarab", price = 550, isUpgrade = true, slot = "charm",
+                description = "a mummy's grab cannot take your gold", modifiers = new StatModifiers { goldWard = 1f } });
+            // Drowned Grotto: the two things worth having there
+            Offer(new ShopOffer { id = "flippers", displayName = "Flippers", price = 500, isUpgrade = true, slot = "feet",
+                description = "webbed fins: you swim much faster", modifiers = new StatModifiers { swimBonus = 0.6f } });
+            Offer(new ShopOffer { id = "divinghelm", displayName = "Diving Helm", price = 650, isUpgrade = true, slot = "body",
+                description = "a brass helm: your breath lasts three times as long under water", modifiers = new StatModifiers { breathBonus = 2f } });
+            // Briarwood Canopy: the two things worth having there
+            Offer(new ShopOffer { id = "briargloves", displayName = "Briar Gloves", price = 500, isUpgrade = true, slot = "hand",
+                description = "thick hide: brambles do nothing, a snapjaw bites 1 less", modifiers = new StatModifiers { thornGuard = 1f } });
+            Offer(new ShopOffer { id = "vinegrip", displayName = "Vine Grip", price = 600, isUpgrade = true, slot = "charm",
+                description = "vines are caught from further below and crossed faster", modifiers = new StatModifiers { vineReach = 0.8f } });
+            // Waxhive: honey kept off, and a better grip on the honey walls
+            Offer(new ShopOffer { id = "beekeeperveil", displayName = "Beekeeper's Veil", price = 500, isUpgrade = true, slot = "body",
+                description = "honey cannot slow you, and a glob of honey does you no harm", modifiers = new StatModifiers { honeyGuard = 1f } });
+            Offer(new ShopOffer { id = "combhooks", displayName = "Comb Hooks", price = 600, isUpgrade = true, slot = "hand",
+                description = "climb the honey walls faster and leap further off them", modifiers = new StatModifiers { honeyClimb = 0.6f } });
+            // Frostdeep Hollows: the third piece, for the thin ice, the blocks and the gusts
+            Offer(new ShopOffer { id = "icepick", displayName = "Ice Pick", price = 550, isUpgrade = true, slot = "hand",
+                description = "no gust moves you while on your feet", modifiers = new StatModifiers { icePick = 1f } });
+            // Gearworks: the third piece, for its machines
+            Offer(new ShopOffer { id = "sparkwrench", displayName = "Spark Wrench", price = 600, isUpgrade = true, slot = "hand",
+                description = "Tinkers leave your switches alone", modifiers = new StatModifiers { sparkWrench = 1f } });
+            // Emberdeep Mines: the third piece - a pick for the use button (used, not worn), any rock in one blow
+            Offer(new ShopOffer { id = PickGear.Id, displayName = "Miner's Pick", price = 600, isUpgrade = true, slot = "", gear = PickGear.Id,
+                description = "used, not worn: one blow breaks a cell of any rock in front, above or below; 1 damage" });
+            // shot for the slingshot: one of the three consumables every mountain shelf may carry from the start (Blueprints)
+            Offer(new ShopOffer { id = "pebbles", displayName = "Pebble Sack", price = 100, resource = Res.Pebbles, amount = 5, description = "+5 pebbles for the slingshot" });
+            // the villagers' wares: Hilde's boots and cap, Tam's soft soles, Oswin's spyglass and letter, Bera's flares
+            Offer(new ShopOffer { id = "hobnailboots", displayName = "Hobnail Boots", price = 700, isUpgrade = true, slot = "feet",
+                description = "iron-studded soles: a stomp does 2 damage", modifiers = new StatModifiers { stompBonus = 1 } });
+            Offer(new ShopOffer { id = "ironcap", displayName = "Iron Cap", price = 550, isUpgrade = true, slot = "body",
+                description = "what falls on your head does 1 less damage", modifiers = new StatModifiers { headGuard = 1f } });
+            Offer(new ShopOffer { id = "softsoles", displayName = "Soft-Sole Boots", price = 600, isUpgrade = true, slot = "feet",
+                description = "a fall must be 12 tiles to hurt you, not 9", modifiers = new StatModifiers { fallBonus = 3f } });
+            Offer(new ShopOffer { id = "spyglass", displayName = "Spyglass", price = 500, isUpgrade = true, slot = "charm",
+                description = "look up or down twice as far", modifiers = new StatModifiers { lookBonus = 1f } });
+            // Maren's spirit: worn, it turns a death away once
+            Offer(new ShopOffer { id = "wisp", displayName = "Hearth Wisp", price = 1200, isUpgrade = true, slot = "charm",
+                description = "once, a death is turned away: you rise with 5 health", modifiers = new StatModifiers { revive = 5 } });
+            // Maren's charm and vial, Tam's hook and gloves, Bera's cloak
+            Offer(new ShopOffer { id = "mendingcharm", displayName = "Mending Charm", price = 900, isUpgrade = true, slot = "charm",
+                description = "1 health back at the start of every level", modifiers = new StatModifiers { mend = 1 } });
+            Offer(new ShopOffer { id = "antidote", displayName = "Antidote Vial", price = 500, isUpgrade = true, slot = "charm",
+                description = "webs do not hold you, and venom does 1 less damage", modifiers = new StatModifiers { venomGuard = 1f } });
+            Offer(new ShopOffer { id = "grapplinghook", displayName = "Grappling Hook", price = 750, isUpgrade = true, slot = "charm",
+                description = "ropes fly 3 tiles higher and hang 3 tiles longer", modifiers = new StatModifiers { ropeBonus = 3 } });
+            Offer(new ShopOffer { id = "climbgloves", displayName = "Climbing Gloves", price = 550, isUpgrade = true, slot = "hand",
+                description = "climb ladders and ropes half as fast again", modifiers = new StatModifiers { climbBonus = 0.5f } });
+            Offer(new ShopOffer { id = "firecloak", displayName = "Fire Cloak", price = 700, isUpgrade = true, slot = "body",
+                description = "flame vents, lava vents and burning ground do not hurt you", modifiers = new StatModifiers { fireGuard = 1f } });
+            // Cinderfall Caldera: lava costs 1 less, and a bridge to throw
+            Offer(new ShopOffer { id = "obsidianboots", displayName = "Obsidian Boots", price = 650, isUpgrade = true, slot = "feet",
+                description = "soles of volcanic glass: lava does 1 less damage", modifiers = new StatModifiers { lavaGuard = 1f } });
+            Offer(new ShopOffer { id = FrostFlaskGear.OfferId, displayName = "Frost Flasks", price = 450, resource = FrostFlaskGear.AmmoId, amount = 2,
+                description = "two flasks to throw: into lava, each freezes a bridge three cells wide for 8 seconds" });
+            // The Mirrormere: the beams under the lake, and a look at the other world
+            Offer(new ShopOffer { id = "moonsilkveil", displayName = "Moonsilk Veil", price = 600, isUpgrade = true, slot = "body",
+                description = "the waves of the moon lamps under the Mirrormere's lake do not hurt you", modifiers = new StatModifiers { beamWard = 1f } });
+            Offer(new ShopOffer { id = "quicksilverlens", displayName = "Quicksilver Lens", price = 550, isUpgrade = true, slot = "charm",
+                description = "the world on the other side of the Mirrormere's lake shows faintly over this one", modifiers = new StatModifiers { mirrorSight = 1f } });
+            Offer(new ShopOffer { id = Villagers.KeyLetter, displayName = "Lost Letter", price = 750, resource = Villagers.KeyLetter, amount = 1,
+                description = "yours for good. A level that holds a caged villager tells you so, and your map marks the cage" });
+            // (500 on the mountain's scale: two embers at Pip's)
+            Offer(new ShopOffer { id = Villagers.KeyFlute, displayName = "Willow Flute", price = 500, resource = Villagers.KeyFlute, amount = 1,
+                description = "yours for good. Play it from the bag; the singing crystals answer it" });
+            Offer(new ShopOffer { id = FlareGear.OfferId, displayName = "Flares", price = 400, resource = FlareGear.AmmoId, amount = 3,
+                description = "three flares to throw: each burns red for half a minute and lights the dark" });
 
             var moss = LoadOrCreate<AreaConfig>(G + "Data/Area1_Mossroot.asset", out bool newMoss);
             if (newMoss)
@@ -842,20 +800,17 @@ namespace Gloomdelve.EditorTools
                 moss.ceilingEnemies = new[] { new WeightedId("bat", 1f), new WeightedId("spider", 1f) };
                 moss.spikes = true; moss.arrowTraps = true; moss.stalactites = true; moss.crushers = false; moss.flameVents = false;
                 moss.spikeDensity = 0.035f; moss.arrowTrapDensity = 0.02f;
-            }
-            if (moss.ambientIntensity < 0f)
-            {
                 moss.ambientColor = new Color(0.66f, 0.74f, 0.9f); moss.ambientIntensity = 0.58f;
                 moss.torchColor = new Color(1f, 0.74f, 0.42f); moss.torchChance = 0.07f;
                 moss.ambientParticles = AmbientParticles.Dust; moss.ambientParticleCount = 45;
                 moss.backdropTint = new Color(0.42f, 0.36f, 0.34f);
+                moss.tiles = ts["Mossroot"];
+                // (05/12: the moss turtle shares the snake's floor weight - snake 1 becomes snake 1 + turtle 1 over the same
+                // ground chance, so Mossroot keeps its monster count)
+                moss.groundEnemies = new[] { new WeightedId("snake", 1f), new WeightedId("mossturtle", 1f) };
+                moss.requiredGear = "rope";
+                EditorUtility.SetDirty(moss);
             }
-            moss.tiles = ts["Mossroot"];
-            // (05/12: the moss turtle shares the snake's floor weight - snake 1 becomes snake 1 + turtle 1 over the same
-            // ground chance, so Mossroot keeps its monster count)
-            moss.groundEnemies = new[] { new WeightedId("snake", 1f), new WeightedId("mossturtle", 1f) };
-            if (string.IsNullOrEmpty(moss.requiredGear)) moss.requiredGear = "rope";
-            EditorUtility.SetDirty(moss);
 
             var ember = LoadOrCreate<AreaConfig>(G + "Data/Area2_Emberdeep.asset", out bool newEmber);
             if (newEmber)
@@ -868,29 +823,25 @@ namespace Gloomdelve.EditorTools
                 ember.spikes = true; ember.arrowTraps = true; ember.stalactites = false; ember.crushers = true; ember.flameVents = true;
                 ember.spikeDensity = 0.03f; ember.arrowTrapDensity = 0.012f; ember.groundEnemyChance = 0.5f; ember.ceilingEnemyChance = 0.45f;
                 ember.goldVeinChance = 0.045f; ember.gemVeinChance = 0.012f;
-            }
-            if (ember.ambientIntensity < 0f)
-            {
                 ember.ambientColor = new Color(0.95f, 0.62f, 0.52f); ember.ambientIntensity = 0.55f;
                 ember.torchColor = new Color(1f, 0.6f, 0.3f); ember.torchChance = 0.05f;
                 ember.ambientParticles = AmbientParticles.Embers; ember.ambientParticleCount = 35;
                 ember.backdropTint = new Color(0.5f, 0.24f, 0.2f);
+                ember.tiles = ts["Emberdeep"];
+                ember.requiredGear = "bomb";
+                // Emberdeep made over (04/12): a working mine to bring down and blow up. Timber props under loose roof, gas
+                // pockets fire sets off (one sits in the rubble of a gate: fire opens it as well as a bomb), mine torches to
+                // carry the fire, ore carts to send along their rails, winch lifts up to vaults, tripwire charges; Miners
+                // that dig through earth to you, mine rats in packs, cave bats. Its fire creatures go to the lava biome to
+                // come (the flame vents stay, fewer: they light the gas). Crushers, brutes, spikes and arrows stay.
+                ember.requiredGear = "bomb"; ember.gatesByLevel = new[] { 1, 1, 2 };
+                ember.groundEnemies = new[] { new WeightedId("miner", 2f), new WeightedId("brute", 1f), new WeightedId("minerat", 1.5f) };
+                ember.ceilingEnemies = new[] { new WeightedId("kobold", 1f) };     // (04/12: the kobold takes the plain bat's place)
+                ember.flameVents = true; ember.crushers = true; ember.flameVentShare = 0.5f;
+                ember.timberChance = 0.9f; ember.gasPocketChance = 0.05f; ember.oreCartChance = 0.25f; ember.tripwireChance = 0.3f; ember.ratPackChance = 0.7f;
+                ember.shopFeatured = new[] { "firecloak", "minerspick" };
+                EditorUtility.SetDirty(ember);
             }
-            ember.tiles = ts["Emberdeep"];
-            if (string.IsNullOrEmpty(ember.requiredGear)) ember.requiredGear = "bomb";
-            // Emberdeep made over (04/12): a working mine to bring down and blow up. Timber props under loose roof, gas
-            // pockets fire sets off (one sits in the rubble of a gate: fire opens it as well as a bomb), mine torches to
-            // carry the fire, ore carts to send along their rails, winch lifts up to vaults, tripwire charges; Miners
-            // that dig through earth to you, mine rats in packs, cave bats. Its fire creatures go to the lava biome to
-            // come (the flame vents stay, fewer: they light the gas). Crushers, brutes, spikes and arrows stay.
-            // (tuned in code, not in the inspector: these are set again on every build)
-            ember.requiredGear = "bomb"; ember.gatesByLevel = new[] { 1, 1, 2 };
-            ember.groundEnemies = new[] { new WeightedId("miner", 2f), new WeightedId("brute", 1f), new WeightedId("minerat", 1.5f) };
-            ember.ceilingEnemies = new[] { new WeightedId("kobold", 1f) };     // (04/12: the kobold takes the plain bat's place)
-            ember.flameVents = true; ember.crushers = true; ember.flameVentShare = 0.5f;
-            ember.timberChance = 0.9f; ember.gasPocketChance = 0.05f; ember.oreCartChance = 0.25f; ember.tripwireChance = 0.3f; ember.ratPackChance = 0.7f;
-            ember.shopFeatured = new[] { "firecloak", "minerspick" };
-            EditorUtility.SetDirty(ember);
 
             var sunfall = LoadOrCreate<AreaConfig>(G + "Data/Area4_Sunfall.asset", out bool newSun);
             if (newSun)
@@ -905,25 +856,19 @@ namespace Gloomdelve.EditorTools
                 sunfall.spikes = true; sunfall.arrowTraps = true; sunfall.stalactites = false; sunfall.crushers = false; sunfall.flameVents = false;
                 sunfall.spikeDensity = 0.03f; sunfall.arrowTrapDensity = 0.012f;
                 sunfall.requiredGear = "glider"; sunfall.grantGear = "glider";
-            }
-            if (sunfall.ambientIntensity < 0f)
-            {
                 sunfall.ambientColor = new Color(1f, 0.95f, 0.88f); sunfall.ambientIntensity = 0.92f;
                 sunfall.playerLightIntensity = 0.25f; sunfall.torchChance = 0f;
                 sunfall.ambientParticles = AmbientParticles.Pollen; sunfall.ambientParticleCount = 30;
-            }
-            // The cliffs are a climb: enter at the bottom, leave at the top, the path goes up as well as sideways.
-            if (sunfall.pathUp <= 0f)
-            {
+                // The cliffs are a climb: enter at the bottom, leave at the top, the path goes up as well as sideways.
                 sunfall.pathUp = 2f; sunfall.pathSide = 3f; sunfall.pathDown = 0.3f; sunfall.pathStartBottom = true;
                 sunfall.roomsX = 4; sunfall.roomsY = 4;
+                sunfall.tiles = ts["Sunfall"];
+                // (05/12: the borrowed creatures go, one for one by weight - the mountain goat for the snake, the marmot for
+                // the cinder toad, the wall lizard for the bat: as many creatures as before)
+                sunfall.groundEnemies = new[] { new WeightedId("goat", 1f), new WeightedId("marmot", 1f) };
+                sunfall.ceilingEnemies = new[] { new WeightedId("walllizard", 1f) };
+                EditorUtility.SetDirty(sunfall);
             }
-            sunfall.tiles = ts["Sunfall"];
-            // (05/12: the borrowed creatures go, one for one by weight - the mountain goat for the snake, the marmot for
-            // the cinder toad, the wall lizard for the bat: as many creatures as before)
-            sunfall.groundEnemies = new[] { new WeightedId("goat", 1f), new WeightedId("marmot", 1f) };
-            sunfall.ceilingEnemies = new[] { new WeightedId("walllizard", 1f) };
-            EditorUtility.SetDirty(sunfall);
 
             var frost = LoadOrCreate<AreaConfig>(G + "Data/Area5_Frost.asset", out bool newFrost);
             if (newFrost)
@@ -937,41 +882,31 @@ namespace Gloomdelve.EditorTools
                 frost.spikeDensity = 0.03f; frost.arrowTrapDensity = 0.015f; frost.ceilingHazardChance = 0.75f;
                 frost.gemVeinChance = 0.014f;
                 frost.requiredGear = ""; frost.gatesByLevel = new[] { 0, 0, 0 };
-            }
-            if (frost.ambientIntensity < 0f)
-            {
                 frost.ambientColor = new Color(0.72f, 0.86f, 1f); frost.ambientIntensity = 0.7f;
                 frost.torchColor = new Color(1f, 0.78f, 0.5f); frost.torchChance = 0.05f;
                 frost.ambientParticles = AmbientParticles.Snow; frost.ambientParticleCount = 55;
                 frost.backdropTint = new Color(0.4f, 0.52f, 0.72f);
-            }
-            // its own creatures (also upgrades a Frost area saved before they existed)
-            if (!System.Array.Exists(frost.groundEnemies, w => w.id == "penguin"))
-            {
+                // its own creatures (also upgrades a Frost area saved before they existed)
                 frost.groundEnemies = new[] { new WeightedId("penguin", 2f), new WeightedId("yeti", 1f), new WeightedId("snake", 1f) };
                 frost.ceilingEnemies = new[] { new WeightedId("frostbat", 2f), new WeightedId("spider", 1f) };
-            }
-            // shops in the cold sell what the cold calls for, and the first frozen level always has one
-            if (frost.shopFeatured == null || frost.shopFeatured.Length == 0)
-            {
+                // shops in the cold sell what the cold calls for, and the first frozen level always has one
                 frost.shopFeatured = new[] { "iceboots", "warmcoat" };
                 frost.shopChanceByLevel = new[] { 1f, 1f, 0.5f };
+                // Frostdeep made over (03/12): thin ice over spikes is its gate (keep running), gust vents blow you across the
+                // ice, blocks of ice to strike sliding, snowdrifts that take a fall (a fox hiding in some); fewer arrow traps.
+                frost.requiredGear = Floe.IceGate; frost.gatesByLevel = new[] { 1, 1, 2 };
+                // (05/12: the walrus hunter takes the plain spider's place. The spider was a third of the ceiling spawns: the
+                // ceiling chance drops by that third (the frost bats keep their number) and the same number goes to the
+                // ground - its chance up, the walrus at a weight that leaves penguins, yetis and foxes as many as before)
+                frost.groundEnemies = new[] { new WeightedId("penguin", 2f), new WeightedId("yeti", 1f), new WeightedId("snowfox", 1f), new WeightedId("walrus", 0.4f) };
+                frost.ceilingEnemies = new[] { new WeightedId("frostbat", 2f) };
+                frost.groundEnemyChance = 0.495f; frost.ceilingEnemyChance = 0.27f;
+                frost.arrowTrapDensity = 0.006f;
+                frost.gustVentChance = 0.05f; frost.snowdriftChance = 0.035f; frost.foxInDriftChance = 0.45f; frost.iceBlockChance = 0.02f;
+                frost.shopFeatured = new[] { "iceboots", "warmcoat", "icepick" };
+                frost.tiles = ts["Frost"];
+                EditorUtility.SetDirty(frost);
             }
-            // Frostdeep made over (03/12): thin ice over spikes is its gate (keep running), gust vents blow you across the
-            // ice, blocks of ice to strike sliding, snowdrifts that take a fall (a fox hiding in some); fewer arrow traps.
-            // (tuned in code, not in the inspector: these are set again on every build)
-            frost.requiredGear = Floe.IceGate; frost.gatesByLevel = new[] { 1, 1, 2 };
-            // (05/12: the walrus hunter takes the plain spider's place. The spider was a third of the ceiling spawns: the
-            // ceiling chance drops by that third (the frost bats keep their number) and the same number goes to the
-            // ground - its chance up, the walrus at a weight that leaves penguins, yetis and foxes as many as before)
-            frost.groundEnemies = new[] { new WeightedId("penguin", 2f), new WeightedId("yeti", 1f), new WeightedId("snowfox", 1f), new WeightedId("walrus", 0.4f) };
-            frost.ceilingEnemies = new[] { new WeightedId("frostbat", 2f) };
-            frost.groundEnemyChance = 0.495f; frost.ceilingEnemyChance = 0.27f;
-            frost.arrowTrapDensity = 0.006f;
-            frost.gustVentChance = 0.05f; frost.snowdriftChance = 0.035f; frost.foxInDriftChance = 0.45f; frost.iceBlockChance = 0.02f;
-            frost.shopFeatured = new[] { "iceboots", "warmcoat", "icepick" };
-            frost.tiles = ts["Frost"];
-            EditorUtility.SetDirty(frost);
 
             // Brindlemoor itself: the village in the snow, at night. No enemies, no traps - the player walks through it
             // before every run and meets the people they have brought home.
@@ -989,12 +924,12 @@ namespace Gloomdelve.EditorTools
                 villageArea.ambientParticles = AmbientParticles.Snow; villageArea.ambientParticleCount = 70;
                 villageArea.skyTint = new Color(0.3f, 0.36f, 0.62f);
                 villageArea.layoutVersion = 2;
+                // a quiet night: the lamps of the houses light the street, the player carries only a little light
+                villageArea.playerLightIntensity = 0.25f; villageArea.ambientIntensity = 0.55f;
+                villageArea.ambientParticles = AmbientParticles.Snow; villageArea.ambientParticleCount = 170;      // it is snowing in Brindlemoor
+                villageArea.tiles = ts["Village"];
+                EditorUtility.SetDirty(villageArea);
             }
-            // a quiet night: the lamps of the houses light the street, the player carries only a little light
-            villageArea.playerLightIntensity = 0.25f; villageArea.ambientIntensity = 0.55f;
-            villageArea.ambientParticles = AmbientParticles.Snow; villageArea.ambientParticleCount = 170;      // it is snowing in Brindlemoor
-            villageArea.tiles = ts["Village"];
-            EditorUtility.SetDirty(villageArea);
 
             // Sporegloom: a fungus forest in the dark. Almost no ambient light: the player's own light, the glowing
             // plants and the bounce mushrooms are all there is to see by. No arrow traps (unfair in the dark).
@@ -1012,24 +947,20 @@ namespace Gloomdelve.EditorTools
                 spore.bounceCapChance = 0.06f; spore.glowPlantChance = 0.12f;
                 spore.shopFeatured = new[] { "sporemask" };
                 spore.shopChanceByLevel = new[] { 1f, 0.6f, 0.5f };
-            }
-            if (spore.ambientIntensity < 0f)
-            {
                 spore.ambientColor = new Color(0.55f, 0.62f, 0.95f); spore.ambientIntensity = 0.17f;
                 spore.playerLightIntensity = 0.9f; spore.playerLightRadius = 5.5f;
                 spore.torchChance = 0f;
                 spore.ambientParticles = AmbientParticles.Pollen; spore.ambientParticleCount = 60;
                 spore.backdropTint = new Color(0.3f, 0.24f, 0.44f);
-            }
-            // both helpers of the dark are on every shelf here (they make the area easier; neither is needed to get through)
-            if (spore.shopFeatured == null || !System.Array.Exists(spore.shopFeatured, f => f == "lantern"))
+                // both helpers of the dark are on every shelf here (they make the area easier; neither is needed to get through)
                 spore.shopFeatured = new[] { "lantern", "sporemask" };
-            spore.tiles = ts["Sporegloom"];
-            // (05/12: the plain creatures go, one for one by weight - the jellycap for the spider and the bat, the spore
-            // ant for the snake: each area keeps its number of creatures)
-            spore.groundEnemies = new[] { new WeightedId("puffshroom", 2f), new WeightedId("lurecap", 1.5f), new WeightedId("sporeant", 1f) };
-            spore.ceilingEnemies = new[] { new WeightedId("moth", 2f), new WeightedId("jellycap", 2f) };
-            EditorUtility.SetDirty(spore);
+                spore.tiles = ts["Sporegloom"];
+                // (05/12: the plain creatures go, one for one by weight - the jellycap for the spider and the bat, the spore
+                // ant for the snake: each area keeps its number of creatures)
+                spore.groundEnemies = new[] { new WeightedId("puffshroom", 2f), new WeightedId("lurecap", 1.5f), new WeightedId("sporeant", 1f) };
+                spore.ceilingEnemies = new[] { new WeightedId("moth", 2f), new WeightedId("jellycap", 2f) };
+                EditorUtility.SetDirty(spore);
+            }
 
             // Gearworks: an old machine hall. Conveyor belts on the long floors, crushers overhead, three machines.
             var gear = LoadOrCreate<AreaConfig>(G + "Data/Area7_Gearworks.asset", out bool newGear);
@@ -1047,27 +978,23 @@ namespace Gloomdelve.EditorTools
                 gear.conveyorChance = 0.6f;
                 gear.shopFeatured = new[] { "heavyboots", "magnetcharm" };
                 gear.shopChanceByLevel = new[] { 1f, 0.6f, 0.5f };
-            }
-            if (gear.ambientIntensity < 0f)
-            {
                 gear.ambientColor = new Color(1f, 0.86f, 0.68f); gear.ambientIntensity = 0.6f;
                 gear.torchColor = new Color(1f, 0.7f, 0.35f); gear.torchChance = 0.06f;
                 gear.ambientParticles = AmbientParticles.Embers; gear.ambientParticleCount = 18;
                 gear.backdropTint = new Color(0.42f, 0.34f, 0.26f);
+                gear.sawChance = 0.45f;        // its own trap: saw blades on rails
+                gear.tiles = ts["Gearworks"];
+                // Gearworks made over (04/12): machines the player works. An iron door a switch opens a few seconds is its gate
+                // (strike and run), rail carts over pits too wide to jump, side vaults behind a fast belt a switch turns round,
+                // arc coils (some with a switch), Tinkers that set the machines back; no crushers (Emberdeep has them).
+                gear.requiredGear = Works.PowerGate; gear.gatesByLevel = new[] { 1, 1, 2 };
+                gear.crushers = false;
+                gear.groundEnemies = new[] { new WeightedId("sentry", 2f), new WeightedId("beetle", 2f), new WeightedId("tinker", 1.5f) };
+                gear.ceilingEnemies = new[] { new WeightedId("drone", 2f), new WeightedId("gearbat", 1f) };     // (04/12: the clockwork bat takes the plain bat's place, same weight)
+                gear.arcCoilChance = 0.12f; gear.coilSwitchChance = 0.35f;
+                gear.shopFeatured = new[] { "heavyboots", "magnetcharm", "sparkwrench" };
+                EditorUtility.SetDirty(gear);
             }
-            if (gear.sawChance <= 0f) gear.sawChance = 0.45f;        // its own trap: saw blades on rails
-            gear.tiles = ts["Gearworks"];
-            // Gearworks made over (04/12): machines the player works. An iron door a switch opens a few seconds is its gate
-            // (strike and run), rail carts over pits too wide to jump, side vaults behind a fast belt a switch turns round,
-            // arc coils (some with a switch), Tinkers that set the machines back; no crushers (Emberdeep has them).
-            // (tuned in code, not in the inspector: these are set again on every build)
-            gear.requiredGear = Works.PowerGate; gear.gatesByLevel = new[] { 1, 1, 2 };
-            gear.crushers = false;
-            gear.groundEnemies = new[] { new WeightedId("sentry", 2f), new WeightedId("beetle", 2f), new WeightedId("tinker", 1.5f) };
-            gear.ceilingEnemies = new[] { new WeightedId("drone", 2f), new WeightedId("gearbat", 1f) };     // (04/12: the clockwork bat takes the plain bat's place, same weight)
-            gear.arcCoilChance = 0.12f; gear.coilSwitchChance = 0.35f;
-            gear.shopFeatured = new[] { "heavyboots", "magnetcharm", "sparkwrench" };
-            EditorUtility.SetDirty(gear);
 
             // Sandsunk Tombs: a buried tomb. Pools of quicksand in the long floors, spear plates, arrow traps in the
             // walls; scarabs in packs, mummies that take gold instead of blood, worms waiting under the floor.
@@ -1090,30 +1017,26 @@ namespace Gloomdelve.EditorTools
                 sand.roomsX = 6; sand.roomsY = 9;
                 sand.pathAcross = false; sand.pathUp = 0f; sand.pathSide = 3f; sand.pathDown = 1f; sand.pathStartBottom = false;
                 sand.branchDensity = 0.24f; sand.layoutVersion = 4;
-            }
-            if (sand.ambientIntensity < 0f)
-            {
                 sand.ambientColor = new Color(1f, 0.9f, 0.7f); sand.ambientIntensity = 0.56f;
                 sand.torchColor = new Color(1f, 0.72f, 0.38f); sand.torchChance = 0.07f;
                 sand.ambientParticles = AmbientParticles.Dust; sand.ambientParticleCount = 26;
                 sand.backdropTint = new Color(0.5f, 0.4f, 0.28f);
+                // As many creatures and traps as any other area: what makes the tombs press is what each creature does.
+                // (05/12: the temple cat takes the plain bat's place. The bat was every ceiling spawn: the ceiling goes empty, and
+                // the cats stand on plain floor by a pass of their own (as many as the bats were), on top of the ground
+                // markers' creatures - scarabs, mummies and worms keep their numbers)
+                sand.groundEnemyChance = 0.45f; sand.ceilingEnemyChance = 0f; sand.extraEnemiesPerRoom = 0.25f;
+                sand.groundEnemies = new[] { new WeightedId("scarab", 2f), new WeightedId("mummy", 1.5f), new WeightedId("sandworm", 2f) };
+                sand.templeCatChance = 0.045f;
+                sand.ceilingEnemies = new WeightedId[0];
+                sand.quicksandChance = 0.55f; sand.spearChance = 0.4f; sand.arrowTrapDensity = 0.018f; sand.spikeDensity = 0.02f;
+                // a softer, less yellow light on the stone
+                sand.ambientColor = new Color(1f, 0.94f, 0.84f); sand.ambientIntensity = 0.58f;
+                sand.torchColor = new Color(1f, 0.78f, 0.5f);
+                sand.backdropTint = new Color(0.46f, 0.4f, 0.32f);
+                sand.tiles = ts["Sandsunk"];
+                EditorUtility.SetDirty(sand);
             }
-            // (tuned in code, not in the inspector: these are set again on every build)
-            // As many creatures and traps as any other area: what makes the tombs press is what each creature does.
-            // (05/12: the temple cat takes the plain bat's place. The bat was every ceiling spawn: the ceiling goes empty, and
-            // the cats stand on plain floor by a pass of their own (as many as the bats were), on top of the ground
-            // markers' creatures - scarabs, mummies and worms keep their numbers)
-            sand.groundEnemyChance = 0.45f; sand.ceilingEnemyChance = 0f; sand.extraEnemiesPerRoom = 0.25f;
-            sand.groundEnemies = new[] { new WeightedId("scarab", 2f), new WeightedId("mummy", 1.5f), new WeightedId("sandworm", 2f) };
-            sand.templeCatChance = 0.045f;
-            sand.ceilingEnemies = new WeightedId[0];
-            sand.quicksandChance = 0.55f; sand.spearChance = 0.4f; sand.arrowTrapDensity = 0.018f; sand.spikeDensity = 0.02f;
-            // a softer, less yellow light on the stone
-            sand.ambientColor = new Color(1f, 0.94f, 0.84f); sand.ambientIntensity = 0.58f;
-            sand.torchColor = new Color(1f, 0.78f, 0.5f);
-            sand.backdropTint = new Color(0.46f, 0.4f, 0.32f);
-            sand.tiles = ts["Sandsunk"];
-            EditorUtility.SetDirty(sand);
 
             // Shardlight Geode: the inside of a great crystal-lined hollow. Resonant crystals in the floors, lenses in
             // the ceilings; shardlings that come apart, glints that shoot light, gems that bite.
@@ -1133,20 +1056,19 @@ namespace Gloomdelve.EditorTools
                 geode.roomsX = 6; geode.roomsY = 9;
                 geode.pathAcross = false; geode.pathUp = 0f; geode.pathSide = 3f; geode.pathDown = 1f; geode.pathStartBottom = false;
                 geode.branchDensity = 0.24f; geode.layoutVersion = 4;
+                // (a mimic in every disguise it has: together about as common as the single one used to be)
+                var geodeGround = new List<WeightedId> { new WeightedId("shardling", 2f) };
+                foreach (var mk in ArtGenerator.MimicDisguises) geodeGround.Add(new WeightedId("mimic_" + mk.key, 0.4f));
+                geode.groundEnemies = geodeGround.ToArray();
+                geode.ceilingEnemies = new[] { new WeightedId("glint", 2f), new WeightedId("bellsnail", 1f) };     // (04/12: the bell snail takes the plain bat's place, same weight)
+                geode.crystalChance = 0.05f; geode.lensChance = 0.035f;
+                geode.ambientColor = new Color(0.78f, 0.86f, 1f); geode.ambientIntensity = 0.46f;
+                geode.torchColor = new Color(0.6f, 0.9f, 1f); geode.torchChance = 0.03f;
+                geode.ambientParticles = AmbientParticles.Spirits; geode.ambientParticleCount = 22;
+                geode.backdropTint = new Color(0.3f, 0.32f, 0.5f);
+                geode.tiles = ts["Geode"];
+                EditorUtility.SetDirty(geode);
             }
-            // (tuned in code, not in the inspector: these are set again on every build)
-            // (a mimic in every disguise it has: together about as common as the single one used to be)
-            var geodeGround = new List<WeightedId> { new WeightedId("shardling", 2f) };
-            foreach (var mk in ArtGenerator.MimicDisguises) geodeGround.Add(new WeightedId("mimic_" + mk.key, 0.4f));
-            geode.groundEnemies = geodeGround.ToArray();
-            geode.ceilingEnemies = new[] { new WeightedId("glint", 2f), new WeightedId("bellsnail", 1f) };     // (04/12: the bell snail takes the plain bat's place, same weight)
-            geode.crystalChance = 0.05f; geode.lensChance = 0.035f;
-            geode.ambientColor = new Color(0.78f, 0.86f, 1f); geode.ambientIntensity = 0.46f;
-            geode.torchColor = new Color(0.6f, 0.9f, 1f); geode.torchChance = 0.03f;
-            geode.ambientParticles = AmbientParticles.Spirits; geode.ambientParticleCount = 22;
-            geode.backdropTint = new Color(0.3f, 0.32f, 0.5f);
-            geode.tiles = ts["Geode"];
-            EditorUtility.SetDirty(geode);
 
             // Drowned Grotto: caves the sea comes into. Pools in every hollow of the floor and pits in the long ones, a tide
             // that rises and falls in each of them; piranhas, jellyfish, crabs on the banks, whirlpools in the deep pools.
@@ -1164,28 +1086,27 @@ namespace Gloomdelve.EditorTools
                 grotto.roomsX = 6; grotto.roomsY = 9;
                 grotto.pathAcross = false; grotto.pathUp = 0f; grotto.pathSide = 3f; grotto.pathDown = 1f; grotto.pathStartBottom = false;
                 grotto.branchDensity = 0.24f; grotto.layoutVersion = 4;
+                grotto.groundEnemies = new[] { new WeightedId("crab", 1f) };          // (under water: only what lives there)
+                grotto.ceilingEnemies = new[] { new WeightedId("leech", 3f) };     // (04/12: the leech takes the bat's and spider's places)
+                grotto.groundEnemyChance = 0.45f; grotto.ceilingEnemyChance = 0.4f; grotto.extraEnemiesPerRoom = 0.25f;
+                grotto.spikeDensity = 0.02f; grotto.arrowTrapDensity = 0.012f; grotto.ceilingHazardChance = 0.4f;
+                // the grotto runs sideways and every room is flooded but for a band of air under its ceiling: the way on
+                // is a dive, and the air is up there (11 x 5 rooms, like the other sideways areas)
+                grotto.roomsX = 11; grotto.roomsY = 5;
+                grotto.pathAcross = true; grotto.pathUp = 0.8f; grotto.pathSide = 3f; grotto.pathDown = 0.8f; grotto.pathStartBottom = false;
+                grotto.branchDensity = 0.24f;
+                grotto.floodRooms = true; grotto.floodDryRows = 1; grotto.shopHigh = true;
+                grotto.poolChance = 0f; grotto.pitChance = 0f; grotto.tideRows = 1; grotto.tidePeriod = 14f;
+                grotto.piranhaChance = 0.55f; grotto.jellyChance = 0.6f; grotto.whirlpoolChance = 0.35f;
+                grotto.ambientColor = new Color(0.6f, 0.84f, 0.95f); grotto.ambientIntensity = 0.42f;
+                // no torches under the sea: corals that glow light the grotto, in the water and out of it
+                grotto.torchChance = 0f;
+                grotto.glowPlantChance = 0.11f; grotto.glowPlantId = "glowcoral"; grotto.bounceCapChance = 0f;
+                grotto.ambientParticles = AmbientParticles.Dust; grotto.ambientParticleCount = 20;
+                grotto.backdropTint = new Color(0.26f, 0.38f, 0.46f);
+                grotto.tiles = ts["Grotto"];
+                EditorUtility.SetDirty(grotto);
             }
-            // (tuned in code, not in the inspector: these are set again on every build)
-            grotto.groundEnemies = new[] { new WeightedId("crab", 1f) };          // (under water: only what lives there)
-            grotto.ceilingEnemies = new[] { new WeightedId("leech", 3f) };     // (04/12: the leech takes the bat's and spider's places)
-            grotto.groundEnemyChance = 0.45f; grotto.ceilingEnemyChance = 0.4f; grotto.extraEnemiesPerRoom = 0.25f;
-            grotto.spikeDensity = 0.02f; grotto.arrowTrapDensity = 0.012f; grotto.ceilingHazardChance = 0.4f;
-            // the grotto runs sideways and every room is flooded but for a band of air under its ceiling: the way on
-            // is a dive, and the air is up there (11 x 5 rooms, like the other sideways areas)
-            grotto.roomsX = 11; grotto.roomsY = 5;
-            grotto.pathAcross = true; grotto.pathUp = 0.8f; grotto.pathSide = 3f; grotto.pathDown = 0.8f; grotto.pathStartBottom = false;
-            grotto.branchDensity = 0.24f;
-            grotto.floodRooms = true; grotto.floodDryRows = 1; grotto.shopHigh = true;
-            grotto.poolChance = 0f; grotto.pitChance = 0f; grotto.tideRows = 1; grotto.tidePeriod = 14f;
-            grotto.piranhaChance = 0.55f; grotto.jellyChance = 0.6f; grotto.whirlpoolChance = 0.35f;
-            grotto.ambientColor = new Color(0.6f, 0.84f, 0.95f); grotto.ambientIntensity = 0.42f;
-            // no torches under the sea: corals that glow light the grotto, in the water and out of it
-            grotto.torchChance = 0f;
-            grotto.glowPlantChance = 0.11f; grotto.glowPlantId = "glowcoral"; grotto.bounceCapChance = 0f;
-            grotto.ambientParticles = AmbientParticles.Dust; grotto.ambientParticleCount = 20;
-            grotto.backdropTint = new Color(0.26f, 0.38f, 0.46f);
-            grotto.tiles = ts["Grotto"];
-            EditorUtility.SetDirty(grotto);
 
             // Briarwood Canopy: up through the crown of a forest so old its branches have grown into rock. A climb, like
             // the cliffs; vines hang from the ceilings to swing on, and the vine gates can be crossed no other way.
@@ -1203,27 +1124,26 @@ namespace Gloomdelve.EditorTools
                 briar.roomsX = 5; briar.roomsY = 6;
                 briar.pathAcross = false; briar.pathUp = 2f; briar.pathSide = 3f; briar.pathDown = 0.3f; briar.pathStartBottom = true;
                 briar.branchDensity = 0.22f; briar.layoutVersion = 4;
+                // (04/12: the hedgehog takes the snake's place, the flying squirrel the spider's and bat's)
+                briar.groundEnemies = new[] { new WeightedId("monkey", 2f), new WeightedId("leaflurk", 1.5f), new WeightedId("hedgehog", 0.5f) };
+                briar.ceilingEnemies = new[] { new WeightedId("flyingsquirrel", 1.5f) };
+                briar.airEnemies = new[] { new WeightedId("shrike", 1f) };
+                briar.airEnemiesPerLevel = 3f;
+                briar.groundEnemyChance = 0.45f; briar.ceilingEnemyChance = 0.3f; briar.extraEnemiesPerRoom = 0.25f;
+                briar.spikeDensity = 0.022f; briar.arrowTrapDensity = 0.012f; briar.ceilingHazardChance = 0.3f;
+                briar.vineChance = 0.3f; briar.brambleChance = 0.03f; briar.snapjawChance = 0.025f;
+                // in the open (a forest crown, not a cave): islands in the air before the forest far off, a bright sky
+                // colour behind the backdrop, full daylight, no torches
+                briar.openAir = true;
+                briar.cameraBackground = new Color(0.62f, 0.8f, 0.84f);
+                briar.ambientColor = new Color(0.98f, 1f, 0.92f); briar.ambientIntensity = 0.95f;
+                briar.torchColor = new Color(1f, 0.8f, 0.45f); briar.torchChance = 0f;
+                briar.playerLightIntensity = 0.25f;     // (in daylight a lamp hardly shows - as in Sunfall)
+                briar.ambientParticles = AmbientParticles.Pollen; briar.ambientParticleCount = 34;
+                briar.backdropTint = new Color(0.4f, 0.56f, 0.34f);
+                briar.tiles = ts["Briarwood"];
+                EditorUtility.SetDirty(briar);
             }
-            // (tuned in code, not in the inspector: these are set again on every build)
-            // (04/12: the hedgehog takes the snake's place, the flying squirrel the spider's and bat's)
-            briar.groundEnemies = new[] { new WeightedId("monkey", 2f), new WeightedId("leaflurk", 1.5f), new WeightedId("hedgehog", 0.5f) };
-            briar.ceilingEnemies = new[] { new WeightedId("flyingsquirrel", 1.5f) };
-            briar.airEnemies = new[] { new WeightedId("shrike", 1f) };
-            briar.airEnemiesPerLevel = 3f;
-            briar.groundEnemyChance = 0.45f; briar.ceilingEnemyChance = 0.3f; briar.extraEnemiesPerRoom = 0.25f;
-            briar.spikeDensity = 0.022f; briar.arrowTrapDensity = 0.012f; briar.ceilingHazardChance = 0.3f;
-            briar.vineChance = 0.3f; briar.brambleChance = 0.03f; briar.snapjawChance = 0.025f;
-            // in the open (a forest crown, not a cave): islands in the air before the forest far off, a bright sky
-            // colour behind the backdrop, full daylight, no torches
-            briar.openAir = true;
-            briar.cameraBackground = new Color(0.62f, 0.8f, 0.84f);
-            briar.ambientColor = new Color(0.98f, 1f, 0.92f); briar.ambientIntensity = 0.95f;
-            briar.torchColor = new Color(1f, 0.8f, 0.45f); briar.torchChance = 0f;
-            briar.playerLightIntensity = 0.25f;     // (in daylight a lamp hardly shows - as in Sunfall)
-            briar.ambientParticles = AmbientParticles.Pollen; briar.ambientParticleCount = 34;
-            briar.backdropTint = new Color(0.4f, 0.56f, 0.34f);
-            briar.tiles = ts["Briarwood"];
-            EditorUtility.SetDirty(briar);
 
             // Waxhive: a hive the size of a mountain, its comb grown into the rock. Honey glazes the comb walls: jump at
             // one and you stick, climb it slowly, leap off it - the honey gates can be climbed no other way. Puddles of
@@ -1242,23 +1162,22 @@ namespace Gloomdelve.EditorTools
                 hive.roomsX = 5; hive.roomsY = 6;
                 hive.pathAcross = false; hive.pathUp = 0.3f; hive.pathSide = 3f; hive.pathDown = 1.6f; hive.pathStartBottom = false;
                 hive.branchDensity = 0.22f; hive.layoutVersion = 4;
+                // (04/12: the hive beetle takes the spider's place - Hive.Fill sets it in a honey wall - and the stinger bee the bat's and spider's)
+                hive.groundEnemies = new[] { new WeightedId("honeygrub", 2f), new WeightedId("soldierbee", 1.2f), new WeightedId("hivebeetle", 0.4f) };
+                hive.ceilingEnemies = new[] { new WeightedId("stingerbee", 2f) };
+                hive.airEnemies = new[] { new WeightedId("bee", 1f) };
+                hive.airEnemiesPerLevel = 3f;
+                hive.groundEnemyChance = 0.45f; hive.ceilingEnemyChance = 0.3f; hive.extraEnemiesPerRoom = 0.25f;
+                hive.spikeDensity = 0.02f; hive.arrowTrapDensity = 0.012f; hive.ceilingHazardChance = 0.3f;
+                hive.honeyWallChance = 0.25f; hive.honeyPuddleChance = 0.03f; hive.dripcombChance = 0.03f; hive.hiveBeetleChance = 0.015f;
+                // warm and close: amber light through the wax, torches burning low
+                hive.ambientColor = new Color(1f, 0.84f, 0.62f); hive.ambientIntensity = 0.4f;
+                hive.torchColor = new Color(1f, 0.72f, 0.3f); hive.torchChance = 0.5f;
+                hive.ambientParticles = AmbientParticles.Pollen; hive.ambientParticleCount = 22;
+                hive.backdropTint = new Color(0.5f, 0.34f, 0.14f);
+                hive.tiles = ts["Waxhive"];
+                EditorUtility.SetDirty(hive);
             }
-            // (tuned in code, not in the inspector: these are set again on every build)
-            // (04/12: the hive beetle takes the spider's place - Hive.Fill sets it in a honey wall - and the stinger bee the bat's and spider's)
-            hive.groundEnemies = new[] { new WeightedId("honeygrub", 2f), new WeightedId("soldierbee", 1.2f), new WeightedId("hivebeetle", 0.4f) };
-            hive.ceilingEnemies = new[] { new WeightedId("stingerbee", 2f) };
-            hive.airEnemies = new[] { new WeightedId("bee", 1f) };
-            hive.airEnemiesPerLevel = 3f;
-            hive.groundEnemyChance = 0.45f; hive.ceilingEnemyChance = 0.3f; hive.extraEnemiesPerRoom = 0.25f;
-            hive.spikeDensity = 0.02f; hive.arrowTrapDensity = 0.012f; hive.ceilingHazardChance = 0.3f;
-            hive.honeyWallChance = 0.25f; hive.honeyPuddleChance = 0.03f; hive.dripcombChance = 0.03f; hive.hiveBeetleChance = 0.015f;
-            // warm and close: amber light through the wax, torches burning low
-            hive.ambientColor = new Color(1f, 0.84f, 0.62f); hive.ambientIntensity = 0.4f;
-            hive.torchColor = new Color(1f, 0.72f, 0.3f); hive.torchChance = 0.5f;
-            hive.ambientParticles = AmbientParticles.Pollen; hive.ambientParticleCount = 22;
-            hive.backdropTint = new Color(0.5f, 0.34f, 0.14f);
-            hive.tiles = ts["Waxhive"];
-            EditorUtility.SetDirty(hive);
 
             // Cinderfall Caldera: the inside of a volcano, climbed from the bottom up. Lava in pools and pits (things
             // thrown in leave a crust to stand on), lava vents in the floors, rivers of lava crossed on a pumice raft
@@ -1276,23 +1195,22 @@ namespace Gloomdelve.EditorTools
                 caldera.roomsX = 5; caldera.roomsY = 6;
                 caldera.pathAcross = false; caldera.pathUp = 2f; caldera.pathSide = 3f; caldera.pathDown = 0.3f; caldera.pathStartBottom = true;
                 caldera.branchDensity = 0.22f; caldera.layoutVersion = 4;
+                caldera.requiredGear = Caldera.LavaGate; caldera.gatesByLevel = new[] { 1, 1, 2 };
+                caldera.cartId = "raft";
+                caldera.groundEnemies = new[] { new WeightedId("toad", 1.5f), new WeightedId("scorpion", 1.5f) };
+                caldera.ceilingEnemies = new[] { new WeightedId("emberbat", 1f) };
+                caldera.groundEnemyChance = 0.45f; caldera.ceilingEnemyChance = 0.35f; caldera.extraEnemiesPerRoom = 0.2f;
+                caldera.spikeDensity = 0.02f; caldera.arrowTrapDensity = 0.01f; caldera.ceilingHazardChance = 0f;
+                caldera.lavaPitChance = 0.3f; caldera.lavaVentChance = 0.035f; caldera.salamanderChance = 0.6f;
+                caldera.shopFeatured = new[] { "firecloak", "obsidianboots", FrostFlaskGear.OfferId };
+                // the light of the lava from below, smoke and embers in the air
+                caldera.ambientColor = new Color(1f, 0.6f, 0.45f); caldera.ambientIntensity = 0.45f;
+                caldera.torchColor = new Color(1f, 0.55f, 0.25f); caldera.torchChance = 0.04f;
+                caldera.ambientParticles = AmbientParticles.Embers; caldera.ambientParticleCount = 45;
+                caldera.backdropTint = new Color(0.46f, 0.22f, 0.18f);
+                caldera.tiles = ts["Caldera"];
+                EditorUtility.SetDirty(caldera);
             }
-            // (tuned in code, not in the inspector: these are set again on every build)
-            caldera.requiredGear = Caldera.LavaGate; caldera.gatesByLevel = new[] { 1, 1, 2 };
-            caldera.cartId = "raft";
-            caldera.groundEnemies = new[] { new WeightedId("toad", 1.5f), new WeightedId("scorpion", 1.5f) };
-            caldera.ceilingEnemies = new[] { new WeightedId("emberbat", 1f) };
-            caldera.groundEnemyChance = 0.45f; caldera.ceilingEnemyChance = 0.35f; caldera.extraEnemiesPerRoom = 0.2f;
-            caldera.spikeDensity = 0.02f; caldera.arrowTrapDensity = 0.01f; caldera.ceilingHazardChance = 0f;
-            caldera.lavaPitChance = 0.3f; caldera.lavaVentChance = 0.035f; caldera.salamanderChance = 0.6f;
-            caldera.shopFeatured = new[] { "firecloak", "obsidianboots", FrostFlaskGear.OfferId };
-            // the light of the lava from below, smoke and embers in the air
-            caldera.ambientColor = new Color(1f, 0.6f, 0.45f); caldera.ambientIntensity = 0.45f;
-            caldera.torchColor = new Color(1f, 0.55f, 0.25f); caldera.torchChance = 0.04f;
-            caldera.ambientParticles = AmbientParticles.Embers; caldera.ambientParticleCount = 45;
-            caldera.backdropTint = new Color(0.46f, 0.22f, 0.18f);
-            caldera.tiles = ts["Caldera"];
-            EditorUtility.SetDirty(caldera);
 
             // The Mirrormere: a moonlit marsh over a lake, and under the lake its reflection, upside down, where the way
             // goes on (Mirrormere.Fold): sideways, two rows of rooms in each world, in at the left above, out at the
@@ -1307,28 +1225,27 @@ namespace Gloomdelve.EditorTools
                 mirror.goldVeinChance = 0.025f; mirror.gemVeinChance = 0.01f; mirror.treasureChancePath = 0.35f; mirror.treasureChanceSide = 0.7f;
                 mirror.shopChanceByLevel = new[] { 1f, 0.6f, 0.5f };
                 mirror.branchDensity = 0.17f; mirror.layoutVersion = 1;
+                mirror.roomsX = 8; mirror.roomsY = 2;
+                mirror.pathAcross = true; mirror.pathUp = 0.6f; mirror.pathSide = 3f; mirror.pathDown = 0.6f; mirror.pathStartBottom = false;
+                mirror.mirrorWorld = true; mirror.mirrorPitChance = 0.3f;
+                mirror.requiredGear = ""; mirror.gatesByLevel = new[] { 1, 1, 2 };
+                mirror.groundEnemies = new[] { new WeightedId("heron", 1.5f), new WeightedId("moonrabbit", 1.5f) };
+                mirror.ceilingEnemies = new[] { new WeightedId("swallow", 1f), new WeightedId("moonglass", 1f) };
+                mirror.shopFeatured = new[] { "moonsilkveil", "quicksilverlens" };
+                mirror.koiChance = 0.35f; mirror.moonLampChance = 0.06f;
+                mirror.groundEnemyChance = 0.45f; mirror.ceilingEnemyChance = 0.35f; mirror.extraEnemiesPerRoom = 0.2f;
+                mirror.spikeDensity = 0.02f; mirror.arrowTrapDensity = 0.01f; mirror.ceilingHazardChance = 0f;
+                // silver moonlight above (the reflection keeps its own violet: its tiles)
+                mirror.ambientColor = new Color(0.72f, 0.8f, 1f); mirror.ambientIntensity = 0.5f;
+                mirror.torchColor = new Color(0.7f, 0.85f, 1f); mirror.torchChance = 0.03f;
+                mirror.ambientParticles = AmbientParticles.Spirits; mirror.ambientParticleCount = 30;
+                mirror.backdropTint = new Color(0.3f, 0.32f, 0.46f);
+                mirror.tiles = ts["Mirrormere"];
+                mirror.mirrorTiles = ts["MirrormereBelow"];
+                mirror.mirrorFace = new Sprite[4];
+                for (int v = 0; v < 4; v++) mirror.mirrorFace[v] = ArtGenerator.S("Tiles/Mirrormere/mirror_" + v);
+                EditorUtility.SetDirty(mirror);
             }
-            // (tuned in code, not in the inspector: these are set again on every build)
-            mirror.roomsX = 8; mirror.roomsY = 2;
-            mirror.pathAcross = true; mirror.pathUp = 0.6f; mirror.pathSide = 3f; mirror.pathDown = 0.6f; mirror.pathStartBottom = false;
-            mirror.mirrorWorld = true; mirror.mirrorPitChance = 0.3f;
-            mirror.requiredGear = ""; mirror.gatesByLevel = new[] { 1, 1, 2 };
-            mirror.groundEnemies = new[] { new WeightedId("heron", 1.5f), new WeightedId("moonrabbit", 1.5f) };
-            mirror.ceilingEnemies = new[] { new WeightedId("swallow", 1f), new WeightedId("moonglass", 1f) };
-            mirror.shopFeatured = new[] { "moonsilkveil", "quicksilverlens" };
-            mirror.koiChance = 0.35f; mirror.moonLampChance = 0.06f;
-            mirror.groundEnemyChance = 0.45f; mirror.ceilingEnemyChance = 0.35f; mirror.extraEnemiesPerRoom = 0.2f;
-            mirror.spikeDensity = 0.02f; mirror.arrowTrapDensity = 0.01f; mirror.ceilingHazardChance = 0f;
-            // silver moonlight above (the reflection keeps its own violet: its tiles)
-            mirror.ambientColor = new Color(0.72f, 0.8f, 1f); mirror.ambientIntensity = 0.5f;
-            mirror.torchColor = new Color(0.7f, 0.85f, 1f); mirror.torchChance = 0.03f;
-            mirror.ambientParticles = AmbientParticles.Spirits; mirror.ambientParticleCount = 30;
-            mirror.backdropTint = new Color(0.3f, 0.32f, 0.46f);
-            mirror.tiles = ts["Mirrormere"];
-            mirror.mirrorTiles = ts["MirrormereBelow"];
-            mirror.mirrorFace = new Sprite[4];
-            for (int v = 0; v < 4; v++) mirror.mirrorFace[v] = ArtGenerator.S("Tiles/Mirrormere/mirror_" + v);
-            EditorUtility.SetDirty(mirror);
 
             var vault = LoadOrCreate<AreaConfig>(G + "Data/Area3_Vault.asset", out bool newVault);
             if (newVault)
@@ -1337,160 +1254,68 @@ namespace Gloomdelve.EditorTools
                 vault.cameraBackground = new Color(0.05f, 0.05f, 0.08f);
                 vault.groundEnemies = new[] { new WeightedId("snake", 1f), new WeightedId("toad", 1f) };
                 vault.ceilingEnemies = new[] { new WeightedId("bat", 1f) };
-            }
-            if (vault.ambientIntensity < 0f)
-            {
                 vault.ambientColor = new Color(0.6f, 0.68f, 1f); vault.ambientIntensity = 0.52f;
                 vault.torchColor = new Color(0.6f, 0.85f, 1f); vault.torchChance = 0.08f;
                 vault.ambientParticles = AmbientParticles.Spirits; vault.ambientParticleCount = 30;
                 vault.backdropTint = new Color(0.3f, 0.34f, 0.55f);
-            }
-            vault.tiles = ts["Vault"];
-            EditorUtility.SetDirty(vault);
-
-            var cfg = LoadOrCreate<GameConfig>(G + "Data/GameConfig.asset");
-            // The economy (version 2). Levels grew to twice the length and gained a mass of solid rock, and with them
-            // the gold: a level held several thousand in plain sight while a bomb bag costs 350. Now gold pieces are
-            // worth half (see the pickups), veins are rare - a seam in the rock is a find, not wallpaper - and less
-            // treasure lies about. Prices stay as they were. Aim: about 1000 gold in a level for someone who takes
-            // everything, so that a shop is a choice between two or three things.
-            if (cfg.economyVersion < 2)
-            {
-                foreach (var file in new[] { "Area1_Mossroot", "Area2_Emberdeep", "Area3_Vault", "Area4_Sunfall", "Area5_Frost", "Area6_Sporegloom", "Area7_Gearworks" })
-                {
-                    var a = AssetDatabase.LoadAssetAtPath<AreaConfig>(G + "Data/" + file + ".asset");
-                    if (a == null) continue;
-                    a.goldVeinChance *= 0.12f;
-                    a.gemVeinChance *= 0.1f;
-                    a.treasureChancePath *= 0.55f;
-                    a.treasureChanceSide *= 0.65f;
-                    EditorUtility.SetDirty(a);
-                }
-                cfg.heartstoneBonusGold = 2000;
-                cfg.economyVersion = 2;
-                EditorUtility.SetDirty(cfg);
-            }
-            if (cfg.economyVersion < 3)
-            {
-                // a second turn of the screw after measuring: 1800 a level was still too much
-                foreach (var file in new[] { "Area1_Mossroot", "Area2_Emberdeep", "Area3_Vault", "Area4_Sunfall", "Area5_Frost", "Area6_Sporegloom", "Area7_Gearworks" })
-                {
-                    var a = AssetDatabase.LoadAssetAtPath<AreaConfig>(G + "Data/" + file + ".asset");
-                    if (a == null) continue;
-                    a.goldVeinChance *= 0.55f;
-                    a.gemVeinChance *= 0.55f;
-                    a.treasureChancePath *= 0.7f;
-                    a.treasureChanceSide *= 0.7f;
-                    EditorUtility.SetDirty(a);
-                }
-                cfg.economyVersion = 3;
-                EditorUtility.SetDirty(cfg);
-            }
-            if (cfg.economyVersion < 4)
-            {
-                // Version 4: picking things up is the fun, so there is plenty to pick up again - it is each piece
-                // that is worth little (nugget 10, chunk 30, gem 100, idol 400). Treasure lies about as it used to,
-                // veins are a common sight (though not the wallpaper they had become), and most kills pay.
-                foreach (var file in new[] { "Area1_Mossroot", "Area2_Emberdeep", "Area3_Vault", "Area4_Sunfall", "Area5_Frost", "Area6_Sporegloom", "Area7_Gearworks" })
-                {
-                    var a = AssetDatabase.LoadAssetAtPath<AreaConfig>(G + "Data/" + file + ".asset");
-                    if (a == null) continue;
-                    bool rich = file == "Area2_Emberdeep" || file == "Area7_Gearworks";              // the mines and the works: more gold in the rock
-                    bool gems = file == "Area2_Emberdeep" || file == "Area5_Frost" || file == "Area6_Sporegloom";
-                    a.goldVeinChance = rich ? 0.019f : 0.015f;
-                    a.gemVeinChance = gems ? 0.003f : 0.002f;
-                    a.treasureChancePath = 0.35f;
-                    a.treasureChanceSide = 0.7f;
-                    EditorUtility.SetDirty(a);
-                }
-                cfg.economyVersion = 4;
-                EditorUtility.SetDirty(cfg);
+                vault.tiles = ts["Vault"];
+                EditorUtility.SetDirty(vault);
             }
 
-            // Level shapes (layout version 2): every level is about twice as long as the first 4x4 maps, and each
-            // area leads its own way - down, up, or across.
+            var cfg = LoadOrCreate<GameConfig>(G + "Data/GameConfig.asset", out bool newCfg);
+            // the changes made to data that already existed, each once (the economy, the level shapes...)
+            DataMigrations.Run(cfg);
+            // room-template symbols for the climbing traps (the list is the asset's from then on)
+            if (newCfg)
             {
-                void Shape(string file, int rx, int ry, bool acrossMap, float up, float side, float down, bool fromBottom)
-                {
-                    var a = AssetDatabase.LoadAssetAtPath<AreaConfig>(G + "Data/" + file + ".asset");
-                    if (a == null || a.layoutVersion >= 4) return;
-                    a.roomsX = rx; a.roomsY = ry;
-                    a.pathAcross = acrossMap; a.pathUp = up; a.pathSide = side; a.pathDown = down; a.pathStartBottom = fromBottom;
-                    a.branchDensity = 0.24f;        // (version 4: more branches, most of them false drops)
-                    a.layoutVersion = 4;
-                    EditorUtility.SetDirty(a);
-                }
-                // (version 3: larger grids of which only the path and its branches are rooms - the rest is rock)
-                Shape("Area1_Mossroot", 6, 9, false, 0f, 3f, 1f, false);        // a descent
-                Shape("Area2_Emberdeep", 6, 9, false, 0f, 3f, 1f, false);       // a descent
-                Shape("Area3_Vault", 6, 9, false, 0f, 3f, 1f, false);
-                Shape("Area4_Sunfall", 6, 8, false, 2f, 3f, 0.3f, true);        // a climb
-                Shape("Area5_Frost", 11, 5, true, 0.7f, 3f, 0.9f, false);       // across: long icy runs
-                Shape("Area6_Sporegloom", 6, 9, false, 0f, 3f, 1f, false);      // a descent
-                Shape("Area7_Gearworks", 11, 5, true, 1f, 3f, 1f, false);       // across, changing floors often
-                // twice the level, twice the time before the Reaper comes
-                if (cfg.pressureSpawnTime <= 300f) { cfg.pressureWarnTime = 540f; cfg.pressureSpawnTime = 600f; EditorUtility.SetDirty(cfg); }
+                void CustomMarker(string sym, string label, string spawn, float chance, MarkerPlacement place, TileType tile, Color col) =>
+                    cfg.customMarkers.Add(new MarkerDef { symbol = sym, label = label, spawnId = spawn, chance = chance, placement = place, tile = tile, color = col });
+                CustomMarker("P", "Caged villager", "captive", 1f, MarkerPlacement.OnFloor, TileType.Empty, new Color(1f, 0.85f, 0.5f));
+                CustomMarker("r", "Rock dropper", "rockdropper", 0.8f, MarkerPlacement.UnderCeiling, TileType.Empty, new Color(0.7f, 0.65f, 0.6f));
+                CustomMarker("<", "Conveyor running left", "conveyor", 1f, MarkerPlacement.OnFloor, TileType.Empty, new Color(0.6f, 0.6f, 0.7f));
+                CustomMarker(">", "Conveyor running right", "conveyor_r", 1f, MarkerPlacement.OnFloor, TileType.Empty, new Color(0.7f, 0.7f, 0.6f));
+                CustomMarker("m", "Bounce mushroom", "bouncecap", 1f, MarkerPlacement.OnFloor, TileType.Empty, new Color(0.4f, 1f, 0.9f));
+                CustomMarker("l", "Glowing mushroom", "glowshroom", 1f, MarkerPlacement.OnFloor, TileType.Empty, new Color(0.3f, 0.8f, 0.7f));
+                CustomMarker("c", "Crumbling platform", "crumble", 1f, MarkerPlacement.Anywhere, TileType.Platform, new Color(0.7f, 0.5f, 0.3f));
             }
-
-            // room-template symbols for the climbing traps
-            void CustomMarker(string sym, string label, string spawn, float chance, MarkerPlacement place, TileType tile, Color col)
-            {
-                if (cfg.customMarkers.Exists(m => m.symbol == sym)) return;
-                cfg.customMarkers.Add(new MarkerDef { symbol = sym, label = label, spawnId = spawn, chance = chance, placement = place, tile = tile, color = col });
-            }
-            CustomMarker("P", "Caged villager", "captive", 1f, MarkerPlacement.OnFloor, TileType.Empty, new Color(1f, 0.85f, 0.5f));
-            CustomMarker("r", "Rock dropper", "rockdropper", 0.8f, MarkerPlacement.UnderCeiling, TileType.Empty, new Color(0.7f, 0.65f, 0.6f));
-            CustomMarker("<", "Conveyor running left", "conveyor", 1f, MarkerPlacement.OnFloor, TileType.Empty, new Color(0.6f, 0.6f, 0.7f));
-            CustomMarker(">", "Conveyor running right", "conveyor_r", 1f, MarkerPlacement.OnFloor, TileType.Empty, new Color(0.7f, 0.7f, 0.6f));
-            CustomMarker("m", "Bounce mushroom", "bouncecap", 1f, MarkerPlacement.OnFloor, TileType.Empty, new Color(0.4f, 1f, 0.9f));
-            CustomMarker("l", "Glowing mushroom", "glowshroom", 1f, MarkerPlacement.OnFloor, TileType.Empty, new Color(0.3f, 0.8f, 0.7f));
-            CustomMarker("c", "Crumbling platform", "crumble", 1f, MarkerPlacement.Anywhere, TileType.Platform, new Color(0.7f, 0.5f, 0.3f));
             cfg.player = player;
             cfg.quests = BuildQuests();       // every quest asset in Data/Quests
-            cfg.emberPouchIcon = ArtGenerator.S("UI/icon_pouch");
             cfg.shop = shop;
             cfg.sfx = sfx;
+            // Input names inside gear texts become tokens, drawn as button pictures of the device in use.
+            void Tokens(EquipmentDef d) { d.description = InputTokens(d.description); d.gateBanner = InputTokens(d.gateBanner); EditorUtility.SetDirty(d); }
             var gBomb = LoadOrCreate<EquipmentDef>(G + "Data/Gear_Bomb.asset", out bool newBomb);
             if (newBomb)
             {
                 gBomb.id = "bomb"; gBomb.displayName = "Bombs";
                 gBomb.description = "Use: throw a lit bomb.  DOWN + use: place it.  UP + use: throw high.";
                 gBomb.terrainHint = "Blasts dirt and cracked rubble (never bedrock).";
+                gBomb.gateBanner = "Rubble blocks the tunnels ({0}) - you will need your BOMBS.  Hold R1 / D to change gear.";
+                gBomb.supplyPickupId = "bombbag"; gBomb.ammoLabel = "bomb(s)";
+                gBomb.icon = ArtGenerator.S("UI/icon_bomb");
+                Tokens(gBomb);
             }
-            if (string.IsNullOrEmpty(gBomb.gateBanner)) gBomb.gateBanner = "Rubble blocks the tunnels ({0}) - you will need your BOMBS.  Hold R1 / D to change gear.";
-            if (string.IsNullOrEmpty(gBomb.supplyPickupId)) gBomb.supplyPickupId = "bombbag";
-            if (string.IsNullOrEmpty(gBomb.ammoLabel)) gBomb.ammoLabel = "bomb(s)";
-            gBomb.icon = ArtGenerator.S("UI/icon_bomb");
-            EditorUtility.SetDirty(gBomb);
             var gRope = LoadOrCreate<EquipmentDef>(G + "Data/Gear_Rope.asset", out bool newRope);
             if (newRope)
             {
                 gRope.id = "rope"; gRope.displayName = "Rope";
                 gRope.description = "Use: throw a rope up - it hooks onto a ceiling or a wall beside it.  DOWN + use at a ledge: drop it down.";
                 gRope.terrainHint = "Climbs sheer cliffs.  Stays where it hooks.";
+                gRope.gateBanner = "Sheer cliffs ahead ({0}) - you will need your ROPE.  Hold R1 / D to change gear.";
+                gRope.supplyPickupId = "ropepile"; gRope.ammoLabel = "rope(s)";
+                gRope.icon = ArtGenerator.S("UI/icon_rope");
+                Tokens(gRope);
             }
-            if (string.IsNullOrEmpty(gRope.gateBanner)) gRope.gateBanner = "Sheer cliffs ahead ({0}) - you will need your ROPE.  Hold R1 / D to change gear.";
-            if (string.IsNullOrEmpty(gRope.supplyPickupId)) gRope.supplyPickupId = "ropepile";
-            if (string.IsNullOrEmpty(gRope.ammoLabel)) gRope.ammoLabel = "rope(s)";
-            gRope.icon = ArtGenerator.S("UI/icon_rope");
-            EditorUtility.SetDirty(gRope);
             var gGlide = LoadOrCreate<EquipmentDef>(G + "Data/Gear_Glider.asset", out bool newGlide);
             if (newGlide)
             {
                 gGlide.id = "glider"; gGlide.displayName = "Glider";
                 gGlide.description = "Equip it, jump, then HOLD JUMP while falling to glide slowly and far.  Never used up.";
                 gGlide.terrainHint = "Crosses wide chasms in the open air.  No fall damage while gliding.";
+                gGlide.gateBanner = "Wide thorn chasms ahead ({0}) - equip your GLIDER and hold JUMP while falling.";
+                gGlide.icon = ArtGenerator.S("Sprites/Player/glider");
+                Tokens(gGlide);
             }
-            if (string.IsNullOrEmpty(gGlide.gateBanner)) gGlide.gateBanner = "Wide thorn chasms ahead ({0}) - equip your GLIDER and hold JUMP while falling.";
-            // Input names inside gear texts become tokens, drawn as button pictures of the device in use.
-            foreach (var gdef in new[] { gBomb, gRope, gGlide })
-            {
-                gdef.description = InputTokens(gdef.description);
-                gdef.gateBanner = InputTokens(gdef.gateBanner);
-                EditorUtility.SetDirty(gdef);
-            }
-            gGlide.icon = ArtGenerator.S("Sprites/Player/glider");
-            EditorUtility.SetDirty(gGlide);
             // The Recall Charm: every explorer carries one from the start.
             var gRecall = LoadOrCreate<EquipmentDef>(G + "Data/Gear_Recall.asset", out bool newRecall);
             if (newRecall)
@@ -1498,14 +1323,8 @@ namespace Gloomdelve.EditorTools
                 gRecall.id = "recall"; gRecall.displayName = "Recall Charm";
                 gRecall.description = InputTokens("Use: return to where this level began.  Never used up - it needs a few moments between uses.");
                 gRecall.terrainHint = "The way back out of a drop you cannot climb.";
-            }
-            gRecall.icon = ArtGenerator.S("UI/icon_recall");
-            EditorUtility.SetDirty(gRecall);
-            if (cfg.player != null && cfg.player.startingGear != null && System.Array.IndexOf(cfg.player.startingGear, "recall") < 0)
-            {
-                var sg = new List<string>(cfg.player.startingGear) { "recall" };
-                cfg.player.startingGear = sg.ToArray();
-                EditorUtility.SetDirty(cfg.player);
+                gRecall.icon = ArtGenerator.S("UI/icon_recall");
+                EditorUtility.SetDirty(gRecall);
             }
             // The slingshot: every explorer carries one too. Its shot is pebbles, out of pots and crates.
             var gSling = LoadOrCreate<EquipmentDef>(G + "Data/Gear_Slingshot.asset", out bool newSling);
@@ -1515,17 +1334,8 @@ namespace Gloomdelve.EditorTools
                 gSling.description = InputTokens("Use: shoot a pebble straight ahead.  UP + use: straight up.  Break pots and crates for pebbles.");
                 gSling.terrainHint = "Strikes from afar: a creature across a gap, a pot on a ledge, an arrow trap to spend.";
                 gSling.ammoLabel = "pebble(s)";
-            }
-            gSling.icon = ArtGenerator.S("UI/icon_slingshot");
-            EditorUtility.SetDirty(gSling);
-            // It is the first of the starting gear: the first is what a run begins with in hand (RunState.NewRun).
-            if (cfg.player != null && cfg.player.startingGear != null && System.Array.IndexOf(cfg.player.startingGear, "slingshot") != 0)
-            {
-                var sg = new List<string>(cfg.player.startingGear);
-                sg.Remove("slingshot");
-                sg.Insert(0, "slingshot");
-                cfg.player.startingGear = sg.ToArray();
-                EditorUtility.SetDirty(cfg.player);
+                gSling.icon = ArtGenerator.S("UI/icon_slingshot");
+                EditorUtility.SetDirty(gSling);
             }
             // the hammer of the old signs (Story): whole once its three parts are found; never part of the starting gear
             var gHammer = LoadOrCreate<EquipmentDef>(G + "Data/Gear_Hammer.asset", out bool newHammer);
@@ -1534,128 +1344,80 @@ namespace Gloomdelve.EditorTools
                 gHammer.id = Story.HammerGear; gHammer.displayName = Story.HammerName;
                 gHammer.terrainHint = "Heavy and slow, and it hits hard. The old signs say what else it is for.";
                 gHammer.ammoLabel = "";
+                gHammer.description = InputTokens("Use: bring it down in front of you - 3 damage, and the rock in front breaks. Never used up. Nothing else breaks the Sunstone.");
+                gHammer.icon = ArtGenerator.S("Sprites/Items/hammer");
+                gHammer.inHand = ArtGenerator.S("Sprites/Items/hammer_long");
+                EditorUtility.SetDirty(gHammer);
             }
-            gHammer.description = InputTokens("Use: bring it down in front of you - 3 damage, and the rock in front breaks. Never used up. Nothing else breaks the Sunstone.");
-            gHammer.icon = ArtGenerator.S("Sprites/Items/hammer");
-            gHammer.inHand = ArtGenerator.S("Sprites/Items/hammer_long");
-            EditorUtility.SetDirty(gHammer);
             // Bera's flares: bought in the village, three at a time (never part of the starting gear)
             var gFlare = LoadOrCreate<EquipmentDef>(G + "Data/Gear_Flare.asset", out bool newFlare);
-            if (newFlare || string.IsNullOrEmpty(gFlare.id))
+            if (newFlare)
             {
                 gFlare.id = FlareGear.Id; gFlare.displayName = "Flare";
                 gFlare.description = InputTokens("Use: throw a lit flare.  DOWN + use: set it at your feet.  UP + use: throw it high.  It burns red for half a minute.");
                 gFlare.terrainHint = "Light in the dark: throw one down a shaft before you drop.";
                 gFlare.ammoLabel = "flare(s)";
+                gFlare.icon = ArtGenerator.S("Sprites/Items/flarepack");       // (the bundle: the lying flare is too small a picture for the HUD)
+                EditorUtility.SetDirty(gFlare);
             }
-            gFlare.icon = ArtGenerator.S("Sprites/Items/flarepack");       // (the bundle: the lying flare is too small a picture for the HUD)
-            EditorUtility.SetDirty(gFlare);
             // the Caldera's frost flasks: bought there, two at a time (never part of the starting gear)
             var gFrost = LoadOrCreate<EquipmentDef>(G + "Data/Gear_FrostFlask.asset", out bool newFrostFlask);
-            if (newFrostFlask || string.IsNullOrEmpty(gFrost.id))
+            if (newFrostFlask)
             {
                 gFrost.id = FrostFlaskGear.Id; gFrost.displayName = "Frost Flask";
                 gFrost.description = InputTokens("Use: throw a frost flask.  UP + use: throw it high.  Into lava, it freezes a bridge three cells wide for 8 seconds.");
                 gFrost.terrainHint = "Lava too wide to jump: freeze a bridge over it.";
                 gFrost.ammoLabel = "flask(s)";
+                gFrost.icon = ArtGenerator.S("Sprites/Items/frostflask");
+                EditorUtility.SetDirty(gFrost);
             }
-            gFrost.icon = ArtGenerator.S("Sprites/Items/frostflask");
-            EditorUtility.SetDirty(gFrost);
             // the Miner's Pick: a blueprint at Hilde's, bought for a climb (ShopOffer.gear puts it in the wheel)
             var gPick = LoadOrCreate<EquipmentDef>(G + "Data/Gear_MinersPick.asset", out bool newPick);
-            if (newPick || string.IsNullOrEmpty(gPick.id))
+            if (newPick)
             {
                 gPick.id = PickGear.Id; gPick.displayName = "Miner's Pick";
                 gPick.description = InputTokens("Use: swing it at the rock in front - one cell of any rock breaks, 1 damage to a creature.  UP + use: the cell above.  DOWN + use: the cell under your feet.  Never used up.");
                 gPick.terrainHint = "Rubble, dirt, brick, a vein of gold: one blow a cell. Only bedrock and iron hold.";
                 gPick.ammoLabel = "";
+                gPick.icon = ArtGenerator.S("Sprites/Items/minerspick");
+                gPick.inHand = ArtGenerator.S("Sprites/Items/minerspick_long");     // (upright, like the hammer's: HammerSwing turns it from the foot of its haft)
+                EditorUtility.SetDirty(gPick);
             }
-            gPick.icon = ArtGenerator.S("Sprites/Items/minerspick");
-            gPick.inHand = ArtGenerator.S("Sprites/Items/minerspick_long");     // (upright, like the hammer's: HammerSwing turns it from the foot of its haft)
-            EditorUtility.SetDirty(gPick);
-            // Built-in gear first; equipment a designer added to the list by hand is kept.
-            var gearList = new List<EquipmentDef> { gBomb, gRope, gGlide, gRecall, gSling, gHammer, gFlare, gPick, gFrost };
-            if (cfg.equipment != null) foreach (var extra in cfg.equipment) if (extra != null && !gearList.Contains(extra)) gearList.Add(extra);
-            cfg.equipment = gearList.ToArray();
             cfg.roomTemplates = AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/RoomTemplates.txt");
             var final = AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/Levels/FinalVault.txt");
             var tut = AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/Levels/Tutorial.txt");
-            // The stage list is only written when it is empty, so stages / areas added by hand in GameConfig survive a rebuild.
-            if (cfg.stages == null || cfg.stages.Length == 0) cfg.stages = new[]
+            // The equipment list and the stage catalogue are written when GameConfig is made; from then on they are the
+            // asset's (gear, stages and areas added, moved or taken out by hand stay so; a hall is moved to another stage
+            // by dragging its file there). The catalogue is written as it grew: the first four areas with their bosses,
+            // then each area that joined later as its own block, then the late bosses at the end.
+            if (newCfg)
             {
-                new StageDef { displayName = "1-1", kind = LevelKind.Area, area = moss, levelNumber = 1 },
-                new StageDef { displayName = "1-2", kind = LevelKind.Area, area = moss, levelNumber = 2 },
-                new StageDef { displayName = "1-3", kind = LevelKind.Area, area = moss, levelNumber = 3 },
-                new StageDef { displayName = "2-1", kind = LevelKind.Area, area = ember, levelNumber = 1 },
-                new StageDef { displayName = "2-2", kind = LevelKind.Area, area = ember, levelNumber = 2 },
-                new StageDef { displayName = "2-3", kind = LevelKind.Area, area = ember, levelNumber = 3 },
-                new StageDef { displayName = "3-1", kind = LevelKind.Area, area = sunfall, levelNumber = 1 },
-                new StageDef { displayName = "3-2", kind = LevelKind.Area, area = sunfall, levelNumber = 2 },
-                new StageDef { displayName = "3-3", kind = LevelKind.Area, area = sunfall, levelNumber = 3 },
-                new StageDef { displayName = "THE SUNKEN VAULT", kind = LevelKind.Final, area = vault, levelNumber = 1, handcrafted = final },
-            };
-            // The frozen area joins an existing stage list after the mines (or before the final level), once.
-            if (!System.Array.Exists(cfg.stages, st => st.area == frost))
-            {
-                var list = new List<StageDef>(cfg.stages);
-                int at = list.FindLastIndex(st => st.area == ember) + 1;
-                if (at == 0) { at = list.FindIndex(st => st.kind == LevelKind.Final); if (at < 0) at = list.Count; }
-                for (int lv = 3; lv >= 1; lv--)
-                    list.Insert(at, new StageDef { displayName = "", kind = LevelKind.Area, area = frost, levelNumber = lv });
-                // renumber "area-level" names along the run
-                int areaNo = 0; AreaConfig prev = null;
-                foreach (var st in list)
+                cfg.emberPouchIcon = ArtGenerator.S("UI/icon_pouch");
+                cfg.equipment = new[] { gBomb, gRope, gGlide, gRecall, gSling, gHammer, gFlare, gPick, gFrost };
+                // Run structure: every area is three levels and a boss arena; after the last area a camp (chest + shop),
+                // then the final vault with its guardian.
                 {
-                    if (st.kind != LevelKind.Area) continue;
-                    if (st.area != prev) { areaNo++; prev = st.area; }
-                    st.displayName = $"{areaNo}-{st.levelNumber}";
+                    TextAsset Lv(string n) => AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/Levels/" + n + ".txt");
+                    var runList = new List<StageDef>();
+                    var order = new (AreaConfig area, string arena)[] { (moss, "Boss_Mossroot"), (ember, "Boss_Emberdeep"), (frost, "Boss_Rimecaller"), (sunfall, "Boss_Sunfall") };
+                    for (int a = 0; a < order.Length; a++)
+                    {
+                        for (int lv = 1; lv <= 3; lv++)
+                            runList.Add(new StageDef { displayName = $"{a + 1}-{lv}", kind = LevelKind.Area, area = order[a].area, levelNumber = lv });
+                        runList.Add(new StageDef { displayName = $"{a + 1}-4", kind = LevelKind.Boss, area = order[a].area, levelNumber = 4, handcrafted = Lv(order[a].arena) });
+                    }
+                    runList.Add(new StageDef { displayName = "THE LAST CAMP", kind = LevelKind.Rest, area = vault, levelNumber = 1, handcrafted = Lv("Camp") });
+                    runList.Add(new StageDef { displayName = "THE SUNKEN VAULT", kind = LevelKind.Final, area = vault, levelNumber = 1, handcrafted = final });
+                    cfg.stages = runList.ToArray();
                 }
-                cfg.stages = list.ToArray();
-            }
-            // Run structure: every area is three levels and a boss arena; after the last area a camp (chest + shop),
-            // then the final vault with its guardian.
-            if (!System.Array.Exists(cfg.stages, st => st.kind == LevelKind.Boss))
-            {
-                TextAsset Lv(string n) => AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/Levels/" + n + ".txt");
-                var runList = new List<StageDef>();
-                var order = new (AreaConfig area, string arena)[] { (moss, "Boss_Mossroot"), (ember, "Boss_Emberdeep"), (frost, "Boss_Rimecaller"), (sunfall, "Boss_Sunfall") };
-                for (int a = 0; a < order.Length; a++)
+                // Sporegloom joins an existing run right after the first area and its boss: three levels (it has no
+                // boss of its own yet). Areas and bosses are renumbered along the run.
                 {
-                    for (int lv = 1; lv <= 3; lv++)
-                        runList.Add(new StageDef { displayName = $"{a + 1}-{lv}", kind = LevelKind.Area, area = order[a].area, levelNumber = lv });
-                    runList.Add(new StageDef { displayName = $"{a + 1}-4", kind = LevelKind.Boss, area = order[a].area, levelNumber = 4, handcrafted = Lv(order[a].arena) });
-                }
-                runList.Add(new StageDef { displayName = "THE LAST CAMP", kind = LevelKind.Rest, area = vault, levelNumber = 1, handcrafted = Lv("Camp") });
-                runList.Add(new StageDef { displayName = "THE SUNKEN VAULT", kind = LevelKind.Final, area = vault, levelNumber = 1, handcrafted = final });
-                cfg.stages = runList.ToArray();
-            }
-            // Sporegloom joins an existing run right after the first area and its boss: three levels (it has no
-            // boss of its own yet). Areas and bosses are renumbered along the run.
-            if (!System.Array.Exists(cfg.stages, st => st.area == spore))
-            {
-                var list = new List<StageDef>(cfg.stages);
-                int at = list.FindLastIndex(st => st.area == moss) + 1;
-                if (at == 0) { at = list.FindIndex(st => st.kind == LevelKind.Rest || st.kind == LevelKind.Final); if (at < 0) at = list.Count; }
-                for (int lv = 3; lv >= 1; lv--)
-                    list.Insert(at, new StageDef { displayName = "", kind = LevelKind.Area, area = spore, levelNumber = lv });
-                int areaNo = 0; AreaConfig prev = null;
-                foreach (var st in list)
-                {
-                    if (st.kind != LevelKind.Area && st.kind != LevelKind.Boss) continue;
-                    if (st.area != prev) { areaNo++; prev = st.area; }
-                    st.displayName = $"{areaNo}-{(st.kind == LevelKind.Boss ? 4 : st.levelNumber)}";
-                }
-                cfg.stages = list.ToArray();
-            }
-            // ...and its boss arena follows its three levels (also added to a run saved before the Rot Heart existed)
-            if (!System.Array.Exists(cfg.stages, st => st.area == spore && st.kind == LevelKind.Boss))
-            {
-                var list = new List<StageDef>(cfg.stages);
-                int at = list.FindLastIndex(st => st.area == spore) + 1;
-                if (at > 0)
-                {
-                    list.Insert(at, new StageDef { displayName = "", kind = LevelKind.Boss, area = spore, levelNumber = 4,
-                        handcrafted = AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/Levels/Boss_Mycelord.txt") });
+                    var list = new List<StageDef>(cfg.stages);
+                    int at = list.FindLastIndex(st => st.area == moss) + 1;
+                    if (at == 0) { at = list.FindIndex(st => st.kind == LevelKind.Rest || st.kind == LevelKind.Final); if (at < 0) at = list.Count; }
+                    for (int lv = 3; lv >= 1; lv--)
+                        list.Insert(at, new StageDef { displayName = "", kind = LevelKind.Area, area = spore, levelNumber = lv });
                     int areaNo = 0; AreaConfig prev = null;
                     foreach (var st in list)
                     {
@@ -1665,143 +1427,151 @@ namespace Gloomdelve.EditorTools
                     }
                     cfg.stages = list.ToArray();
                 }
+                // ...and its boss arena follows its three levels (also added to a run saved before the Rot Heart existed)
+                {
+                    var list = new List<StageDef>(cfg.stages);
+                    int at = list.FindLastIndex(st => st.area == spore) + 1;
+                    if (at > 0)
+                    {
+                        list.Insert(at, new StageDef { displayName = "", kind = LevelKind.Boss, area = spore, levelNumber = 4,
+                            handcrafted = AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/Levels/Boss_Mycelord.txt") });
+                        int areaNo = 0; AreaConfig prev = null;
+                        foreach (var st in list)
+                        {
+                            if (st.kind != LevelKind.Area && st.kind != LevelKind.Boss) continue;
+                            if (st.area != prev) { areaNo++; prev = st.area; }
+                            st.displayName = $"{areaNo}-{(st.kind == LevelKind.Boss ? 4 : st.levelNumber)}";
+                        }
+                        cfg.stages = list.ToArray();
+                    }
+                }
+                // Gearworks joins the catalogue as its own block (three levels + boss arena) before the ending stages.
+                // Which areas a run actually visits is drawn per run (RunPlan), so its place in this list does not matter.
+                {
+                    var list = new List<StageDef>(cfg.stages);
+                    int at = list.FindIndex(st => st.kind == LevelKind.Rest || st.kind == LevelKind.Final);
+                    if (at < 0) at = list.Count;
+                    int blocks = 1; AreaConfig prevA = null;
+                    foreach (var st in list) if ((st.kind == LevelKind.Area || st.kind == LevelKind.Boss) && st.area != prevA) { blocks++; prevA = st.area; }
+                    var add = new List<StageDef>();
+                    for (int lv = 1; lv <= 3; lv++) add.Add(new StageDef { displayName = $"{blocks}-{lv}", kind = LevelKind.Area, area = gear, levelNumber = lv });
+                    add.Add(new StageDef { displayName = $"{blocks}-4", kind = LevelKind.Boss, area = gear, levelNumber = 4,
+                        handcrafted = AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/Levels/Boss_Gearworks.txt") });
+                    list.InsertRange(at, add);
+                    cfg.stages = list.ToArray();
+                }
+                // Sandsunk Tombs joins the catalogue the same way: three levels and the Dune Queen's chamber.
+                {
+                    var list = new List<StageDef>(cfg.stages);
+                    int at = list.FindIndex(st => st.kind == LevelKind.Rest || st.kind == LevelKind.Final);
+                    if (at < 0) at = list.Count;
+                    int blocks = 1; AreaConfig prevA = null;
+                    foreach (var st in list) if ((st.kind == LevelKind.Area || st.kind == LevelKind.Boss) && st.area != prevA) { blocks++; prevA = st.area; }
+                    var add = new List<StageDef>();
+                    for (int lv = 1; lv <= 3; lv++) add.Add(new StageDef { displayName = $"{blocks}-{lv}", kind = LevelKind.Area, area = sand, levelNumber = lv });
+                    add.Add(new StageDef { displayName = $"{blocks}-4", kind = LevelKind.Boss, area = sand, levelNumber = 4,
+                        handcrafted = AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/Levels/Boss_Sandsunk.txt") });
+                    list.InsertRange(at, add);
+                    cfg.stages = list.ToArray();
+                }
+                // Shardlight Geode joins the catalogue the same way: three levels and the Facet's hall.
+                {
+                    var list = new List<StageDef>(cfg.stages);
+                    int at = list.FindIndex(st => st.kind == LevelKind.Rest || st.kind == LevelKind.Final);
+                    if (at < 0) at = list.Count;
+                    int blocks = 1; AreaConfig prevA = null;
+                    foreach (var st in list) if ((st.kind == LevelKind.Area || st.kind == LevelKind.Boss) && st.area != prevA) { blocks++; prevA = st.area; }
+                    var add = new List<StageDef>();
+                    for (int lv = 1; lv <= 3; lv++) add.Add(new StageDef { displayName = $"{blocks}-{lv}", kind = LevelKind.Area, area = geode, levelNumber = lv });
+                    add.Add(new StageDef { displayName = $"{blocks}-4", kind = LevelKind.Boss, area = geode, levelNumber = 4,
+                        handcrafted = AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/Levels/Boss_Geode.txt") });
+                    list.InsertRange(at, add);
+                    cfg.stages = list.ToArray();
+                }
+                // Drowned Grotto joins the catalogue the same way: three levels and the Deepjaw's hall.
+                {
+                    var list = new List<StageDef>(cfg.stages);
+                    int at = list.FindIndex(st => st.kind == LevelKind.Rest || st.kind == LevelKind.Final);
+                    if (at < 0) at = list.Count;
+                    int blocks = 1; AreaConfig prevA = null;
+                    foreach (var st in list) if ((st.kind == LevelKind.Area || st.kind == LevelKind.Boss) && st.area != prevA) { blocks++; prevA = st.area; }
+                    var add = new List<StageDef>();
+                    for (int lv = 1; lv <= 3; lv++) add.Add(new StageDef { displayName = $"{blocks}-{lv}", kind = LevelKind.Area, area = grotto, levelNumber = lv });
+                    add.Add(new StageDef { displayName = $"{blocks}-4", kind = LevelKind.Boss, area = grotto, levelNumber = 4,
+                        handcrafted = AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/Levels/Boss_Grotto.txt") });
+                    list.InsertRange(at, add);
+                    cfg.stages = list.ToArray();
+                }
+                // Briarwood Canopy joins the catalogue the same way: three levels and the Monkey King's hall.
+                {
+                    var list = new List<StageDef>(cfg.stages);
+                    int at = list.FindIndex(st => st.kind == LevelKind.Rest || st.kind == LevelKind.Final);
+                    if (at < 0) at = list.Count;
+                    int blocks = 1; AreaConfig prevA = null;
+                    foreach (var st in list) if ((st.kind == LevelKind.Area || st.kind == LevelKind.Boss) && !st.lateBoss && st.area != prevA) { blocks++; prevA = st.area; }
+                    var add = new List<StageDef>();
+                    for (int lv = 1; lv <= 3; lv++) add.Add(new StageDef { displayName = $"{blocks}-{lv}", kind = LevelKind.Area, area = briar, levelNumber = lv });
+                    add.Add(new StageDef { displayName = $"{blocks}-4", kind = LevelKind.Boss, area = briar, levelNumber = 4,
+                        handcrafted = AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/Levels/Boss_Briarwood.txt") });
+                    // after every stage there is (the late bosses at the end of the catalogue included): runs saved before keep their numbers
+                    list.AddRange(add);
+                    cfg.stages = list.ToArray();
+                }
+                // ... and the Waxhive: three levels and the Hive Queen's hall.
+                {
+                    var list = new List<StageDef>(cfg.stages);
+                    int blocks = 1; AreaConfig prevA = null;
+                    foreach (var st in list) if ((st.kind == LevelKind.Area || st.kind == LevelKind.Boss) && !st.lateBoss && st.area != prevA) { blocks++; prevA = st.area; }
+                    var add = new List<StageDef>();
+                    for (int lv = 1; lv <= 3; lv++) add.Add(new StageDef { displayName = $"{blocks}-{lv}", kind = LevelKind.Area, area = hive, levelNumber = lv });
+                    add.Add(new StageDef { displayName = $"{blocks}-4", kind = LevelKind.Boss, area = hive, levelNumber = 4,
+                        handcrafted = AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/Levels/Boss_Waxhive.txt") });
+                    list.AddRange(add);
+                    cfg.stages = list.ToArray();
+                }
+                // ... and the Cinderfall Caldera: three levels and the Cinder Tortoise's crater.
+                {
+                    var list = new List<StageDef>(cfg.stages);
+                    int blocks = 1; AreaConfig prevA = null;
+                    foreach (var st in list) if ((st.kind == LevelKind.Area || st.kind == LevelKind.Boss) && !st.lateBoss && st.area != prevA) { blocks++; prevA = st.area; }
+                    var add = new List<StageDef>();
+                    for (int lv = 1; lv <= 3; lv++) add.Add(new StageDef { displayName = $"{blocks}-{lv}", kind = LevelKind.Area, area = caldera, levelNumber = lv });
+                    add.Add(new StageDef { displayName = $"{blocks}-4", kind = LevelKind.Boss, area = caldera, levelNumber = 4,
+                        handcrafted = AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/Levels/Boss_Caldera.txt") });
+                    list.AddRange(add);
+                    cfg.stages = list.ToArray();
+                }
+                // ... and the Mirrormere: three levels and Mirth and Mourn's lake.
+                {
+                    var list = new List<StageDef>(cfg.stages);
+                    int blocks = 1; AreaConfig prevA = null;
+                    foreach (var st in list) if ((st.kind == LevelKind.Area || st.kind == LevelKind.Boss) && !st.lateBoss && st.area != prevA) { blocks++; prevA = st.area; }
+                    for (int lv = 1; lv <= 3; lv++) list.Add(new StageDef { displayName = $"{blocks}-{lv}", kind = LevelKind.Area, area = mirror, levelNumber = lv });
+                    cfg.stages = list.ToArray();
+                }
+                // (Mirth and Mourn's lake follows the Mirrormere's third level - added on its own, for a catalogue that has the
+                // three levels already)
+                {
+                    var list = new List<StageDef>(cfg.stages);
+                    int last = list.FindLastIndex(st => st.area == mirror && st.kind == LevelKind.Area);
+                    string block = last >= 0 ? list[last].displayName.Split('-')[0] : "?";
+                    list.Insert(last + 1, new StageDef { displayName = $"{block}-4", kind = LevelKind.Boss, area = mirror, levelNumber = 4,
+                        handcrafted = AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/Levels/Boss_Mirrormere.txt") });
+                    cfg.stages = list.ToArray();
+                }
+                // The areas' second, harder bosses: fought when the area comes third or fourth in a run (RunPlan.Fight).
+                // Written at the end of the catalogue, so the stages of runs saved before them keep their numbers.
+                foreach (var (area, arena) in new[] { (moss, "Boss_Mossfang"), (ember, "Boss_Cindermaw"), (frost, "Boss_Frost"), (sunfall, "Boss_Thunderhorn"), (spore, "Boss_Sporegloom"), (gear, "Boss_Foreman"), (sand, "Boss_TombKing"), (geode, "Boss_Cantor"), (grotto, "Boss_Kraken"), (briar, "Boss_Elderbark"), (hive, "Boss_Waxmoth"), (caldera, "Boss_Ashwing"), (mirror, "Boss_Reflection") })
+                {
+                    var list = new List<StageDef>(cfg.stages);
+                    list.Add(new StageDef { displayName = "", kind = LevelKind.Boss, area = area, levelNumber = 4, lateBoss = true,
+                        handcrafted = AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/Levels/" + arena + ".txt") });
+                    cfg.stages = list.ToArray();
+                }
+                cfg.tutorial = new StageDef { displayName = "TUTORIAL", kind = LevelKind.Tutorial, area = moss, levelNumber = 1, handcrafted = tut };
+                cfg.village = new StageDef { displayName = "BRINDLEMOOR", kind = LevelKind.Rest, area = villageArea, levelNumber = 1,
+                    handcrafted = AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/Levels/Village.txt") };
             }
-            // Gearworks joins the catalogue as its own block (three levels + boss arena) before the ending stages.
-            // Which areas a run actually visits is drawn per run (RunPlan), so its place in this list does not matter.
-            if (!System.Array.Exists(cfg.stages, st => st.area == gear))
-            {
-                var list = new List<StageDef>(cfg.stages);
-                int at = list.FindIndex(st => st.kind == LevelKind.Rest || st.kind == LevelKind.Final);
-                if (at < 0) at = list.Count;
-                int blocks = 1; AreaConfig prevA = null;
-                foreach (var st in list) if ((st.kind == LevelKind.Area || st.kind == LevelKind.Boss) && st.area != prevA) { blocks++; prevA = st.area; }
-                var add = new List<StageDef>();
-                for (int lv = 1; lv <= 3; lv++) add.Add(new StageDef { displayName = $"{blocks}-{lv}", kind = LevelKind.Area, area = gear, levelNumber = lv });
-                add.Add(new StageDef { displayName = $"{blocks}-4", kind = LevelKind.Boss, area = gear, levelNumber = 4,
-                    handcrafted = AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/Levels/Boss_Gearworks.txt") });
-                list.InsertRange(at, add);
-                cfg.stages = list.ToArray();
-            }
-            // Sandsunk Tombs joins the catalogue the same way: three levels and the Dune Queen's chamber.
-            if (!System.Array.Exists(cfg.stages, st => st.area == sand))
-            {
-                var list = new List<StageDef>(cfg.stages);
-                int at = list.FindIndex(st => st.kind == LevelKind.Rest || st.kind == LevelKind.Final);
-                if (at < 0) at = list.Count;
-                int blocks = 1; AreaConfig prevA = null;
-                foreach (var st in list) if ((st.kind == LevelKind.Area || st.kind == LevelKind.Boss) && st.area != prevA) { blocks++; prevA = st.area; }
-                var add = new List<StageDef>();
-                for (int lv = 1; lv <= 3; lv++) add.Add(new StageDef { displayName = $"{blocks}-{lv}", kind = LevelKind.Area, area = sand, levelNumber = lv });
-                add.Add(new StageDef { displayName = $"{blocks}-4", kind = LevelKind.Boss, area = sand, levelNumber = 4,
-                    handcrafted = AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/Levels/Boss_Sandsunk.txt") });
-                list.InsertRange(at, add);
-                cfg.stages = list.ToArray();
-            }
-            // Shardlight Geode joins the catalogue the same way: three levels and the Facet's hall.
-            if (!System.Array.Exists(cfg.stages, st => st.area == geode))
-            {
-                var list = new List<StageDef>(cfg.stages);
-                int at = list.FindIndex(st => st.kind == LevelKind.Rest || st.kind == LevelKind.Final);
-                if (at < 0) at = list.Count;
-                int blocks = 1; AreaConfig prevA = null;
-                foreach (var st in list) if ((st.kind == LevelKind.Area || st.kind == LevelKind.Boss) && st.area != prevA) { blocks++; prevA = st.area; }
-                var add = new List<StageDef>();
-                for (int lv = 1; lv <= 3; lv++) add.Add(new StageDef { displayName = $"{blocks}-{lv}", kind = LevelKind.Area, area = geode, levelNumber = lv });
-                add.Add(new StageDef { displayName = $"{blocks}-4", kind = LevelKind.Boss, area = geode, levelNumber = 4,
-                    handcrafted = AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/Levels/Boss_Geode.txt") });
-                list.InsertRange(at, add);
-                cfg.stages = list.ToArray();
-            }
-            // Drowned Grotto joins the catalogue the same way: three levels and the Deepjaw's hall.
-            if (!System.Array.Exists(cfg.stages, st => st.area == grotto))
-            {
-                var list = new List<StageDef>(cfg.stages);
-                int at = list.FindIndex(st => st.kind == LevelKind.Rest || st.kind == LevelKind.Final);
-                if (at < 0) at = list.Count;
-                int blocks = 1; AreaConfig prevA = null;
-                foreach (var st in list) if ((st.kind == LevelKind.Area || st.kind == LevelKind.Boss) && st.area != prevA) { blocks++; prevA = st.area; }
-                var add = new List<StageDef>();
-                for (int lv = 1; lv <= 3; lv++) add.Add(new StageDef { displayName = $"{blocks}-{lv}", kind = LevelKind.Area, area = grotto, levelNumber = lv });
-                add.Add(new StageDef { displayName = $"{blocks}-4", kind = LevelKind.Boss, area = grotto, levelNumber = 4,
-                    handcrafted = AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/Levels/Boss_Grotto.txt") });
-                list.InsertRange(at, add);
-                cfg.stages = list.ToArray();
-            }
-            // Briarwood Canopy joins the catalogue the same way: three levels and the Monkey King's hall.
-            if (!System.Array.Exists(cfg.stages, st => st.area == briar))
-            {
-                var list = new List<StageDef>(cfg.stages);
-                int at = list.FindIndex(st => st.kind == LevelKind.Rest || st.kind == LevelKind.Final);
-                if (at < 0) at = list.Count;
-                int blocks = 1; AreaConfig prevA = null;
-                foreach (var st in list) if ((st.kind == LevelKind.Area || st.kind == LevelKind.Boss) && !st.lateBoss && st.area != prevA) { blocks++; prevA = st.area; }
-                var add = new List<StageDef>();
-                for (int lv = 1; lv <= 3; lv++) add.Add(new StageDef { displayName = $"{blocks}-{lv}", kind = LevelKind.Area, area = briar, levelNumber = lv });
-                add.Add(new StageDef { displayName = $"{blocks}-4", kind = LevelKind.Boss, area = briar, levelNumber = 4,
-                    handcrafted = AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/Levels/Boss_Briarwood.txt") });
-                // after every stage there is (the late bosses at the end of the catalogue included): runs saved before keep their numbers
-                list.AddRange(add);
-                cfg.stages = list.ToArray();
-            }
-            // ... and the Waxhive: three levels and the Hive Queen's hall.
-            if (!System.Array.Exists(cfg.stages, st => st.area == hive))
-            {
-                var list = new List<StageDef>(cfg.stages);
-                int blocks = 1; AreaConfig prevA = null;
-                foreach (var st in list) if ((st.kind == LevelKind.Area || st.kind == LevelKind.Boss) && !st.lateBoss && st.area != prevA) { blocks++; prevA = st.area; }
-                var add = new List<StageDef>();
-                for (int lv = 1; lv <= 3; lv++) add.Add(new StageDef { displayName = $"{blocks}-{lv}", kind = LevelKind.Area, area = hive, levelNumber = lv });
-                add.Add(new StageDef { displayName = $"{blocks}-4", kind = LevelKind.Boss, area = hive, levelNumber = 4,
-                    handcrafted = AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/Levels/Boss_Waxhive.txt") });
-                list.AddRange(add);
-                cfg.stages = list.ToArray();
-            }
-            // ... and the Cinderfall Caldera: three levels and the Cinder Tortoise's crater.
-            if (!System.Array.Exists(cfg.stages, st => st.area == caldera))
-            {
-                var list = new List<StageDef>(cfg.stages);
-                int blocks = 1; AreaConfig prevA = null;
-                foreach (var st in list) if ((st.kind == LevelKind.Area || st.kind == LevelKind.Boss) && !st.lateBoss && st.area != prevA) { blocks++; prevA = st.area; }
-                var add = new List<StageDef>();
-                for (int lv = 1; lv <= 3; lv++) add.Add(new StageDef { displayName = $"{blocks}-{lv}", kind = LevelKind.Area, area = caldera, levelNumber = lv });
-                add.Add(new StageDef { displayName = $"{blocks}-4", kind = LevelKind.Boss, area = caldera, levelNumber = 4,
-                    handcrafted = AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/Levels/Boss_Caldera.txt") });
-                list.AddRange(add);
-                cfg.stages = list.ToArray();
-            }
-            // ... and the Mirrormere: three levels and Mirth and Mourn's lake.
-            if (!System.Array.Exists(cfg.stages, st => st.area == mirror))
-            {
-                var list = new List<StageDef>(cfg.stages);
-                int blocks = 1; AreaConfig prevA = null;
-                foreach (var st in list) if ((st.kind == LevelKind.Area || st.kind == LevelKind.Boss) && !st.lateBoss && st.area != prevA) { blocks++; prevA = st.area; }
-                for (int lv = 1; lv <= 3; lv++) list.Add(new StageDef { displayName = $"{blocks}-{lv}", kind = LevelKind.Area, area = mirror, levelNumber = lv });
-                cfg.stages = list.ToArray();
-            }
-            // (Mirth and Mourn's lake follows the Mirrormere's third level - added on its own, for a catalogue that has the
-            // three levels already)
-            if (!System.Array.Exists(cfg.stages, st => st.area == mirror && st.kind == LevelKind.Boss && !st.lateBoss))
-            {
-                var list = new List<StageDef>(cfg.stages);
-                int last = list.FindLastIndex(st => st.area == mirror && st.kind == LevelKind.Area);
-                string block = last >= 0 ? list[last].displayName.Split('-')[0] : "?";
-                list.Insert(last + 1, new StageDef { displayName = $"{block}-4", kind = LevelKind.Boss, area = mirror, levelNumber = 4,
-                    handcrafted = AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/Levels/Boss_Mirrormere.txt") });
-                cfg.stages = list.ToArray();
-            }
-            // The areas' second, harder bosses: fought when the area comes third or fourth in a run (RunPlan.Fight).
-            // Written at the end of the catalogue, so the stages of runs saved before them keep their numbers.
-            foreach (var (area, arena) in new[] { (moss, "Boss_Mossfang"), (ember, "Boss_Cindermaw"), (frost, "Boss_Frost"), (sunfall, "Boss_Thunderhorn"), (spore, "Boss_Sporegloom"), (gear, "Boss_Foreman"), (sand, "Boss_TombKing"), (geode, "Boss_Cantor"), (grotto, "Boss_Kraken"), (briar, "Boss_Elderbark"), (hive, "Boss_Waxmoth"), (caldera, "Boss_Ashwing"), (mirror, "Boss_Reflection") })
-            {
-                if (System.Array.Exists(cfg.stages, st => st.area == area && st.kind == LevelKind.Boss && st.lateBoss)) continue;
-                var list = new List<StageDef>(cfg.stages);
-                list.Add(new StageDef { displayName = "", kind = LevelKind.Boss, area = area, levelNumber = 4, lateBoss = true,
-                    handcrafted = AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/Levels/" + arena + ".txt") });
-                cfg.stages = list.ToArray();
-            }
-            cfg.tutorial = new StageDef { displayName = "TUTORIAL", kind = LevelKind.Tutorial, area = moss, levelNumber = 1, handcrafted = tut };
-            cfg.village = new StageDef { displayName = "BRINDLEMOOR", kind = LevelKind.Rest, area = villageArea, levelNumber = 1,
-                handcrafted = AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/Levels/Village.txt") };
             EditorUtility.SetDirty(cfg);
             AssetDatabase.SaveAssets();
             return cfg;
@@ -1833,9 +1603,77 @@ namespace Gloomdelve.EditorTools
         static T SavePrefab<T>(GameObject root, string folder) where T : Component
         {
             string path = $"{G}Prefabs/{folder}/{root.name}.prefab";
+            var old = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (old != null) KeepTuning(old, root);
             var saved = PrefabUtility.SaveAsPrefabAsset(root, path);
             Object.DestroyImmediate(root);
             return saved.GetComponent<T>();
+        }
+
+        /// <summary>
+        /// A prefab is built here from its pictures and animations, but its numbers are the prefab's own: when it exists
+        /// already, every value a designer sees in the Inspector on its scripts (health, damage, speeds, timings, gold,
+        /// colours, names, sound ids, lists of such values) is taken from the prefab as it is, and only the pictures,
+        /// animations and links (anything that points at an asset) come from here. The values written here are a new
+        /// prefab's first values; a change to an existing prefab's numbers is made in the Inspector or in a DataMigrations step.
+        /// </summary>
+        static void KeepTuning(GameObject from, GameObject to)
+        {
+            foreach (var mb in to.GetComponentsInChildren<MonoBehaviour>(true))
+            {
+                if (mb == null) continue;
+                var src = Counterpart(from, to, mb);
+                if (src == null) continue;
+                var dst = new SerializedObject(mb);
+                var it = new SerializedObject(src).GetIterator();
+                bool enter = true;
+                while (it.NextVisible(enter))
+                {
+                    enter = false;
+                    if (it.propertyPath == "m_Script") continue;
+                    var d = dst.FindProperty(it.propertyPath);
+                    if (d == null || d.propertyType != it.propertyType) continue;
+                    var t = it.propertyType;
+                    if (t == SerializedPropertyType.ObjectReference || t == SerializedPropertyType.ExposedReference || t == SerializedPropertyType.ManagedReference) continue;
+                    if (it.isArray && t != SerializedPropertyType.String)
+                    {
+                        // a list of values is copied whole; a list that holds pictures, clips or prefabs is the builder's
+                        if (!HoldsReferences(it) && !HoldsReferences(d)) dst.CopyFromSerializedProperty(it);
+                        continue;
+                    }
+                    if (t == SerializedPropertyType.Generic) { enter = true; continue; }       // a struct: its fields one by one
+                    dst.CopyFromSerializedProperty(it);
+                }
+                dst.ApplyModifiedPropertiesWithoutUndo();
+            }
+        }
+
+        /// <summary>The same script on the same child (by path, and by its place among scripts of its type there) in the old prefab.</summary>
+        static MonoBehaviour Counterpart(GameObject fromRoot, GameObject toRoot, MonoBehaviour mb)
+        {
+            var path = new List<string>();
+            for (var t = mb.transform; t != toRoot.transform; t = t.parent) path.Insert(0, t.name);
+            var there = path.Count == 0 ? fromRoot.transform : fromRoot.transform.Find(string.Join("/", path));
+            if (there == null) return null;
+            int index = 0;
+            foreach (var c in mb.GetComponents<MonoBehaviour>()) { if (c == mb) break; if (c != null && c.GetType() == mb.GetType()) index++; }
+            foreach (var c in there.GetComponents<MonoBehaviour>())
+                if (c != null && c.GetType() == mb.GetType() && index-- == 0) return c;
+            return null;
+        }
+
+        /// <summary>Whether an array's elements are, or contain, links to assets.</summary>
+        static bool HoldsReferences(SerializedProperty array)
+        {
+            if (array.arrayElementType.StartsWith("PPtr")) return true;
+            if (array.arraySize == 0) return false;
+            var e = array.GetArrayElementAtIndex(0);
+            if (e.propertyType == SerializedPropertyType.ObjectReference || e.propertyType == SerializedPropertyType.ExposedReference) return true;
+            var end = e.GetEndProperty();
+            var c = e.Copy();
+            while (c.Next(true) && !SerializedProperty.EqualContents(c, end))
+                if (c.propertyType == SerializedPropertyType.ObjectReference || c.propertyType == SerializedPropertyType.ExposedReference || c.propertyType == SerializedPropertyType.ManagedReference) return true;
+            return false;
         }
 
         // Collectible highlighting: glow colour, bob (auto-collected pickups), hint arrow (DOWN + X items).
@@ -1977,7 +1815,7 @@ namespace Gloomdelve.EditorTools
             string folder = G + "Data/Quests";
             if (!AssetDatabase.IsValidFolder(folder)) AssetDatabase.CreateFolder(G + "Data", "Quests");
             var first = LoadOrCreate<QuestDef>(folder + "/Quest_ElderWord.asset", out bool fresh);
-            if (fresh || string.IsNullOrEmpty(first.id))       // (new, or left blank by a build that broke off)
+            if (fresh)
             {
                 first.id = "elder_word";
                 first.title = "A Word with the Elder";
@@ -2001,19 +1839,15 @@ namespace Gloomdelve.EditorTools
                 {
                     new QuestReward
                     {
-                        kind = RewardKind.KeyItem, id = Villagers.KeyPouch, amount = 1, displayName = "Ember Pouch", icon = ArtGenerator.S("UI/icon_ember"),
+                        kind = RewardKind.KeyItem, id = Villagers.KeyPouch, amount = 1, displayName = "Ember Pouch", icon = ArtGenerator.S("UI/icon_pouch"),
                         description = "The great beasts of the mountain carry embers. The pouch holds them; they are what Brindlemoor trades in. It is never lost: find it in your bag ([inventory]).",
                     },
                 };
                 EditorUtility.SetDirty(first);
             }
-            // (the pouch got a picture of its own after this quest was first written: its reward shows that one)
-            if (first.rewards != null)
-                foreach (var rw in first.rewards)
-                    if (rw != null && rw.kind == RewardKind.KeyItem && rw.id == Villagers.KeyPouch) { rw.icon = ArtGenerator.S("UI/icon_pouch"); EditorUtility.SetDirty(first); }
             // the old signs (Story): begun by looking at a pillar; ends with the elder reading the copy
             var signs = LoadOrCreate<QuestDef>(folder + "/Quest_OldSigns.asset", out bool freshSigns);
-            if (freshSigns || string.IsNullOrEmpty(signs.id))
+            if (freshSigns)
             {
                 signs.id = Story.QuestSigns;
                 signs.title = "The Old Signs";

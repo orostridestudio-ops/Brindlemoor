@@ -1,0 +1,127 @@
+using System;
+using UnityEditor;
+using UnityEngine;
+
+namespace Gloomdelve.EditorTools
+{
+    /// <summary>
+    /// The one way code changes data assets that already exist. The data assets (Data/*.asset, the prefabs' numbers)
+    /// are the truth: ProjectBuilder writes a value only when it makes the asset, and a designer tunes it in the
+    /// Inspector from then on. When a value must change for everyone's copy (a rebalance, a new area's offer, a new
+    /// stage), add a step at the end of Steps with the next number: Build Everything runs every step newer than
+    /// GameConfig.dataVersion once, in order, and records the last one. Never change or remove a step that has run -
+    /// a new asset replays them all after its first values (ProjectBuilder), so the first values stay as they were
+    /// too, and each later change is a step here.
+    /// </summary>
+    public static class DataMigrations
+    {
+        const string Data = "Assets/Game/Data/";
+
+        static readonly (int version, string what, Action<GameConfig> run)[] Steps =
+        {
+            (2, "economy: veins rare, less treasure", Economy2),
+            (3, "economy: a second turn of the screw", Economy3),
+            (4, "economy: plenty to pick up, each piece worth little", Economy4),
+            (5, "level shapes: twice as long, each area its own way; the Reaper later", Shapes5),
+        };
+
+        /// <summary>The number of the newest step.</summary>
+        public static int Latest => Steps[Steps.Length - 1].version;
+
+        /// <summary>Runs every step newer than cfg.dataVersion, in order.</summary>
+        public static void Run(GameConfig cfg)
+        {
+            foreach (var (version, what, run) in Steps)
+            {
+                if (cfg.dataVersion >= version) continue;
+                run(cfg);
+                cfg.dataVersion = version;
+                EditorUtility.SetDirty(cfg);
+                Debug.Log($"[Data] step {version}: {what}");
+            }
+        }
+
+        static readonly string[] FirstAreas = { "Area1_Mossroot", "Area2_Emberdeep", "Area3_Vault", "Area4_Sunfall", "Area5_Frost", "Area6_Sporegloom", "Area7_Gearworks" };
+
+        static void Areas(string[] files, Action<string, AreaConfig> change)
+        {
+            foreach (var file in files)
+            {
+                var a = AssetDatabase.LoadAssetAtPath<AreaConfig>(Data + file + ".asset");
+                if (a == null) continue;
+                change(file, a);
+                EditorUtility.SetDirty(a);
+            }
+        }
+
+        // The economy (version 2). Levels grew to twice the length and gained a mass of solid rock, and with them the
+        // gold: a level held several thousand in plain sight while a bomb bag costs 350. Now gold pieces are worth half
+        // (see the pickups), veins are rare - a seam in the rock is a find, not wallpaper - and less treasure lies
+        // about. Prices stay as they were. Aim: about 1000 gold in a level for someone who takes everything.
+        static void Economy2(GameConfig cfg)
+        {
+            Areas(FirstAreas, (file, a) =>
+            {
+                a.goldVeinChance *= 0.12f;
+                a.gemVeinChance *= 0.1f;
+                a.treasureChancePath *= 0.55f;
+                a.treasureChanceSide *= 0.65f;
+            });
+            cfg.heartstoneBonusGold = 2000;
+        }
+
+        // a second turn of the screw after measuring: 1800 a level was still too much
+        static void Economy3(GameConfig cfg)
+        {
+            Areas(FirstAreas, (file, a) =>
+            {
+                a.goldVeinChance *= 0.55f;
+                a.gemVeinChance *= 0.55f;
+                a.treasureChancePath *= 0.7f;
+                a.treasureChanceSide *= 0.7f;
+            });
+        }
+
+        // Picking things up is the fun, so there is plenty to pick up again - it is each piece that is worth little
+        // (nugget 10, chunk 30, gem 100, idol 400). Treasure lies about as it used to, veins are a common sight (though
+        // not the wallpaper they had become), and most kills pay.
+        static void Economy4(GameConfig cfg)
+        {
+            Areas(FirstAreas, (file, a) =>
+            {
+                bool rich = file == "Area2_Emberdeep" || file == "Area7_Gearworks";              // the mines and the works: more gold in the rock
+                bool gems = file == "Area2_Emberdeep" || file == "Area5_Frost" || file == "Area6_Sporegloom";
+                a.goldVeinChance = rich ? 0.019f : 0.015f;
+                a.gemVeinChance = gems ? 0.003f : 0.002f;
+                a.treasureChancePath = 0.35f;
+                a.treasureChanceSide = 0.7f;
+            });
+        }
+
+        // Level shapes: every level is about twice as long as the first 4x4 maps, larger grids of which only the path
+        // and its branches are rooms, and each area leads its own way - down, up, or across. (An area made after this
+        // is made in its shape: AreaConfig.layoutVersion 4.)
+        static void Shapes5(GameConfig cfg)
+        {
+            void Shape(string file, int rx, int ry, bool acrossMap, float up, float side, float down, bool fromBottom)
+            {
+                var a = AssetDatabase.LoadAssetAtPath<AreaConfig>(Data + file + ".asset");
+                if (a == null || a.layoutVersion >= 4) return;
+                a.roomsX = rx; a.roomsY = ry;
+                a.pathAcross = acrossMap; a.pathUp = up; a.pathSide = side; a.pathDown = down; a.pathStartBottom = fromBottom;
+                a.branchDensity = 0.24f;        // (more branches, most of them false drops)
+                a.layoutVersion = 4;
+                EditorUtility.SetDirty(a);
+            }
+            Shape("Area1_Mossroot", 6, 9, false, 0f, 3f, 1f, false);        // a descent
+            Shape("Area2_Emberdeep", 6, 9, false, 0f, 3f, 1f, false);       // a descent
+            Shape("Area3_Vault", 6, 9, false, 0f, 3f, 1f, false);
+            Shape("Area4_Sunfall", 6, 8, false, 2f, 3f, 0.3f, true);        // a climb
+            Shape("Area5_Frost", 11, 5, true, 0.7f, 3f, 0.9f, false);       // across: long icy runs
+            Shape("Area6_Sporegloom", 6, 9, false, 0f, 3f, 1f, false);      // a descent
+            Shape("Area7_Gearworks", 11, 5, true, 1f, 3f, 1f, false);       // across, changing floors often
+            // twice the level, twice the time before the Reaper comes
+            cfg.pressureWarnTime = 540f; cfg.pressureSpawnTime = 600f;
+        }
+    }
+}

@@ -4,6 +4,7 @@ using UnityEngine;
 namespace Gloomdelve
 {
     /// <summary>One villager of Brindlemoor who is lost on the mountain until the player finds and frees them.</summary>
+    [System.Serializable]
     public class VillagerDef
     {
         public string id, name, role;
@@ -89,7 +90,22 @@ namespace Gloomdelve
             SaveSystem.SaveRecords();
         }
 
-        public static readonly VillagerDef[] All =
+        /// <summary>The villagers, as the data has them (Resources/Villagers.asset: names, lines, wares and prices are
+        /// tuned there, in the Inspector). Their order is the order of their pictures and their houses.</summary>
+        public static VillagerDef[] All
+        {
+            get
+            {
+                if (catalog == null) catalog = Resources.Load<VillagerCatalog>(VillagerCatalog.ResourceName);
+                if (catalog == null) { Debug.LogError("[Villagers] Resources/" + VillagerCatalog.ResourceName + ".asset is missing: run Build Everything"); return new VillagerDef[0]; }
+                return catalog.villagers;
+            }
+        }
+        static VillagerCatalog catalog;
+
+        /// <summary>What the villager catalogue is made with (ProjectBuilder, when the asset does not exist yet). The game
+        /// reads All, never this.</summary>
+        public static VillagerDef[] FirstVillagers() => new[]
         {
             new VillagerDef { id = "smith", name = "Hilde", role = "the Smith", place = "The forge is lit again",
                 cagedLine = "Break this open and my forge is yours!", homeLine = "Steel and powder. Nothing leaves my forge dull.",
