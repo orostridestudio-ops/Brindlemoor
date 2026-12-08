@@ -13,7 +13,8 @@ namespace Gloomdelve
     ///         Z boss (id from the header line "boss: id")  h treasure chest  K shopkeeper  M shop item
     ///         l moon lamp (header "mirror: yes": the hall is doubled under a lake, Mirrormere.FoldArena;
     ///         "mirrorExit: below" puts its way out in the world below; "mirrorFace: sealed" makes the lake's face a
-    ///         floor of glass that nothing goes through - markers on the lake's row stand on it)
+    ///         floor of glass that nothing goes through - markers on the lake's row stand on it; a mirror hall with a boss
+    ///         leans the view into the world the player is in)
     ///         1-9 signs   a water   : dry basin the water may rise into (header "tide: seconds" gives it a tide)
     ///         + any symbol from GameConfig.customMarkers
     /// </summary>
@@ -181,6 +182,8 @@ namespace Gloomdelve
                 Mirrormere.FoldArena(d, header.TryGetValue("mirrorExit", out var mirrorExit) && mirrorExit.Trim() == "below");
                 // "mirrorFace: sealed": its lake's face is hard as glass - the floor of both worlds (MirrorInfo.sealedFace)
                 if (header.TryGetValue("mirrorFace", out var face) && face.Trim() == "sealed") d.grid.mirror.sealedFace = true;
+                // a boss's hall: the fight is in one world at a time - the view leans into the player's (MirrorInfo.leanView)
+                d.grid.mirror.leanView = header.TryGetValue("boss", out var hallBoss) && hallBoss.Trim().Length > 0;
             }
             return d;
         }

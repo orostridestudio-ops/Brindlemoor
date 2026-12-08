@@ -2635,11 +2635,11 @@ namespace Gloomdelve.EditorTools
             Reg("reflection", Make<Reflection>("Reflection", "Enemies", "Nnarb", new Vector2(0.6f, 0.85f), ArtGenerator.S("Sprites/Bosses/reflection_0"), null, 15,
                 (e, go, sr) =>
                 {
-                    e.maxHealth = 36; e.contactDamage = 0; e.goldDrop = 0; e.heartDropChance = 0f; e.rewardId = "heartvessel"; e.stompable = true;
+                    e.maxHealth = 40; e.contactDamage = 0; e.goldDrop = 0; e.heartDropChance = 0f; e.rewardId = "heartvessel"; e.stompable = true;
                     e.frames = new Sprite[5]; for (int i = 0; i < 5; i++) e.frames[i] = ArtGenerator.S("Sprites/Bosses/reflection_" + i);
                     e.runFrames = new Sprite[4]; for (int i = 0; i < 4; i++) e.runFrames[i] = ArtGenerator.S("Sprites/Bosses/reflection_run_" + i);
                     e.animCounter = null; e.counterFx = anims["cfx_buck"]; e.counterMotion = Boss.CounterMotion.Buck; e.counterFxScale = 1.4f;
-                    e.beamMaterial = unlitMat; e.shardId = "moonglassbolt";
+                    e.beamMaterial = unlitMat; e.hammerSprite = ArtGenerator.S("Sprites/Items/hammer_long");
                     e.bloodColor = new Color(0.45f, 0.35f, 0.7f);
                 }));
             Reg("reflectionstone", Make<BossShot>("ReflectionStone", "Enemies", "a sling stone", new Vector2(0.3f, 0.3f), ArtGenerator.S("Sprites/Items/pebble"), null, 32,

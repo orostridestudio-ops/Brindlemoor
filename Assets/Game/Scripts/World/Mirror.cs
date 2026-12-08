@@ -28,6 +28,10 @@ namespace Gloomdelve
         /// </summary>
         public bool sealedFace;
 
+        /// <summary>A boss's hall: the fight is in one world at a time, so the view leans into the world the player is in
+        /// (CameraFollow.mirrorLean) and shows it whole, not half of each.</summary>
+        public bool leanView;
+
         /// <summary>Where the sealed face bears feet in the band of 'y': on the lake's line itself (a step down from the shores).</summary>
         public float FaceFloor(float y) => InB(y) ? bLake : aLake;
         public int BandHeight => aTop - aLake;

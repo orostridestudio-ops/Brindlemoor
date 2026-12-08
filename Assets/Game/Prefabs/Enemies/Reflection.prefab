@@ -47,7 +47,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Gloomdelve.Reflection
   displayName: Nnarb
   size: {x: 0.6, y: 0.85}
-  maxHealth: 36
+  maxHealth: 40
   flipWithFacing: 1
   artFacesLeft: 0
   contactDamage: 0
@@ -88,7 +88,6 @@ MonoBehaviour:
   runFps: 12
   stoneId: reflectionstone
   bombId: bomb
-  shardId: moonglassbolt
   beamMaterial: {fileID: 2100000, guid: 71f4b9bdde8354942977b450a30471f2, type: 2}
   runSpeed: 5.2
   slashReach: 2.1
@@ -101,9 +100,14 @@ MonoBehaviour:
   aimTime: 0.5
   aimLock: 0.15
   stoneSpeed: 15
+  slingShots: 2
+  slingShotsBelow: 4
+  reAimTime: 0.35
   markTime: 0.75
   leapTime: 0.75
   landHalfWidth: 1.1
+  leaps: 3
+  reMarkTime: 0.4
   flipTime: 0.8
   fallTime: 0.55
   crackReach: 10
@@ -121,15 +125,15 @@ MonoBehaviour:
   hangTime: 0.6
   dropSpeed: 22
   hangHeight: 4
-  shardWindup: 0.5
-  shardGap: 3
-  shardSpacing: 0.8
-  shardWaveEvery: 0.6
-  shardHeight: 5.5
-  shardFall: 16
-  shardHang: 0.35
-  shardShift: 2
-  shardWaves: 3
+  shadowSpread: 2.6
+  shadowEvery: 0.45
+  hammerSprite: {fileID: 21300000, guid: 5a236e3ca90694148b66f818bfc4da32, type: 3}
+  hammerMark: 0.6
+  hammerLeap: 0.7
+  hammerShort: 1.3
+  hammerWindup: 0.45
+  hammerReach: 2
+  hammerDamage: 2
 --- !u!1 &4543646080145545772
 GameObject:
   m_ObjectHideFlags: 0
