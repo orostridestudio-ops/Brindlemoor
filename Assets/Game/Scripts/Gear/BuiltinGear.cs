@@ -81,7 +81,7 @@ namespace Gloomdelve
 
         public override void Use(PlayerController p, FrameInput fi)
         {
-            Fx.Text(p.Center + Vector2.up * 0.9f, "HOLD JUMP WHILE FALLING", new Color(0.8f, 0.95f, 1f), 1.2f);
+            Fx.Text(p.Center + Vector2.up * 0.9f, "Hold jump while falling", new Color(0.8f, 0.95f, 1f), 1.2f);
         }
 
         public override void ModifyMotor(PlayerController p, ref MotorInput mi) => mi.glide = true;
@@ -93,7 +93,8 @@ namespace Gloomdelve
     /// The Recall Charm, carried from the start of every run. Use: back to where this level began, through a
     /// short fade. Levels branch, and some branches are drops with no way up again - the charm is the way out of a
     /// wrong turn. Never used up, but it needs a few breaths between uses, and it will not carry the Sunstone or
-    /// anything else that takes two hands.
+    /// anything else that takes two hands. While the boss of the hall still lives it does nothing: no way out of the
+    /// fight, nor across a mirror hall to the other world.
     /// </summary>
     public class RecallGear : GearBehaviour
     {
@@ -112,13 +113,19 @@ namespace Gloomdelve
             if (p.held != null && p.held.heavy)
             {
                 Sfx.Play("error", p.pos);
-                Fx.Text(p.Center + Vector2.up * 0.9f, "TOO HEAVY TO CARRY BACK", new Color(1f, 0.5f, 0.45f), 1.2f);
+                Fx.Text(p.Center + Vector2.up * 0.9f, "Too heavy to carry back", new Color(1f, 0.5f, 0.45f), 1.2f);
+                return;
+            }
+            if (dir.BossAlive)
+            {
+                Sfx.Play("error", p.pos);
+                Fx.Text(p.Center + Vector2.up * 0.9f, "Not while it lives", new Color(1f, 0.5f, 0.45f), 1.2f);
                 return;
             }
             if (Time.time < readyAt)
             {
                 Sfx.Play("error", p.pos);
-                Fx.Text(p.Center + Vector2.up * 0.9f, $"NOT YET  ({Mathf.CeilToInt(readyAt - Time.time)})", new Color(0.6f, 0.9f, 1f), 0.9f);
+                Fx.Text(p.Center + Vector2.up * 0.9f, $"Not yet  ({Mathf.CeilToInt(readyAt - Time.time)})", new Color(0.6f, 0.9f, 1f), 0.9f);
                 return;
             }
             readyAt = Time.time + Cooldown;
@@ -172,7 +179,7 @@ namespace Gloomdelve
             if (run.Pebbles <= 0)
             {
                 Sfx.Play("error", p.pos);
-                Fx.Text(p.Center + Vector2.up * 0.9f, "NO PEBBLES", new Color(1f, 0.5f, 0.45f), 0.9f);
+                Fx.Text(p.Center + Vector2.up * 0.9f, "No pebbles", new Color(1f, 0.5f, 0.45f), 0.9f);
                 return;
             }
             drawn = true;

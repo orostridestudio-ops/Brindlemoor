@@ -210,7 +210,7 @@ namespace Gloomdelve
             Fx.Dust(pos, 10);
             Shockwave(shockSpeed, new Color(0.75f, 0.95f, 0.5f));      // the landing sends a wave along the floor to both sides
             Sfx.Play("thud", pos, 1f, 0.7f);
-            Fx.Text(new Vector2(Center.x, pos.y + size.y + 0.5f), "STUCK", new Color(1f, 0.9f, 0.5f), stuckTime * 0.8f);
+            Fx.Text(new Vector2(Center.x, pos.y + size.y + 0.5f), "Stuck", new Color(1f, 0.9f, 0.5f), stuckTime * 0.8f);
         }
 
         /// <summary>A sheet of web on the floor under the player.</summary>

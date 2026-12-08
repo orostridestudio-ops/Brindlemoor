@@ -117,7 +117,7 @@ namespace Gloomdelve
                 lashSide = -lashSide;
                 float wx = lashSide < 0 ? 1.8f : World.Grid.Width - 1.8f;
                 float wy = floorY + (m == Move.LashLow ? lashLowY : lashHighY);
-                Fx.Text(new Vector2(wx, wy + 0.5f), m == Move.LashLow ? "! JUMP" : "! STAY LOW", Spore, tellTime + 0.4f);
+                Fx.Text(new Vector2(wx, wy + 0.5f), m == Move.LashLow ? "! Jump" : "! Stay low", Spore, tellTime + 0.4f);
                 Fx.Debris(new Vector2(wx, wy + 0.2f), Spore, 8);
             }
             if (m == Move.Rain && p != null)

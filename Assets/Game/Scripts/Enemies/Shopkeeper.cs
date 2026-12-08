@@ -97,7 +97,7 @@ namespace Gloomdelve
             angry = true;
             anim?.Play(animAngry);
             Sfx.Play("shopkeeper_angry", pos);
-            Fx.Text(Center + Vector2.up, "YOU AGAIN!", new Color(1f, 0.3f, 0.3f), 1.5f);
+            Fx.Text(Center + Vector2.up, "You again!", new Color(1f, 0.3f, 0.3f), 1.5f);
             if (GameDirector.Instance != null)
                 GameDirector.Instance.ShowMessage("The shopkeeper remembers you. His brothers are with him - and nothing is for sale.");
             var g = World.Grid;
@@ -161,7 +161,7 @@ namespace Gloomdelve
             if (!brother && RunSession.Current != null) RunSession.Current.shopkeeperWanted = true;   // he will not forget
             anim?.Play(animAngry);
             Sfx.Play("shopkeeper_angry", pos);
-            Fx.Text(Center + Vector2.up, "THIEF!", new Color(1f, 0.3f, 0.3f), 1.5f);
+            Fx.Text(Center + Vector2.up, "Thief!", new Color(1f, 0.3f, 0.3f), 1.5f);
             if (GameDirector.Instance != null) GameDirector.Instance.ShowMessage("The shopkeeper is furious! His wares are free for the taking...");
         }
 
@@ -194,7 +194,7 @@ namespace Gloomdelve
             stunTimer = 0.25f;
             Flash(0.1f);
             Sfx.Play("shopkeeper_angry", pos, 0.6f, last ? 1.15f : 1.35f);
-            Fx.Text(Center + Vector2.up, last ? "LAST WARNING!" : "HEY! WATCH IT!", last ? new Color(1f, 0.45f, 0.2f) : new Color(1f, 0.85f, 0.3f), 1.5f);
+            Fx.Text(Center + Vector2.up, last ? "Last warning!" : "Hey! Watch it!", last ? new Color(1f, 0.45f, 0.2f) : new Color(1f, 0.85f, 0.3f), 1.5f);
             if (GameDirector.Instance != null)
                 GameDirector.Instance.ShowMessage(last
                     ? "The shopkeeper glares at you: \"One more hit and you're dead meat!\""

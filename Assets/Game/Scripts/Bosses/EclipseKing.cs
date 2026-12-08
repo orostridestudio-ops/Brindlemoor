@@ -411,7 +411,7 @@ namespace Gloomdelve
             LevelLighting.Flash(Chest, Gold, 14f, 2.2f, 0.8f);
             Sfx.Play("explosion", pos, 0.9f, 0.7f);
             Sfx.Play("eclipse_roar", pos, 0.9f, 0.7f);
-            Fx.Text(new Vector2(pos.x, pos.y + coreSize.y + 1f), "ECLIPSE", Gold, 1.8f);
+            Fx.Text(new Vector2(pos.x, pos.y + coreSize.y + 1f), "Eclipse", Gold, 1.8f);
 
             form = 2;
             eclipse = true;

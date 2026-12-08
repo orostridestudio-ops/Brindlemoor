@@ -2901,10 +2901,10 @@ namespace Gloomdelve.EditorTools
                 var gl = g.AddComponent<GlowLight>();
                 gl.color = new Color(1f, 0.6f, 0.3f); gl.radius = 2.4f; gl.intensity = 0.7f; gl.flicker = 0.3f;
             }));
-            Reg("bombbag", Make<Pickup>("BombBag", "Items", "bomb bag", new Vector2(0.6f, 0.55f), ArtGenerator.S(I("bombbag")), null, 11, (e, g, s) => { e.itemId = "bombs"; e.resource = Res.Bombs; e.label = "BOMBS"; e.value = 3; e.sfx = "pickup"; e.textColor = Color.white; e.flipWithFacing = false; }));
-            Reg("ropepile", Make<Pickup>("RopePile", "Items", "rope pile", new Vector2(0.6f, 0.45f), ArtGenerator.S(I("ropepile")), null, 11, (e, g, s) => { e.itemId = "ropes"; e.resource = Res.Ropes; e.label = "ROPES"; e.value = 3; e.sfx = "pickup"; e.textColor = Color.white; e.flipWithFacing = false; }));
+            Reg("bombbag", Make<Pickup>("BombBag", "Items", "bomb bag", new Vector2(0.6f, 0.55f), ArtGenerator.S(I("bombbag")), null, 11, (e, g, s) => { e.itemId = "bombs"; e.resource = Res.Bombs; e.label = "Bombs"; e.value = 3; e.sfx = "pickup"; e.textColor = Color.white; e.flipWithFacing = false; }));
+            Reg("ropepile", Make<Pickup>("RopePile", "Items", "rope pile", new Vector2(0.6f, 0.45f), ArtGenerator.S(I("ropepile")), null, 11, (e, g, s) => { e.itemId = "ropes"; e.resource = Res.Ropes; e.label = "Ropes"; e.value = 3; e.sfx = "pickup"; e.textColor = Color.white; e.flipWithFacing = false; }));
             Reg("pebbles", Make<Pickup>("Pebbles", "Items", "pebbles", new Vector2(0.5f, 0.3f), ArtGenerator.S(I("pebbles")), null, 11,
-                (e, g, s) => { e.itemId = "pebbles"; e.resource = Res.Pebbles; e.label = "PEBBLES"; e.value = 3; e.sfx = "pickup"; e.textColor = new Color(0.86f, 0.84f, 0.8f); e.flipWithFacing = false; }));
+                (e, g, s) => { e.itemId = "pebbles"; e.resource = Res.Pebbles; e.label = "Pebbles"; e.value = 3; e.sfx = "pickup"; e.textColor = new Color(0.86f, 0.84f, 0.8f); e.flipWithFacing = false; }));
             Reg(FlareGear.Id, Make<Flare>("Flare", "Items", "flare", new Vector2(0.35f, 0.25f), ArtGenerator.S(I("flare")), null, 12,
                 (e, g, s) => { e.flipWithFacing = false; e.bounce = 0.3f; e.throwDamage = 0; e.impactSfx = "thud"; s.sharedMaterial = unlitMat; }));
             Reg(FrostFlaskGear.Id, Make<FrostFlask>("FrostFlask", "Items", "a frost flask", new Vector2(0.35f, 0.4f), ArtGenerator.S("Sprites/Items/frostflask"), null, 12,
@@ -2914,7 +2914,7 @@ namespace Gloomdelve.EditorTools
             Reg("heart", Make<Pickup>("Heart", "Items", "heart", new Vector2(0.5f, 0.45f), ArtGenerator.S(I("heart")), null, 11,
                 (e, g, s) => { e.itemId = "heart_pickup"; e.resource = Res.Health; e.label = "HP"; e.value = 1; e.sfx = "heal"; e.textColor = new Color(1f, 0.45f, 0.5f); e.flipWithFacing = false; }));
             Reg("heartvessel", Make<Pickup>("HeartVessel", "Items", "heart vessel", new Vector2(0.6f, 0.55f), ArtGenerator.S(I("heartvessel")), null, 11,
-                (e, g, s) => { e.itemId = "heartvessel"; e.resource = Res.MaxHealth; e.label = "MAX HEALTH"; e.value = 1; e.sfx = "heart_vessel"; e.textColor = new Color(1f, 0.85f, 0.35f); e.flipWithFacing = false; }));
+                (e, g, s) => { e.itemId = "heartvessel"; e.resource = Res.MaxHealth; e.label = "Max health"; e.value = 1; e.sfx = "heart_vessel"; e.textColor = new Color(1f, 0.85f, 0.35f); e.flipWithFacing = false; }));
             Reg("rope", Make<RopeProjectile>("Rope", "Items", "rope", new Vector2(0.4f, 0.4f), ArtGenerator.S("Center/rope_hook"), null, 5,
                 (e, g, s) =>
                 {

@@ -145,7 +145,7 @@ namespace Gloomdelve
                     if (timer <= 0f)
                     {
                         state = State.Stuck; timer = stuckTime;
-                        Fx.Text(new Vector2(Center.x, pos.y + size.y + 0.3f), "STUCK", new Color(0.8f, 1f, 0.6f), stuckTime * 0.8f);
+                        Fx.Text(new Vector2(Center.x, pos.y + size.y + 0.3f), "Stuck", new Color(0.8f, 1f, 0.6f), stuckTime * 0.8f);
                     }
                     break;
                 case State.Stuck:

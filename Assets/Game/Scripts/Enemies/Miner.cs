@@ -34,7 +34,7 @@ namespace Gloomdelve
             // the helmet turns it
             Bounced++;
             p.Bounce(9f);
-            Fx.Text(new Vector2(Center.x, pos.y + size.y + 0.3f), "CLONK", new Color(1f, 0.85f, 0.45f), 0.6f);
+            Fx.Text(new Vector2(Center.x, pos.y + size.y + 0.3f), "Clonk", new Color(1f, 0.85f, 0.45f), 0.6f);
             Sfx.Play("metal_clank", pos, 0.7f, 1.3f);
             return true;
         }

@@ -76,7 +76,7 @@ namespace Gloomdelve
             p.motor.vel = Vector2.zero; p.vel = Vector2.zero;
             pos = new Vector2(p.pos.x, p.pos.y - 0.15f); prevPos = pos;
             Hold();
-            Fx.Text(new Vector2(p.pos.x, p.pos.y + 1.8f), "TRAPPED", new Color(0.6f, 0.9f, 1f), 1f);
+            Fx.Text(new Vector2(p.pos.x, p.pos.y + 1.8f), "Trapped", new Color(0.6f, 0.9f, 1f), 1f);
             Fx.Bubbles(p.Center, 6);
             Sfx.Play("splash", pos, 0.9f, 1.3f);
         }

@@ -245,7 +245,7 @@ namespace Gloomdelve
             Fx.Shake(0.45f);
             Fx.Dust(new Vector2(pos.x + strikeDir * (size.x * 0.5f + 0.3f), pos.y + 0.8f), 10);
             Sfx.Play("thud", pos, 1f, 0.6f);
-            Fx.Text(new Vector2(Center.x, pos.y + size.y + 0.5f), "STUCK", new Color(1f, 0.9f, 0.5f), stuckTime * 0.8f);
+            Fx.Text(new Vector2(Center.x, pos.y + size.y + 0.5f), "Stuck", new Color(1f, 0.9f, 0.5f), stuckTime * 0.8f);
             DropFromCeiling(Mathf.FloorToInt(pos.x - strikeDir * 1.5f));      // the den shakes: a rock comes down behind it
         }
 

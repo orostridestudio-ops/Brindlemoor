@@ -238,7 +238,7 @@ namespace Gloomdelve
                     {
                         if (secondBurst) { secondBurst = false; SinkAgain(); break; }
                         state = State.Dazed; timer = dazedTime;
-                        Fx.Text(new Vector2(Center.x, pos.y + size.y + 0.4f), "DAZED", GoldC, dazedTime * 0.8f);
+                        Fx.Text(new Vector2(Center.x, pos.y + size.y + 0.4f), "Dazed", GoldC, dazedTime * 0.8f);
                     }
                     break;
                 case State.Dazed:

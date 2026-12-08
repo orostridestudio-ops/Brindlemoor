@@ -264,7 +264,7 @@ namespace Gloomdelve
                         else
                         {
                             Fx.Shake(0.5f); Fx.Dust(pos, 10); Sfx.Play("thud", pos, 1f, 0.6f);
-                            Fx.Text(new Vector2(Center.x, pos.y + size.y + 0.5f), "STRANDED", Water, strandTime * 0.7f);
+                            Fx.Text(new Vector2(Center.x, pos.y + size.y + 0.5f), "Stranded", Water, strandTime * 0.7f);
                             state = State.Stranded; timer = strandTime; vel = Vector2.zero; lungesLeft = 0;
                         }
                     }

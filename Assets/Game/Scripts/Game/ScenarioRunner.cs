@@ -355,7 +355,7 @@ namespace Gloomdelve
             new Scenario { name = "emberdeep: the miner's pick is used, not worn - one blow breaks a cell of any rock (in front, above, below), 1 damage; the hammer breaks rock too", map = m => { Set(m, 3, 1, 'S'); }, width = 26,
                 run = c => MinersPickCase(c) },
 
-            new Scenario { name = "recall charm: use it to return to where the level began; it needs a rest between uses", map = m => { Set(m, 3, 1, 'S'); },
+            new Scenario { name = "recall charm: use it to return to where the level began; it needs a rest between uses, and does nothing while a boss lives", map = m => { Set(m, 3, 1, 'S'); },
                 run = c => RecallCase(c) },
 
             new Scenario { name = "hud: what to press shows as a tag at the right edge, spoken words in a box with a name, a sign as a card", map = m => { Set(m, 3, 1, 'S'); },
@@ -2369,6 +2369,21 @@ namespace Gloomdelve
             charm.Use(c.p, default);
             yield return new WaitForSecondsRealtime(0.8f);
             c.Expect(Mathf.Abs(c.p.pos.x - 22.5f) < 1.5f, "used again too soon it does nothing");
+            // while a boss lives it does nothing (and is not spent); once the boss is down it works again
+            charm.MakeReady();
+            var boss = c.Spawn<Boss>("broodmother", 12, 1);
+            yield return c.Frames(3);
+            if (boss != null) c.dir.RegisterBoss(boss);
+            c.Teleport(22.5f, 1f);
+            yield return c.Frames(6);
+            charm.Use(c.p, default);
+            yield return new WaitForSecondsRealtime(0.8f);
+            c.Expect(boss != null && Mathf.Abs(c.p.pos.x - 22.5f) < 1.5f && charm.Wait <= 0f, "while a boss lives the charm does nothing, and is not spent");
+            if (boss != null) boss.Despawn();
+            ClearFight(c);
+            charm.Use(c.p, default);
+            yield return new WaitForSecondsRealtime(0.8f);
+            c.Expect(Mathf.Abs(c.p.pos.x - (start.x + 0.5f)) < 0.6f, "once the boss is gone it takes the player back again");
             charm.MakeReady();
         }
 

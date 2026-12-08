@@ -51,7 +51,7 @@ namespace Gloomdelve
             Fx.Shake(0.25f);
             Sfx.PlayUI("cage_open");
             Sfx.PlayUI("rescue_cheer", 0.8f);
-            Fx.Text(new Vector2(pos.x, pos.y + size.y + 0.4f), "THANK YOU!", new Color(1f, 0.92f, 0.6f), 1.4f);
+            Fx.Text(new Vector2(pos.x, pos.y + size.y + 0.4f), "Thank you!", new Color(1f, 0.92f, 0.6f), 1.4f);
             var dir = GameDirector.Instance;
             if (dir != null && dir.hud != null)
                 dir.hud.ShowBanner($"{who.name} {who.role} is free", $"{who.place}. Visit Brindlemoor.", 4.5f);

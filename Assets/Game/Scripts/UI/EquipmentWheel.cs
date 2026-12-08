@@ -182,7 +182,7 @@ namespace Gloomdelve
             if (def == null) return;
             Sfx.PlayUI("equip", 0.8f);
             if (director.Player != null)
-                Fx.Text(director.Player.Center + Vector2.up * 0.9f, def.displayName.ToUpperInvariant(), new Color(0.75f, 1f, 0.8f), 0.9f);
+                Fx.Text(director.Player.Center + Vector2.up * 0.9f, def.displayName, new Color(0.75f, 1f, 0.8f), 0.9f);
         }
 
         void BuildSlots(RunState run)

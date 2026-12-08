@@ -21,7 +21,7 @@ namespace Gloomdelve
             if (run.GetResource(AmmoId) <= 0)
             {
                 Sfx.Play("error", p.pos);
-                Fx.Text(p.Center + Vector2.up * 0.9f, "NO FLASKS", new Color(1f, 0.5f, 0.45f), 0.9f);
+                Fx.Text(p.Center + Vector2.up * 0.9f, "No flasks", new Color(1f, 0.5f, 0.45f), 0.9f);
                 return;
             }
             var prefab = p.World.config.prefabs.Get(Id) as FrostFlask;

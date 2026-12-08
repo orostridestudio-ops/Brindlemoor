@@ -144,7 +144,7 @@ MonoBehaviour:
   itemId: heartvessel
   resource: maxhealth
   value: 1
-  label: MAX HEALTH
+  label: Max health
   sfx: heart_vessel
   textColor: {r: 1, g: 0.85, b: 0.35, a: 1}
   gravity: 30

@@ -132,7 +132,7 @@ namespace Gloomdelve
             else if (warded)
             {
                 p.Shove(away, 0.2f);
-                Fx.Text(p.Center + Vector2.up * 0.9f, "WARDED", new Color(0.6f, 1f, 0.9f), 0.8f);
+                Fx.Text(p.Center + Vector2.up * 0.9f, "Warded", new Color(0.6f, 1f, 0.9f), 0.8f);
             }
             else p.TakeDamage(new DamageInfo(1, DamageType.Contact, this, away, "a mummy's grip"));
         }

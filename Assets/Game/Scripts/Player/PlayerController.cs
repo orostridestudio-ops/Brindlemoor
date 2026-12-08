@@ -999,7 +999,7 @@ namespace Gloomdelve
             if (Run != null && Run.stats.sporeResist > 0f) return;
             if (confused <= 0f)
             {
-                Fx.Text(Center + Vector2.up * 0.9f, "DIZZY", new Color(0.7f, 1f, 0.5f), 0.9f);
+                Fx.Text(Center + Vector2.up * 0.9f, "Dizzy", new Color(0.7f, 1f, 0.5f), 0.9f);
                 Sfx.Play("dizzy", pos, 0.35f, 0.6f);
             }
             confused = Mathf.Max(confused, seconds);
@@ -1013,7 +1013,7 @@ namespace Gloomdelve
             slowAmount = Mathf.Clamp01(amount);
             slowTimer = Mathf.Max(slowTimer, seconds);
             if (already) return;
-            Fx.Text(Center + Vector2.up * 0.9f, "SLOWED", new Color(0.7f, 0.9f, 1f), 0.8f);
+            Fx.Text(Center + Vector2.up * 0.9f, "Slowed", new Color(0.7f, 0.9f, 1f), 0.8f);
             Sfx.Play("sticky", pos, 0.4f, 1.7f);
         }
 
@@ -1040,7 +1040,7 @@ namespace Gloomdelve
             if (IsDead || godMode || DashSafe) return;
             frozen = Mathf.Max(frozen, seconds);
             stunTimer = Mathf.Max(stunTimer, seconds);
-            Fx.Text(Center + Vector2.up * 0.9f, "FROZEN", new Color(0.7f, 0.9f, 1f), 1f);
+            Fx.Text(Center + Vector2.up * 0.9f, "Frozen", new Color(0.7f, 0.9f, 1f), 1f);
             Sfx.Play("freeze", pos, 0.6f, 1.4f);
         }
 

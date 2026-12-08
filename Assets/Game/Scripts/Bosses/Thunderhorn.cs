@@ -169,7 +169,7 @@ namespace Gloomdelve
                         Fx.Shake(0.25f);
                         Sfx.Play("thud", pos, 0.9f, 0.8f);
                         if (--boundsLeft > 0 && p != null) StartBound(p);
-                        else { state = State.Stumble; timer = stumbleTime; Fx.Text(new Vector2(Center.x, pos.y + size.y + 0.5f), "STUMBLE", new Color(1f, 0.9f, 0.5f), stumbleTime * 0.8f); }
+                        else { state = State.Stumble; timer = stumbleTime; Fx.Text(new Vector2(Center.x, pos.y + size.y + 0.5f), "Stumble", new Color(1f, 0.9f, 0.5f), stumbleTime * 0.8f); }
                     }
                     break;
                 }

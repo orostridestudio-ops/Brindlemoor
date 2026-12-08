@@ -143,13 +143,13 @@ namespace Gloomdelve
             {
                 // the bag is full: nothing is sold that could not be carried
                 Sfx.Play("error", pos);
-                Fx.Text(Center + Vector2.up * 0.8f, $"YOUR BAG IS FULL ({run.CapOf(offer.resource)})", new Color(1f, 0.4f, 0.4f));
+                Fx.Text(Center + Vector2.up * 0.8f, $"Your bag is full ({run.CapOf(offer.resource)})", new Color(1f, 0.4f, 0.4f));
                 return;
             }
             if (offer.resource == Res.Health && run.HealthFull)
             {
                 Sfx.Play("error", pos);
-                Fx.Text(Center + Vector2.up * 0.8f, "HEALTH IS FULL", new Color(1f, 0.4f, 0.4f));
+                Fx.Text(Center + Vector2.up * 0.8f, "Health is full", new Color(1f, 0.4f, 0.4f));
                 return;
             }
             if (!Free)
@@ -159,7 +159,7 @@ namespace Gloomdelve
                     if (!Villagers.SpendEmbers(Price))
                     {
                         Sfx.Play("error", pos);
-                        Fx.Text(Center + Vector2.up * 0.8f, "NOT ENOUGH EMBERS", new Color(1f, 0.4f, 0.4f));
+                        Fx.Text(Center + Vector2.up * 0.8f, "Not enough embers", new Color(1f, 0.4f, 0.4f));
                         return;
                     }
                 }
@@ -168,7 +168,7 @@ namespace Gloomdelve
                     if (run.gold < Price)
                     {
                         Sfx.Play("error", pos);
-                        Fx.Text(Center + Vector2.up * 0.8f, "NOT ENOUGH GOLD", new Color(1f, 0.4f, 0.4f));
+                        Fx.Text(Center + Vector2.up * 0.8f, "Not enough gold", new Color(1f, 0.4f, 0.4f));
                         return;
                     }
                     run.gold -= Price;

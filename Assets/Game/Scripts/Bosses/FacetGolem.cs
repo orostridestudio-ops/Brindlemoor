@@ -383,7 +383,7 @@ namespace Gloomdelve
             anim?.Play(animCracked != null ? animCracked : animIdle);
             Fx.Debris(f.Center, Crystal, 18);
             Fx.Shake(0.5f);
-            Fx.Text(new Vector2(f.pos.x, f.pos.y + f.size.y + 0.5f), "CRACKED", new Color(1f, 0.9f, 0.5f), crackedTime * 0.8f);
+            Fx.Text(new Vector2(f.pos.x, f.pos.y + f.size.y + 0.5f), "Cracked", new Color(1f, 0.9f, 0.5f), crackedTime * 0.8f);
             Sfx.Play("shatter", f.pos, 1f, 0.8f);
         }
 
@@ -399,7 +399,7 @@ namespace Gloomdelve
                 if (clangT <= 0f)
                 {
                     clangT = 0.35f;
-                    Fx.Text(new Vector2(f.pos.x, f.pos.y + f.size.y + 0.3f), "CLANG", new Color(0.8f, 0.9f, 1f), 0.5f);
+                    Fx.Text(new Vector2(f.pos.x, f.pos.y + f.size.y + 0.3f), "Clang", new Color(0.8f, 0.9f, 1f), 0.5f);
                     Fx.Sparks(f.Center, Crystal, 6, 4f);
                     Sfx.Play("hit", f.pos, 0.8f, 1.8f);
                 }

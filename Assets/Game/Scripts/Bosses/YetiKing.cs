@@ -108,7 +108,7 @@ namespace Gloomdelve
             {
                 roared = true;
                 Tell();
-                Fx.Text(new Vector2(Center.x, pos.y + fullHeight + 0.9f), "RAAAH!", Ice, 1f);
+                Fx.Text(new Vector2(Center.x, pos.y + fullHeight + 0.9f), "Raaah!", Ice, 1f);
                 Fx.Shake(0.5f);
                 Sfx.Play("yeti_roar", pos, 1f, 0.6f);
             }

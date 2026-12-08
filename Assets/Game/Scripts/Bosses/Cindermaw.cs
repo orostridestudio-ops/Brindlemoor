@@ -158,7 +158,7 @@ namespace Gloomdelve
                         Fx.Shake(0.3f);
                         Fx.Debris(tongue != null ? tongue.Tip : Mouth, new Color(0.9f, 0.4f, 0.4f), 8);
                         Sfx.Play("snap", pos, 1f, 0.6f);
-                        Fx.Text(new Vector2(Center.x, pos.y + size.y + 0.5f), "STUCK", new Color(1f, 0.9f, 0.5f), stuckTime * 0.8f);
+                        Fx.Text(new Vector2(Center.x, pos.y + size.y + 0.5f), "Stuck", new Color(1f, 0.9f, 0.5f), stuckTime * 0.8f);
                     }
                     else if (tongueLen >= tongueReach) state = State.TongueBack;
                     break;

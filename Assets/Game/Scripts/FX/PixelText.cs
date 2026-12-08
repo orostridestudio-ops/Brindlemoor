@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Gloomdelve
 {
     /// <summary>
-    /// World-space text (price tags, floating numbers, "FROZEN"...). Drawn with the normal UI font through
+    /// World-space text (price tags, floating numbers, "Frozen"...). Drawn with the normal UI font through
     /// TextMesh so it stays sharp at any zoom, with a dark copy behind it for contrast.
     /// (The name is historical: it used to be built from pixel-font sprites.)
     /// </summary>

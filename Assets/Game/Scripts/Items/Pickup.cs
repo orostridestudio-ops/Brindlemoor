@@ -56,7 +56,7 @@ namespace Gloomdelve
             {
                 // the village's small money: into the pouch too, and kept (see Villagers)
                 int got = Villagers.AddSparks(value);
-                if (got > 0) Show(got); else Fx.Text(Center + Vector2.up * 0.4f, "NOTHING TO CARRY IT IN", textColor, 1.2f);
+                if (got > 0) Show(got); else Fx.Text(Center + Vector2.up * 0.4f, "Nothing to carry it in", textColor, 1.2f);
                 Fx.Sparks(Center, textColor, 6, 3.5f);
                 Sfx.Play(sfx, pos);
                 Despawn();
@@ -66,7 +66,7 @@ namespace Gloomdelve
             {
                 // not part of the run at all: it goes into the Ember Pouch, for good (see Villagers)
                 int got = Villagers.AddEmbers(value);
-                string say = got > 0 ? "+" + got + " EMBER" : Villagers.HasKey(Villagers.KeyPouch) ? "THE POUCH IS FULL" : "NOTHING TO CARRY IT IN";
+                string say = got > 0 ? "+" + got + " ember" : Villagers.HasKey(Villagers.KeyPouch) ? "The pouch is full" : "Nothing to carry it in";
                 if (got > 0) Show(got); else Fx.Text(Center + Vector2.up * 0.4f, say, textColor, 1.2f);
                 Fx.Sparks(Center, textColor, 8, 3.5f);
                 Sfx.Play(sfx, pos);
@@ -79,7 +79,7 @@ namespace Gloomdelve
                 int room = run.RoomFor(resource);
                 if (room <= 0)
                 {
-                    if (age - fullSaidAt > 2f) { fullSaidAt = age; Fx.Text(Center + Vector2.up * 0.4f, $"{(string.IsNullOrEmpty(label) ? resource.ToUpperInvariant() : label)} FULL ({run.CapOf(resource)})", textColor, 1f); }
+                    if (age - fullSaidAt > 2f) { fullSaidAt = age; Fx.Text(Center + Vector2.up * 0.4f, $"{(string.IsNullOrEmpty(label) ? char.ToUpperInvariant(resource[0]) + resource.Substring(1) : label)} full ({run.CapOf(resource)})", textColor, 1f); }
                     return;
                 }
                 int take = Mathf.Min(value, room);

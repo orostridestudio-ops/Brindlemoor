@@ -42,7 +42,7 @@ namespace Gloomdelve
                     float speed = Mathf.Clamp((dist - stopShort) / 0.28f, 0f, pull);
                     p.Shove(new Vector2(toward * speed, 5f), 0.3f);
                     p.Slow(slow, slowTime);
-                    Fx.Text(p.Center + Vector2.up * 0.9f, "CAUGHT", new Color(0.95f, 0.9f, 0.7f), 0.7f);
+                    Fx.Text(p.Center + Vector2.up * 0.9f, "Caught", new Color(0.95f, 0.9f, 0.7f), 0.7f);
                     Sfx.Play("cloth_wrap", pos, 1f, 0.7f);
                 }
                 Burst();
