@@ -163,6 +163,9 @@ namespace Gloomdelve.EditorTools
             Sfx("gulp", 0.32f, b => { Tone(b, 0, 0.12f, 190, 120, Sin, 0.7f); Tone(b, 0.18f, 0.12f, 170, 105, Sin, 0.6f); }, 0.6f);
             Sfx("tick", 0.04f, b => { Tone(b, 0, 0.02f, 3000, 2800, p => Sq(p), 0.3f); NoiseBurst(b, 0, 0.012f, 0.3f, 0.9f, 0.8f); }, 0.4f);
             Sfx("rustle", 0.45f, b => { for (int i = 0; i < 5; i++) NoiseBurst(b, i * 0.06f, 0.12f, 0.5f, 0.5f, 0.25f, 1.2f); }, 0.5f);
+            // the Blue Ocarina: the files in the game are a real ocarina (the SoundFont's, played through FluidSynth 08/12 -
+            // the tune as written here, the held C5 tuned to it exactly and cut to a seamless loop); what follows is only
+            // the stand-in made should a file be missing
             // the Blue Ocarina's own little tune (written for this game): soft, breathy, a rise and a turn
             Sfx("ocarina", 1.7f, b => { int[] n = { 3, 7, 10, 8, 15 }; float[] st = { 0f, 0.22f, 0.44f, 0.7f, 0.95f }; for (int i = 0; i < n.Length; i++) { Tone(b, st[i], i == n.Length - 1 ? 0.7f : 0.3f, NoteHz(n[i] + 12), NoteHz(n[i] + 12), Sin, 0.5f, 0.04f, 0.012f, 5.5f); NoiseBurst(b, st[i], 0.05f, 0.05f, 0.9f, 0.8f); } }, 0.6f);
             // the Blue Ocarina, played (OcarinaScreen): one held C5 that loops without a seam - exactly one second, a
