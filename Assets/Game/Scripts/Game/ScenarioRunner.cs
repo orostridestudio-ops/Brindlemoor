@@ -415,7 +415,7 @@ namespace Gloomdelve
             new Scenario { width = RoomsWidth, name = "camera: running across a long floor the view glides - the player stays steady on the screen, frame after frame (no judder)",
                 map = m => { Set(m, 3, 1, 'S'); },
                 run = c => CameraGlideCase(c) },
-            new Scenario { name = "audio: every sound has its file; the village has its own tune; walking is heard step by step; words are voiced as they are written (Glim with a bell of its own) and the talk closes with a sound",
+            new Scenario { name = "audio: every sound has its file; the village has its own tune; walking is heard step by step; words are voiced as they are written (Glim with a bell of its own) and the talk closes with a sound; a new tune fades in over the old one",
                 map = m => { Set(m, 3, 1, 'S'); },
                 run = c => SoundsCase(c) },
             new Scenario { width = RoomsWidth, name = "kennel: standing at its door, nothing; crouched there, Crawl in leads into the warm room inside, the dog asleep in its basket (petted, it grumbles), a little chest holds two dolls that earn It Takes Two; at its little door, Crawl out",
@@ -11188,6 +11188,20 @@ namespace Gloomdelve
             c.Expect(am.LastPlayed("glim_voice") > t0, "Glim speaks with a bell of its own");
             for (int i = 0; i < 6 && hud.TalkUp; i++) { hud.AdvanceTalk(); yield return new WaitForSecondsRealtime(0.15f); }
             yield return new WaitForSecondsRealtime(0.6f);
+
+            // a new tune: the one playing fades away under it while it comes up, never a cut; the same one goes on
+            string was = am.CurrentMusic;
+            am.PlayMusic("title");
+            yield return new WaitForSecondsRealtime(AudioManager.MusicFadeIn + 0.2f);
+            am.PlayMusic("village");
+            yield return null;
+            c.Expect(am.CurrentMusic == "village" && am.FadingMusic == "title", $"going to a new place, the old tune fades under the new one (now {am.CurrentMusic}, fading {am.FadingMusic})");
+            yield return new WaitForSecondsRealtime(AudioManager.MusicFadeOut + 0.2f);
+            c.Expect(am.CurrentMusic == "village" && am.FadingMusic == null, $"and is gone once the fade is over (fading {am.FadingMusic})");
+            am.PlayMusic("village");
+            yield return null;
+            c.Expect(am.CurrentMusic == "village" && am.FadingMusic == null, "the same tune asked for again just goes on");
+            if (was != null) am.PlayMusic(was);
         }
 
         static IEnumerator KennelCase(Ctx c)

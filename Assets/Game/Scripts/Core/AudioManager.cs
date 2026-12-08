@@ -11,28 +11,41 @@ namespace Gloomdelve
         public SfxLibrary library;
         public int voices = 20;
 
-        AudioSource musicSource;
         AudioSource[] pool;
         int next;
         readonly Dictionary<string, float> lastPlayed = new Dictionary<string, float>();
-        string currentMusic;
-        float musicBaseVolume = 0.7f;
         float duck = 1f;
         bool musicHushed;
+
+        /// <summary>Seconds the tune that is ending takes to fade away, and the new one to come up: going from one
+        /// place to the next the two overlap for a moment, never a cut.</summary>
+        public const float MusicFadeOut = 0.8f, MusicFadeIn = 1.2f;
+
+        /// <summary>One tune playing: its source, how loud it is meant to be (the library's level), and how far it has
+        /// faded in (0 - 1); fading out when it is not the current one.</summary>
+        class Track { public AudioSource src; public string id; public float baseVolume = 0.7f, level; }
+        Track music, other;           // the tune now, and the one fading out under it
 
         void Awake()
         {
             if (Instance != null && Instance != this) { Destroy(gameObject); return; }
             Instance = this;
-            musicSource = gameObject.AddComponent<AudioSource>();
-            musicSource.loop = true;
-            musicSource.playOnAwake = false;
+            music = new Track { src = MusicSource() };
+            other = new Track { src = MusicSource() };
             pool = new AudioSource[voices];
             for (int i = 0; i < voices; i++)
             {
                 pool[i] = gameObject.AddComponent<AudioSource>();
                 pool[i].playOnAwake = false;
             }
+        }
+
+        AudioSource MusicSource()
+        {
+            var src = gameObject.AddComponent<AudioSource>();
+            src.loop = true;
+            src.playOnAwake = false;
+            return src;
         }
 
         AudioListener boosted;
@@ -52,8 +65,16 @@ namespace Gloomdelve
             BoostListener();
             var s = SaveSystem.Settings;
             duck = musicHushed ? Mathf.MoveTowards(duck, 0f, Time.unscaledDeltaTime * 4f) : Mathf.MoveTowards(duck, 1f, Time.unscaledDeltaTime * 0.6f);
-            musicSource.volume = s.masterVolume * s.musicVolume * musicBaseVolume * duck;
+            float dt = Time.unscaledDeltaTime;
+            if (music.id != null) music.level = Mathf.MoveTowards(music.level, 1f, dt / MusicFadeIn);
+            other.level = Mathf.MoveTowards(other.level, 0f, dt / MusicFadeOut);
+            if (other.level <= 0f && other.src.isPlaying) { other.src.Stop(); other.src.clip = null; other.id = null; }
+            float vol = s.masterVolume * s.musicVolume * duck;
+            SetVolume(music, vol); SetVolume(other, vol);
         }
+
+        // (an even-power curve: the two together stay about as loud as one while they cross)
+        static void SetVolume(Track tr, float vol) => tr.src.volume = vol * tr.baseVolume * Mathf.Sin(tr.level * Mathf.PI * 0.5f);
 
         public void Play(string id, Vector2? worldPos = null, float volume = 1f, float pitch = 1f)
         {
@@ -112,19 +133,44 @@ namespace Gloomdelve
         /// <summary>When the sound was last started (unscaled seconds; -1 = never).</summary>
         public float LastPlayed(string id) => lastPlayed.TryGetValue(id, out var t) ? t : -1f;
 
+        /// <summary>The tune now playing (or coming up), null in silence.</summary>
+        public string CurrentMusic => music.id;
+        /// <summary>The tune fading away under it, null when none is.</summary>
+        public string FadingMusic => other.level > 0f ? other.id : null;
+
+        /// <summary>Plays a tune of the library: the one playing fades away while this one comes up (the same one
+        /// already playing just goes on).</summary>
         public void PlayMusic(string id)
         {
             if (library == null) return;
-            if (currentMusic == id && musicSource.isPlaying) return;
-            currentMusic = id;
+            if (music.id == id && music.src.isPlaying) return;
             var m = library.GetMusic(id);
-            if (m == null || m.clip == null) { musicSource.Stop(); return; }
-            musicBaseVolume = m.volume;
-            musicSource.clip = m.clip;
-            musicSource.Play();
+            if (m != null && m.clip != null && other.id == id && other.src.isPlaying)
+            {
+                // back to the tune that was fading away: it comes up again from where it is, the other fades instead
+                (music, other) = (other, music);
+                return;
+            }
+            FadeOutMusic();
+            if (m == null || m.clip == null) return;
+            music.id = id;
+            music.baseVolume = m.volume;
+            music.level = 0f;
+            music.src.clip = m.clip;
+            music.src.pitch = other.src.pitch;
+            music.src.Play();
         }
 
-        public void StopMusic() { currentMusic = null; musicSource.Stop(); }
+        /// <summary>The tune now playing fades away (to silence).</summary>
+        public void StopMusic() => FadeOutMusic();
+
+        void FadeOutMusic()
+        {
+            if (music.id == null) return;
+            if (other.src.isPlaying) other.src.Stop();
+            (music, other) = (other, music);
+            music.id = null; music.level = 0f; music.src.clip = null;
+        }
 
         /// <summary>The music fades out and stays silent until let go (the Blue Ocarina is being played); then it comes back slowly.</summary>
         public void HushMusic(bool on) { musicHushed = on; }
@@ -133,7 +179,7 @@ namespace Gloomdelve
         /// <summary>Temporarily lowers music (e.g. on death / big moments).</summary>
         public void DuckMusic(float amount) { duck = Mathf.Clamp01(1f - amount); }
 
-        public void SetMusicPitch(float p) { musicSource.pitch = p; }
+        public void SetMusicPitch(float p) { music.src.pitch = p; other.src.pitch = p; }
     }
 
     /// <summary>Shorthand for gameplay code.</summary>
