@@ -7,7 +7,7 @@ namespace Gloomdelve
 {
     /// <summary>
     /// The Blue Ocarina, played (from the bag's KEY ITEMS: Play). The game stands still; eight holes, one octave of
-    /// the major scale from C: held, a note sounds for as long as it is held (a breath at its start, a soft end when
+    /// the major scale from C: held, a note sounds for as long as it is held (it swells in, and ends softly when
     /// it is let go); a new one pressed while another is held slurs into it, and letting go of it goes back to the one
     /// still held - one voice, as an ocarina has. Shift / R1 held raises a note by a half step, Ctrl / L1 drops it an
     /// octave. What is played is written on a staff that scrolls by.
@@ -156,7 +156,7 @@ namespace Gloomdelve
                 bool d = Down(i);
                 if (blocked[i]) { if (d) continue; blocked[i] = false; }
                 bool was = held.Contains(i);
-                if (d && !was) { held.Add(i); Breath(); }
+                if (d && !was) held.Add(i);
                 else if (!d && was) held.Remove(i);
             }
             int want = held.Count > 0 ? held[held.Count - 1] : -1;
@@ -177,11 +177,6 @@ namespace Gloomdelve
             if (voice != null) voice.volume = Mathf.Clamp01(env * loudness * s.masterVolume * s.sfxVolume);
             Scroll(dt);
             Refresh();
-        }
-
-        void Breath()
-        {
-            if (AudioManager.Instance != null) AudioManager.Instance.Play("ocarina_chiff", null, 0.5f, Random.Range(0.95f, 1.1f));
         }
 
         // ------------------------------------------------------------------ the staff
