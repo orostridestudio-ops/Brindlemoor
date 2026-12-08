@@ -2127,9 +2127,9 @@ namespace Gloomdelve.EditorTools
                 (e, go, sr) => { e.flipWithFacing = false; e.square = ArtGenerator.S("Center/unit_square_foot"); }));
             Reg("whirlpool", Make<Whirlpool>("Whirlpool", "Traps", "a whirlpool", new Vector2(2f, 2f), ArtGenerator.S("Sprites/Traps/whirlpool_0"), null, 29,
                 (e, go, sr) => { e.flipWithFacing = false; e.frames = new[] { ArtGenerator.S("Sprites/Traps/whirlpool_0"), ArtGenerator.S("Sprites/Traps/whirlpool_1"), ArtGenerator.S("Sprites/Traps/whirlpool_2"), ArtGenerator.S("Sprites/Traps/whirlpool_3") }; }));
-            Reg("piranha", Make<Piranha>("Piranha", "Enemies", "piranha", new Vector2(0.75f, 0.5f), ArtGenerator.S("Sprites/Enemies/piranha_0"), anims["piranha_swim"], 14,
+            Reg("piranha", Make<Piranha>("Piranha", "Enemies", "piranha", new Vector2(1.25f, 0.5f), ArtGenerator.S("Sprites/Enemies/piranha_0"), anims["piranha_swim"], 14,
                 (e, go, sr) => { e.goldDrop = 50; e.goldChance = 0.4f; e.heartDropChance = 0.03f; e.animSwim = anims["piranha_swim"]; e.animBite = anims["piranha_bite"]; e.bloodColor = new Color(0.75f, 0.15f, 0.15f); }));
-            Reg("jelly", Make<Jelly>("Jelly", "Enemies", "jellyfish", new Vector2(0.7f, 0.8f), ArtGenerator.S("Sprites/Enemies/jelly_0"), anims["jelly_pulse"], 14,
+            Reg("jelly", Make<Jelly>("Jelly", "Enemies", "jellyfish", new Vector2(1f, 0.8f), ArtGenerator.S("Sprites/Enemies/jelly_0"), anims["jelly_pulse"], 14,
                 (e, go, sr) => { e.goldDrop = 50; e.goldChance = 0.3f; e.heartDropChance = 0.04f; e.stompable = false; e.flipWithFacing = false; e.animPulse = anims["jelly_pulse"]; e.bloodColor = new Color(0.8f, 0.65f, 1f); }));
             Reg("crab", Make<Crab>("Crab", "Enemies", "crab", new Vector2(1.5f, 0.6f), ArtGenerator.S("Sprites/Enemies/crab_0"), anims["crab_walk"], 14,
                 (e, go, sr) => { e.maxHealth = 2; e.goldDrop = 100; e.animWalk = anims["crab_walk"]; e.animClaws = anims["crab_claws"]; e.bloodColor = new Color(0.95f, 0.6f, 0.45f); }));

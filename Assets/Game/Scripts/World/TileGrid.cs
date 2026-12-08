@@ -270,6 +270,17 @@ namespace Gloomdelve
             return IsSolid(x, y) ? level : Math.Min(level, RunTop(x, y));
         }
 
+        /// <summary>Rock that holds a pool in - beside its water or under it, not part of its basin - never breaks (drawn
+        /// as bedrock, LevelRenderer): a hole in it would leave the water standing in the air. Only plain rock counts
+        /// (dirt, its veins, brick); rubble a bomb must clear and the blocks with something in them keep their ways.</summary>
+        public bool HoldsPool(int x, int y)
+        {
+            if (basin == null || !InBounds(x, y) || PoolAt(x, y) >= 0) return false;
+            var t = Get(x, y);
+            if (t != TileType.Dirt && t != TileType.GoldVein && t != TileType.GemVein && t != TileType.Brick) return false;
+            return PoolAt(x - 1, y) >= 0 || PoolAt(x + 1, y) >= 0 || PoolAt(x, y + 1) >= 0;
+        }
+
         /// <summary>The level has lava somewhere.</summary>
         public bool HasLava { get { for (int i = 0; i < pools.Count; i++) if (pools[i].lava) return true; return false; } }
 
@@ -379,6 +390,7 @@ namespace Gloomdelve
             // (the Mirrormere's lake shores, the floor along each world's lake, never break: a hole in one is a way
             // through the lake, and it must be a hole in the other too, or the way comes up inside its rock)
             if (mirror != null && (y == mirror.aLake || y == mirror.bLake)) return false;
+            if (HoldsPool(x, y)) return false;
             var t = Get(x, y);
             return t != TileType.Empty && t != TileType.Bedrock && t != TileType.PowerDoor && t != TileType.CartDeck;
         }

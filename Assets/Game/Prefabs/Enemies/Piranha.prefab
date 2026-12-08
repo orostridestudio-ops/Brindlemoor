@@ -46,7 +46,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Gloomdelve.Piranha
   displayName: piranha
-  size: {x: 0.75, y: 0.5}
+  size: {x: 1.25, y: 0.5}
   maxHealth: 1
   flipWithFacing: 1
   artFacesLeft: 0

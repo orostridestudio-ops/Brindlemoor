@@ -462,6 +462,15 @@ namespace Gloomdelve
             new Scenario { name = "the crab walks up to a wall without its claws going into it", map = m => { Set(m, 3, 1, 'S'); Set(m, 20, 6, '#'); Set(m, 21, 6, '#'); },
                 run = c => CrabWallCase(c) },
 
+            new Scenario { name = "the piranha swims up to the pool's wall without its head going into it", map = PoolMap,
+                run = c => PiranhaWallCase(c) },
+
+            new Scenario { name = "the jellyfish drifts up to the pool's wall without its bell going into it", map = PoolMap,
+                run = c => JellyWallCase(c) },
+
+            new Scenario { name = "the rock round a pool never breaks (no water left standing in the air); rock away from it still does", map = PoolMap,
+                run = c => PoolWallCase(c) },
+
             new Scenario { name = "shopkeeper grudge: robbed -> ambush with two brothers; killed -> no more shopkeepers", map = m => { Set(m, 3, 1, 'S'); },
                 run = c => GrudgeCase(c) },
 
@@ -3120,6 +3129,78 @@ namespace Gloomdelve
             yield return c.Frames(125);
             c.Expect(c.run.health == h0, $"a jump clears it (health {h0} -> {c.run.health})");
             foreach (var e in c.world.Entities) if (!e.Dead && e is BossShot) e.Despawn();
+            c.run.health = 4;
+            yield return c.Frames(2);
+        }
+
+        static IEnumerator PoolWallCase(Ctx c)
+        {
+            var g = c.world.Grid;
+            c.p.godMode = true;
+            yield return c.Frames(2);
+            // the pool's water is x 9..18 under row 4: its side walls at x 8 and 19, its floor at row 0
+            c.Expect(g.HoldsPool(8, 2) && g.HoldsPool(19, 1) && !g.HoldsPool(4, 2), "the rock beside the water holds the pool, rock away from it does not");
+            c.Expect(!c.world.DestroyTile(8, 2) && g.IsSolid(8, 2), "a blow on the pool's wall does nothing");
+            c.world.Explode(new Vector2(19.5f, 2.5f), 2.5f, null);
+            yield return c.Frames(2);
+            bool held = true;
+            for (int y = 1; y <= 3; y++) if (!g.IsSolid(8, y) || !g.IsSolid(19, y)) held = false;
+            c.Expect(held, "a blast beside the pool leaves its walls whole");
+            c.Expect(c.world.DestroyTile(4, 2) && !g.IsSolid(4, 2), "rock away from the pool still breaks");
+            c.p.godMode = false;
+            c.run.health = 4;
+            yield return c.Frames(2);
+        }
+
+        static IEnumerator PiranhaWallCase(Ctx c)
+        {
+            // the player on the bank, out of the water: it cruises left and right between the pool's walls (x 9..19)
+            c.p.godMode = true;
+            c.Bot(Seq((700, F())));
+            yield return c.Frames(2);
+            var fish = c.Spawn<Piranha>("piranha", 11, 1, 0, null, -1);
+            c.Expect(fish != null, "a piranha spawned");
+            if (fish == null) yield break;
+            var pic = fish.GetComponentInChildren<SpriteRenderer>();
+            float nearL = 99f, nearR = 99f, deepest = 0f;
+            for (int i = 0; i < 600; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                if (fish.Dead) break;
+                nearL = Mathf.Min(nearL, fish.pos.x - fish.size.x * 0.5f - 9f);
+                nearR = Mathf.Min(nearR, 19f - fish.pos.x - fish.size.x * 0.5f);
+                if (pic != null) deepest = Mathf.Max(deepest, Mathf.Max(9f - pic.bounds.min.x, pic.bounds.max.x - 19f));      // (the walls' faces at x 9 and 19)
+            }
+            c.Expect(nearL < 0.1f && nearR < 0.1f, $"it swam up to both walls (closest {nearL:0.00} / {nearR:0.00})");
+            c.Expect(deepest < 0.07f, $"its picture never goes into the wall (deepest {deepest:0.00} of a tile)");
+            if (!fish.Dead) fish.Despawn();
+            c.p.godMode = false;
+            yield return c.Frames(2);
+        }
+
+        static IEnumerator JellyWallCase(Ctx c)
+        {
+            // a swimmer pressed to the pool's left wall draws it there (its drift goes after whoever is in its water)
+            c.p.godMode = true;
+            c.Teleport(9.6f, 1f);
+            c.Bot(Seq((500, F(x: -1))));
+            yield return c.Frames(2);
+            var jelly = c.Spawn<Jelly>("jelly", 12, 1);
+            c.Expect(jelly != null, "a jellyfish spawned");
+            if (jelly == null) yield break;
+            var pic = jelly.GetComponentInChildren<SpriteRenderer>();
+            float nearest = 99f, deepest = 0f;
+            for (int i = 0; i < 480; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                if (jelly.Dead) break;
+                nearest = Mathf.Min(nearest, jelly.pos.x - jelly.size.x * 0.5f - 9f);
+                if (pic != null) deepest = Mathf.Max(deepest, 9f - pic.bounds.min.x);      // (the wall's face at x 9)
+            }
+            c.Expect(nearest < 0.1f, $"it drifted up to the wall (closest {nearest:0.00})");
+            c.Expect(deepest < 0.07f, $"its picture never goes into the wall (deepest {deepest:0.00} of a tile)");
+            if (!jelly.Dead) jelly.Despawn();
+            c.p.godMode = false;
             c.run.health = 4;
             yield return c.Frames(2);
         }

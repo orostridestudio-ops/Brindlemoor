@@ -193,6 +193,7 @@ namespace Gloomdelve
             var p = new Vector3Int(x, y, 0);
             var t = grid.Get(x, y);
             TileBase tile = null, over = null;
+            if (grid.HoldsPool(x, y)) t = TileType.Bedrock;        // (the rock round a pool never breaks: it looks it)
             switch (t)
             {
                 case TileType.Dirt:

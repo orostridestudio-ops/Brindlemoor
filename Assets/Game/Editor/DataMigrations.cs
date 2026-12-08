@@ -24,6 +24,8 @@ namespace Gloomdelve.EditorTools
             (4, "economy: plenty to pick up, each piece worth little", Economy4),
             (5, "level shapes: twice as long, each area its own way; the Reaper later", Shapes5),
             (6, "the crab as wide as its picture (1.5): its claws no longer go into walls", CrabWidth6),
+            (7, "the piranha as wide as its picture (1.25): its head and tail no longer go into walls", PiranhaWidth7),
+            (8, "the jellyfish as wide as its picture (1): its bell no longer goes into walls", JellyWidth8),
         };
 
         /// <summary>The number of the newest step.</summary>
@@ -111,6 +113,30 @@ namespace Gloomdelve.EditorTools
             var root = PrefabUtility.LoadPrefabContents(path);
             var crab = root.GetComponent<Crab>();
             if (crab != null && crab.size.x < 1.5f) { crab.size.x = 1.5f; PrefabUtility.SaveAsPrefabAsset(root, path); }
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+
+        // The piranha (version 7): its picture is 20 px - a tile and a quarter - but its body was three quarters of a
+        // tile, so its head or tail went a quarter tile into the rock it swam up to. Its body is as wide as the picture.
+        static void PiranhaWidth7(GameConfig cfg)
+        {
+            const string path = "Assets/Game/Prefabs/Enemies/Piranha.prefab";
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(path) == null) return;
+            var root = PrefabUtility.LoadPrefabContents(path);
+            var fish = root.GetComponent<Piranha>();
+            if (fish != null && fish.size.x < 1.25f) { fish.size.x = 1.25f; PrefabUtility.SaveAsPrefabAsset(root, path); }
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+
+        // The jellyfish (version 8): its bell is 15 px across in a 16 px picture - a tile - but its body was 0.7 of a
+        // tile, so the bell went a sixth of a tile into the rock it drifted against. Its body is as wide as the picture.
+        static void JellyWidth8(GameConfig cfg)
+        {
+            const string path = "Assets/Game/Prefabs/Enemies/Jelly.prefab";
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(path) == null) return;
+            var root = PrefabUtility.LoadPrefabContents(path);
+            var jelly = root.GetComponent<Jelly>();
+            if (jelly != null && jelly.size.x < 1f) { jelly.size.x = 1f; PrefabUtility.SaveAsPrefabAsset(root, path); }
             PrefabUtility.UnloadPrefabContents(root);
         }
 
