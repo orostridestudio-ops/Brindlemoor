@@ -581,10 +581,20 @@ namespace Gloomdelve.EditorTools
             lib.music.Clear();
             foreach (var id in AudioGenerator.MusicIds)
                 lib.music.Add(new SfxLibrary.Music { id = id, clip = AssetDatabase.LoadAssetAtPath<AudioClip>($"{AudioGenerator.Root}Music/{id}.wav"), volume = id == "title" ? 0.6f : 0.55f });
-            // a sound the code plays that has no file would be silence: said loudly here
+            // a sound the code plays that has no file would be silence: said loudly here; and a sound nothing names (the
+            // game's scripts, or this builder handing it out) is a forgotten file: said too
+            var named = new System.Text.StringBuilder(System.IO.File.ReadAllText(G + "Editor/ProjectBuilder.cs"));
             foreach (var f in System.IO.Directory.GetFiles(G + "Scripts", "*.cs", System.IO.SearchOption.AllDirectories))
-                foreach (System.Text.RegularExpressions.Match mm in System.Text.RegularExpressions.Regex.Matches(System.IO.File.ReadAllText(f), "(?:Sfx\\.Play(?:UI)?|Instance\\.Play|[sS]fx =)\\(?\\s*\"([a-z_0-9]+)\""))
+            {
+                string text = System.IO.File.ReadAllText(f);
+                named.Append(text);
+                foreach (System.Text.RegularExpressions.Match mm in System.Text.RegularExpressions.Regex.Matches(text, "(?:Sfx\\.Play(?:UI)?|Instance\\.Play|[sS]fx =)\\(?\\s*\"([a-z_0-9]+)\""))
                     if (!AudioGenerator.SfxIds.Contains(mm.Groups[1].Value)) Debug.LogError($"[Audio] {System.IO.Path.GetFileName(f)} plays \"{mm.Groups[1].Value}\", which has no sound");
+            }
+            string all = named.ToString();
+            foreach (var id in AudioGenerator.SfxIds)
+                if (!all.Contains("\"" + id + "\"") && !all.Contains("/" + id + ".wav"))
+                    Debug.LogWarning($"[Audio] Sfx/{id}.wav is never played: use it, or delete it and its line in AudioGenerator");
             EditorUtility.SetDirty(lib);
             return lib;
         }

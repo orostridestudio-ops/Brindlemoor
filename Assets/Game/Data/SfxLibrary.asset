@@ -881,13 +881,6 @@ MonoBehaviour:
     pitchJitter: 0.06
     minInterval: 0.03
     hearRange: 0
-  - id: ui_move
-    clips:
-    - {fileID: 8300000, guid: 9e2da20bc6652ca4fb9c078aa80aee5c, type: 3}
-    volume: 0.8
-    pitchJitter: 0.06
-    minInterval: 0.03
-    hearRange: 0
   - id: ui_back
     clips:
     - {fileID: 8300000, guid: 4e0d7b309e329984290d6f9831e6d6e1, type: 3}
@@ -1234,13 +1227,6 @@ MonoBehaviour:
   - id: metal_break
     clips:
     - {fileID: 8300000, guid: 9532755111218c84daba52776f35ce9d, type: 3}
-    volume: 0.8
-    pitchJitter: 0.06
-    minInterval: 0.03
-    hearRange: 0
-  - id: acid_sizzle
-    clips:
-    - {fileID: 8300000, guid: 69315777f2394e84b88de19bade7e1eb, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03

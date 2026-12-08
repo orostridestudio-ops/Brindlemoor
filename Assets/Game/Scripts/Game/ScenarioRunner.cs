@@ -415,7 +415,7 @@ namespace Gloomdelve
             new Scenario { width = RoomsWidth, name = "camera: running across a long floor the view glides - the player stays steady on the screen, frame after frame (no judder)",
                 map = m => { Set(m, 3, 1, 'S'); },
                 run = c => CameraGlideCase(c) },
-            new Scenario { name = "audio: every sound has its file; the village has its own tune; walking is heard step by step; words are voiced as they are written (Glim with a bell of its own) and the talk closes with a sound; a new tune fades in over the old one",
+            new Scenario { name = "audio: every sound has its file; the village has its own tune; walking is heard step by step; words are voiced as they are written (Glim with a bell of its own) and the talk closes with a sound; a new tune fades in over the old one; a crowd of short sounds never cuts a long one off",
                 map = m => { Set(m, 3, 1, 'S'); },
                 run = c => SoundsCase(c) },
             new Scenario { width = RoomsWidth, name = "kennel: standing at its door, nothing; crouched there, Crawl in leads into the warm room inside, the dog asleep in its basket (petted, it grumbles), a little chest holds two dolls that earn It Takes Two; at its little door, Crawl out",
@@ -11202,6 +11202,16 @@ namespace Gloomdelve
             yield return null;
             c.Expect(am.CurrentMusic == "village" && am.FadingMusic == null, "the same tune asked for again just goes on");
             if (was != null) am.PlayMusic(was);
+
+            // a crowd of sounds at once (more than there are voices): a long blast keeps sounding, the short ones take
+            // the free voices and then each other's
+            Sfx.PlayUI("explosion");
+            yield return null;
+            int crowd = 0;
+            foreach (var e in am.library.sounds)
+                if (crowd < am.voices + 10 && e.id != "explosion" && e.clips != null && e.clips[0] != null && e.clips[0].length < 0.2f) { Sfx.PlayUI(e.id); crowd++; }
+            yield return null;
+            c.Expect(crowd > am.voices && am.Sounding("explosion"), $"{crowd} short sounds at once over a blast: the blast is not cut off");
         }
 
         static IEnumerator KennelCase(Ctx c)

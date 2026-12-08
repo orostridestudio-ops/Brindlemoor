@@ -79,7 +79,6 @@ namespace Gloomdelve.EditorTools
             Sfx("bag_open", 0.25f, b => { NoiseBurst(b, 0, 0.12f, 0.6f, 0.3f, 0.15f); Tone(b, 0.12f, 0.06f, 1500, 1300, p => Sq(p), 0.12f); Tone(b, 0.15f, 0.08f, 1100, 1000, Tri, 0.2f); }, 0.45f);
             Sfx("bag_close", 0.2f, b => { Tone(b, 0, 0.06f, 1100, 900, Tri, 0.2f); NoiseBurst(b, 0.04f, 0.12f, 0.6f, 0.25f, 0.1f); }, 0.4f);
             Sfx("ui_tab", 0.05f, b => { NoiseBurst(b, 0, 0.03f, 0.5f, 0.7f, 0.5f); Tone(b, 0, 0.04f, 1800, 1700, Sin, 0.2f); }, 0.35f);
-            Sfx("ui_move", 0.04f, b => Tone(b, 0, 0.035f, 1250, 1200, Tri, 0.35f), 0.3f);
             Sfx("ui_back", 0.08f, b => Tone(b, 0, 0.07f, 700, 480, Tri, 0.4f), 0.4f);
             Sfx("ui_tick", 0.06f, b => Tone(b, 0, 0.05f, 1000, 1000, Tri, 0.4f), 0.45f);
             Sfx("equip", 0.16f, b => { NoiseBurst(b, 0, 0.06f, 0.4f, 0.4f, 0.2f); Tone(b, 0.05f, 0.1f, 1700, 1650, Bell, 0.3f); }, 0.45f);
@@ -136,7 +135,6 @@ namespace Gloomdelve.EditorTools
             Sfx("beam_charge", 0.6f, b => { Swell(b, 0, 0.58f, 300, 1500, Sin, 0.35f, 0.02f, 25f); Swell(b, 0, 0.58f, 450, 2250, Tri, 0.12f); }, 0.5f);
             Sfx("light_burst", 0.8f, b => { NoiseBurst(b, 0, 0.6f, 0.7f, 0.95f, 0.4f, 1.3f); Tone(b, 0, 0.7f, 1760, 880, Bell, 0.3f); Tone(b, 0, 0.4f, 120, 50, Sin, 0.5f); }, 0.6f);
             Sfx("metal_break", 0.45f, b => { Tone(b, 0, 0.35f, 700, 520, Bell, 0.4f); Tone(b, 0.03f, 0.3f, 1250, 980, Bell, 0.25f); NoiseBurst(b, 0, 0.15f, 0.7f, 0.9f, 0.4f); }, 0.6f);
-            Sfx("acid_sizzle", 0.5f, b => { NoiseBurst(b, 0, 0.5f, 0.5f, 0.95f, 0.85f, 1f); for (int i = 0; i < 5; i++) Tone(b, i * 0.08f, 0.03f, 1800, 1600, Sin, 0.1f); }, 0.45f);
 
             // ------------------------------------------------------------------ creatures
             Sfx("penguin_squawk", 0.25f, b => { Swell(b, 0, 0.12f, 700, 900, Reed, 0.5f, 0.05f, 40f); Swell(b, 0.1f, 0.14f, 850, 620, Reed, 0.5f, 0.05f, 40f); }, 0.5f);

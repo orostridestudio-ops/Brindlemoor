@@ -95,13 +95,36 @@ namespace Gloomdelve
             }
             lastPlayed[id] = now;
             var s = SaveSystem.Settings;
-            var src = pool[next];
-            next = (next + 1) % pool.Length;
+            var src = Voice();
             src.panStereo = pan;
             src.clip = e.clips[Random.Range(0, e.clips.Length)];
             src.volume = Mathf.Clamp01(vol * s.masterVolume * s.sfxVolume);
             src.pitch = pitch * (1f + Random.Range(-e.pitchJitter, e.pitchJitter));
             src.Play();
+        }
+
+        /// <summary>A voice to play on: a free one (looking on from the last one taken), else the one nearest its end -
+        /// never a long sound cut in its middle while a short one is about to finish.</summary>
+        AudioSource Voice()
+        {
+            AudioSource best = null; float bestLeft = float.MaxValue;
+            for (int k = 0; k < pool.Length; k++)
+            {
+                var src = pool[(next + k) % pool.Length];
+                if (!src.isPlaying) { next = (next + k + 1) % pool.Length; return src; }
+                float left = src.clip != null ? (src.clip.length - src.time) / Mathf.Max(0.05f, Mathf.Abs(src.pitch)) : 0f;
+                if (left < bestLeft) { bestLeft = left; best = src; }
+            }
+            return best;
+        }
+
+        /// <summary>Whether a sound of this library entry is sounding now (tests).</summary>
+        public bool Sounding(string id)
+        {
+            var e = library != null ? library.Get(id) : null;
+            if (e == null || e.clips == null) return false;
+            foreach (var src in pool) if (src.isPlaying && System.Array.IndexOf(e.clips, src.clip) >= 0) return true;
+            return false;
         }
 
         /// <summary>How far from the player a sound is heard, in cells, unless its library entry says otherwise

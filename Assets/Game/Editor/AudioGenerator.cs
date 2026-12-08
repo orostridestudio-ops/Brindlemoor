@@ -87,13 +87,15 @@ namespace Gloomdelve.EditorTools
             }
         }
 
+        /// <summary>A sound effect: listed (SfxIds), and made only when its file is not there yet.</summary>
         static void Sfx(string id, float seconds, Action<float[]> build, float gain = 1f)
         {
+            if (!SfxIds.Contains(id)) SfxIds.Add(id);
+            if (File.Exists(Path.Combine(Directory.GetCurrentDirectory(), Root + "Sfx/" + id + ".wav"))) return;
             noiseState = (uint)(id.GetHashCode() | 1);
             var b = Buf(seconds);
             build(b);
             WriteWav("Sfx/" + id, b, gain);
-            if (!SfxIds.Contains(id)) SfxIds.Add(id);
         }
 
         // ------------------------------------------------------------------ generation
