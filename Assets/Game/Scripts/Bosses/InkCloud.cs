@@ -48,7 +48,7 @@ namespace Gloomdelve
                 pos += vel * dt;
             }
             var p = World.Player;
-            if (p != null && !p.IsDead && Holds(p)) p.Slow(slow, 0.25f);
+            if (p != null && !p.IsDead && Holds(p)) p.SlowWhileIn(slow);
         }
 
         protected override void LateUpdate()

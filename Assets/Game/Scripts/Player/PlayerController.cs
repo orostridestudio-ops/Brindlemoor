@@ -89,15 +89,19 @@ namespace Gloomdelve
         public bool Swimming => motor.swimming;
         readonly List<SpriteRenderer> bubbles = new List<SpriteRenderer>();
         const int BubbleCount = 5;
-        // A bar over the head for each timed state the player is in (frozen, slowed, dizzy), draining as it wears off,
-        // so it is plain when it will end. (back, fill) per bar.
+        // Over the head, for each timed state the player is in (frozen, slowed, dizzy): its icon and a bar draining as it
+        // wears off, so it is plain what it is and when it will end. (icon, back, fill) per row.
+        [Tooltip("Icon of the frozen state, in front of its bar over the head.")] public Sprite frozenIcon;
+        [Tooltip("Icon of the slowed state, in front of its bar over the head.")] public Sprite slowedIcon;
+        [Tooltip("Icon of the dizzy state (left and right swapped), in front of its bar over the head.")] public Sprite dizzyIcon;
         readonly List<SpriteRenderer> effectBars = new List<SpriteRenderer>();
         static Sprite barPixel;
         float frozenMax, slowMax, confusedMax;
-        const float EffectBarWidth = 1f, EffectBarHeight = 0.125f;
-        /// <summary>How many state bars are over the head now, and how full each is (tests).</summary>
+        const float EffectBarWidth = 1f, EffectBarHeight = 0.125f, EffectIconWidth = 0.5f, EffectGap = 0.125f, EffectRow = 0.5625f;
+        /// <summary>How many state rows are over the head now, how full each bar is and its icon (tests).</summary>
         public int EffectBarsShown { get; private set; }
-        public float EffectBarFill(int i) => i >= 0 && i * 2 + 1 < effectBars.Count && effectBars[i * 2 + 1].enabled ? effectBars[i * 2 + 1].transform.localScale.x / EffectBarWidth : 0f;
+        public float EffectBarFill(int i) => i >= 0 && i * 3 + 2 < effectBars.Count && effectBars[i * 3 + 2].enabled ? effectBars[i * 3 + 2].transform.localScale.x / EffectBarWidth : 0f;
+        public Sprite EffectIcon(int i) => i >= 0 && i * 3 < effectBars.Count && effectBars[i * 3].enabled ? effectBars[i * 3].sprite : null;
         public Sprite whipBackSprite;
         public Sprite whipFrontSprite;
 
@@ -138,13 +142,17 @@ namespace Gloomdelve
         public bool Frozen => frozen > 0f;
         float frozen;
         /// <summary>Chilled: moving slower for a moment (a snowball on someone with cold resistance).</summary>
-        public bool Slowed => slowTimer > 0f;
+        public bool Slowed => slowTimer > 0f || zoneSlowTimer > 0f;
+        /// <summary>Slowed only by what is underfoot or around (a web, honey, quicksand, ink): no time to count down, so no bar.</summary>
+        public bool SlowedByZone => zoneSlowTimer > 0f && slowTimer <= 0f;
         /// <summary>Breathing spores: left and right are swapped (Sporegloom).</summary>
         public bool Confused => confused > 0f;
         float confused;
         /// <summary>Jump was held in the last simulation step (bounce mushrooms throw higher then).</summary>
         public bool JumpHeld { get; private set; }
         float slowTimer, slowAmount;
+        // slowed while standing in something (SlowWhileIn): kept up each step it is there, gone a moment after leaving it
+        float zoneSlowTimer, zoneSlowAmount;
         int tintState;      // 0 normal, 1 frozen (blue), 2 dizzy (green)
         static Color TintOf(int tint) => tint == 1 ? new Color(0.55f, 0.82f, 1f) : tint == 2 ? new Color(0.72f, 1f, 0.6f) : Color.white;
         // (a hurt flash ends in the colour of the state the player is in: frozen stays blue)
@@ -247,7 +255,7 @@ namespace Gloomdelve
                 }
                 else Listening = false;
             }
-            invuln -= dt; stunTimer -= dt; heldTimer -= dt; whipCooldown -= dt; throwAnimTimer -= dt; frozen -= dt; slowTimer -= dt; confused -= dt;
+            invuln -= dt; stunTimer -= dt; heldTimer -= dt; whipCooldown -= dt; throwAnimTimer -= dt; frozen -= dt; slowTimer -= dt; zoneSlowTimer -= dt; confused -= dt;
             if (confused > 0f) fi.x = -fi.x;        // dizzy from spores: left is right
             JumpHeld = fi.jumpHeld;
             bool stunned = stunTimer > 0f || heldTimer > 0f;
@@ -272,7 +280,7 @@ namespace Gloomdelve
                 x = fi.x, up = fi.up, down = fi.down, jumpPressed = fi.jumpPressed, jumpHeld = fi.jumpHeld, walk = fi.walk,
                 stunned = stunned,
                 dash = dashTimer > 0f ? dashDir : 0, dashSpeed = cfg.dashSpeed,
-                speedMult = (held != null && held.heavy ? cfg.heavyCarrySpeed : 1f) * (slowTimer > 0f ? 1f - slowAmount : 1f),
+                speedMult = (held != null && held.heavy ? cfg.heavyCarrySpeed : 1f) * (1f - Mathf.Max(slowTimer > 0f ? slowAmount : 0f, zoneSlowTimer > 0f ? zoneSlowAmount : 0f)),
                 jumpMult = Run != null ? 1f + Run.stats.jumpBonus : 1f,
                 climbMult = Run != null ? 1f + Run.stats.climbBonus : 1f,          // (the Climbing Gloves)
                 grip = Mathf.Max(World.Level != null ? World.Level.grip : 1f, Run != null ? Run.stats.iceGrip : 0f),     // (snow underfoot holds: PlayerMotor, TileGrid.IsSnow)
@@ -391,33 +399,44 @@ namespace Gloomdelve
             int n = 0;
             if (!IsDead)
             {
-                n = PlaceBar(n, Left(frozen, frozenMax), TintOf(1));
-                n = PlaceBar(n, Left(slowTimer, slowMax), new Color(0.6f, 0.85f, 1f));
-                n = PlaceBar(n, Left(confused, confusedMax), new Color(0.55f, 1f, 0.4f));
+                n = PlaceBar(n, Left(frozen, frozenMax), TintOf(1), frozenIcon);
+                // slowed for a time: its bar; slowed only by what it stands in: the icon alone (it ends on stepping out)
+                if (slowTimer > 0f) n = PlaceBar(n, Left(slowTimer, slowMax), new Color(0.6f, 0.85f, 1f), slowedIcon);
+                else if (zoneSlowTimer > 0f) n = PlaceBar(n, 1f, Color.clear, slowedIcon, bar: false);
+                n = PlaceBar(n, Left(confused, confusedMax), new Color(0.55f, 1f, 0.4f), dizzyIcon);
             }
-            for (int i = n * 2; i < effectBars.Count; i++) effectBars[i].enabled = false;
+            for (int i = n * 3; i < effectBars.Count; i++) effectBars[i].enabled = false;
             EffectBarsShown = n;
         }
 
-        int PlaceBar(int n, float left, Color c)
+        int PlaceBar(int n, float left, Color c, Sprite icon, bool bar = true)
         {
             if (left <= 0f) return n;
             if (barPixel == null) barPixel = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 4, 4), new Vector2(0f, 0.5f), 4f);
-            while (effectBars.Count < n * 2 + 2)
+            while (effectBars.Count < n * 3 + 3)
             {
                 var go = new GameObject("StateBar");
                 go.transform.SetParent(transform, false);
                 var r = go.AddComponent<SpriteRenderer>();
-                r.sprite = barPixel;
                 if (sr != null) { r.sharedMaterial = sr.sharedMaterial; r.sortingLayerID = sr.sortingLayerID; }
-                r.sortingOrder = 60 + effectBars.Count % 2;
+                int part = effectBars.Count % 3;                 // 0 icon, 1 back, 2 fill
+                r.sprite = part == 0 ? null : barPixel;
+                r.sortingOrder = part == 1 ? 60 : 61;
                 effectBars.Add(r);
             }
-            // above the head (above the breath bubbles when they are up), one bar over the other
+            // above the head (above the breath bubbles when they are up), one row over the other: the icon, then its bar
             bool bubblesUp = bubbles.Count > 0 && bubbles[0] != null && bubbles[0].enabled;
-            float y = (bubblesUp ? 1.6f : 1.3f) + n * 0.22f, x = -EffectBarWidth * 0.5f;
-            var back = effectBars[n * 2]; var fill = effectBars[n * 2 + 1];
-            back.enabled = fill.enabled = true;
+            float y = (bubblesUp ? 1.6875f : 1.375f) + n * EffectRow;
+            float x0 = -(EffectIconWidth + EffectGap + EffectBarWidth) * 0.5f, x = x0 + EffectIconWidth + EffectGap;
+            var ic = effectBars[n * 3]; var back = effectBars[n * 3 + 1]; var fill = effectBars[n * 3 + 2];
+            ic.sprite = icon;
+            ic.enabled = icon != null;
+            // (its pixels on the same grid as the player's: an odd-sized icon is not put half a pixel off)
+            Vector2 isz = icon != null ? icon.rect.size / icon.pixelsPerUnit : Vector2.zero;
+            ic.transform.localPosition = new Vector3(Mathf.Round((x0 + EffectIconWidth * 0.5f - isz.x * 0.5f) * 16f) / 16f + isz.x * 0.5f,
+                                                     Mathf.Round((y - isz.y * 0.5f) * 16f) / 16f + isz.y * 0.5f, 0f);
+            back.enabled = fill.enabled = bar;
+            if (!bar) return n + 1;
             back.color = new Color(0f, 0f, 0f, 0.6f);
             back.transform.localPosition = new Vector3(x - 0.0625f, y, 0f);
             back.transform.localScale = new Vector3(EffectBarWidth + 0.125f, EffectBarHeight + 0.125f, 1f);
@@ -1052,26 +1071,33 @@ namespace Gloomdelve
         {
             if (IsDead || godMode) return;
             if (Run != null && Run.stats.sporeResist > 0f) return;
-            if (confused <= 0f)
-            {
-                Fx.Text(Center + Vector2.up * 0.9f, "Dizzy", new Color(0.7f, 1f, 0.5f), 0.9f);
-                Sfx.Play("dizzy", pos, 0.35f, 0.6f);
-            }
+            if (confused <= 0f) Sfx.Play("dizzy", pos, 0.35f, 0.6f);
             if (confused <= 0f || seconds > confused) confusedMax = seconds;
             confused = Mathf.Max(confused, seconds);
         }
 
-        /// <summary>Moves slower by the given fraction (0.3 = 30%) for a while. No damage, full control.</summary>
+        /// <summary>Moves slower by the given fraction (0.3 = 30%) for a set time (a snowball, a wrap, a shot): its bar
+        /// over the head counts it down. No damage, full control.</summary>
         public void Slow(float amount, float seconds)
         {
             if (IsDead || godMode) return;
-            bool already = slowTimer > 0f;       // kept slow by something (a web underfoot): say it once, not every step
+            bool already = Slowed;
             slowAmount = Mathf.Clamp01(amount);
-            if (!already || seconds > slowTimer) slowMax = seconds;
+            if (slowTimer <= 0f || seconds > slowTimer) slowMax = seconds;
             slowTimer = Mathf.Max(slowTimer, seconds);
-            if (already) return;
-            Fx.Text(Center + Vector2.up * 0.9f, "Slowed", new Color(0.7f, 0.9f, 1f), 0.8f);
-            Sfx.Play("sticky", pos, 0.4f, 1.7f);
+            if (!already) Sfx.Play("sticky", pos, 0.4f, 1.7f);
+        }
+
+        /// <summary>Slower by the given fraction while standing in something (a web, honey, quicksand, ink, a drift):
+        /// called each step it is there, and it ends 'hold' seconds after stepping out. No time to count down, so its
+        /// icon shows over the head without a bar.</summary>
+        public void SlowWhileIn(float amount, float hold = 0.25f)
+        {
+            if (IsDead || godMode) return;
+            bool already = Slowed;       // kept slow by what is underfoot: the sound once, not every step
+            zoneSlowAmount = Mathf.Clamp01(amount);
+            zoneSlowTimer = Mathf.Max(zoneSlowTimer, hold);
+            if (!already) Sfx.Play("sticky", pos, 0.4f, 1.7f);
         }
 
         /// <summary>
@@ -1098,7 +1124,6 @@ namespace Gloomdelve
             if (frozen <= 0f || seconds > frozen) frozenMax = seconds;
             frozen = Mathf.Max(frozen, seconds);
             stunTimer = Mathf.Max(stunTimer, seconds);
-            Fx.Text(Center + Vector2.up * 0.9f, "Frozen", new Color(0.7f, 0.9f, 1f), 1f);
             Sfx.Play("freeze", pos, 0.6f, 1.4f);
         }
 

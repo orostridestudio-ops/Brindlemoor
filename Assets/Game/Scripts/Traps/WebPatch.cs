@@ -28,7 +28,7 @@ namespace Gloomdelve
             var p = World.Player;
             var run = RunSession.Current;
             bool immune = run != null && run.stats.venomGuard > 0f;          // (the Antidote Vial: webs do not hold)
-            if (p != null && !p.IsDead && p.grounded && !immune && Overlaps(p)) p.Slow(slow, 0.25f);
+            if (p != null && !p.IsDead && p.grounded && !immune && Overlaps(p)) p.SlowWhileIn(slow);
         }
 
         protected override void LateUpdate()

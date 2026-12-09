@@ -32,7 +32,7 @@ namespace Gloomdelve
                 if (left <= 0f) { Despawn(); return; }
             }
             var p = World.Player;
-            if (p != null && !p.IsDead && p.grounded && Overlaps(p) && !Hive.HoneyProof) p.Slow(slow, 0.25f);
+            if (p != null && !p.IsDead && p.grounded && Overlaps(p) && !Hive.HoneyProof) p.SlowWhileIn(slow);
         }
 
         /// <summary>The player stands in it (tests).</summary>

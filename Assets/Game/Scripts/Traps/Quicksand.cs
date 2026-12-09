@@ -53,7 +53,7 @@ namespace Gloomdelve
             if (p == null || p.IsDead || !p.grounded || !Overlaps(p)) return;
             var run = RunSession.Current;
             if (run != null && run.stats.sandGrip > 0f) return;
-            p.Slow(slow, 0.25f);
+            p.SlowWhileIn(slow);
             int frame = World.Frame;
             if (frame == lastFrame) return;                     // another cell of the pool already counted this step
             if (Mathf.Abs(frame - lastFrame) > 3) { sunk = 0f; warned = false; }

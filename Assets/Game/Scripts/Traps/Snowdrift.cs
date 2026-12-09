@@ -47,7 +47,7 @@ namespace Gloomdelve
             bool inIt = p != null && !p.IsDead && p.grounded && Overlaps(p);
             if (inIt)
             {
-                p.Slow(slow, wasIn ? 0.15f : sinkTime);
+                p.SlowWhileIn(slow, wasIn ? 0.15f : sinkTime);
                 if (!wasIn || (Mathf.Abs(p.vel.x) > 0.5f && World.Frame % 10 == 0)) Puff(wasIn ? 1 : 4);
             }
             wasIn = inIt;

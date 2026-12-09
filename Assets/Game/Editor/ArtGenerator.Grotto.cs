@@ -145,6 +145,27 @@ namespace Gloomdelve.EditorTools
                 Save(q, "Sprites/Props/bubble_empty", PCenter);
             }
 
+            // the timed states shown over the head, each in front of its bar and in its colour: frozen (a snowflake),
+            // slowed (a snail), dizzy (a swirl)
+            {
+                Color32 line = C(22, 26, 34);
+                var icons = new (string name, string[] rows, System.Collections.Generic.Dictionary<char, Color32> pal)[]
+                {
+                    ("state_frozen", new[] { "b.W.b", ".bWb.", "WWWWW", ".bWb.", "b.W.b" },
+                        new System.Collections.Generic.Dictionary<char, Color32> { { 'W', C(235, 248, 255) }, { 'b', C(80, 150, 220) } }),
+                    ("state_slowed", new[] { "k.k.....", ".KK.sss.", ".KKsSSSs", ".KKsSsSs", ".KKsSSs.", "KkKkKkKk" },
+                        new System.Collections.Generic.Dictionary<char, Color32> { { 'S', C(150, 215, 255) }, { 's', C(80, 140, 200) }, { 'K', C(230, 200, 150) }, { 'k', C(170, 135, 90) } }),
+                    ("state_dizzy", new[] { ".GGGG.", "G....G", "G.Gg.G", "G.G..G", "G..GGg", ".G...." },
+                        new System.Collections.Generic.Dictionary<char, Color32> { { 'G', C(140, 255, 100) }, { 'g', C(70, 175, 55) } }),
+                };
+                foreach (var (name, rows, pal) in icons)
+                {
+                    var q = Padded(FromRows(rows, pal), 1);
+                    q.Outline(line);
+                    Save(q, "Sprites/Props/" + name, PCenter);
+                }
+            }
+
             // the Deepjaw: a great anglerfish (0 jaws shut, 1 gaping, 2 its lantern charged). A round dark body, a huge underbite full of needle teeth, a
             // little eye, ragged fins, and a lantern on a stalk over its brow.
             Color32 skin = C(52, 58, 74), skinD = C(32, 36, 50), skinL = C(92, 100, 120), belly = C(118, 112, 120), finC = C(70, 76, 96),

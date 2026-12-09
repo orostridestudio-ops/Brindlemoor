@@ -1942,6 +1942,7 @@ namespace Gloomdelve.EditorTools
                 p.wispFrames = new[] { ArtGenerator.S("Sprites/Items/wisp_0"), ArtGenerator.S("Sprites/Items/wisp_1"), ArtGenerator.S("Sprites/Items/wisp_2"),
                                        ArtGenerator.S("Sprites/Items/wisp_3"), ArtGenerator.S("Sprites/Items/wisp_4") };
                 p.bubbleSprite = ArtGenerator.S("Sprites/Props/bubble"); p.bubbleEmptySprite = ArtGenerator.S("Sprites/Props/bubble_empty");
+                p.frozenIcon = ArtGenerator.S("Sprites/Props/state_frozen"); p.slowedIcon = ArtGenerator.S("Sprites/Props/state_slowed"); p.dizzyIcon = ArtGenerator.S("Sprites/Props/state_dizzy");
                 p.whipBackSprite = ArtGenerator.S("Sprites/Player/whip_back");
                 p.whipFrontSprite = ArtGenerator.S("Sprites/Player/whip_front");
                 reg.player = SavePrefab<PlayerController>(root, "");

@@ -31,7 +31,7 @@ namespace Gloomdelve
             var p = World.Player;
             if (p == null || p.IsDead || !p.grounded || !Overlaps(p)) return;
             var run = RunSession.Current;
-            if (run != null && run.stats.venomGuard > 0f) { p.Slow(slow, 0.25f); return; }
+            if (run != null && run.stats.venomGuard > 0f) { p.SlowWhileIn(slow); return; }
             p.TakeDamage(new DamageInfo(damage, DamageType.Contact, this, new Vector2((p.pos.x >= pos.x ? 1 : -1) * 4f, 7f), "venom"));
         }
 

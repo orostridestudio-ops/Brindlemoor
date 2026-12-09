@@ -492,7 +492,7 @@ namespace Gloomdelve
             new Scenario { name = "long fall onto a bounce mushroom: thrown high, no fall damage, higher with jump held", map = m => { Set(m, 3, 1, 'S'); },
                 run = c => BounceCapCase(c) },
 
-            new Scenario { name = "timed states show a bar over the head that empties as they wear off: dizzy, frozen, slowed, one over the other; gone when they end", map = m => { Set(m, 8, 1, 'S'); },
+            new Scenario { name = "timed states show their icon and a bar over the head that empties as they wear off: dizzy, frozen, slowed, one over the other; gone when they end; slowed by what is underfoot shows the icon alone", map = m => { Set(m, 8, 1, 'S'); },
                 run = c => StateBarsCase(c) },
 
             new Scenario { name = "puffshroom swells and puffs: spores swap left and right, a spore mask prevents it", map = m => { Set(m, 3, 1, 'S'); },
@@ -1565,7 +1565,10 @@ namespace Gloomdelve
             c.p.Freeze(1.5f);
             yield return c.Frames(2); yield return new WaitForEndOfFrame();      // (the bars are drawn after the step)
             c.Expect(c.p.EffectBarsShown == 3, $"frozen, slowed and dizzy: three bars ({c.p.EffectBarsShown}; frozen {c.p.Frozen}, slowed {c.p.Slowed}, dizzy {c.p.Confused})");
-            ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "state_bars.png"));
+            c.Expect(c.p.frozenIcon != null && c.p.slowedIcon != null && c.p.dizzyIcon != null
+                     && c.p.EffectIcon(0) == c.p.frozenIcon && c.p.EffectIcon(1) == c.p.slowedIcon && c.p.EffectIcon(2) == c.p.dizzyIcon,
+                $"each bar has its icon in front: snowflake, snail, swirl ({c.p.EffectIcon(0)?.name}, {c.p.EffectIcon(1)?.name}, {c.p.EffectIcon(2)?.name})");
+            ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "state_bars.png"), 3);      // (1920 x 1080: the pixels whole)
             yield return null;
             // topping it up: the bar is full again
             c.p.Confuse(3f);
@@ -1573,6 +1576,17 @@ namespace Gloomdelve
             c.Expect(c.p.EffectBarFill(2) > 0.95f, $"dizzy again for longer: its bar is full again ({c.p.EffectBarFill(2):0.00})");
             yield return c.Frames(192); yield return new WaitForEndOfFrame();      // (the bars are drawn after the step)
             c.Expect(c.p.EffectBarsShown == 0 && !c.p.Confused && !c.p.Frozen && !c.p.Slowed, $"all worn off: no bars ({c.p.EffectBarsShown})");
+            // standing in something that slows (a web, honey...): nothing to count down - the snail alone, no bar
+            for (int f = 0; f < 40; f++) { c.p.SlowWhileIn(0.5f); yield return c.Frames(1); }
+            yield return new WaitForEndOfFrame();
+            c.Expect(c.p.Slowed && c.p.EffectBarsShown == 1 && c.p.EffectIcon(0) == c.p.slowedIcon && c.p.EffectBarFill(0) == 0f,
+                $"in a web: the snail over the head without a bar ({c.p.EffectBarsShown}, {c.p.EffectIcon(0)?.name}, bar {c.p.EffectBarFill(0):0.00})");
+            // hit by a timed slow while in it: now there is a time, so a bar
+            c.p.SlowWhileIn(0.5f); c.p.Slow(0.3f, 1f);
+            yield return c.Frames(1); yield return new WaitForEndOfFrame();
+            c.Expect(c.p.EffectBarsShown == 1 && c.p.EffectBarFill(0) > 0.9f, $"a timed slow on top: its bar ({c.p.EffectBarFill(0):0.00})");
+            yield return c.Frames(70); yield return new WaitForEndOfFrame();
+            c.Expect(!c.p.Slowed && c.p.EffectBarsShown == 0, $"out of the web and the time run out: nothing over the head ({c.p.EffectBarsShown})");
         }
 
         static IEnumerator RopeStaysCase(Ctx c)
