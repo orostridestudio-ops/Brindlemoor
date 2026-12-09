@@ -26,6 +26,7 @@ namespace Gloomdelve.EditorTools
             (6, "the crab as wide as its picture (1.5): its claws no longer go into walls", CrabWidth6),
             (7, "the piranha as wide as its picture (1.25): its head and tail no longer go into walls", PiranhaWidth7),
             (8, "the jellyfish as wide as its picture (1): its bell no longer goes into walls", JellyWidth8),
+            (9, "the Tomb King rests less between moves (0.8 s) and stands dazed for less (0.9 s)", TombKingPace9),
         };
 
         /// <summary>The number of the newest step.</summary>
@@ -137,6 +138,21 @@ namespace Gloomdelve.EditorTools
             var root = PrefabUtility.LoadPrefabContents(path);
             var jelly = root.GetComponent<Jelly>();
             if (jelly != null && jelly.size.x < 1f) { jelly.size.x = 1f; PrefabUtility.SaveAsPrefabAsset(root, path); }
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+
+        // The Tomb King (version 9): his fight had too much waiting in it - 1.2 s of rest after every move and 1.5 s
+        // dazed after each burst. Only the values still as they were are changed (one set in the Inspector stays).
+        static void TombKingPace9(GameConfig cfg)
+        {
+            const string path = "Assets/Game/Prefabs/Enemies/TombKing.prefab";
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(path) == null) return;
+            var root = PrefabUtility.LoadPrefabContents(path);
+            var k = root.GetComponent<TombKing>();
+            bool changed = false;
+            if (k != null && Mathf.Approximately(k.restTime, 1.2f)) { k.restTime = 0.8f; changed = true; }
+            if (k != null && Mathf.Approximately(k.dazedTime, 1.5f)) { k.dazedTime = 0.9f; changed = true; }
+            if (changed) PrefabUtility.SaveAsPrefabAsset(root, path);
             PrefabUtility.UnloadPrefabContents(root);
         }
 

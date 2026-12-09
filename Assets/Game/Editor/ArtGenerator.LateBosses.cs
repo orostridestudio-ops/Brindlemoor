@@ -450,6 +450,45 @@ namespace Gloomdelve.EditorTools
                 k.Outline(ol);
                 Save(k, "Sprites/Bosses/khopesh", PCenter);
             }
+            // the trail of his khopesh swept round him (76 x 14, a flat ring at the height of the blade): 0 swinging out
+            // (the near half, brightest at its leading end on the right), 1 the whole ring, 2 fading. Each is kept in
+            // two halves - the far one drawn behind him, the near one in front.
+            for (int f = 0; f < 3; f++)
+            {
+                var ring = TombSweepPx(f);
+                var back = new Px(ring.w, ring.h / 2); var front = new Px(ring.w, ring.h / 2);
+                for (int y = 0; y < ring.h / 2; y++)
+                    for (int x = 0; x < ring.w; x++) { front.c[y * ring.w + x] = ring.c[y * ring.w + x]; back.c[y * ring.w + x] = ring.c[(y + ring.h / 2) * ring.w + x]; }
+                Save(back, $"Sprites/Bosses/tombking_sweep_back_{f}", PCenter);
+                Save(front, $"Sprites/Bosses/tombking_sweep_front_{f}", PCenter);
+            }
+        }
+
+        static Px TombSweepPx(int k)
+        {
+            const int W = 76, H = 14;
+            var p = new Px(W, H);
+            Color32 gold = C(255, 214, 110), pale = C(255, 246, 210), sand = C(214, 170, 96);
+            double cx = W / 2.0 - 0.5, cy = H / 2.0 - 0.5, rx = W / 2.0 - 1, ry = H / 2.0 - 2;
+            for (int x = 0; x < W; x++)
+                for (int y = 0; y < H; y++)          // (y counted down from the top: the near half is the lower one)
+                {
+                    double dx = (x - cx) / rx, dy = (y - cy) / ry;
+                    double r = System.Math.Sqrt(dx * dx + dy * dy), ang = System.Math.Atan2(dy, dx);
+                    bool near = dy > 0;
+                    double th = near ? 0.22 : 0.12;
+                    if (System.Math.Abs(r - 1) > th) continue;
+                    double edge = System.Math.Abs(r - 1) / th;
+                    if (k == 0 && !near) continue;
+                    if (k == 2 && edge > 0.5) continue;
+                    Color32 col; int al;
+                    if (near) { col = edge < 0.4 ? pale : edge < 0.8 ? gold : sand; al = k < 2 ? 255 : 150; }
+                    else { col = edge < 0.5 ? gold : sand; al = k < 2 ? 150 : 70; }
+                    if (k == 0) al = (int)(al * (0.35 + 0.65 * (System.Math.Cos(ang) + 1) / 2));
+                    col.a = (byte)al;
+                    p.Set(x, H - 1 - y, col);
+                }
+            return p;
         }
 
         /// <summary>

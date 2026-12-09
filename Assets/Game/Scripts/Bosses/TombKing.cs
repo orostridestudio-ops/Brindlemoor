@@ -17,28 +17,54 @@ namespace Gloomdelve
     ///    it is out he has nothing in his hands and stands waiting for it.
     ///  - Mummies: he raises his arms, and a sarcophagus opens: a mummy walks out (with enough mummies about he
     ///    throws instead).
+    ///  - Wrappings: "!" with his arms raised, then he flings a length of his wrappings along the floor at chest
+    ///    height: whoever it catches is dragged in front of him, and "!" again - he sweeps his khopesh round him.
+    ///    Jump the wrapping or dash through it; caught, dash out before the sweep.
+    /// While he is under the sand the other coffins are not idle: the one farthest from the player (the two farthest
+    /// when he rages) shows a "!" over its lid and spits a clod of sand at the player - step or jump aside, and still
+    /// keep away from the coffin whose eyes glow. Far from the player he strides to close in.
     /// At half health he rages: shorter rests, he bursts out of a second coffin right after the first, and throws
-    /// his blade twice. Only the sweep and the blade hurt. Stomped too often he lashes the player off with his
-    /// wrappings.
+    /// his blade twice - each time a pair: one out high, one out low (stay down for the first, jump the second; back,
+    /// the first comes low and the second high). Only the sweep, the blades and the sand hurt. Stomped too often he
+    /// lashes the player off with his wrappings.
     /// </summary>
     public class TombKing : Boss
     {
         [Tooltip("Pictures: 0-1 walking, 2 blade raised (the throw coming), 3 thrown (hands empty), 4 sweeping (burst out), 5 dazed, 6 arms raised (calling).")]
         public Sprite[] frames;
-        public float restTime = 1.2f;
+        [Tooltip("The trail of his sweep round him, far half (behind him): swinging out, the whole ring, fading.")] public Sprite[] sweepBack;
+        [Tooltip("... and its near half (in front of him).")] public Sprite[] sweepFront;
+        [Tooltip("Seconds each picture of the sweep's trail is shown (the middle one turns him round).")] public float sweepFrame = 0.1f;
+        [Tooltip("Height of the ring's middle over his feet (tiles): the height of the blade.")] public float sweepHeight = 1f;
+        public float restTime = 0.8f;
         public float tellTime = 0.6f;
         public float walkSpeed = 1.8f;
         public float keepDistance = 3.5f;
+        [Tooltip("Farther than this from the player (tiles) he strides instead of walking ...")] public float chaseFrom = 7f;
+        [Tooltip("... at this speed.")] public float chaseSpeed = 3.4f;
         [Header("Sarcophagi")]
         public string coffinId = "sarcophagus";
         [Tooltip("Seconds he takes to sink into the sand (bodily, under the floor line).")] public float sinkTime = 0.7f;
         [Tooltip("All lids rattle this long before one glows.")] public float rattleTime = 0.9f;
         [Tooltip("The eyes of the one he comes out of glow this long: the warning.")] public float glowTime = 0.7f;
         [Tooltip("How far to each side of the coffin his sweep reaches.")] public float sweepReach = 2.3f;
-        [Tooltip("Dazed after bursting out: the opening.")] public float dazedTime = 1.5f;
+        [Tooltip("Dazed after bursting out: the opening.")] public float dazedTime = 0.9f;
         [Tooltip("Raging: the second burst comes this soon after the first.")] public float secondBurstGlow = 0.6f;
+        [Header("Coffins spitting sand (while he is under it)")]
+        public string coffinShotId = "sandshot";
+        [Tooltip("The \"!\" over a coffin's lid comes this long before it spits.")] public float coffinShotTell = 0.45f;
+        [Tooltip("Raging, the second coffin spits this much later than the first.")] public float coffinShotGap = 0.3f;
+        public float coffinShotSpeed = 9f;
         [Header("Khopesh")]
         public string bladeId = "khopesh";
+        [Tooltip("Raging: the low blade of a pair follows the high one this much later (time to land from jumping one before the next).")]
+        public float pairDelay = 0.8f;
+        [Header("Wrappings")]
+        public string wrapId = "mummywrap";
+        public float wrapSpeed = 13f;
+        [Tooltip("How hard his wrapping drags whoever it catches (a mummy's drags 11): all the way in front of him from where it can reach.")] public float wrapPull = 24f;
+        [Tooltip("Caught and dragged in: the \"!\" before the sweep (a dash gets out).")] public float wrapSweepTell = 0.45f;
+        [Tooltip("After his wrapping is gone, how long he waits for whoever it caught to be dragged in before he looks.")] public float wrapDrag = 0.35f;
         [Header("Mummies")]
         public string mummyId = "mummy";
         public int maxMummies = 2;
@@ -49,20 +75,32 @@ namespace Gloomdelve
 
         static readonly Color GoldC = new Color(1f, 0.82f, 0.35f);
         static readonly Color SandC = new Color(0.85f, 0.72f, 0.5f);
-        enum State { Idle, Tell, Sink, Hidden, Glow, Sweep, Dazed, Throwing, Waiting, Call }
-        enum Move { Coffins, Blade, Mummies }
+        enum State { Idle, Tell, Sink, Hidden, Glow, Sweep, Dazed, Throwing, Waiting, Call, Flinging, LashTell, Lashing }
+        enum Move { Coffins, Blade, Mummies, Wrap }
         State state;
         Move pending;
         float timer, walkClock;
         bool raging, secondBurst;
         int throwsLeft;
         Sarcophagus chosen;
-        Khopesh blade;
+        Khopesh blade, lowBlade;
+        float pairTimer;
+        MummyWrap wrap;
+        bool wrapOut;
         readonly List<Sarcophagus> coffins = new List<Sarcophagus>();
+        // the coffins that spit sand while he is under it, and when each does (seconds from now)
+        readonly List<Sarcophagus> spitters = new List<Sarcophagus>();
+        readonly List<float> spitAt = new List<float>();
 
         [System.NonSerialized] public bool holdMoves;
         /// <summary>Times his sweep caught the player (tests).</summary>
         [System.NonSerialized] public int hitsOnPlayer;
+        /// <summary>Clods of sand the coffins have spat (tests).</summary>
+        [System.NonSerialized] public int coffinShots;
+        /// <summary>The "!" over the coffins about to spit (tests).</summary>
+        public int CoffinWarnings => spitters.Count;
+        public bool Flinging => state == State.Flinging;
+        public bool LashWarning => state == State.LashTell;
         public bool Telling => state == State.Tell;
         public bool Hidden => state == State.Sink || state == State.Hidden || state == State.Glow;
         public bool Dazed => state == State.Dazed;
@@ -81,6 +119,11 @@ namespace Gloomdelve
         float sinkK;            // 0 standing .. 1 all the way under
         float popT;             // bursting out of a coffin: he swells out of it for a moment
         bool popping;
+        // the trail of the sweep: its two halves, and how far into it (seconds, -1 none)
+        SpriteRenderer trailBack, trailFront;
+        float trailT = -1f;
+        /// <summary>The picture of the sweep's trail shown now (0..2), or -1 (tests).</summary>
+        public int SweepTrailFrame => trailT < 0f ? -1 : Mathf.Min(2, (int)(trailT / Mathf.Max(0.01f, sweepFrame)));
         /// <summary>How far under the sand he is (0 standing, 1 gone) - tests.</summary>
         public float SinkAmount => sinkK;
 
@@ -116,7 +159,8 @@ namespace Gloomdelve
         public override void OnSpawn()
         {
             base.OnSpawn();
-            state = State.Idle; timer = 1.6f; raging = false; coffins.Clear(); chosen = null; blade = null;
+            state = State.Idle; timer = 1.6f; raging = false; coffins.Clear(); chosen = null; blade = null; lowBlade = null; wrap = null;
+            spitters.Clear(); spitAt.Clear();
             sinkK = 0f; popT = 0f; popping = false;
             if (sr != null) { sr.enabled = true; sr.transform.localPosition = Vector3.zero; }
             SetMasked(false);
@@ -125,6 +169,7 @@ namespace Gloomdelve
         public void CoffinsNow() => Begin(Move.Coffins);
         public void BladeNow() => Begin(Move.Blade);
         public void MummiesNow() => Begin(Move.Mummies);
+        public void WrapNow() => Begin(Move.Wrap);
 
         public override bool TakeDamage(in DamageInfo d) => !Hidden && base.TakeDamage(d);
 
@@ -190,15 +235,15 @@ namespace Gloomdelve
                     {
                         float dx = p.pos.x - pos.x;
                         if (Mathf.Abs(dx) > 0.4f) facing = dx > 0f ? 1 : -1;
-                        if (Mathf.Abs(dx) > keepDistance && !WallAhead(facing, 0.1f)) want = facing * walkSpeed;
+                        if (Mathf.Abs(dx) > keepDistance && !WallAhead(facing, 0.1f)) want = facing * (Mathf.Abs(dx) > chaseFrom ? chaseSpeed : walkSpeed);
                     }
                     vel.x = Mathf.MoveTowards(vel.x, want, 20f * dt);
                     StepPhysics(dt, gravity);
                     if (timer <= 0f && p != null && grounded && !holdMoves)
                     {
-                        // the sarcophagi (twice as often), the khopesh, mummies
-                        int k = NextMove(0, 0, 1, 2);
-                        Begin(k <= 1 ? Move.Coffins : k == 2 ? Move.Blade : Move.Mummies);
+                        // the sarcophagi (twice as often), the khopesh, mummies, the wrappings
+                        int k = NextMove(0, 0, 1, 2, 3);
+                        Begin(k <= 1 ? Move.Coffins : k == 2 ? Move.Blade : k == 3 ? Move.Mummies : Move.Wrap);
                     }
                     break;
                 }
@@ -224,12 +269,15 @@ namespace Gloomdelve
                         state = State.Hidden; timer = rattleTime;
                         foreach (var c in coffins) if (c != null && !c.Dead) c.Rattle(rattleTime);
                         Sfx.Play("thud", pos, 0.5f, 1.4f);
+                        PlanSpit(p);
                     }
                     break;
                 case State.Hidden:
+                    Spit(p, dt);
                     if (timer <= 0f) ChooseCoffin(p, glowTime);
                     break;
                 case State.Glow:
+                    Spit(p, dt);
                     if (timer <= 0f) BurstOut(p);
                     break;
                 case State.Sweep:
@@ -248,15 +296,17 @@ namespace Gloomdelve
                     break;
                 case State.Throwing:
                     StepPhysics(dt, gravity);
-                    if (timer <= 0f) { state = State.Waiting; timer = 6f; }
+                    // raging: the low blade of the pair follows the high one
+                    if (pairTimer > 0f) { pairTimer -= dt; if (pairTimer <= 0f) lowBlade = ThrowBlade(true); }
+                    if (timer <= 0f && pairTimer <= 0f) { state = State.Waiting; timer = 6f; }
                     break;
                 case State.Waiting:
-                    // hands empty, he waits for his blade to come back
+                    // hands empty, he waits for his blade (both of a pair) to come back
                     vel.x = Mathf.MoveTowards(vel.x, 0f, 40f * dt);
                     StepPhysics(dt, gravity);
-                    if (blade == null || blade.Dead || timer <= 0f)
+                    if (((blade == null || blade.Dead) && (lowBlade == null || lowBlade.Dead)) || timer <= 0f)
                     {
-                        blade = null;
+                        blade = null; lowBlade = null;
                         if (--throwsLeft > 0 && p != null) { facing = p.pos.x > pos.x ? 1 : -1; state = State.Tell; pending = Move.Blade; timer = tellTime * 0.7f; Tell(); }
                         else { state = State.Idle; timer = Rest(restTime); }
                     }
@@ -266,6 +316,75 @@ namespace Gloomdelve
                     StepPhysics(dt, gravity);
                     if (timer <= 0f) { state = State.Idle; timer = Rest(restTime); }
                     break;
+                case State.Flinging:
+                    // the wrapping is out: whoever it caught is dragged in front of him - then he sweeps
+                    vel.x = Mathf.MoveTowards(vel.x, 0f, 40f * dt);
+                    StepPhysics(dt, gravity);
+                    // (a wrapping that is gone - burst, or taken out of the world - leaves the drag a moment to end)
+                    if (wrapOut && (wrap == null || wrap.Dead)) { wrapOut = false; wrap = null; timer = Mathf.Max(timer, wrapDrag); }
+                    if (!wrapOut && timer <= 0f)
+                    {
+                        if (p != null && !p.IsDead && Mathf.Abs(p.pos.x - pos.x) < sweepReach + 0.4f && Mathf.Abs(p.pos.y - pos.y) < size.y)
+                        {
+                            facing = p.pos.x > pos.x ? 1 : -1;
+                            state = State.LashTell; timer = wrapSweepTell;
+                            Tell();
+                        }
+                        else { state = State.Idle; timer = Rest(restTime); }
+                    }
+                    break;
+                case State.LashTell:
+                    vel.x = Mathf.MoveTowards(vel.x, 0f, 40f * dt);
+                    StepPhysics(dt, gravity);
+                    if (timer <= 0f)
+                    {
+                        Swing(p);
+                        state = State.Lashing; timer = 0.3f;
+                    }
+                    break;
+                case State.Lashing:
+                    // the sweep itself (as when he bursts out), then a short rest - no daze: he never left the floor
+                    vel.x = Mathf.MoveTowards(vel.x, 0f, 40f * dt);
+                    StepPhysics(dt, gravity);
+                    if (timer <= 0f) { state = State.Call; timer = 0.2f; }
+                    break;
+            }
+        }
+
+        /// <summary>Under the sand: the coffin farthest from the player (the two farthest, raging) shows a "!" and
+        /// will spit sand at them - never the nearest, the one he is likely to come out of.</summary>
+        void PlanSpit(PlayerController p)
+        {
+            spitters.Clear(); spitAt.Clear();
+            if (p == null) return;
+            var order = new List<Sarcophagus>();
+            foreach (var c in coffins) if (c != null && !c.Dead) order.Add(c);
+            if (order.Count < 2) return;
+            order.Sort((a, b) => Mathf.Abs(b.pos.x - p.pos.x).CompareTo(Mathf.Abs(a.pos.x - p.pos.x)));
+            int n = Mathf.Min(raging ? 2 : 1, order.Count - 1);
+            for (int i = 0; i < n; i++)
+            {
+                var c = order[i];
+                spitters.Add(c); spitAt.Add(coffinShotTell + i * coffinShotGap);
+                Fx.Text(new Vector2(c.pos.x, c.pos.y + c.size.y + 0.45f), "!", new Color(1f, 0.85f, 0.3f), 0.55f);
+            }
+        }
+
+        void Spit(PlayerController p, float dt)
+        {
+            for (int i = spitters.Count - 1; i >= 0; i--)
+            {
+                spitAt[i] -= dt;
+                if (spitAt[i] > 0f) continue;
+                var c = spitters[i];
+                spitters.RemoveAt(i); spitAt.RemoveAt(i);
+                if (c == null || c.Dead || p == null || p.IsDead) continue;
+                var from = new Vector2(c.pos.x, c.pos.y + 1.4f);
+                var aim = (p.Center - from).normalized;
+                if (FireShot(from, aim * coffinShotSpeed, coffinShotId) != null) coffinShots++;
+                c.Rattle(0.25f);
+                Fx.Debris(from, SandC, 6);
+                Sfx.Play("stone_lid_grind", c.pos, 0.6f, 1.6f);
             }
         }
 
@@ -280,8 +399,17 @@ namespace Gloomdelve
                     break;
                 case Move.Blade:
                     if (throwsLeft <= 0) throwsLeft = raging ? 2 : 1;
-                    ThrowBlade();
+                    blade = ThrowBlade(false);
+                    pairTimer = raging ? pairDelay : 0f;            // (raging: a low one follows)
                     state = State.Throwing; timer = 0.25f;
+                    break;
+                case Move.Wrap:
+                    if (p != null && Mathf.Abs(p.pos.x - pos.x) > 0.3f) facing = p.pos.x > pos.x ? 1 : -1;
+                    wrap = World.SpawnById(wrapId, new Vector2(pos.x + facing * 0.8f, pos.y + 0.45f)) as MummyWrap;
+                    if (wrap != null) { wrap.vel = new Vector2(facing * wrapSpeed, 0f); wrap.owner = this; wrap.pull = wrapPull; }
+                    wrapOut = wrap != null;
+                    Sfx.Play("cloth_whip", pos, 1f, 0.6f);
+                    state = State.Flinging; timer = 0.25f;
                     break;
                 case Move.Mummies:
                     CallMummy(p);
@@ -342,7 +470,15 @@ namespace Gloomdelve
             Fx.Shake(0.4f);
             Fx.Debris(new Vector2(pos.x, pos.y + 1f), SandC, 10);
             Fx.Sparks(new Vector2(pos.x + facing * 1.2f, pos.y + 1.2f), GoldC, 8, 5f);
+            Swing(p);
+        }
+
+        /// <summary>The khopesh swept round him: whoever is within its reach either side is struck.</summary>
+        void Swing(PlayerController p)
+        {
+            trailT = 0f;
             Sfx.Play("heavy_swing", pos, 1f, 0.7f);
+            Fx.Sparks(new Vector2(pos.x + facing * 1.2f, pos.y + 1.2f), GoldC, 6, 5f);
             if (p != null && !p.IsDead && SweepRect.Overlaps(p.Bounds))
             {
                 hitsOnPlayer++;
@@ -351,12 +487,13 @@ namespace Gloomdelve
             }
         }
 
-        void ThrowBlade()
+        Khopesh ThrowBlade(bool low)
         {
             Vector2 from = new Vector2(pos.x + facing * 0.8f, pos.y);
-            blade = World.SpawnById(bladeId, from) as Khopesh;
-            if (blade != null) blade.Throw(facing, pos.y, this);
-            Sfx.Play("throw", pos, 1f, 0.6f);
+            var k = World.SpawnById(bladeId, from) as Khopesh;
+            if (k != null) k.Throw(facing, pos.y, this, low);
+            Sfx.Play("throw", pos, 1f, low ? 0.75f : 0.6f);
+            return k;
         }
 
         void CallMummy(PlayerController p)
@@ -405,8 +542,10 @@ namespace Gloomdelve
             switch (state)
             {
                 case State.Tell: f = pending == Move.Blade ? 2 : 6; break;
+                case State.Flinging: f = 3; break;
+                case State.LashTell: f = 2; break;
                 case State.Sink: f = 5; break;
-                case State.Sweep: f = 4; break;
+                case State.Sweep: case State.Lashing: f = 4; break;
                 case State.Dazed: f = 5; break;
                 case State.Throwing: case State.Waiting: f = 3; break;
                 case State.Call: f = 6; break;
@@ -430,6 +569,39 @@ namespace Gloomdelve
                 sr.transform.localScale = new Vector3(s, s, 1f);
             }
             else if (popping) { popping = false; if (!Countering) sr.transform.localScale = Vector3.one; }
+            UpdateTrail();
+        }
+
+        /// <summary>The sweep's trail: swinging out, the whole ring (he is turned round, the blade out the other side),
+        /// fading - its far half behind him, its near half in front. Drawn for one facing right.</summary>
+        void UpdateTrail()
+        {
+            int k = SweepTrailFrame;
+            bool show = k >= 0 && sweepBack != null && sweepFront != null && sweepBack.Length >= 3 && sweepFront.Length >= 3 && !Dead;
+            if (trailT >= 0f) { trailT += Time.deltaTime; if (trailT >= sweepFrame * 3f) trailT = -1f; }
+            if (!show) { if (trailBack != null) trailBack.enabled = trailFront.enabled = false; return; }
+            if (trailBack == null)
+            {
+                trailBack = NewTrail("SweepBack", -1); trailFront = NewTrail("SweepFront", 1);
+            }
+            bool turned = k == 1;
+            bool flip = (facing < 0) != turned;
+            trailBack.enabled = trailFront.enabled = true;
+            trailBack.sprite = sweepBack[k]; trailFront.sprite = sweepFront[k];
+            trailBack.flipX = trailFront.flipX = flip;
+            float half = sweepBack[k].rect.height / sweepBack[k].pixelsPerUnit * 0.5f;
+            trailBack.transform.localPosition = new Vector3(0f, sweepHeight + half, 0f);
+            trailFront.transform.localPosition = new Vector3(0f, sweepHeight - half, 0f);
+            if (turned) sr.flipX = !sr.flipX;          // (the middle of the turn: the blade out the other side)
+        }
+
+        SpriteRenderer NewTrail(string name, int order)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(transform, false);
+            var r = go.AddComponent<SpriteRenderer>();
+            r.sharedMaterial = sr.sharedMaterial; r.sortingLayerID = sr.sortingLayerID; r.sortingOrder = sr.sortingOrder + order;
+            return r;
         }
     }
 }

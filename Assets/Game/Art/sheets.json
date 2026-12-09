@@ -7242,6 +7242,70 @@
                     "py": 0.20000000298023225
                 }
             ]
+        },
+        {
+            "sheet": "Sprites/Bosses/tombking_sweep_back_sheet",
+            "frames": [
+                {
+                    "name": "tombking_sweep_back_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 76,
+                    "h": 7,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "tombking_sweep_back_1",
+                    "x": 78,
+                    "y": 0,
+                    "w": 76,
+                    "h": 7,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "tombking_sweep_back_2",
+                    "x": 156,
+                    "y": 0,
+                    "w": 76,
+                    "h": 7,
+                    "px": 0.5,
+                    "py": 0.5
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Bosses/tombking_sweep_front_sheet",
+            "frames": [
+                {
+                    "name": "tombking_sweep_front_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 76,
+                    "h": 7,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "tombking_sweep_front_1",
+                    "x": 78,
+                    "y": 0,
+                    "w": 76,
+                    "h": 7,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "tombking_sweep_front_2",
+                    "x": 156,
+                    "y": 0,
+                    "w": 76,
+                    "h": 7,
+                    "px": 0.5,
+                    "py": 0.5
+                }
+            ]
         }
     ]
 }

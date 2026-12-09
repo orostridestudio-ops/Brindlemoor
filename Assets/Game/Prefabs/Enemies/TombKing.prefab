@@ -82,18 +82,40 @@ MonoBehaviour:
   - {fileID: -1789132245, guid: 0de132ff3ee1e6647867656f361e8787, type: 3}
   - {fileID: 1244347995, guid: 0de132ff3ee1e6647867656f361e8787, type: 3}
   - {fileID: -1954081049, guid: 0de132ff3ee1e6647867656f361e8787, type: 3}
-  restTime: 1.2
+  sweepBack:
+  - {fileID: 1006339045, guid: 19d6fe9e435c4714db8f16725b1fd8f7, type: 3}
+  - {fileID: -529954051, guid: 19d6fe9e435c4714db8f16725b1fd8f7, type: 3}
+  - {fileID: 1551342079, guid: 19d6fe9e435c4714db8f16725b1fd8f7, type: 3}
+  sweepFront:
+  - {fileID: 721664407, guid: 46a466d2bdf51064498f5a6a72c0466e, type: 3}
+  - {fileID: -854625133, guid: 46a466d2bdf51064498f5a6a72c0466e, type: 3}
+  - {fileID: 428847149, guid: 46a466d2bdf51064498f5a6a72c0466e, type: 3}
+  sweepFrame: 0.1
+  sweepHeight: 1
+  restTime: 0.8
   tellTime: 0.6
   walkSpeed: 1.8
   keepDistance: 3.5
+  chaseFrom: 7
+  chaseSpeed: 3.4
   coffinId: sarcophagus
   sinkTime: 0.7
   rattleTime: 0.9
   glowTime: 0.7
   sweepReach: 2.3
-  dazedTime: 1.5
+  dazedTime: 0.9
   secondBurstGlow: 0.6
+  coffinShotId: sandshot
+  coffinShotTell: 0.45
+  coffinShotGap: 0.3
+  coffinShotSpeed: 9
   bladeId: khopesh
+  pairDelay: 0.8
+  wrapId: mummywrap
+  wrapSpeed: 13
+  wrapPull: 24
+  wrapSweepTell: 0.45
+  wrapDrag: 0.35
   mummyId: mummy
   maxMummies: 2
   maxMummiesRaging: 3

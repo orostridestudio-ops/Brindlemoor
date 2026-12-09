@@ -5,7 +5,8 @@ namespace Gloomdelve
     /// <summary>
     /// The Tomb King's thrown khopesh. It flies out high - over the head of a player standing on the floor (a jump
     /// meets it) - to a wall or as far as it goes, stops and drops low, then flies back along the floor to the King
-    /// (jump it). The blade does not break it. Spawn it, then Throw(dir, floorY, owner).
+    /// (jump it). Thrown low (the second of a raging pair) it goes the other way round: out low, back high.
+    /// The blade does not break it. Spawn it, then Throw(dir, floorY, owner, low).
     /// </summary>
     public class Khopesh : Entity
     {
@@ -22,7 +23,11 @@ namespace Gloomdelve
         int dir;
         float floorY, startX, timer, angle;
         Entity owner;
-        bool hitOut, hitBack;
+        bool hitOut, hitBack, low;
+        float OutY => low ? lowY : highY;
+        float BackY => low ? highY : lowY;
+        /// <summary>Thrown low: out along the floor, back high.</summary>
+        public bool Low => low;
 
         public override bool IsHazard => true;
         public bool Returning => phase == Phase.Back;
@@ -31,11 +36,11 @@ namespace Gloomdelve
         /// <summary>Times it struck the player (tests).</summary>
         [System.NonSerialized] public int hits;
 
-        public void Throw(int direction, float floor, Entity by)
+        public void Throw(int direction, float floor, Entity by, bool thrownLow = false)
         {
-            dir = direction; floorY = floor; owner = by;
+            dir = direction; floorY = floor; owner = by; low = thrownLow;
             phase = Phase.Out; startX = pos.x; hitOut = hitBack = false; hits = 0;
-            pos = new Vector2(pos.x, floorY + highY); prevPos = pos;
+            pos = new Vector2(pos.x, floorY + OutY); prevPos = pos;
         }
 
         public override void Tick(float dt)
@@ -53,8 +58,8 @@ namespace Gloomdelve
                 }
                 case Phase.Turn:
                     timer -= dt;
-                    pos.y = Mathf.MoveTowards(pos.y, floorY + lowY, (highY - lowY) / turnTime * dt);
-                    if (timer <= 0f) { phase = Phase.Back; pos.y = floorY + lowY; }
+                    pos.y = Mathf.MoveTowards(pos.y, floorY + BackY, (highY - lowY) / turnTime * dt);
+                    if (timer <= 0f) { phase = Phase.Back; pos.y = floorY + BackY; }
                     break;
                 case Phase.Back:
                 {

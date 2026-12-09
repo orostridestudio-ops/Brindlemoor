@@ -573,6 +573,8 @@ namespace Gloomdelve
 
             new Scenario { name = "bosses: the tomb king sinks and bursts out of the sarcophagus whose eyes glow (keeping away clears the sweep, then he is dazed and can be struck; hidden, nothing reaches him), throws his khopesh out high and back low (stay down, then jump it), opens a coffin for a mummy", map = ThunderhornMap, width = 32,
                 run = c => TombKingCase(c) },
+            new Scenario { name = "bosses: the tomb king played by keys - a coffin spits sand while he is under it (step aside and keep from the glowing one), his wrappings drag the player in for a sweep (jump them, or dash out), raging he throws his blade in pairs, high then low (stand, jump, land, stand)", map = ThunderhornMap, width = 32,
+                run = c => TombKingKeysCase(c) },
 
             new Scenario { name = "bosses: the cantor sows crystals about the player, hurls amethyst that stands as a crystal where it lands, never leaves a player standing still alone, sings them all into bursting (running clear of them is safe, and while it sings every blow counts double), topples onto whoever stands in front (stepping back clears it, then it lies there to be struck); the shards cut it too", map = ThunderhornMap, width = 32,
                 run = c => CantorCase(c) },
@@ -9644,6 +9646,136 @@ namespace Gloomdelve
             for (int k = 0; k < 4 && !countered; k++) countered = b.CounterStomp(c.p);
             c.Expect(countered && c.run.health < h1, $"a greedy stomp is answered (health {h1} -> {c.run.health})");
             c.p.godMode = true;
+            b.Despawn();
+            foreach (var e in c.world.Entities) if (e is Sarcophagus s && !s.Dead) s.Despawn();
+            ClearFight(c);
+            c.Bot(Seq((10, F())));
+        }
+
+        static IEnumerator TombKingKeysCase(Ctx c)
+        {
+            c.p.godMode = false;
+            void Heal() { c.run.health = Mathf.Max(c.run.health, 8); }
+            c.Bot(Seq((10, F())));
+            c.Teleport(12f, 1f);
+            var b = c.Spawn<TombKing>("tombking", 20, 1);
+            c.Expect(b != null, "the tomb king spawned");
+            if (b == null) yield break;
+            b.holdMoves = true;
+            yield return c.Frames(30);
+            var coffins = new List<Sarcophagus>(b.Coffins);
+            coffins.Sort((x, y) => x.pos.x.CompareTo(y.pos.x));
+            c.Expect(coffins.Count == 3, $"three coffins ({coffins.Count})");
+            if (coffins.Count < 3) yield break;
+            b.pos = new Vector2(coffins[1].pos.x + 3f, 1f); b.prevPos = b.pos;
+
+            // ---- under the sand, the farthest coffin spits: step aside / jump it, and keep from the glowing one
+            for (int pass = 0; pass < 2; pass++)
+            {
+                for (int i = 0; i < 300 && b.Busy; i++) yield return new WaitForFixedUpdate();
+                Heal();
+                yield return c.Frames(70);                       // (no grace left from an earlier hit)
+                float stand = coffins[0].pos.x - 1.2f;           // by the left coffin: the right one is the farthest
+                c.Teleport(stand, 1f);
+                c.Bot(Seq((10, F())));
+                yield return c.Frames(3);
+                int hp0 = c.run.health, sh0 = b.coffinShots, sweeps0 = b.hitsOnPlayer, warned = 0;
+                b.CoffinsNow();
+                bool fled = false; float nearest = 99f;
+                for (int i = 0; i < 360 && !b.Dazed; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    warned = Mathf.Max(warned, b.CoffinWarnings);
+                    if (pass == 1) continue;                      // (pass 1: standing still)
+                    // keep from the coffin whose eyes glow: run to the wall away from it
+                    if (b.Chosen != null && !fled) { fled = true; c.Bot(Seq((40, F(x: -1)), (300, F()))); }
+                    foreach (var e in c.world.Entities)
+                        if (e is BossShot bs && !bs.Dead && bs.owner == b)
+                        {
+                            float d = Mathf.Abs(bs.pos.x - c.p.pos.x);
+                            nearest = Mathf.Min(nearest, d);
+                            if (d < 2.6f && c.p.grounded) c.Bot(Seq((1, F(jp: true, jh: true)), (18, F(jh: true)), (fled ? 30 : 1, F(x: fled ? -1 : 0)), (300, F())));
+                        }
+                }
+                c.Expect(warned >= 1 && b.coffinShots > sh0, $"a \"!\" over the farthest coffin, then it spits sand ({warned} warned, {b.coffinShots - sh0} spat)");
+                if (pass == 0) c.Expect(c.run.health == hp0 && b.hitsOnPlayer == sweeps0, $"jumping the sand and keeping from the glowing coffin, nothing hurts (health {hp0} -> {c.run.health}, sweeps {b.hitsOnPlayer - sweeps0})");
+                else c.Expect(c.run.health < hp0, $"standing still by the coffins, something lands (health {hp0} -> {c.run.health})");
+            }
+
+            // ---- the wrappings: jumped, nothing; caught and dashing out, nothing; caught and staying, the sweep
+            for (int pass = 0; pass < 3; pass++)
+            {
+                for (int i = 0; i < 300 && b.Busy; i++) yield return new WaitForFixedUpdate();
+                Heal();
+                yield return c.Frames(70);
+                b.pos = new Vector2(20f, 1f); b.prevPos = b.pos;
+                c.Teleport(14.5f, 1f);
+                c.Bot(Seq((10, F())));
+                yield return c.Frames(3);
+                int hp0 = c.run.health, sw0 = b.hitsOnPlayer;
+                bool jumped = false, dashed = false, warned = false, caught = false;
+                float caughtAt = 0f, warnAt = 0f;
+                int trail = 0;
+                b.WrapNow();
+                for (int i = 0; i < 200 && b.Busy; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    MummyWrap w = null;
+                    foreach (var e in c.world.Entities) if (e is MummyWrap mw && !mw.Dead) w = mw;
+                    if (pass == 0 && w != null && !jumped && Mathf.Abs(w.pos.x - c.p.pos.x) < 2.2f) { jumped = true; c.Bot(Seq((1, F(jp: true, jh: true)), (20, F(jh: true)), (300, F()))); }
+                    if (c.p.Slowed && !caught) { caught = true; caughtAt = c.p.pos.x - b.pos.x; }
+                    if (b.LashWarning && !warned) warnAt = c.p.pos.x - b.pos.x;
+                    if (b.SweepTrailFrame >= 0) trail |= 1 << b.SweepTrailFrame;
+                    if (pass == 2 && b.SweepTrailFrame == 1) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "boss_tombking_sweep.png"));
+                    if (b.LashWarning) warned = true;
+                    if (pass == 1 && b.LashWarning && !dashed) { dashed = true; c.Bot(Seq((1, F(x: -1, dash: true)), (30, F(x: -1)), (300, F()))); }
+                }
+                if (pass == 0) c.Expect(jumped && !caught && !warned && c.run.health == hp0, $"jumping the wrapping: not caught, no sweep (health {hp0} -> {c.run.health})");
+                else if (pass == 1) c.Expect(caught && warned && dashed && c.run.health == hp0 && b.hitsOnPlayer == sw0, $"caught and dragged in, a \"!\" - dashing out before the sweep, unhurt (health {hp0} -> {c.run.health}, player {c.p.pos.x - b.pos.x:0.0} from him; caught {caught} at {caughtAt:0.0}, warned {warned} at {warnAt:0.0}, dashed {dashed})");
+                else
+                {
+                    c.Expect(caught && warned && b.hitsOnPlayer > sw0 && c.run.health < hp0, $"caught and staying, the sweep lands (health {hp0} -> {c.run.health}; caught {caught} at {caughtAt:0.0}, warned {warned} at {warnAt:0.0})");
+                    c.Expect(trail == 7, $"the sweep is seen: its trail round him swings out, rings him and fades (pictures seen {System.Convert.ToString(trail, 2)})");
+                }
+            }
+
+            // ---- raging: the blade in pairs, high then low - stand for the high one, jump the low one, land in time
+            for (int i = 0; i < 300 && b.Busy; i++) yield return new WaitForFixedUpdate();
+            b.health = Mathf.CeilToInt(b.maxHealth * 0.4f);
+            for (int i = 0; i < 300 && !b.Raging; i++) yield return new WaitForFixedUpdate();
+            c.Expect(b.Raging, "at half health he rages");
+            for (int pass = 0; pass < 2; pass++)
+            {
+                for (int i = 0; i < 300 && b.Busy; i++) yield return new WaitForFixedUpdate();
+                Heal();
+                yield return c.Frames(70);
+                b.pos = new Vector2(22f, 1f); b.prevPos = b.pos;
+                c.Teleport(13f, 1f);
+                c.Bot(Seq((10, F())));
+                yield return c.Frames(3);
+                int hp0 = c.run.health, jumps = 0, lowSeen = 0, blades = 0;
+                var seen = new HashSet<Khopesh>();
+                b.BladeNow();
+                for (int i = 0; i < 900 && b.Busy; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    foreach (var e in c.world.Entities)
+                        if (e is Khopesh k && !k.Dead)
+                        {
+                            if (seen.Add(k)) { blades++; if (k.Low) lowSeen++; }
+                            if (pass == 1) continue;
+                            bool lowNow = k.Out ? k.Low : (k.Returning && !k.Low);
+                            if (lowNow && c.p.grounded && Mathf.Abs(k.pos.x - c.p.pos.x) < 1.9f)
+                            { jumps++; c.Bot(Seq((1, F(jp: true, jh: true)), (14, F(jh: true)), (300, F()))); }
+                        }
+                }
+                if (pass == 0)
+                {
+                    c.Expect(blades >= 4 && lowSeen >= 2, $"raging, two throws, each a pair with one thrown low ({blades} blades, {lowSeen} low)");
+                    c.Expect(c.run.health == hp0, $"standing under the high ones and jumping the low ones, every blade misses ({jumps} jumps; health {hp0} -> {c.run.health})");
+                }
+                else c.Expect(c.run.health < hp0, $"standing still, a blade lands (health {hp0} -> {c.run.health})");
+            }
             b.Despawn();
             foreach (var e in c.world.Entities) if (e is Sarcophagus s && !s.Dead) s.Despawn();
             ClearFight(c);

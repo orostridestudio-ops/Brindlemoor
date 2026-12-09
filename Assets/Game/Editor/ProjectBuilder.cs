@@ -2537,6 +2537,8 @@ namespace Gloomdelve.EditorTools
                     var fr = new Sprite[7];
                     for (int i = 0; i < fr.Length; i++) fr[i] = ArtGenerator.S("Sprites/Bosses/tombking_" + i);
                     e.frames = fr;
+                    e.sweepBack = new Sprite[3]; e.sweepFront = new Sprite[3];
+                    for (int i = 0; i < 3; i++) { e.sweepBack[i] = ArtGenerator.S("Sprites/Bosses/tombking_sweep_back_" + i); e.sweepFront[i] = ArtGenerator.S("Sprites/Bosses/tombking_sweep_front_" + i); }
                     e.animCounter = null; e.counterFx = anims["cfx_gust"]; e.counterMotion = Boss.CounterMotion.Lunge; e.counterFxScale = 1.2f;
                     e.bloodColor = new Color(0.85f, 0.75f, 0.55f);
                 }));
