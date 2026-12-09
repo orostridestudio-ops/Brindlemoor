@@ -94,6 +94,7 @@ namespace Gloomdelve
         [Tooltip("Icon of the frozen state, in front of its bar over the head.")] public Sprite frozenIcon;
         [Tooltip("Icon of the slowed state, in front of its bar over the head.")] public Sprite slowedIcon;
         [Tooltip("Icon of the dizzy state (left and right swapped), in front of its bar over the head.")] public Sprite dizzyIcon;
+        [Tooltip("Icon of sinking in quicksand, in front of the bar that runs out as the sand pulls the player under.")] public Sprite sinkingIcon;
         readonly List<SpriteRenderer> effectBars = new List<SpriteRenderer>();
         static Sprite barPixel;
         float frozenMax, slowMax, confusedMax;
@@ -155,6 +156,21 @@ namespace Gloomdelve
         float slowTimer, slowAmount;
         // slowed while standing in something (SlowWhileIn): kept up each step it is there, gone a moment after leaving it
         float zoneSlowTimer, zoneSlowAmount;
+        // sinking in quicksand (Quicksand.Tick, each step the player stands in it): how far under, 0..1 (1 = pulled
+        // under), kept a moment after the last step it was told
+        float sinkK, sinkHold;
+        /// <summary>How far the player has sunk into quicksand (0..1); 0 when not in it.</summary>
+        public float SinkDepth => sinkHold > 0f ? sinkK : 0f;
+        /// <summary>The picture's drop into the sand at the deepest (tiles): the boots and a little of the legs.</summary>
+        const float SinkDrop = 3f / 16f;
+        /// <summary>Quicksand: the player is this far (0..1) on the way under (the bar and the picture going down follow it).</summary>
+        public void SinkIn(float k)
+        {
+            sinkK = Mathf.Clamp01(k);
+            // (held as long as the sand's slowing is: the bar stands for the snail of a slowing ground, never beside it)
+            sinkHold = k > 0f ? 0.25f : 0f;
+            if (k <= 0f) zoneSlowTimer = 0f;          // pulled under and thrown out: out of the sand's grip too
+        }
         int tintState;      // 0 normal, 1 frozen (blue), 2 dizzy (green)
         static Color TintOf(int tint) => tint == 1 ? new Color(0.55f, 0.82f, 1f) : tint == 2 ? new Color(0.72f, 1f, 0.6f) : Color.white;
         // (a hurt flash ends in the colour of the state the player is in: frozen stays blue)
@@ -257,7 +273,7 @@ namespace Gloomdelve
                 }
                 else Listening = false;
             }
-            invuln -= dt; stunTimer -= dt; heldTimer -= dt; whipCooldown -= dt; throwAnimTimer -= dt; frozen -= dt; slowTimer -= dt; zoneSlowTimer -= dt; confused -= dt;
+            invuln -= dt; stunTimer -= dt; heldTimer -= dt; whipCooldown -= dt; throwAnimTimer -= dt; frozen -= dt; slowTimer -= dt; zoneSlowTimer -= dt; confused -= dt; sinkHold -= dt;
             if (confused > 0f) fi.x = -fi.x;        // dizzy from spores: left is right
             JumpHeld = fi.jumpHeld;
             bool stunned = stunTimer > 0f || heldTimer > 0f;
@@ -404,7 +420,9 @@ namespace Gloomdelve
                 n = PlaceBar(n, Left(frozen, frozenMax), TintOf(1), frozenIcon);
                 // slowed for a time: its bar; slowed only by what it stands in: the icon alone (it ends on stepping out)
                 if (slowTimer > 0f) n = PlaceBar(n, Left(slowTimer, slowMax), new Color(0.6f, 0.85f, 1f), slowedIcon);
-                else if (zoneSlowTimer > 0f) n = PlaceBar(n, 1f, Color.clear, slowedIcon, bar: false);
+                else if (zoneSlowTimer > 0f && SinkDepth <= 0f) n = PlaceBar(n, 1f, Color.clear, slowedIcon, bar: false);
+                // in quicksand: the time left before it pulls the player under (in place of the snail of a slowing ground)
+                if (sinkHold > 0f) n = PlaceBar(n, Mathf.Max(0.001f, 1f - sinkK), new Color(0.93f, 0.78f, 0.45f), sinkingIcon);
                 n = PlaceBar(n, Left(confused, confusedMax), new Color(0.55f, 1f, 0.4f), dizzyIcon);
             }
             for (int i = n * 3; i < effectBars.Count; i++) effectBars[i].enabled = false;
@@ -1304,7 +1322,8 @@ namespace Gloomdelve
                 sr.transform.localScale = new Vector3(squash.x, squash.y, 1f);
                 sr.transform.localRotation = mirrorPosed ? Quaternion.Euler(0f, 0f, mirrorSpin)
                     : restingIn != null ? Quaternion.Euler(0f, 0f, restAngle) : Quaternion.identity;      // lying down in a hammock
-                sr.transform.localPosition = mirrorPosed ? mirrorOffset : Vector3.zero;
+                // (in quicksand the picture goes down into the sand: Quicksand draws its sand over the legs)
+                sr.transform.localPosition = mirrorPosed ? mirrorOffset : new Vector3(0f, -SinkDrop * SinkDepth, 0f);
                 if (mirrorPosed && mirrorFlip) sr.flipX = !sr.flipX;
             }
             if (anim == null) return;

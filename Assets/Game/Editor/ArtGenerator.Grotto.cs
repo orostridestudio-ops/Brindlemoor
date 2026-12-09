@@ -146,7 +146,7 @@ namespace Gloomdelve.EditorTools
             }
 
             // the timed states shown over the head, each in front of its bar and in its colour: frozen (a snowflake),
-            // slowed (a snail), dizzy (a swirl)
+            // slowed (a snail), dizzy (a swirl), sinking in quicksand (an arrow into the sand)
             {
                 Color32 line = C(22, 26, 34);
                 var icons = new (string name, string[] rows, System.Collections.Generic.Dictionary<char, Color32> pal)[]
@@ -157,6 +157,9 @@ namespace Gloomdelve.EditorTools
                         new System.Collections.Generic.Dictionary<char, Color32> { { 'S', C(150, 215, 255) }, { 's', C(80, 140, 200) }, { 'K', C(230, 200, 150) }, { 'k', C(170, 135, 90) } }),
                     ("state_dizzy", new[] { ".GGGG.", "G....G", "G.Gg.G", "G.G..G", "G..GGg", ".G...." },
                         new System.Collections.Generic.Dictionary<char, Color32> { { 'G', C(140, 255, 100) }, { 'g', C(70, 175, 55) } }),
+                    // sinking in quicksand: an arrow going down into the sand
+                    ("state_sinking", new[] { "...W...", "...W...", "...W...", ".WWWWW.", "..WWW..", "S..W..S", "SsS.SsS", "sSsSsSs" },
+                        new System.Collections.Generic.Dictionary<char, Color32> { { 'W', C(255, 236, 190) }, { 'S', C(236, 206, 140) }, { 's', C(196, 156, 90) } }),
                 };
                 foreach (var (name, rows, pal) in icons)
                 {

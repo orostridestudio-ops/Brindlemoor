@@ -20,7 +20,10 @@ namespace Gloomdelve
         // the cells of a pool share one clock: stepping from one cell to the next does not start it again
         static float sunk;
         static int lastFrame = -100;
-        static bool warned;
+        // the sand in front of a player sinking in this cell: a second picture of it, drawn over the player's legs
+        SpriteRenderer front;
+        /// <summary>Its sand is drawn over the legs of a player sinking in it (tests).</summary>
+        public bool SandInFront => front != null && front.enabled;
 
         public override bool IsHazard => true;
 
@@ -56,21 +59,43 @@ namespace Gloomdelve
             p.SlowWhileIn(slow);
             int frame = World.Frame;
             if (frame == lastFrame) return;                     // another cell of the pool already counted this step
-            if (Mathf.Abs(frame - lastFrame) > 3) { sunk = 0f; warned = false; }
+            if (Mathf.Abs(frame - lastFrame) > 3) sunk = 0f;
             lastFrame = frame;
             sunk += dt;
-            if (frame % 9 == 0) Fx.Dust(new Vector2(p.pos.x, pos.y + 0.1f), 1);
-            if (!warned && sunk > sinkTime * 0.45f)
-            {
-                warned = true;
-                Fx.Text(p.Center + Vector2.up * 0.9f, "Sinking", new Color(1f, 0.85f, 0.5f), 0.9f);
-            }
+            float k = Mathf.Clamp01(sunk / sinkTime);
+            // what the player sees: the bar over the head running out, the body going down into the sand, and more
+            // sand thrown up round it the deeper it goes
+            p.SinkIn(k);
+            if (frame % Mathf.Max(2, 9 - (int)(k * 7f)) == 0) Fx.Dust(new Vector2(p.pos.x + Random.Range(-0.3f, 0.3f), pos.y + 0.1f), 1);
             if (sunk < sinkTime) return;
-            sunk = 0f; warned = false;
+            sunk = 0f;
+            p.SinkIn(0f);
             // pulled under: it costs health, and the sand spits the player back out
             p.TakeDamage(new DamageInfo(damage, DamageType.Generic, this, new Vector2(0f, 11f), "quicksand"));
             Fx.Dust(p.pos, 10);
             Sfx.Play("sand_sink", pos, 0.8f, 0.7f);
+        }
+
+        protected override void LateUpdate()
+        {
+            base.LateUpdate();
+            if (sr == null) return;
+            var p = World != null ? World.Player : null;
+            bool on = p != null && !p.IsDead && p.SinkDepth > 0f && Overlaps(p);
+            if (on && front == null)
+            {
+                var go = new GameObject("SandFront");
+                go.transform.SetParent(sr.transform, false);
+                front = go.AddComponent<SpriteRenderer>();
+                front.sharedMaterial = sr.sharedMaterial;
+                front.sortingLayerID = sr.sortingLayerID;
+            }
+            if (front == null) return;
+            front.enabled = on;
+            if (!on) return;
+            var body = p.GetComponentInChildren<SpriteRenderer>();
+            front.sortingOrder = (body != null ? body.sortingOrder : 21) + 2;
+            front.sprite = sr.sprite; front.flipX = sr.flipX; front.color = sr.color;
         }
 
         public override void OnWhipped(PlayerController p, int damage, int dir) { }

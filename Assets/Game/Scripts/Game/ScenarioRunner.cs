@@ -4750,14 +4750,30 @@ namespace Gloomdelve
             // standing in it: slowed at once, pulled under after a while
             int hp = c.run.health;
             c.Teleport(9.5f, 1f);
-            bool slowed = false, swallowed = false; int took = 0;
+            bool slowed = false, swallowed = false, snailToo = false, sandOver = false; int took = 0;
+            float fillEarly = -1f, fillLate = -1f, depthEarly = -1f, depthLate = -1f;
+            int f0 = c.world.Frame;
+            float SinkFill() { for (int r = 0; r < c.p.EffectBarsShown; r++) if (c.p.EffectIcon(r) == c.p.sinkingIcon) return c.p.EffectBarFill(r); return -1f; }
             for (int i = 0; i < 260 && !swallowed; i++)
             {
                 yield return new WaitForFixedUpdate();
                 if (c.p.Slowed) slowed = true;
-                if (c.run.health < hp) { swallowed = true; took = i; }
-                if (i == 60) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "sandsunk_quicksand.png"));
+                if (c.run.health < hp) { swallowed = true; took = c.world.Frame - f0; }      // (in steps of the game)
+                foreach (var e in c.world.Entities) if (e is Quicksand q && !q.Dead && q.SandInFront) sandOver = true;
+                if (i == 20 || i == 80 || i % 10 == 5)
+                {
+                    yield return new WaitForEndOfFrame();       // (the bars are drawn after the step)
+                    for (int r = 0; r < c.p.EffectBarsShown; r++) if (c.p.EffectIcon(r) == c.p.slowedIcon) snailToo = true;
+                    if (i == 20) { fillEarly = SinkFill(); depthEarly = c.p.SinkDepth; }
+                    if (i == 80) { fillLate = SinkFill(); depthLate = c.p.SinkDepth; }
+                }
+                if (i == 60) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "sandsunk_quicksand.png"), 3);
             }
+            c.Expect(fillEarly > 0.6f && fillLate > 0f && fillLate < fillEarly - 0.3f && !snailToo,
+                $"in quicksand a bar with the sinking sign runs out over the head (no snail as well): {fillEarly:0.00} -> {fillLate:0.00} (snail {snailToo})");
+            c.Expect(depthEarly > 0f && depthLate > depthEarly + 0.3f && sandOver, $"and the player goes down into the sand, its sand over the legs ({depthEarly:0.00} -> {depthLate:0.00}, sand in front {sandOver})");
+            yield return c.Frames(6); yield return new WaitForEndOfFrame();
+            c.Expect(c.p.SinkDepth == 0f && SinkFill() < 0f, $"pulled under and thrown out: up out of the sand, its bar gone (depth {c.p.SinkDepth:0.00}, bar {SinkFill():0.00})");
             c.Expect(slowed, "walking in quicksand is slow");
             c.Expect(swallowed && c.run.health == hp - 1 && took > 90, $"staying in it, the player is pulled under for 1 (health {hp} -> {c.run.health} after {took} steps)");
             // sand striders: neither slowed nor swallowed
