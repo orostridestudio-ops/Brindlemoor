@@ -179,7 +179,7 @@ namespace Gloomdelve
                 if (!on) continue;
                 var e = p[k];
                 bool known = Known(e);
-                rows[i].text = e.place ? e.name.ToUpperInvariant() : "    " + (known ? e.name : "? ? ?");
+                rows[i].text = e.place ? e.name : "    " + (known ? e.name : "? ? ?");
                 rows[i].color = k == sel ? chosenColor : e.place ? placeColor : known ? pageColor : unknownColor;
                 rows[i].fontStyle = e.place || k == sel ? TMPro.FontStyles.Bold : TMPro.FontStyles.Normal;
                 if (k == sel && marker != null) marker.anchoredPosition = new Vector2(marker.anchoredPosition.x, rows[i].rectTransform.anchoredPosition.y);
@@ -187,7 +187,7 @@ namespace Gloomdelve
             var page = p[sel];
             bool read = Known(page);
             bool creature = !page.place && !page.info;
-            if (sectionText != null) sectionText.text = page.place ? "A PLACE ON THE MOUNTAIN" : page.section.ToUpperInvariant();
+            if (sectionText != null) sectionText.text = page.place ? "A PLACE ON THE MOUNTAIN" : page.section;
             if (nameText != null) nameText.text = read ? page.name : "? ? ?";
             // a creature nobody has killed yet: a dark shape and nothing written
             if (bodyText != null) bodyText.text = read ? page.text : "Nothing is written here yet.\n\nKill one, and what is known of it is yours to read.";

@@ -547,7 +547,7 @@ namespace Gloomdelve
         public void ShowAreaIntro(string place, float seconds = 3.6f)
         {
             if (introGroup == null) { ShowBanner(place, "", seconds); return; }
-            introName.text = (place ?? "").ToUpperInvariant();
+            introName.text = place ?? "";            // (as the place is named: capitals only where its name has them)
             introT = 0f;
             introLength = Mathf.Max(1.5f, seconds);
             bannerT = 0f;
