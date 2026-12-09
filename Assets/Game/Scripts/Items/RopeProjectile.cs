@@ -10,6 +10,9 @@ namespace Gloomdelve
     /// be picked up again (not wasted). A hooked rope stays for good (a blast still tears it down).
     /// Hooked over a ledge's lip, the hook is seen going over: straight up, half over, then down on the ledge
     /// (lipSwingSprites, lipSwing seconds in all) - pictures drawn for it, never a picture turned in the game.
+    /// In flight the rope is seen trailing below the hook, paid out from where it was thrown (up to its length):
+    /// it grows as the hook rises and shrinks as it falls back, so a hook never flies on its own and the rope
+    /// does not appear out of nothing when it catches a hold.
     /// </summary>
     public class RopeProjectile : Entity
     {
@@ -46,6 +49,10 @@ namespace Gloomdelve
         // going over a lip: the rope's top bent over at the end (shown last), the hook on its way over, how far it is (0..1)
         SpriteRenderer lipPiece;
         float lipT = -1f;
+        // the rope trailing below the hook while it flies (segmentSprite tiled down to where it was thrown from)
+        SpriteRenderer trail;
+        /// <summary>Where the hook's shaft ends, below its centre (the rope hangs on from there).</summary>
+        const float ShaftEnd = 0.25f;
 
         public const float DefaultRiseSpeed = 16f;
         public enum Rise { Rising, Hooked, NoHold }
@@ -132,6 +139,9 @@ namespace Gloomdelve
 
         public bool Hooked => state == State.Hooked;
 
+        /// <summary>Length of rope seen trailing below the flying hook (0 once hooked or back at the thrower's hand).</summary>
+        public float TrailLength => trail != null && trail.enabled ? trail.size.y : 0f;
+
         public override void OnSpawn()
         {
             base.OnSpawn();
@@ -148,6 +158,7 @@ namespace Gloomdelve
             pos.x = column + 0.5f;
             state = State.Rising;
             seekRow = -1;
+            UpdateTrail();
         }
 
         /// <summary>DOWN + rope at a ledge: hooks onto the ledge edge and unrolls down the drop.</summary>
@@ -165,6 +176,29 @@ namespace Gloomdelve
                 case State.Rising: TickRising(dt); break;
                 case State.Falling: TickFalling(dt); break;
             }
+            UpdateTrail();
+        }
+
+        /// <summary>The rope paid out behind the flying hook: from the end of its shaft down to the thrower's hand.</summary>
+        void UpdateTrail()
+        {
+            bool flying = state != State.Hooked && !Dead;
+            float len = flying ? Mathf.Clamp(pos.y - ShaftEnd - startY, 0f, length) : 0f;
+            if (len <= 0.01f) { if (trail != null) trail.enabled = false; return; }
+            if (trail == null)
+            {
+                if (segmentSprite == null) return;
+                var go = new GameObject("trail");
+                go.transform.SetParent(transform, false);
+                trail = go.AddComponent<SpriteRenderer>();
+                if (material != null) trail.sharedMaterial = material;
+                trail.sprite = segmentSprite;
+                trail.drawMode = SpriteDrawMode.Tiled;
+                trail.sortingOrder = 5;
+            }
+            trail.enabled = true;
+            trail.size = new Vector2(1f, len);
+            trail.transform.localPosition = new Vector3(0f, -ShaftEnd - len * 0.5f, 0f);
         }
 
         void TickRising(float dt)
@@ -210,6 +244,7 @@ namespace Gloomdelve
         {
             state = State.Hooked;
             vel = Vector2.zero;
+            if (trail != null) { Destroy(trail.gameObject); trail = null; }
             var g = World.Grid;
             foreach (var c in ComputeCells(g, column, anchorY, length))
             {

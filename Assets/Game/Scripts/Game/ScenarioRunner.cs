@@ -202,6 +202,9 @@ namespace Gloomdelve
             new Scenario { name = "rope into open air finds no hold and drops back", map = m => { Set(m, 10, 1, 'S'); },
                 run = c => RopeAirCase(c) },
 
+            new Scenario { height = 14, name = "a flying rope trails below its hook: longer as it rises, shorter as it falls back, never a hook on its own",
+                map = m => { Set(m, 10, 1, 'S'); }, run = c => RopeTrailCase(c) },
+
             new Scenario { name = "rope stays: a hooked rope is still there long after (it never vanishes by itself)", map = m => { Set(m, 5, 1, 'S'); },
                 run = c => RopeStaysCase(c) },
 
@@ -1510,6 +1513,39 @@ namespace Gloomdelve
             c.Expect(!anyRope, "no climbable rope cells");
             c.Expect(c.Count<RopeProjectile>() == 0, "rope projectile gone");
             c.Expect(c.run.ropes == 4 || c.Count<Pickup>() == 1, $"rope recoverable (ropes {c.run.ropes}, pickups {c.Count<Pickup>()})");
+        }
+
+        static IEnumerator RopeTrailCase(Ctx c)
+        {
+            c.run.Equip("rope");
+            c.Bot(Seq((2, F()), (1, F(rope: true)), (150, F())));
+            float startY = -1f, peak = 0f, lastTrail = 0f;
+            int bare = 0, shrinkBad = 0, growBad = 0;
+            bool fell = false;
+            float prevY = 0f;
+            for (int f = 0; f < 140; f++)
+            {
+                yield return c.Frames(1);
+                var r = FindRope(c);
+                if (r == null || r.Dead) { if (startY >= 0f) break; continue; }
+                if (startY < 0f) { startY = r.pos.y; prevY = r.pos.y; lastTrail = r.TrailLength; continue; }
+                float above = r.pos.y - startY, t = r.TrailLength;
+                bool falling = r.pos.y < prevY - 0.001f;
+                if (falling) fell = true;
+                if (above > 0.5f && t < 0.2f) bare++;                       // a hook flying with no rope behind it
+                if (!falling && !fell && t < lastTrail - 0.001f) growBad++;  // rising: the rope only gets longer
+                if (falling && t > lastTrail + 0.001f) shrinkBad++;         // falling back: it only gets shorter
+                if (Mathf.Abs(t - Mathf.Clamp(above - 0.25f, 0f, r.length)) > 0.05f) bare++;   // reaches down to where it was thrown
+                peak = Mathf.Max(peak, t);
+                lastTrail = t; prevY = r.pos.y;
+            }
+            c.Expect(startY >= 0f, "the rope was thrown");
+            c.Expect(fell, "it found no hold and fell back");
+            c.Expect(bare == 0, $"the hook always had its rope trailing down to the thrower ({bare} frames without)");
+            c.Expect(growBad == 0 && shrinkBad == 0, $"rope grew while rising and shrank while falling ({growBad} / {shrinkBad} frames wrong)");
+            c.Expect(peak > 6f, $"at the top nearly the whole throw was rope (longest {peak:0.00})");
+            yield return c.Frames(10);
+            c.Expect(c.Count<RopeProjectile>() == 0 && (c.run.ropes == 4 || c.Count<Pickup>() == 1), "back down, it is a rope to pick up again");
         }
 
         static IEnumerator RopeStaysCase(Ctx c)
