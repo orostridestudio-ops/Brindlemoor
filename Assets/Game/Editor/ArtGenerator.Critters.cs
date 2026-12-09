@@ -188,7 +188,7 @@ namespace Gloomdelve.EditorTools
         /// <summary>A hedgehog's spine in flight (7 x 3), pointing right.</summary>
         static Px QuillPx()
         {
-            var p = new Px(7, 3);
+            var p = new Px(9, 5) { ox = 1, oy = 1 };            // (room all round for its outline)
             p.Line(0, 1, 4, 1, HhSpineD); p.Set(5, 1, HhTip);
             p.Outline(CrOl);
             return p;
@@ -315,7 +315,7 @@ namespace Gloomdelve.EditorTools
         /// <summary>A lump of ore (7 x 6): grey rock, a fleck or two of gold.</summary>
         static Px OreLumpPx()
         {
-            var p = new Px(7, 6);
+            var p = new Px(9, 8) { ox = 1, oy = 1 };            // (room all round for its outline)
             p.Ellipse(3.2f, 2.6f, 2.6f, 2.2f, KbOre);
             p.Set(2, 3, KbOreL); p.Set(3, 4, KbOreL); p.Set(4, 2, KbOreG); p.Set(2, 1, KbOreG);
             p.Outline(CrOl);

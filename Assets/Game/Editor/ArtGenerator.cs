@@ -105,6 +105,7 @@ namespace Gloomdelve.EditorTools
         /// <summary>Write a picture only when it is new or different from the file there (nothing to import otherwise).</summary>
         static void WriteIfChanged(Px p, string path)
         {
+            if (DraftDir != null) return;           // (a draft run writes nothing in the project)
             string full = Path.Combine(Directory.GetCurrentDirectory(), path);
             var bytes = p.Png();
             if (File.Exists(full) && System.MemoryExtensions.SequenceEqual(System.MemoryExtensions.AsSpan(File.ReadAllBytes(full)), bytes)) return;
@@ -124,8 +125,43 @@ namespace Gloomdelve.EditorTools
         /// <summary>The picture as it is: the file, when it is hand-owned and there; otherwise what the code drew.</summary>
         static Px Current(Px drawn, string rel) => HandFileThere(rel) ? LoadPx(rel) : drawn;
 
+        /// <summary>Draft run (DraftPictures): the code's drawing of these pictures is written to DraftDir, nothing else is written.</summary>
+        static string DraftDir;
+        static HashSet<string> DraftOnly;
+
+        /// <summary>
+        /// Writes what the drawing code makes of some pictures (-draftPictures a,b,c as given to Save, e.g. Sprites/Bosses/nut)
+        /// into -draftOut, whatever files are in the game - to compare a change of the code with the art, pixel for pixel.
+        /// Nothing in the project is written.
+        /// </summary>
+        public static void DraftPictures()
+        {
+            var args = System.Environment.GetCommandLineArgs();
+            int i = System.Array.IndexOf(args, "-draftPictures"), o = System.Array.IndexOf(args, "-draftOut");
+            DraftOnly = new HashSet<string>(args[i + 1].Split(','));
+            DraftDir = o >= 0 ? args[o + 1] : "Temp/drafts";
+            Px.NoWrite = true;
+            try
+            {
+                written.Clear(); changed.Clear(); ArtImport.Pending.Clear();
+                ArtSheets.Load();
+                PlayerArt(); EnemyArt(); ItemArt(); TrapAndPropArt(); MimicArt(); VillagerArt(); StoryArt(); SparkArt(); BossArt(); CounterFxArt(); FxArt(); UiArt();
+            }
+            finally { DraftDir = null; DraftOnly = null; Px.NoWrite = false; ArtImport.Pending.Clear(); }
+        }
+
         static void Save(Px p, string rel, Vector2 pivot, Vector4 border = default)
         {
+            if (DraftDir != null)
+            {
+                if (!DraftOnly.Contains(rel)) return;
+                if (rel.StartsWith("Sprites/Items/")) p = CloseUnder(p);
+                if (rel.StartsWith("Sprites/Player/") || rel.StartsWith("Sprites/Enemies/") || rel.StartsWith("Sprites/Items/")) p = AutoShade(p);
+                string to = Path.Combine(DraftDir, rel + ".png");
+                Directory.CreateDirectory(Path.GetDirectoryName(to));
+                File.WriteAllBytes(to, p.Png());
+                return;
+            }
             if (HandFileThere(rel))
             {
                 // an asset of its own: the file (or its frame in a sheet) stays as it is; the part drawn on is still noted
@@ -1877,7 +1913,7 @@ namespace Gloomdelve.EditorTools
             }
             {
                 // the Rot Heart's tendril: a thick thorny whip, tip to the right
-                var p = new Px(28, 8);
+                var p = new Px(30, 10) { ox = 1, oy = 1 };      // (room all round for its outline)
                 Color32 t = C(96, 60, 120), tl = C(160, 110, 190), tv = C(70, 214, 186);
                 for (int x = 0; x < 28; x++) { int w = x < 20 ? 4 : 4 - (x - 20) / 2; int y = 2 + (int)Mathf.Round(Mathf.Sin(x * 0.55f)); if (w > 0) p.Rect(x, y, 1, w, t); }
                 for (int x = 2; x < 24; x += 5) { p.Set(x, 7, tv); p.Set(x + 2, 0, tv); p.Set(x + 1, 4, tl); }

@@ -611,7 +611,7 @@ namespace Gloomdelve.EditorTools
                 Save(p, $"Sprites/Enemies/monkey_{f}", PFoot);
             }
             {
-                var p = new Px(6, 6);
+                var p = new Px(8, 8) { ox = 1, oy = 1 };        // (room all round for its outline)
                 p.Disc(2.8f, 2.6f, 2.4f, C(150, 104, 56)); p.Set(2, 4, C(200, 160, 100)); p.Set(3, 1, C(96, 62, 30));
                 p.Outline(ol);
                 Save(p, "Sprites/Bosses/nut", PCenter);
@@ -663,7 +663,7 @@ namespace Gloomdelve.EditorTools
             for (int f = 0; f < 10; f++) Save(MonkeyKingPose(f), $"Sprites/Bosses/monkeyking_{f}", PFoot);
             Save(KingBough(), "Sprites/Bosses/kingbough", new Vector2(0.5f, 1f));     // hung from its top edge, under the ceiling
             {
-                var p = new Px(11, 11);
+                var p = new Px(13, 13) { ox = 1, oy = 1 };      // (room all round for its outline)
                 p.Disc(5f, 4.8f, 4.3f, C(236, 160, 46)); p.Ellipse(5.8f, 3.6f, 2.6f, 2f, C(206, 120, 36)); p.Disc(3.6f, 6.4f, 1.5f, C(252, 214, 120));
                 p.Rect(5, 9, 1, 2, C(92, 70, 42)); p.Ellipse(7.5f, 9.6f, 2f, 0.9f, C(78, 146, 64));
                 p.Outline(ol);
@@ -673,7 +673,7 @@ namespace Gloomdelve.EditorTools
             // line - 0 watching, 1 roaring, 2 staggered (the heartwood split open); the seed pods its crown drops
             for (int f = 0; f < 3; f++) Save(ElderbarkPose(f), $"Sprites/Bosses/elderbark_{f}", PFoot);
             {
-                var p = new Px(9, 11);
+                var p = new Px(11, 13) { ox = 1, oy = 1 };      // (room all round for its outline)
                 p.Ellipse(4.5f, 4.5f, 3.6f, 4.4f, C(150, 112, 60)); p.Ellipse(3.6f, 5.4f, 1.6f, 2.6f, C(196, 156, 96));
                 p.Rect(4, 9, 1, 2, stem);
                 p.Outline(ol);

@@ -350,7 +350,7 @@ namespace Gloomdelve.EditorTools
             }
             {
                 // the chunk of amethyst it throws: a cluster of points round a dark root
-                var m = new Px(14, 14);
+                var m = new Px(16, 16) { ox = 1, oy = 1 };      // (room all round for its outline)
                 Spike(m, 7f, 4f, 8f, 90f, 0.8f); Spike(m, 6f, 5f, 6f, 140f, 0.6f); Spike(m, 8f, 5f, 6f, 40f, 0.6f);
                 m.Ellipse(7f, 4f, 3.5f, 2.5f, rockD);
                 m.Outline(ol);

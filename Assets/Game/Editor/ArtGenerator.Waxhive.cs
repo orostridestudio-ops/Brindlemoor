@@ -277,7 +277,7 @@ namespace Gloomdelve.EditorTools
 
             // a glob of honey (dropped by a full comb and by the Hive Queen)
             {
-                var p = new Px(8, 9);
+                var p = new Px(10, 11) { ox = 1, oy = 1 };      // (room all round for its outline)
                 p.Disc(4f, 3.5f, 3f, HoneyC); p.Rect(3, 5, 2, 3, HoneyC); p.Set(4, 8, HoneyC);
                 p.Disc(3f, 4.3f, 1.1f, HoneyL); p.Set(5, 2, HoneyD); p.Set(4, 1, HoneyD);
                 p.Outline(ol);

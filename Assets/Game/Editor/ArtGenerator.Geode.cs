@@ -56,7 +56,7 @@ namespace Gloomdelve.EditorTools
 
             // a flying shard (points right)
             {
-                var p = new Px(9, 5);
+                var p = new Px(11, 7) { ox = 1, oy = 1 };       // (room all round for its outline)
                 p.Rect(1, 2, 5, 1, cryL); p.Rect(2, 1, 3, 1, cry); p.Rect(2, 3, 3, 1, cryD); p.Set(6, 2, C(255, 255, 255)); p.Set(7, 2, cryL); p.Set(0, 2, cryD);
                 p.Outline(ol);
                 Save(p, "Sprites/Traps/crystalshard", PCenter);

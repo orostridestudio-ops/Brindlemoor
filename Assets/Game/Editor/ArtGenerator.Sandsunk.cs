@@ -105,7 +105,7 @@ namespace Gloomdelve.EditorTools
 
             // the length of wrapping a mummy casts: a strip of linen, its end frayed
             {
-                var p = new Px(14, 5);
+                var p = new Px(16, 7) { ox = 1, oy = 1 };       // (room all round for its outline)
                 Color32 wrap = C(222, 212, 180), wrapD = C(160, 148, 118), wrapL = C(246, 240, 220);
                 p.Rect(0, 1, 12, 3, wrap); p.Rect(0, 1, 12, 1, wrapD); p.Rect(2, 3, 8, 1, wrapL);
                 for (int x = 2; x < 12; x += 3) p.Set(x, 2, wrapD);

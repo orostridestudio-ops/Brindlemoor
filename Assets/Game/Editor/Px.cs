@@ -131,8 +131,12 @@ namespace Gloomdelve.EditorTools
                 }
         }
 
+        /// <summary>Set during a draft run (ArtGenerator.DraftPictures): nothing is written.</summary>
+        public static bool NoWrite;
+
         public void Save(string path)
         {
+            if (NoWrite) return;
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             File.WriteAllBytes(path, Png());
         }

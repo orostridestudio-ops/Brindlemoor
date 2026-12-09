@@ -351,10 +351,10 @@ MonoBehaviour:
     width: 0.85714287
     height: 0.9375
   - serializedVersion: 2
-    x: 0
+    x: 0.11111111
     y: 0
-    width: 1
-    height: 1
+    width: 0.7777778
+    height: 0.875
   - serializedVersion: 2
     x: 0
     y: 0
