@@ -258,9 +258,9 @@ namespace Gloomdelve
                 "A mummified king in a gilded mask, met by those who reach the tombs late in a climb. Three sarcophagi stand in his hall. He sinks into the sand and the lids rattle; " +
                 "then the eyes of one mask glow - keep away from that one: he bursts out of it sweeping his khopesh, and stands dazed after. Strike then. " +
                 "While he is under the sand, the coffin farthest from you spits sand at you - its lid shows a \"!\" first. " +
-                "He throws the khopesh too: it goes out high (stay on the floor) and comes back low (jump it). He flings his wrappings along the floor: caught, you are dragged " +
+                "He throws his khopesh too, one each way - behind him is no shelter: each goes out high (stay on the floor) and comes back low (jump it). He flings his wrappings along the floor: caught, you are dragged " +
                 "to him and he sweeps - jump them, or dash out when he shows \"!\". And he opens a coffin to let a mummy out. " +
-                "Half dead, he bursts out of two coffins in turn, two coffins spit, and he throws twice - a pair each time, one high and one low.");
+                "Half dead, he bursts out of two coffins in turn, two coffins spit, and he throws twice - a pair each way each time, one high and one low.");
 
             Place("Shardlight Geode",
                 "A hollow lined with crystal. Strike a cluster - or let anything strike it - and it rings, then bursts: shards fly to both sides and cut whatever they meet, creatures too. " +

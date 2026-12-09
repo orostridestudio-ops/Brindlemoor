@@ -12,9 +12,10 @@ namespace Gloomdelve
     ///    three rattle; then the eyes of one mask glow (the warning: the one nearest the player) and he bursts out of
     ///    it, sweeping his khopesh round him. Stay away from the coffin whose eyes glow. Out, he stands dazed for a
     ///    moment: the opening.
-    ///  - Khopesh: he raises the blade and throws it. It flies out high - over a player standing on the floor (a
-    ///    jump meets it) - turns at the wall, drops low and comes back along the floor to his hand: jump it. While
-    ///    it is out he has nothing in his hands and stands waiting for it.
+    ///  - Khopesh: he raises the blade and throws two at once, one each way - before him and behind him. Each flies
+    ///    out high - over a player standing on the floor (a jump meets it) - 7 cells or to the wall, drops low and
+    ///    comes back along the floor to his hand: jump it. Standing behind him is no shelter. While they are out he
+    ///    has nothing in his hands and waits for them - a little over a second.
     ///  - Mummies: he raises his arms, and a sarcophagus opens: a mummy walks out (with enough mummies about he
     ///    throws instead).
     ///  - Wrappings: "!" with his arms raised, then he flings a length of his wrappings along the floor at chest
@@ -24,8 +25,8 @@ namespace Gloomdelve
     /// when he rages) shows a "!" over its lid and spits a clod of sand at the player - step or jump aside, and still
     /// keep away from the coffin whose eyes glow. Far from the player he strides to close in.
     /// At half health he rages: shorter rests, he bursts out of a second coffin right after the first, and throws
-    /// his blade twice - each time a pair: one out high, one out low (stay down for the first, jump the second; back,
-    /// the first comes low and the second high). Only the sweep, the blades and the sand hurt. Stomped too often he
+    /// his blades twice - each time a pair each way: one out high, one out low half a second later (stay down for the
+    /// first, jump the second; back, the first comes low and the second high). Only the sweep, the blades and the sand hurt. Stomped too often he
     /// lashes the player off with his wrappings.
     /// </summary>
     public class TombKing : Boss
@@ -58,7 +59,7 @@ namespace Gloomdelve
         [Header("Khopesh")]
         public string bladeId = "khopesh";
         [Tooltip("Raging: the low blade of a pair follows the high one this much later (time to land from jumping one before the next).")]
-        public float pairDelay = 0.8f;
+        public float pairDelay = 0.5f;
         [Header("Wrappings")]
         public string wrapId = "mummywrap";
         public float wrapSpeed = 13f;
@@ -83,7 +84,8 @@ namespace Gloomdelve
         bool raging, secondBurst;
         int throwsLeft;
         Sarcophagus chosen;
-        Khopesh blade, lowBlade;
+        /// <summary>His blades out (thrown both ways; raging, a low one after each high one).</summary>
+        readonly List<Khopesh> blades = new List<Khopesh>();
         float pairTimer;
         MummyWrap wrap;
         bool wrapOut;
@@ -159,7 +161,7 @@ namespace Gloomdelve
         public override void OnSpawn()
         {
             base.OnSpawn();
-            state = State.Idle; timer = 1.6f; raging = false; coffins.Clear(); chosen = null; blade = null; lowBlade = null; wrap = null;
+            state = State.Idle; timer = 1.6f; raging = false; coffins.Clear(); chosen = null; blades.Clear(); wrap = null;
             spitters.Clear(); spitAt.Clear();
             sinkK = 0f; popT = 0f; popping = false;
             if (sr != null) { sr.enabled = true; sr.transform.localPosition = Vector3.zero; }
@@ -297,16 +299,17 @@ namespace Gloomdelve
                 case State.Throwing:
                     StepPhysics(dt, gravity);
                     // raging: the low blade of the pair follows the high one
-                    if (pairTimer > 0f) { pairTimer -= dt; if (pairTimer <= 0f) lowBlade = ThrowBlade(true); }
+                    if (pairTimer > 0f) { pairTimer -= dt; if (pairTimer <= 0f) ThrowBoth(true); }
                     if (timer <= 0f && pairTimer <= 0f) { state = State.Waiting; timer = 6f; }
                     break;
                 case State.Waiting:
-                    // hands empty, he waits for his blade (both of a pair) to come back
+                    // hands empty, he waits for his blades (both ways, and the low ones of the pairs) to come back
                     vel.x = Mathf.MoveTowards(vel.x, 0f, 40f * dt);
                     StepPhysics(dt, gravity);
-                    if (((blade == null || blade.Dead) && (lowBlade == null || lowBlade.Dead)) || timer <= 0f)
+                    blades.RemoveAll(k => k == null || k.Dead);
+                    if (blades.Count == 0 || timer <= 0f)
                     {
-                        blade = null; lowBlade = null;
+                        blades.Clear();
                         if (--throwsLeft > 0 && p != null) { facing = p.pos.x > pos.x ? 1 : -1; state = State.Tell; pending = Move.Blade; timer = tellTime * 0.7f; Tell(); }
                         else { state = State.Idle; timer = Rest(restTime); }
                     }
@@ -399,7 +402,7 @@ namespace Gloomdelve
                     break;
                 case Move.Blade:
                     if (throwsLeft <= 0) throwsLeft = raging ? 2 : 1;
-                    blade = ThrowBlade(false);
+                    ThrowBoth(false);
                     pairTimer = raging ? pairDelay : 0f;            // (raging: a low one follows)
                     state = State.Throwing; timer = 0.25f;
                     break;
@@ -487,13 +490,18 @@ namespace Gloomdelve
             }
         }
 
-        Khopesh ThrowBlade(bool low)
+        /// <summary>A khopesh each way: before him and behind him.</summary>
+        void ThrowBoth(bool low)
         {
-            Vector2 from = new Vector2(pos.x + facing * 0.8f, pos.y);
-            var k = World.SpawnById(bladeId, from) as Khopesh;
-            if (k != null) k.Throw(facing, pos.y, this, low);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                int dir = facing * side;
+                var k = World.SpawnById(bladeId, new Vector2(pos.x + dir * 0.8f, pos.y)) as Khopesh;
+                if (k == null) continue;
+                k.Throw(dir, pos.y, this, low);
+                blades.Add(k);
+            }
             Sfx.Play("throw", pos, 1f, low ? 0.75f : 0.6f);
-            return k;
         }
 
         void CallMummy(PlayerController p)

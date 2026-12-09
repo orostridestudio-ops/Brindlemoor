@@ -110,7 +110,7 @@ MonoBehaviour:
   coffinShotGap: 0.3
   coffinShotSpeed: 9
   bladeId: khopesh
-  pairDelay: 0.8
+  pairDelay: 0.5
   wrapId: mummywrap
   wrapSpeed: 13
   wrapPull: 24

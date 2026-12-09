@@ -9583,33 +9583,49 @@ namespace Gloomdelve
                 c.Bot(Seq((10, F())));
             }
 
-            // ---- the khopesh: out high (a player standing on the floor is passed over), back low (jump it)
-            for (int pass = 0; pass < 2; pass++)
+            // ---- the khopesh: one thrown each way - before him and behind him; each out high (a player standing on the
+            //      floor is passed over), back low (jump it); standing behind him is no shelter. He waits about 1.2 s.
+            for (int pass = 0; pass < 4; pass++)
             {
+                bool behind = pass >= 2, jump = pass % 2 == 0;
                 for (int i = 0; i < 300 && b.Busy; i++) yield return new WaitForFixedUpdate();
                 b.pos = new Vector2(22f, 1f); b.prevPos = b.pos;
                 c.Bot(Seq((10, F())));
-                c.Teleport(13f, 1f);
+                c.Teleport(17.5f, 1f);
                 yield return c.Frames(4);
                 b.BladeNow();
-                Khopesh k = null; bool passedOut = false, jumped = false; int hitsOut = -1, hits = 0;
+                if (behind) { c.Teleport(26.5f, 1f); }          // (dashed round behind him as he throws)
+                int side = behind ? 1 : -1;
+                Khopesh k = null; bool passedOut = false, jumped = false; int hitsOut = -1, hits = 0, bladesSeen = 0;
+                float waited = 0f; bool allBack = false;
+                var seenK = new HashSet<Khopesh>();
                 for (int i = 0; i < 300 && b.Busy; i++)
                 {
                     yield return new WaitForFixedUpdate();
-                    if (k == null) foreach (var e in c.world.Entities) if (e is Khopesh kk && !kk.Dead) k = kk;
+                    bool any = false;
+                    foreach (var e in c.world.Entities)
+                        if (e is Khopesh kk && !kk.Dead)
+                        {
+                            any = true;
+                            if (seenK.Add(kk)) bladesSeen++;
+                            if (k == null && (kk.pos.x - b.pos.x) * side > 0f) k = kk;
+                        }
+                    if (!allBack && bladesSeen > 0) { if (any) waited += Time.fixedDeltaTime; else allBack = true; }      // (from the throw: not the raised blade before it)
                     if (k == null || k.Dead) continue;
                     hits = k.hits;
-                    if (k.Out && k.pos.x < c.p.pos.x - 1f) passedOut = true;
+                    if (k.Out && (k.pos.x - c.p.pos.x) * side > 1f) passedOut = true;
                     if (!k.Out && hitsOut < 0) hitsOut = k.hits;
-                    if (pass == 0 && k.Returning && !jumped && Mathf.Abs(k.pos.x - c.p.pos.x) < 1.9f) { jumped = true; c.Bot(Seq((1, F(jp: true, jh: true)), (16, F(jh: true)), (300, F()))); }
+                    if (jump && k.Returning && !jumped && Mathf.Abs(k.pos.x - c.p.pos.x) < 1.9f) { jumped = true; c.Bot(Seq((1, F(jp: true, jh: true)), (16, F(jh: true)), (300, F()))); }
                     if (pass == 1 && k.Returning && i % 3 == 0) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "boss_tombking_khopesh.png"));
                 }
-                if (pass == 0)
+                string where = behind ? "behind him" : "before him";
+                if (pass == 0) c.Expect(bladesSeen == 2 && allBack && waited < 1.6f, $"he throws one khopesh each way ({bladesSeen}) and has them back in {waited:0.00} s");
+                if (jump)
                 {
-                    c.Expect(passedOut && hitsOut == 0, "thrown out high, the khopesh passes over a player standing on the floor");
-                    c.Expect(jumped && hits == 0, $"coming back low along the floor, a jump clears it (hits {hits})");
+                    c.Expect(passedOut && hitsOut == 0, $"{where}: thrown out high, the khopesh passes over a player standing on the floor");
+                    c.Expect(jumped && hits == 0, $"{where}: coming back low along the floor, a jump clears it (hits {hits})");
                 }
-                else c.Expect(hits > 0, "standing still, the khopesh catches the player on its way back");
+                else c.Expect(hits > 0, $"{where}: standing still, the khopesh catches the player on its way back");
             }
 
             // ---- mummies: a coffin opens and one walks out
@@ -9752,7 +9768,7 @@ namespace Gloomdelve
                 Heal();
                 yield return c.Frames(70);
                 b.pos = new Vector2(22f, 1f); b.prevPos = b.pos;
-                c.Teleport(13f, 1f);
+                c.Teleport(17.5f, 1f);
                 c.Bot(Seq((10, F())));
                 yield return c.Frames(3);
                 int hp0 = c.run.health, jumps = 0, lowSeen = 0, blades = 0;
@@ -9773,7 +9789,7 @@ namespace Gloomdelve
                 }
                 if (pass == 0)
                 {
-                    c.Expect(blades >= 4 && lowSeen >= 2, $"raging, two throws, each a pair with one thrown low ({blades} blades, {lowSeen} low)");
+                    c.Expect(blades >= 8 && lowSeen >= 4, $"raging, two throws, each a pair each way with one thrown low ({blades} blades, {lowSeen} low)");
                     c.Expect(c.run.health == hp0, $"standing under the high ones and jumping the low ones, every blade misses ({jumps} jumps; health {hp0} -> {c.run.health})");
                 }
                 else c.Expect(c.run.health < hp0, $"standing still, a blade lands (health {hp0} -> {c.run.health})");

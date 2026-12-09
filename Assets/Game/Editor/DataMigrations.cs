@@ -27,6 +27,7 @@ namespace Gloomdelve.EditorTools
             (7, "the piranha as wide as its picture (1.25): its head and tail no longer go into walls", PiranhaWidth7),
             (8, "the jellyfish as wide as its picture (1): its bell no longer goes into walls", JellyWidth8),
             (9, "the Tomb King rests less between moves (0.8 s) and stands dazed for less (0.9 s)", TombKingPace9),
+            (10, "the Tomb King's khopesh flies faster and less far (14 cells/s, 7 cells, 0.2 s at the turn); raging, the low one follows 0.5 s after", KhopeshPace10),
         };
 
         /// <summary>The number of the newest step.</summary>
@@ -154,6 +155,35 @@ namespace Gloomdelve.EditorTools
             if (k != null && Mathf.Approximately(k.dazedTime, 1.5f)) { k.dazedTime = 0.9f; changed = true; }
             if (changed) PrefabUtility.SaveAsPrefabAsset(root, path);
             PrefabUtility.UnloadPrefabContents(root);
+        }
+
+        // The Tomb King's khopesh (version 10): he stood waiting for it about 2.5 s a throw - time to dash behind him
+        // and strike at will. Now it flies 14 cells/s, 7 cells out, 0.2 s at the turn (about 1.2 s a throw; he throws
+        // one each way now, so behind him is no shelter either), and raging the low one follows 0.5 s after the high
+        // one. Only the values still as they were are changed (one set in the Inspector stays).
+        static void KhopeshPace10(GameConfig cfg)
+        {
+            void Change<T>(string path, System.Func<T, bool> change) where T : Component
+            {
+                if (AssetDatabase.LoadAssetAtPath<GameObject>(path) == null) return;
+                var root = PrefabUtility.LoadPrefabContents(path);
+                var c = root.GetComponent<T>();
+                if (c != null && change(c)) PrefabUtility.SaveAsPrefabAsset(root, path);
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+            Change<Khopesh>("Assets/Game/Prefabs/Enemies/Khopesh.prefab", k =>
+            {
+                bool changed = false;
+                if (Mathf.Approximately(k.speed, 11f)) { k.speed = 14f; changed = true; }
+                if (Mathf.Approximately(k.reach, 12f)) { k.reach = 7f; changed = true; }
+                if (Mathf.Approximately(k.turnTime, 0.35f)) { k.turnTime = 0.2f; changed = true; }
+                return changed;
+            });
+            Change<TombKing>("Assets/Game/Prefabs/Enemies/TombKing.prefab", k =>
+            {
+                if (!Mathf.Approximately(k.pairDelay, 0.8f)) return false;
+                k.pairDelay = 0.5f; return true;
+            });
         }
 
         static void Shapes5(GameConfig cfg)

@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Gloomdelve
 {
     /// <summary>
-    /// The Tomb King's thrown khopesh. It flies out high - over the head of a player standing on the floor (a jump
+    /// The Tomb King's thrown khopesh (two at a time, one each way). It flies out high - over the head of a player standing on the floor (a jump
     /// meets it) - to a wall or as far as it goes, stops and drops low, then flies back along the floor to the King
     /// (jump it). Thrown low (the second of a raging pair) it goes the other way round: out low, back high.
     /// The blade does not break it. Spawn it, then Throw(dir, floorY, owner, low).
@@ -11,11 +11,11 @@ namespace Gloomdelve
     public class Khopesh : Entity
     {
         public int damage = 1;
-        public float speed = 11f;
-        [Tooltip("How far it flies out at most (tiles) unless a wall stops it.")] public float reach = 12f;
+        public float speed = 14f;
+        [Tooltip("How far it flies out at most (tiles) unless a wall stops it.")] public float reach = 7f;
         [Tooltip("Its height above the floor going out (over a standing player) ...")] public float highY = 1.3f;
         [Tooltip("... and coming back (jump it).")] public float lowY = 0.15f;
-        [Tooltip("The pause at the turn, while it drops low.")] public float turnTime = 0.35f;
+        [Tooltip("The pause at the turn, while it drops low.")] public float turnTime = 0.2f;
         public float spin = 900f;
 
         enum Phase { Out, Turn, Back }
