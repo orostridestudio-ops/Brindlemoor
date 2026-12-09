@@ -3511,6 +3511,23 @@ namespace Gloomdelve
             c.Expect(focus == 1 && picked == offers[1] && !screen.IsOpen && Time.timeScale > 0f, $"right moves to the second card, jump picks it, and the game goes on (focus {focus}, picked {(picked != null ? picked.displayName : "none")})");
             c.Expect(slots[0].area == offers[1] && run.areasChosen == 1 && RunPlan.Settled(cfg, run, 0) && run.stageNames[0] == "1-1", $"the pick is the run's first area (first area {slots[0].area.displayName}, picked {run.areasChosen}, name {run.stageNames[0]})");
 
+            // ---- "new run" after a death: the cards come up first (the run's screen put away), and the pick is the
+            //      new run's first area - the run starts in a level of it
+            {
+                RunState planned = null;
+                AreaChoiceScreen.DrivenByTest = true;
+                c.dir.PlanThenStart(777, pl => planned = pl);
+                yield return new WaitForSecondsRealtime(0.5f);
+                bool cardsFirst = screen.IsOpen && planned == null && Time.timeScale == 0f;
+                var offered = new List<AreaConfig>(screen.Offers);
+                if (screen.IsOpen) screen.Pick(1);
+                AreaChoiceScreen.DrivenByTest = false;
+                yield return new WaitForSecondsRealtime(0.2f);
+                var firstArea = planned != null && planned.stageOrder != null && planned.stageOrder.Length > 0 ? cfg.stages[planned.stageOrder[0]].area : null;
+                c.Expect(cardsFirst && offered.Count == 3 && planned != null && firstArea == offered[1] && planned.areasChosen == 1 && !screen.IsOpen && Time.timeScale > 0f,
+                    $"new run after a death: three cards first ({offered.Count}, up first {cardsFirst}), the pick is its first area ({(firstArea != null ? firstArea.displayName : "none")} / {(offered.Count > 1 ? offered[1].displayName : "-")})");
+            }
+
             // ---- the rest of the run: through each boss door, three not yet been to
             bool fresh = true, lateOk = true;
             for (int s = 1; s < slots.Count; s++)

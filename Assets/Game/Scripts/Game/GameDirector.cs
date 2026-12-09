@@ -957,12 +957,36 @@ namespace Gloomdelve
             int seed = sameSeed && old != null ? old.seed : RunSession.RandomSeed();
             if (!toVillage)
             {
-                // straight into the first level, behind the loading screen
-                SceneChange.ThroughLoading(GameConst.SceneGame, () => { var r = RunSession.NewRun(seed, false, config.player); r.inVillage = false; });
+                // straight into the first level, behind the loading screen - its area picked first, as at the gate
+                PlanThenStart(seed, plan => SceneChange.ThroughLoading(GameConst.SceneGame, () =>
+                {
+                    var r = RunSession.NewRun(seed, false, config.player);
+                    r.stageOrder = plan.stageOrder; r.stageNames = plan.stageNames; r.pickAreas = plan.pickAreas; r.areasChosen = plan.areasChosen;
+                    r.inVillage = false;
+                }));
                 return;
             }
             // the night is over: the screen goes dark slowly, and it is morning in Brindlemoor (in bed) when it clears
             SceneChange.To(GameConst.SceneGame, 0.7f, 0.45f, 1.1f, () => RunSession.NewRun(seed, false, config.player).wakeInBed = true);
+        }
+
+        /// <summary>
+        /// The plan of a run that begins straight in a level (the "new run" after a death): drawn by the seed, and its
+        /// first area picked on the three cards first - as at the village gate - over the screen of the run that
+        /// ended. Then 'start' is given the plan.
+        /// </summary>
+        public void PlanThenStart(int seed, System.Action<RunState> start)
+        {
+            var plan = new RunState { seed = seed };
+            RunPlan.Ensure(plan, config);
+            int first = RunPlan.ChoiceAt(config, plan, 0);
+            if (first >= 0 && areaChoice != null)
+            {
+                if (results != null && results.root != null) results.root.SetActive(false);
+                areaChoice.Show(first, RunPlan.Offers(config, plan, first), a => { if (a != null) RunPlan.Choose(config, plan, first, a); start(plan); });
+                return;
+            }
+            start(plan);
         }
 
         /// <summary>The tutorial's last lesson: its gate stays shut until the chest has been opened (the Field Guide in it goes into the bag).</summary>
