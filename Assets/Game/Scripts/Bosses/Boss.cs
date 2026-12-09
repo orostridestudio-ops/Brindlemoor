@@ -403,7 +403,8 @@ namespace Gloomdelve
                 var s = FireShot(new Vector2(pos.x, y), new Vector2(side * speed, 0f), shockId, own ? (Color?)null : tint);
                 if (s != null) s.onFloor = true;
             }
-            Fx.Dust(pos, 10);
+            Fx.Dust(pos, 14);
+            Fx.Shake(0.25f);
         }
 
         /// <summary>The top of the floor under x, looked for from a little above y down (a few tiles); y itself if none.</summary>

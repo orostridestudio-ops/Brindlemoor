@@ -1968,17 +1968,23 @@ namespace Gloomdelve.EditorTools
             }
             // shockwave (slams): a crest of dust and force running along the floor (art runs right; drawn pale so the
             // boss can tint it - green for venom, orange for embers). Two frames; bottom pivot, it sits on the ground.
+            // Nearly as tall as the explorer: a curved crest wall four strokes thick, dust and chunks kicked up behind.
             for (int f = 0; f < 2; f++)
             {
-                var p = new Px(16, 12);
+                var p = new Px(26, 18);
                 Color32 w = C(255, 255, 255), g1 = C(226, 226, 232), g2 = C(170, 170, 184);
-                // the leading crest: a tall curved wall on the right
-                p.Line(12, 0, 13, 4, w); p.Line(13, 4, 12, 8, w); p.Line(12, 8, 10, 10 + f, w);
-                p.Line(11, 0, 12, 4, g1); p.Line(12, 4, 11, 7, g1); p.Line(11, 7, 9, 9, g1);
-                p.Line(14, 0, 14, 3, g1);
+                // the leading crest: a tall curved wall on the right, bending back at the top
+                for (int d = 0; d >= -3; d--)
+                {
+                    Color32 col = d >= -1 ? w : g1;
+                    p.Line(20 + d, 0, 21 + d, 4, col); p.Line(21 + d, 4, 21 + d, 8, col); p.Line(21 + d, 8, 19 + d, 12, col); p.Line(19 + d, 12, 16 + d, 15 + f, col);
+                }
+                p.Line(23, 0, 23, 5, g1); p.Line(22, 0, 22, 6, g1);          // its foot spreading forward
+                p.Set(17, 16 + f, w); p.Set(15, 16 + f, g1);                 // its tip
                 // what it kicks up behind
-                p.Rect(6, 0, 5, 2, g1); p.Rect(2, 0, 4, 1, g2); p.Rect(8, 2, 3, 2 + f, g2);
-                p.Set(7, 4 + f, g1); p.Set(5, 3 - f, g2); p.Set(3, 2 + f, g2); p.Set(9, 6, g2); p.Set(1, 1, g2);
+                p.Rect(9, 0, 9, 3, g1); p.Rect(4, 0, 6, 2, g2); p.Rect(1, 0, 4, 1, g2);
+                p.Rect(12, 3, 5, 3 + f, g2); p.Rect(14, 6, 3, 1 + f, g1);
+                p.Set(11, 6 + f, g1); p.Set(12, 7 + f, g1); p.Set(8, 4 - f, g2); p.Set(9, 5 - f, g2); p.Set(5, 3 + f, g2); p.Set(14, 10, g2); p.Set(2, 2, g2); p.Set(3, 2, g2);
                 p.Outline(C(60, 60, 70));
                 Save(p, o + "shock_" + f, PItem);
             }

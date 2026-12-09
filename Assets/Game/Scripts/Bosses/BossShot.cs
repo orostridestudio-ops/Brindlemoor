@@ -19,6 +19,7 @@ namespace Gloomdelve
         [Tooltip("Above 0: whoever it hits is frozen this long (a fur coat only slows them).")] public float chill;
         [Tooltip("Above 0: whoever it hits is slowed to half speed this long (silk, honey).")] public float slowOnHit;
         [Tooltip("Honey (Waxhive): the Beekeeper's Veil takes its harm and its slowing away.")] public bool honey;
+        [Tooltip("A wave along the floor that throws up dust and grit (in its own colour) as it runs: the shockwave.")] public bool floorTrail;
 
         [Tooltip("Above 0: once 'Home Delay' has passed it steers after the player at 'Home Speed' - this is how fast it turns (tiles/s each second). A drifting spore.")]
         public float homing;
@@ -70,6 +71,7 @@ namespace Gloomdelve
             var b = new Body { pos = pos, vel = vel, hw = size.x * 0.5f, h = size.y };
             BodyPhysics.Move(World.Grid, ref b, dt, true);
             pos = b.pos;
+            if (floorTrail) Trail();
             var p = World.Player;
             // a dashing player is not touched at all: the shot flies on through (and hits if they are still there after)
             if (harmless <= 0f && p != null && !p.IsDead && !p.DashSafe && Overlaps(p))
@@ -104,6 +106,15 @@ namespace Gloomdelve
             if (faceVelocity && vel.sqrMagnitude > 0.01f)
                 sr.transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(vel.y, vel.x) * Mathf.Rad2Deg);
             if (flipByVelocity) sr.flipX = vel.x < 0f;
+        }
+
+        /// <summary>Dust and grit thrown up behind a wave as it runs along the floor.</summary>
+        void Trail()
+        {
+            int k = World.Frame;
+            float back = -Mathf.Sign(vel.x);
+            if (k % 3 == 0) Fx.Dust(new Vector2(pos.x + back * 0.4f, pos.y), 1);
+            if (k % 4 == 0) Fx.Debris(new Vector2(pos.x + back * 0.2f, pos.y + 0.5f), burstColor, 1);
         }
 
         /// <summary>How long this one lasts from now (once made: 'lifetime' alone is read only as it is made).</summary>

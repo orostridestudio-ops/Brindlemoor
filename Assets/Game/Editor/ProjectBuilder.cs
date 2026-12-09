@@ -2648,8 +2648,8 @@ namespace Gloomdelve.EditorTools
                 (e, go, sr) => { e.flipWithFacing = false; e.faceVelocity = true; e.burstColor = new Color(0.55f, 0.95f, 0.4f); }));
             Reg("feathershot", Make<BossShot>("FeatherShot", "Enemies", "feather", new Vector2(0.35f, 0.35f), BS("feather"), null, 32,
                 (e, go, sr) => { e.flipWithFacing = false; e.faceVelocity = true; e.burstColor = new Color(0.8f, 0.9f, 1f); }));
-            Reg("shockwave", Make<BossShot>("Shockwave", "Enemies", "shockwave", new Vector2(0.6f, 0.6f), BS("shock_0"), anims["shock_run"], 32,
-                (e, go, sr) => { e.flipWithFacing = false; e.flipByVelocity = true; e.damage = 2; e.lifetime = 3f; e.burstColor = new Color(0.9f, 0.9f, 0.95f); }));
+            Reg("shockwave", Make<BossShot>("Shockwave", "Enemies", "shockwave", new Vector2(1.1f, 0.95f), BS("shock_0"), anims["shock_run"], 32,
+                (e, go, sr) => { e.flipWithFacing = false; e.flipByVelocity = true; e.floorTrail = true; e.damage = 2; e.lifetime = 3f; e.burstColor = new Color(0.9f, 0.9f, 0.95f); }));
             // traps for climbs
             Reg("rockdropper", Make<RockDropper>("RockDropper", "Traps", "rock dropper", new Vector2(0.9f, 0.75f), ArtGenerator.S("Sprites/Traps/dropper"), null, 3,
                 (e, g, s) => { e.flipWithFacing = false; }));

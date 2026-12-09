@@ -46,7 +46,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Gloomdelve.BossShot
   displayName: shockwave
-  size: {x: 0.6, y: 0.6}
+  size: {x: 1.1, y: 0.95}
   maxHealth: 1
   flipWithFacing: 0
   artFacesLeft: 0
@@ -64,6 +64,7 @@ MonoBehaviour:
   chill: 0
   slowOnHit: 0
   honey: 0
+  floorTrail: 1
   homing: 0
   homeSpeed: 2.6
   homeDelay: 0.4
@@ -154,7 +155,7 @@ SpriteRenderer:
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 1, y: 0.75}
+  m_Size: {x: 1.625, y: 1.125}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
