@@ -101,6 +101,8 @@ namespace Gloomdelve
         /// <summary>How many state rows are over the head now, how full each bar is and its icon (tests).</summary>
         public int EffectBarsShown { get; private set; }
         public float EffectBarFill(int i) => i >= 0 && i * 3 + 2 < effectBars.Count && effectBars[i * 3 + 2].enabled ? effectBars[i * 3 + 2].transform.localScale.x / EffectBarWidth : 0f;
+        /// <summary>How far the icon of row i sits from the middle of the player, sideways (tiles).</summary>
+        public float EffectIconX(int i) => i >= 0 && i * 3 < effectBars.Count ? effectBars[i * 3].transform.localPosition.x : 0f;
         public Sprite EffectIcon(int i) => i >= 0 && i * 3 < effectBars.Count && effectBars[i * 3].enabled ? effectBars[i * 3].sprite : null;
         public Sprite whipBackSprite;
         public Sprite whipFrontSprite;
@@ -433,7 +435,8 @@ namespace Gloomdelve
             ic.enabled = icon != null;
             // (its pixels on the same grid as the player's: an odd-sized icon is not put half a pixel off)
             Vector2 isz = icon != null ? icon.rect.size / icon.pixelsPerUnit : Vector2.zero;
-            ic.transform.localPosition = new Vector3(Mathf.Round((x0 + EffectIconWidth * 0.5f - isz.x * 0.5f) * 16f) / 16f + isz.x * 0.5f,
+            float icx = bar ? x0 + EffectIconWidth * 0.5f : 0f;           // with no bar beside it (slowed by where one stands) it sits in the middle
+            ic.transform.localPosition = new Vector3(Mathf.Round((icx - isz.x * 0.5f) * 16f) / 16f + isz.x * 0.5f,
                                                      Mathf.Round((y - isz.y * 0.5f) * 16f) / 16f + isz.y * 0.5f, 0f);
             back.enabled = fill.enabled = bar;
             if (!bar) return n + 1;

@@ -136,6 +136,15 @@ namespace Gloomdelve
                     new Color(0.75f, 0.68f, 0.58f, 0.8f), R(0.25f, 0.5f), 2f, 1f);
         }
 
+        /// <summary>A few fine grains (one pixel each) kicked up low off the floor: what a wave leaves behind as it runs.</summary>
+        public static void Grit(Vector2 pos, Color c, int n = 1)
+        {
+            if (Instance == null) return;
+            for (int i = 0; i < n; i++)
+                Instance.Emit(pos + new Vector2(R(-0.15f, 0.15f), R(0f, 0.2f)), new Vector2(R(-1.2f, 1.2f), R(1f, 3f)),
+                    c * R(0.8f, 1.1f), R(0.25f, 0.45f), 14f, 1f);
+        }
+
         public static void Debris(Vector2 pos, Color c, int n = 6)
         {
             if (Instance == null) return;

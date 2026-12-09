@@ -113,8 +113,8 @@ namespace Gloomdelve
         {
             int k = World.Frame;
             float back = -Mathf.Sign(vel.x);
-            if (k % 3 == 0) Fx.Dust(new Vector2(pos.x + back * 0.4f, pos.y), 1);
-            if (k % 4 == 0) Fx.Debris(new Vector2(pos.x + back * 0.2f, pos.y + 0.5f), burstColor, 1);
+            if (k % 3 == 0) Fx.Grit(new Vector2(pos.x + back * 0.3f, pos.y + 0.05f), burstColor, 1);
+            if (k % 6 == 0) Fx.Dust(new Vector2(pos.x + back * 0.4f, pos.y), 1);
         }
 
         /// <summary>How long this one lasts from now (once made: 'lifetime' alone is read only as it is made).</summary>

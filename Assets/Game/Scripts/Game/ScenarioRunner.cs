@@ -1583,10 +1583,12 @@ namespace Gloomdelve
             yield return new WaitForEndOfFrame();
             c.Expect(c.p.Slowed && c.p.EffectBarsShown == 1 && c.p.EffectIcon(0) == c.p.slowedIcon && c.p.EffectBarFill(0) == 0f,
                 $"in a web: the snail over the head without a bar ({c.p.EffectBarsShown}, {c.p.EffectIcon(0)?.name}, bar {c.p.EffectBarFill(0):0.00})");
+            c.Expect(Mathf.Abs(c.p.EffectIconX(0)) <= 1f / 16f, $"with no bar beside it the snail sits over the middle of the head (x {c.p.EffectIconX(0):0.000})");
             // hit by a timed slow while in it: now there is a time, so a bar
             c.p.SlowWhileIn(0.5f); c.p.Slow(0.3f, 1f);
             yield return c.Frames(1); yield return new WaitForEndOfFrame();
             c.Expect(c.p.EffectBarsShown == 1 && c.p.EffectBarFill(0) > 0.9f, $"a timed slow on top: its bar ({c.p.EffectBarFill(0):0.00})");
+            c.Expect(c.p.EffectIconX(0) < -0.2f, $"with its bar the snail stands in front of it, to the left (x {c.p.EffectIconX(0):0.000})");
             yield return c.Frames(70); yield return new WaitForEndOfFrame();
             c.Expect(!c.p.Slowed && c.p.EffectBarsShown == 0, $"out of the web and the time run out: nothing over the head ({c.p.EffectBarsShown})");
         }
