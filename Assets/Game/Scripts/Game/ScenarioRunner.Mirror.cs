@@ -605,13 +605,15 @@ namespace Gloomdelve
 
             // a move (0 slash, 1 bomb, 2 sling: two stones, 3 leaps: three; below: 4 dash cut, 5 drop with its two shadows,
             // 6 sling volley: four stones, 7 hammer) with its dodge, struck after
-            IEnumerator Move(int k, bool firstTime, int maxHits = 99)
+            IEnumerator Move(int k, bool firstTime, int maxHits = 99, bool dashDodge = false)
             {
                 yield return Apart(k == 0 ? 10f : 8f, k == 0 ? 16f : k == 4 || k == 5 ? 14f : 18f);
                 int h0 = c.run.health;
                 bool warned = false, done = false, ran = false, jumped = false;
                 bool ran2 = false; int shotAt = -1;
-                bool wasMarking = false; int marks = 0, stones = 0, shadowsSeen = 0;
+                bool wasMarking = false; int marks = 0, stones = 0, shadowsSeen = 0, thrustsSeen = 0, dashes = 0;
+                bool dropped = false;
+                var dodgedShadow = new System.Collections.Generic.HashSet<int>();
                 var seenStones = new System.Collections.Generic.HashSet<BossShot>();
                 string note = "";
                 b.MoveNow(k);
@@ -665,7 +667,8 @@ namespace Gloomdelve
                             if (b.DashWarning) { warned = true; if (firstTime && i == 5) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_reflection_dashcut.png")); }
                             if (b.Dashing) { done = true; if (!jumped && Mathf.Abs(b.pos.x - c.p.pos.x) < 4.5f) { jumped = true; c.Bot(Seq((1, F(jp: true, jh: true)), (24, F(jh: true)), (1, F()))); } }
                             break;
-                        case 5:     // the drop: its two shadows drop first - into the lane of the first one down, before it drops
+                        case 5:     // the drop: each shadow marks where the player is ("!") and dives there - off the spot, or a dash
+                                    // through it as it comes; then it drops, and two shadows run out both ways where it lands - jumped
                             if (b.OnRope && firstTime && i == 12) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_reflection_rope.png"));
                             if (b.Hanging)
                             {
@@ -674,34 +677,80 @@ namespace Gloomdelve
                                 if (firstTime && !ran) { ran = true; shotAt = i + 16; }      // (once its shadows have shown)
                                 if (firstTime && i == shotAt) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_reflection_hang.png"));
                             }
-                            for (int sh = 0; sh < 2; sh++)
-                                if (b.ShadowFalling(sh))
+                            for (int sh = 0; sh < b.ShadowCount; sh++)
+                            {
+                                if (b.ShadowIsThrust(sh) || dodgedShadow.Contains(sh)) continue;
+                                var tg = b.ShadowTarget(sh);
+                                if (tg.x < 0f) continue;
+                                if (dashDodge)
                                 {
-                                    float dx = b.ShadowX(sh) - c.p.pos.x;
-                                    c.Bot(Seq((1, F(x: Mathf.Abs(dx) < 0.15f ? 0 : dx > 0 ? 1 : -1))));
-                                    break;
+                                    // stand, and dash through it just as it comes down on the spot
+                                    if (b.ShadowFalling(sh) && Vector2.Distance(b.ShadowPos(sh), tg) < 1.9f)
+                                    { dodgedShadow.Add(sh); dashes++; c.Bot(Seq((1, F(x: tg.x < 16f ? 1 : -1, dash: true)), (12, F()), (1, F()))); }
                                 }
-                            if (b.Dropping) done = shadowsSeen == 2;
+                                else
+                                {
+                                    // off the marked spot, towards the middle of the hall
+                                    dodgedShadow.Add(sh);
+                                    int off = tg.x < 16f ? 1 : -1;
+                                    c.Bot(Seq((22, F(x: off)), (1, F())));
+                                }
+                            }
+                            if (b.Dropping) dropped = true;
+                            thrustsSeen = Mathf.Max(thrustsSeen, b.ThrustShadows);
+                            for (int sh = 0; sh < b.ShadowCount; sh++)
+                                if (b.ShadowIsThrust(sh) && b.ShadowFalling(sh) && b.ShadowShown(sh) && c.p.grounded && Mathf.Abs(b.ShadowPos(sh).x - c.p.pos.x) < 2.4f
+                                    && (b.ShadowPos(sh).x - c.p.pos.x) * (b.ShadowPos(sh).x - b.pos.x) <= 0.01f)
+                                    c.Bot(Seq((1, F(jp: true, jh: true)), (20, F(jh: true)), (1, F())));
+                            if (firstTime && b.ThrustShadows == 2 && !jumped) { jumped = true; ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_reflection_thrust.png")); }
+                            if (dropped && b.ThrustShadows == 0 && thrustsSeen == 2) done = shadowsSeen == 2;
                             break;
-                        case 7:     // the hammer: "!", it leaps and brings it down as it lands - off the spot while it is in the air
+                        case 7:     // the hammer: "!", straight up, "!" at the top (the spot set) - off it as it dives; then jump the waves
                             if (b.HammerWarning) warned = true;
-                            if (b.HammerLeaping && !jumped) { jumped = true; if (firstTime) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_reflection_hammer.png")); }
-                            if (jumped && !ran)       // (it is in the air: away from where it will come down)
+                            if (b.HammerLocked && !jumped) { jumped = true; if (firstTime) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_reflection_hammer.png")); }
+                            if (b.HammerLocked && !ran)
                             {
                                 ran = true;
-                                c.Bot(Seq((24, F(x: away)), (1, F())));
+                                c.Bot(Seq((26, F(x: away)), (1, F())));
                             }
+                            foreach (var e in c.world.Entities)
+                                if (e is BossShot w && !w.Dead && w.onFloor && w.owner == b)
+                                {
+                                    seenStones.Add(w); stones = seenStones.Count;
+                                    if (firstTime && stones == 2 && !ran2) { ran2 = true; ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_reflection_hammer_waves.png")); }
+                                    if (c.p.grounded && Mathf.Abs(w.pos.x - c.p.pos.x) < 2f && (w.pos.x - c.p.pos.x) * w.vel.x < 0f)
+                                        c.Bot(Seq((1, F(jp: true, jh: true)), (20, F(jh: true)), (1, F())));
+                                }
                             if (b.HammerDown) done = true;
                             break;
                     }
                     if (done && b.Recovering && c.Count<BossShot>() == 0 && c.Count<Bomb>() == 0 && c.p.grounded) break;
                 }
-                c.Expect(warned && done && c.run.health == h0, $"move {k}: warned and dodged (warned {warned}, done {done}, health {h0} -> {c.run.health}, leaps {marks}, stones {stones}, shadows {shadowsSeen}) {note}");
+                c.Expect(warned && done && c.run.health == h0 && (k != 7 || stones >= 2), $"move {k}{(dashDodge ? " (dashing through the shadows)" : "")}: warned and dodged (warned {warned}, done {done}, health {h0} -> {c.run.health}, leaps {marks}, stones {stones}, shadows {shadowsSeen}, running out {thrustsSeen}, dashes {dashes}) {note}");
                 int bh = b.health;
                 yield return Strike(320, maxHits);
                 if (firstTime) c.Expect(b.health < bh, $"move {k}: struck after it ({bh} -> {b.health})");
             }
             for (int k = 0; k < 4; k++) yield return Move(k, true, 1);
+
+            // ---- the sling from close by: it backs off first (a leap or a dash away), and aims from further off
+            for (int pass = 0; pass < 2; pass++)
+            {
+                yield return Apart(pass == 0 ? 10f : 27f, pass == 0 ? 12.5f : 29.5f);       // (pass 1: its back to the wall)
+                c.p.godMode = true;
+                int bo0 = b.backedOff; float aimFrom = 0f; bool aimed = false, backing = false;
+                b.MoveNow(2);
+                for (int i = 0; i < 300 && !b.AfterMove; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    backing |= b.BackingOff;
+                    if (b.Aiming && !aimed) { aimed = true; aimFrom = Mathf.Abs(b.pos.x - c.p.pos.x); if (pass == 0) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_reflection_backoff.png")); }
+                }
+                c.p.godMode = false;
+                c.Expect(backing && b.backedOff > bo0 && aimed && aimFrom >= b.keepAway * 0.8f,
+                    $"the sling with the player {(pass == 0 ? "close" : "close and its back to the wall")}: it backs off first and aims from {aimFrom:0.0} cells (backed off {b.backedOff - bo0})");
+                c.run.health = 10;
+            }
 
             // ---- it dashes away from a blow while it waits between moves - but never in the rest right after a move
             {
@@ -714,11 +763,13 @@ namespace Gloomdelve
                 c.Expect(dodged && b.health == bh && Mathf.Abs(b.pos.x - bx) > 2f, $"swung at while it waits, it dashes away unhurt (dodged {dodged}, health {bh} -> {b.health}, moved {Mathf.Abs(b.pos.x - bx):0.0})");
                 ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_reflection_dodge.png"));
                 yield return c.Frames(Mathf.CeilToInt(b.dodgeCooldown / GameConst.Dt) + 10);
-                // a sling stone, taken (the player can't be hurt for this), then a swing in the rest after it
+                // a sling stone, taken (the player can't be hurt for this), then a swing in the rest after it - from close by
+                // (it backed off to shoot: the player is put next to it)
                 yield return Apart(10.8f, 12f);
                 c.p.godMode = true;
                 b.MoveNow(2);
-                for (int i = 0; i < 120 && !b.AfterMove; i++) yield return new WaitForFixedUpdate();
+                for (int i = 0; i < 200 && !b.AfterMove; i++) yield return new WaitForFixedUpdate();
+                c.Teleport(b.pos.x - 1.2f, b.pos.y);
                 bh = b.health; dodged = false;
                 c.Bot(Seq((1, F(x: 1, atk: true)), (20, F())));
                 for (int i = 0; i < 20; i++) { yield return new WaitForFixedUpdate(); dodged |= b.Dodging; }
@@ -758,6 +809,23 @@ namespace Gloomdelve
             }
             // below, its other moves, each warned, dodged and struck after
             for (int k = 4; k < 8; k++) yield return Move(k, true, 1);
+            yield return Move(5, false, 1, dashDodge: true);
+            // the hammer: running off as soon as it leaps is no use - at the top it marks where the player is then
+            {
+                yield return Apart(8f, 18f);
+                int h0 = c.run.health; bool ranEarly = false;
+                b.MoveNow(7);
+                for (int i = 0; i < 200; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    int away = c.p.pos.x >= b.pos.x ? 1 : -1;
+                    if (b.HammerLeaping && !ranEarly) { ranEarly = true; c.Bot(Seq((14, F(x: away)), (1, F()))); }      // (gone before the top)
+                    if (b.Recovering && ranEarly) break;
+                }
+                c.Expect(ranEarly && c.run.health < h0, $"the hammer: running off as it leaps, then standing, it marks the player at the top and dives onto them (health {h0} -> {c.run.health})");
+                c.run.health = 10;
+                yield return c.Frames(60);
+            }
 
             // ---- and on, move after move, struck after each - dodging blows as it waits - until it is dead, down there
             b.testDodge = true;

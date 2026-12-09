@@ -13,7 +13,9 @@ namespace Gloomdelve
     ///  - bomb: "!", it holds a lit bomb up (0.4 s), then lobs that bomb - the one in its hand - at the player (2 s
     ///    fuse): run from the blast;
     ///  - sling: "!" and it takes aim (0.5 s: it follows the player for most of that, then holds still), then a
-    ///    stone flies: 1 harm - jump or step aside; then it aims again ("!", quicker) and shoots a second;
+    ///    stone flies: 1 harm - jump or step aside; then it aims again ("!", quicker) and shoots a second. It keeps
+    ///    its distance for it: with the player close it first leaps back or dashes away (over the player when a wall
+    ///    is behind it), and again before a stone if the player has closed in (twice a volley at most);
     ///  - leap: "!", then it leaps onto where the player stood: 1 harm to whoever is still there - three leaps
     ///    running, each "!" and aimed at where the player is then.
     /// At half its strength it breaks the mirror: "!", cracks of light run out along the floor both ways (0.8 s), then
@@ -24,10 +26,15 @@ namespace Gloomdelve
     ///  - dash cut: "!", it crouches (0.5 s), then dashes 7 cells along the floor blade first: 1 harm - jump over it;
     ///  - drop: "!", it throws a rope up to the roof, climbs 4 cells up it (no higher: the player must see it) and
     ///    swings along over the player; "!" again as it stops and hangs, and two shadows of it hang beside it, one
-    ///    either side; the shadows drop one after the other, then it cuts the rope and drops last, straight down
-    ///    blade first: 1 harm each - step into a lane a shadow has already dropped in;
-    ///  - hammer: "!", it leaps at the player with the hammer of the old signs over its shoulder, lands a step short
-    ///    of where they stood and brings it down in front of it as it lands: 2 harm - be off that spot before it lands;
+    ///    either side; one after the other each shows a "!", marks where the player stands then and dives at that
+    ///    spot blade first, cutting either side of it as it lands (1 harm) - dash through it, or be gone from the
+    ///    spot; then it cuts the rope and drops last, straight down (1 harm). Where it lands, "!" and two more
+    ///    shadows spring out of it, blades levelled, and run along the floor both ways to the walls (1 harm) - jump
+    ///    them or dash through;
+    ///  - hammer: "!", the hammer of the old signs over its shoulder, it leaps straight up; at the top of the leap
+    ///    "!" again - where the player stands then is where it comes down - and it dives at that spot fast, bringing
+    ///    the hammer down as it lands: 2 harm either side of it, and a wave of shadow runs out along the floor both
+    ///    ways (1 harm) - be off the spot once it marks it (or dash through), then jump the waves;
     ///  - sling volley: four stones, one after another, each aimed ("!") at where the player is - jump each.
     /// In both worlds it dashes away from a blow, as the player can: when the player swings at it or throws something
     /// at it while it stands waiting between moves, it dashes 3 cells, untouchable for the dash, then waits 3 s
@@ -70,13 +77,26 @@ namespace Gloomdelve
         [Tooltip("How high it hangs over its floor at most (cells): kept in sight of a player standing there.")] public float hangHeight = 4f;
         [Tooltip("How far either side of it its two shadows hang, and the time between one drop and the next.")]
         public float shadowSpread = 2.6f, shadowEvery = 0.45f;
+        [Tooltip("A shadow's \"!\" comes this long before it dives (where the player is when it shows is where it dives), its speed, and the cut either side of where it lands.")]
+        public float diveTell = 0.4f, diveSpeed = 17f, diveCut = 1.2f;
+        [Tooltip("Landing from its drop: the \"!\" before the two shadows run out both ways, and their speed.")]
+        public float thrustTell = 0.4f, thrustSpeed = 13f;
+        [Header("Keeping its distance for the sling")]
+        [Tooltip("Closer than this (cells) it backs off before it aims ...")] public float keepAway = 4.5f;
+        [Tooltip("... this far, leaping or dashing ...")] public float backOff = 5f;
+        [Tooltip("... at most this many times in one volley.")] public int backOffs = 2;
+        public float backLeapTime = 0.5f;
         [Header("Hammer (below)")]
         [Tooltip("The hammer of the old signs as it is held (the player's own picture of it).")] public Sprite hammerSprite;
-        public float hammerMark = 0.6f, hammerLeap = 0.7f, hammerShort = 1.3f, hammerReach = 2f;
+        public float hammerMark = 0.6f;
+        [Tooltip("How high it leaps before it marks the player (cells; less under a low roof).")] public float hammerRise = 4f;
+        [Tooltip("At the top of the leap it hangs this long (\"!\", the spot set), then dives at it this fast.")] public float hammerHold = 0.2f, hammerDive = 22f;
+        [Tooltip("Its blow reaches this far either side of where it lands.")] public float hammerCut = 1.3f;
+        [Tooltip("The waves of shadow run out from the blow this fast.")] public float hammerWave = 10f;
         public int hammerDamage = 2;
 
         enum State { Idle, Run, SlashWindup, Slash, HoldBomb, Throw, Aim, Shoot, Mark, Leap, FlipUp, FlipFall, Recover, Dodge,
-            DashWindup, Dash, RopeUp, Climb, RoofRun, Hang, Drop, HammerMark, HammerLeap, HammerSlam }
+            DashWindup, Dash, RopeUp, Climb, RoofRun, Hang, Drop, HammerMark, HammerLeap, HammerTop, HammerDive, HammerSlam, BackDash, BackLeap }
         State state;
         float t;
         int flipsDone;
@@ -87,12 +107,16 @@ namespace Gloomdelve
         int dashDir;
         float dashFrom;
         float roofY, roofTop, ropeX;
-        int shotsLeft, leapsLeft;
+        int shotsLeft, leapsLeft, backOffsLeft;
+        /// <summary>Times it backed off from the player to shoot (tests).</summary>
+        [System.NonSerialized] public int backedOff;
         BeamVisual rope;
         SpriteRenderer hammer;
         float hammerAngle;
         /// <summary>One of the two shadows of it that hang beside it under the roof and drop before it.</summary>
-        class Shadow { public SpriteRenderer r; public Vector2 pos; public float wait, floorY, alpha; public bool falling, landed, hit; }
+        /// <summary>A shadow of it: one that dives from under the roof at where the player was (dive), or one that runs out
+        /// along the floor to a wall where it landed (thrust, dir: which way).</summary>
+        class Shadow { public SpriteRenderer r; public Vector2 pos, target, vel; public float wait, floorY, alpha; public bool falling, landed, hit, warned, thrust; public int dir; }
         readonly List<Shadow> shadows = new List<Shadow>();
         readonly List<SpriteRenderer> ghosts = new List<SpriteRenderer>();
         readonly List<float> ghostLife = new List<float>();
@@ -134,10 +158,22 @@ namespace Gloomdelve
         public bool Dropping => state == State.Drop;
         public bool HammerWarning => state == State.HammerMark;
         public bool HammerLeaping => state == State.HammerLeap;
+        /// <summary>At the top of its hammer leap ("!") or diving: where it comes down is set.</summary>
+        public bool HammerLocked => state == State.HammerTop || state == State.HammerDive;
+        public bool HammerDiving => state == State.HammerDive;
         public bool HammerDown => state == State.HammerSlam;
         /// <summary>Its shadows under the roof: still hanging, and how many have dropped so far.</summary>
-        public int ShadowsHanging { get { int n = 0; foreach (var sh in shadows) if (sh.r != null && sh.r.enabled && !sh.falling) n++; return n; } }
-        public int ShadowsDropped { get { int n = 0; foreach (var sh in shadows) if (sh.falling) n++; return n; } }
+        public int ShadowsHanging { get { int n = 0; foreach (var sh in shadows) if (!sh.thrust && sh.r != null && sh.r.enabled && !sh.falling) n++; return n; } }
+        public int ShadowsDropped { get { int n = 0; foreach (var sh in shadows) if (!sh.thrust && sh.falling) n++; return n; } }
+        /// <summary>The two shadows that run out along the floor where it landed: how many are out (showing or running).</summary>
+        public int ThrustShadows { get { int n = 0; foreach (var sh in shadows) if (sh.thrust && sh.r != null && sh.r.enabled && !sh.landed) n++; return n; } }
+        /// <summary>A diving shadow: where it marked the player (its target), or (-1, -1) when it has not yet.</summary>
+        public Vector2 ShadowTarget(int i) => i >= 0 && i < shadows.Count && shadows[i].warned ? shadows[i].target : new Vector2(-1f, -1f);
+        public Vector2 ShadowPos(int i) => i >= 0 && i < shadows.Count ? shadows[i].pos : new Vector2(-1f, -1f);
+        public int ShadowCount => shadows.Count;
+        public bool ShadowIsThrust(int i) => i >= 0 && i < shadows.Count && shadows[i].thrust;
+        public bool ShadowShown(int i) => i >= 0 && i < shadows.Count && shadows[i].r != null && shadows[i].r.enabled && !shadows[i].landed;
+        public bool BackingOff => state == State.BackDash || state == State.BackLeap;
         /// <summary>Where each shadow hangs (x), for the tests.</summary>
         public float ShadowX(int i) => i >= 0 && i < shadows.Count ? shadows[i].pos.x : -1f;
         public bool ShadowFalling(int i) => i >= 0 && i < shadows.Count && shadows[i].falling;
@@ -149,6 +185,7 @@ namespace Gloomdelve
         public override bool Attacking => false;
         protected override bool CanCrossMirror => false;
         static readonly Color GhostColor = new Color(0.55f, 0.45f, 0.9f);
+        static readonly Color ShadowWaveC = new Color(0.4f, 0.3f, 0.75f);
 
         public override void OnSpawn()
         {
@@ -247,6 +284,8 @@ namespace Gloomdelve
                     break;
                 case State.Aim:
                     vel.x = 0f;
+                    // the player has closed in before the stone flies: off again first
+                    if (p != null && t > aimLock && backOffsLeft > 0 && Mathf.Abs(p.pos.x - pos.x) < keepAway * 0.6f && grounded) { BackOff(p); break; }
                     if (p != null && t > aimLock) { aimAt = p.Center; Face(p); }
                     if (t <= 0f)
                     {
@@ -263,7 +302,7 @@ namespace Gloomdelve
                     if (t <= 0f)
                     {
                         // another stone: aimed afresh at where the player is now ("!" again, a quicker aim)
-                        if (--shotsLeft > 0 && p != null) { state = State.Aim; t = reAimTime; aimAt = p.Center; Tell(); Sfx.Play("beam_charge", pos, 0.4f, 1.8f); }
+                        if (--shotsLeft > 0 && p != null) AimOrBackOff(p, reAimTime);
                         else { state = State.Recover; t = Rest(1.1f); }
                     }
                     break;
@@ -315,6 +354,16 @@ namespace Gloomdelve
                     vel.x = dashDir * dodgeSpeed;
                     Ghosts(dt);
                     if (t <= 0f) { vel.x = 0f; state = State.Idle; t = Mathf.Max(t, Rest(0.35f)); }
+                    break;
+                case State.BackDash:
+                    // dashing away from the player to shoot from further off (it can be struck: this is no dodge)
+                    vel.x = dashDir * dodgeSpeed;
+                    Face(p);
+                    Ghosts(dt);
+                    if (t <= 0f) { vel.x = 0f; if (p != null) AimNow(p, reAimTime); else { state = State.Idle; t = Rest(0.5f); } }
+                    break;
+                case State.BackLeap:
+                    Face(p);
                     break;
 
                 // ---- the world below
@@ -380,24 +429,63 @@ namespace Gloomdelve
                     hammerAngle = Mathf.MoveTowards(hammerAngle, 1f, dt / 0.25f);      // (up over its shoulder)
                     if (t <= 0f)
                     {
+                        // straight up (not into the roof)
+                        var g = World.Grid;
+                        int cx = Mathf.FloorToInt(pos.x), y = Mathf.FloorToInt(pos.y + 0.5f);
+                        while (y < g.Height - 1 && !g.IsSolid(cx, y + 1)) y++;
+                        float rise = Mathf.Clamp(y + 1 - size.y - 0.2f - pos.y, 1f, hammerRise);
                         state = State.HammerLeap; t = 3f;
-                        vel = Lob(pos, markAt, gravity, hammerLeap);
+                        vel = new Vector2(0f, Mathf.Sqrt(2f * gravity * rise));
                         grounded = false;
                         Sfx.Play("jump", pos, 0.9f, 0.6f);
                     }
                     break;
                 case State.HammerLeap:
+                    vel.x = 0f;
+                    if (vel.y <= 0f && p != null)
+                    {
+                        // the top: "!", and where the player stands now is where it comes down
+                        state = State.HammerTop; t = hammerHold;
+                        vel = Vector2.zero;
+                        markAt = FloorUnder(p.pos);
+                        Face(p);
+                        Tell();
+                        Sfx.Play("beam_charge", pos, 0.6f, 1.3f);
+                    }
                     break;
+                case State.HammerTop:
+                    vel = Vector2.zero; ownPhysics = true;
+                    if (t <= 0f) { state = State.HammerDive; Sfx.Play("whip", pos, 1f, 0.5f); }
+                    break;
+                case State.HammerDive:
+                {
+                    vel = Vector2.zero; ownPhysics = true;
+                    Ghosts(dt);
+                    Vector2 to = markAt - pos;
+                    float step = hammerDive * dt;
+                    if (to.magnitude <= step)
+                    {
+                        pos = markAt; grounded = true;
+                        Fx.Dust(pos, 6);
+                        Sfx.Play("land", pos, 0.9f, 0.6f);
+                        state = State.HammerSlam; t = 0.1f; slashHit = false;
+                        Sfx.Play("heavy_swing", pos, 0.9f, 0.6f);
+                    }
+                    else pos += to.normalized * step;
+                    break;
+                }
                 case State.HammerSlam:
                     vel.x = 0f;
                     hammerAngle = Mathf.Clamp01(t / 0.1f) * 2f - 1f;      // (from up over the shoulder down in front: 1 .. -1)
                     if (t <= 0f)
                     {
                         hammerAngle = -1f;
-                        var reach = facing > 0 ? new Rect(pos.x, pos.y, hammerReach, 1.5f) : new Rect(pos.x - hammerReach, pos.y, hammerReach, 1.5f);
+                        // the blow either side of where it came down, and a wave of shadow out along the floor both ways
+                        var reach = new Rect(pos.x - hammerCut, pos.y, hammerCut * 2f, 1.5f);
                         if (p != null && !p.DashSafe && p.Bounds.Overlaps(reach))
-                            p.TakeDamage(new DamageInfo(hammerDamage, DamageType.Crush, this, new Vector2(facing * 6f, 6f), "Nnarb's hammer"));
-                        var at = new Vector2(pos.x + facing * hammerReach * 0.7f, pos.y);
+                            p.TakeDamage(new DamageInfo(hammerDamage, DamageType.Crush, this, new Vector2(Mathf.Sign(p.pos.x - pos.x + 0.01f) * 6f, 6f), "Nnarb's hammer"));
+                        Shockwave(hammerWave, ShadowWaveC);
+                        var at = new Vector2(pos.x + facing * 0.6f, pos.y);
                         Fx.Dust(at, 12);
                         Fx.Debris(at + Vector2.up * 0.2f, new Color(0.7f, 0.75f, 0.9f), 6);
                         Fx.Shake(0.5f);
@@ -422,15 +510,6 @@ namespace Gloomdelve
                 if (--leapsLeft > 0 && p != null) { state = State.Mark; t = reMarkTime; markAt = FloorUnder(p.pos); Face(p); Tell(); }
                 else { state = State.Recover; t = Rest(1f); }
             }
-            else if (state == State.HammerLeap && (b.landed || (grounded && vel.y <= 0f)))
-            {
-                // down a step short of where the player stood: the hammer comes down as it lands
-                vel.x = 0f;
-                Fx.Dust(pos, 6);
-                Sfx.Play("land", pos, 0.9f, 0.6f);
-                state = State.HammerSlam; t = 0.1f; slashHit = false;
-                Sfx.Play("heavy_swing", pos, 0.9f, 0.6f);
-            }
             else if (state == State.Drop)
             {
                 // blade first onto whoever is under it on the way down
@@ -444,7 +523,8 @@ namespace Gloomdelve
                     Fx.Dust(pos, 10);
                     Fx.Shake(0.35f);
                     Sfx.Play("land", pos, 1f, 0.5f);
-                    state = State.Recover; t = Rest(1.1f);
+                    SpringThrusts();
+                    state = State.Recover; t = Rest(1.1f) + thrustTell;
                 }
             }
             else if (state == State.Dash)
@@ -457,6 +537,14 @@ namespace Gloomdelve
                 }
             }
             else if (state == State.Dodge && (b.hitLeft || b.hitRight)) { vel.x = 0f; state = State.Idle; t = Rest(0.35f); }
+            else if (state == State.BackDash && (b.hitLeft || b.hitRight)) { vel.x = 0f; if (p != null) AimNow(p, reAimTime); }
+            else if (state == State.BackLeap && (b.landed || (grounded && vel.y <= 0f && t < 2.9f)))
+            {
+                vel.x = 0f;
+                Fx.Dust(pos, 6);
+                Sfx.Play("land", pos, 0.8f, 0.8f);
+                if (p != null) AimNow(p, reAimTime); else { state = State.Idle; t = Rest(0.5f); }
+            }
         }
 
         void Face(PlayerController p)
@@ -489,12 +577,11 @@ namespace Gloomdelve
                     Tell();
                     Sfx.Play("fuse", pos, 0.6f, 1f);
                     break;
-                case 2:     // the sling: two stones above, a volley of four below
+                case 2:     // the sling: two stones above, a volley of four below - from a distance
                 case 6:
                     shotsLeft = k == 6 ? slingShotsBelow : slingShots;
-                    state = State.Aim; t = aimTime; aimAt = p.Center;
-                    Tell();
-                    Sfx.Play("beam_charge", pos, 0.5f, 1.6f);
+                    backOffsLeft = backOffs;
+                    AimOrBackOff(p, aimTime);
                     break;
                 case 3:     // three leaps running
                     leapsLeft = leaps;
@@ -502,12 +589,9 @@ namespace Gloomdelve
                     markAt = FloorUnder(p.pos);
                     Tell();
                     break;
-                case 7:     // the hammer: a leap that lands a step short of the player, then the blow
+                case 7:     // the hammer: up, the spot marked at the top, a dive onto it and the blow
                 {
-                    int dir = p.pos.x >= pos.x ? 1 : -1;
-                    facing = dir;
-                    var at = FloorUnder(p.pos);
-                    markAt = new Vector2(Mathf.Clamp(at.x - dir * hammerShort, 1.6f, World.Grid.Width - 1.6f), at.y);
+                    facing = p.pos.x >= pos.x ? 1 : -1;
                     state = State.HammerMark; t = hammerMark; hammerAngle = 0f;
                     Tell();
                     Sfx.Play("heavy_swing", pos, 0.6f, 0.7f);
@@ -534,6 +618,44 @@ namespace Gloomdelve
                     break;
                 }
             }
+        }
+
+        /// <summary>Takes aim ("!"), unless the player is close: then it backs off first and aims after.</summary>
+        void AimOrBackOff(PlayerController p, float aim)
+        {
+            if (backOffsLeft > 0 && Mathf.Abs(p.pos.x - pos.x) < keepAway && grounded) BackOff(p);
+            else AimNow(p, aim);
+        }
+
+        void AimNow(PlayerController p, float aim)
+        {
+            Face(p);
+            state = State.Aim; t = aim; aimAt = p.Center;
+            Tell();
+            Sfx.Play("beam_charge", pos, 0.5f, 1.6f);
+        }
+
+        /// <summary>Away from the player: a leap back or a dash back (either, by chance); with a wall behind it, a leap over
+        /// the player to the far side of them.</summary>
+        void BackOff(PlayerController p)
+        {
+            backOffsLeft--; backedOff++;
+            int away = pos.x >= p.pos.x ? 1 : -1;
+            Face(p);
+            float lo = 1.6f, hi = World.Grid.Width - 1.6f;
+            if (Room(away, backOff) && Random.value < 0.5f)
+            {
+                dashDir = away;
+                state = State.BackDash; t = backOff / dodgeSpeed; ghostT = 0f;
+                Sfx.Play("dash", pos, 0.8f, 0.9f);
+                return;
+            }
+            float to = Room(away, backOff * 0.8f) ? pos.x + away * backOff : p.pos.x - away * backOff;
+            var at = FloorUnder(new Vector2(Mathf.Clamp(to, lo, hi), pos.y + 0.5f));
+            state = State.BackLeap; t = 3f;
+            vel = Lob(pos, at, gravity, backLeapTime);
+            grounded = false;
+            Sfx.Play("jump", pos, 0.9f, 0.9f);
         }
 
         /// <summary>The bomb it held goes: from where it was in its hand, and the hand is empty after.</summary>
@@ -665,15 +787,46 @@ namespace Gloomdelve
                 sh.pos = new Vector2(x, pos.y);
                 sh.floorY = FloorUnder(new Vector2(x, pos.y)).y;
                 sh.wait = hangTime + shadowEvery * i;
-                sh.falling = sh.landed = sh.hit = false; sh.alpha = 0f;
+                sh.falling = sh.landed = sh.hit = sh.warned = sh.thrust = false; sh.alpha = 0f;
                 sh.r.enabled = true;
                 Fx.Sparks(sh.pos + new Vector2(0f, size.y * 0.5f), GhostColor, 6, 2f);
             }
         }
 
-        /// <summary>The shadows: they show, hang, drop blade first (1 harm to whoever is under), and are gone at the floor.</summary>
+        /// <summary>Where it lands from its drop: "!" and two shadows spring out of it, blades levelled, to run along the
+        /// floor both ways until each meets a wall.</summary>
+        void SpringThrusts()
+        {
+            Tell();
+            for (int i = 0; i < 2; i++)
+            {
+                Shadow sh = null;
+                foreach (var s0 in shadows) if (s0.r != null && !s0.r.enabled) { sh = s0; break; }
+                if (sh == null)
+                {
+                    var go = new GameObject("NnarbShadow");
+                    var r = go.AddComponent<SpriteRenderer>();
+                    if (sr != null) { r.sharedMaterial = sr.sharedMaterial; r.sortingLayerID = sr.sortingLayerID; r.sortingOrder = sr.sortingOrder - 1; }
+                    sh = new Shadow { r = r };
+                    shadows.Add(sh);
+                }
+                sh.thrust = true; sh.dir = i == 0 ? -1 : 1;
+                sh.pos = pos; sh.floorY = pos.y;
+                sh.wait = thrustTell;
+                sh.falling = sh.landed = sh.hit = sh.warned = false; sh.alpha = 0f;
+                sh.r.enabled = true;
+            }
+            Sfx.Play("beam_charge", pos, 0.6f, 1.2f);
+        }
+
+        /// <summary>
+        /// The shadows. Under the roof: they show and hang; "!" over one, and where the player stands then is where it dives,
+        /// blade first, cutting either side of it as it lands (1 harm), then it is gone. On the floor: they show where it
+        /// landed and run out both ways along the floor, blades levelled (1 harm), until a wall - and are gone.
+        /// </summary>
         void TickShadows(float dt, PlayerController p)
         {
+            var g = World.Grid;
             foreach (var sh in shadows)
             {
                 if (sh.r == null || !sh.r.enabled) continue;
@@ -685,17 +838,68 @@ namespace Gloomdelve
                 else if (!sh.falling)
                 {
                     sh.alpha = Mathf.Min(0.8f, sh.alpha + dt / 0.2f);
-                    if ((sh.wait -= dt) <= 0f) { sh.falling = true; Sfx.Play("whip", sh.pos, 0.8f, 0.6f); }
+                    sh.wait -= dt;
+                    if (!sh.thrust && !sh.warned && sh.wait <= diveTell && p != null)
+                    {
+                        // "!" over it: where the player stands now is where it will dive
+                        sh.warned = true;
+                        sh.target = FloorUnder(p.pos);
+                        Fx.Text(new Vector2(sh.pos.x, sh.pos.y + size.y + 0.45f), "!", new Color(1f, 0.85f, 0.3f), 0.55f);
+                    }
+                    if (sh.wait <= 0f)
+                    {
+                        sh.falling = true;
+                        if (sh.thrust) sh.vel = new Vector2(sh.dir * thrustSpeed, 0f);
+                        else
+                        {
+                            if (!sh.warned) sh.target = new Vector2(sh.pos.x, sh.floorY);
+                            sh.vel = (sh.target - sh.pos).normalized * diveSpeed;
+                            sh.dir = sh.vel.x >= 0f ? 1 : -1;
+                        }
+                        Sfx.Play("whip", sh.pos, 0.8f, sh.thrust ? 0.7f : 0.6f);
+                    }
+                }
+                else if (sh.thrust)
+                {
+                    sh.pos.x += sh.vel.x * dt;
+                    var blade = new Rect(sh.pos.x - size.x * 0.5f + (sh.dir > 0 ? 0f : -0.6f), sh.pos.y + 0.05f, size.x + 0.6f, 0.95f);
+                    if (!sh.hit && p != null && !p.DashSafe && p.Bounds.Overlaps(blade))
+                    {
+                        sh.hit = true;
+                        p.TakeDamage(new DamageInfo(1, DamageType.Whip, this, new Vector2(sh.dir * 6f, 5f), "Nnarb's shadow"));
+                    }
+                    if (g.IsSolid(Mathf.FloorToInt(sh.pos.x + sh.dir * (size.x * 0.5f + 0.1f)), Mathf.FloorToInt(sh.pos.y + 0.4f)))
+                    {
+                        sh.landed = true; sh.alpha = Mathf.Min(sh.alpha, 0.6f);
+                        Fx.Sparks(new Vector2(sh.pos.x + sh.dir * 0.4f, sh.pos.y + 0.6f), GhostColor, 6, 2.5f);
+                        Sfx.Play("hit", sh.pos, 0.6f, 1.3f);
+                    }
                 }
                 else
                 {
-                    sh.pos.y = Mathf.Max(sh.floorY, sh.pos.y - dropSpeed * dt);
+                    // diving at the marked spot, blade first
+                    Vector2 to = sh.target - sh.pos;
+                    float step = diveSpeed * dt;
+                    bool arrive = to.magnitude <= step;
+                    sh.pos = arrive ? sh.target : sh.pos + sh.vel * dt;
                     if (!sh.hit && p != null && !p.DashSafe && p.Bounds.Overlaps(new Rect(sh.pos.x - 0.4f, sh.pos.y - 0.3f, 0.8f, size.y + 0.3f)))
                     {
                         sh.hit = true;
                         p.TakeDamage(new DamageInfo(1, DamageType.Stomp, this, new Vector2(Mathf.Sign(p.pos.x - sh.pos.x + 0.01f) * 5f, 5f), "Nnarb's shadow"));
                     }
-                    if (sh.pos.y <= sh.floorY + 0.001f) { sh.landed = true; Fx.Dust(sh.pos, 6); Fx.Shake(0.15f); Sfx.Play("land", sh.pos, 0.6f, 0.7f); }
+                    if (arrive)
+                    {
+                        // down: its blade cuts either side of where it landed
+                        sh.landed = true;
+                        if (!sh.hit && p != null && !p.DashSafe && p.Bounds.Overlaps(new Rect(sh.pos.x - diveCut, sh.pos.y + 0.05f, diveCut * 2f, 1.3f)))
+                        {
+                            sh.hit = true;
+                            p.TakeDamage(new DamageInfo(1, DamageType.Whip, this, new Vector2(Mathf.Sign(p.pos.x - sh.pos.x + 0.01f) * 5f, 4f), "Nnarb's shadow"));
+                        }
+                        Fx.Dust(sh.pos, 6); Fx.Shake(0.15f);
+                        Fx.Sparks(new Vector2(sh.pos.x, sh.pos.y + 0.6f), GhostColor, 6, 3f);
+                        Sfx.Play("whip", sh.pos, 0.8f, 0.9f);
+                    }
                 }
             }
         }
@@ -901,7 +1105,7 @@ namespace Gloomdelve
                     : state == State.HammerMark ? frames[4]
                     : state == State.Aim || state == State.Shoot ? frames[3]
                     : state == State.HoldBomb ? frames[4]
-                    : !grounded || state == State.Leap || state == State.HammerLeap || state == State.Dodge || state == State.RopeUp || state == State.Climb || state == State.RoofRun || state == State.Hang ? frames[1]
+                    : !grounded || state == State.Leap || state == State.HammerLeap || state == State.HammerTop || state == State.HammerDive || state == State.Dodge || state == State.BackDash || state == State.BackLeap || state == State.RopeUp || state == State.Climb || state == State.RoofRun || state == State.Hang ? frames[1]
                     : grounded && Mathf.Abs(vel.x) > 0.1f && (state == State.Idle || state == State.Run) && runFrames != null && runFrames.Length > 0 ? RunFrame()
                     : frames[0];
                 if (runFrames == null || System.Array.IndexOf(runFrames, f) < 0) runT = 0f;      // (a run starts on its first step)
@@ -919,7 +1123,7 @@ namespace Gloomdelve
             // the hammer in its hands: up over its shoulder (angle 1), down in front (-1); shown from the "!" to the blow's rest
             if (hammer != null)
             {
-                bool on = state == State.HammerMark || state == State.HammerLeap || state == State.HammerSlam
+                bool on = state == State.HammerMark || state == State.HammerLeap || state == State.HammerTop || state == State.HammerDive || state == State.HammerSlam
                           || (state == State.Recover && hammerAngle < -0.5f && t > 0.6f);
                 hammer.enabled = on && !posed;
                 if (!on && state != State.Recover) hammerAngle = 0f;
@@ -935,8 +1139,8 @@ namespace Gloomdelve
             foreach (var sh in shadows)
             {
                 if (sh.r == null || !sh.r.enabled) continue;
-                sh.r.sprite = frames != null && frames.Length > 2 ? (sh.falling ? frames[2] : frames[1]) : null;
-                sh.r.flipX = sr != null && sr.flipX;
+                sh.r.sprite = frames != null && frames.Length > 2 ? (sh.falling || sh.thrust ? frames[2] : frames[1]) : null;
+                sh.r.flipX = sh.falling || sh.thrust ? (artFacesLeft ? sh.dir > 0 : sh.dir < 0) : sr != null && sr.flipX;
                 sh.r.flipY = sr != null && sr.flipY;
                 sh.r.transform.position = new Vector3(sh.pos.x, sh.pos.y, 0f);
                 if (sr != null) sh.r.transform.localScale = sr.transform.lossyScale;
