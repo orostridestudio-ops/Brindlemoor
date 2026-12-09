@@ -10,8 +10,9 @@ namespace Gloomdelve
     /// The studio's logo when the game opens: a beat of black, then the logo builds itself (the mountain's steps
     /// drop into place from the bottom up, the snow settles on the peak, the Sunstone falls onto it with a bounce and
     /// a glint, the O lights up, the name rises letter by letter, "STUDIO" fades in, a gleam sweeps across the
-    /// mountain), holds a moment, then grows a little as the whole screen fades to the menu. Any key, button or click
-    /// skips to the fade.
+    /// mountain), holds a moment, then grows a little as the whole screen fades to the menu. It always plays to the
+    /// end: nothing skips it, and the menu under it takes no key, button or click until it is gone and every key is
+    /// let go (a press made during it never lands on the menu after).
     /// The picture is the file Art/UI/studio_logo.png, read as it is: what each pixel does in the animation is told
     /// by its colour and place (red rock by its 4-pixel row, pale snow, white O, gold Sunstone, lone pixels twinkle,
     /// the lines of letters below the mountain), so an edited logo still animates.
@@ -306,13 +307,14 @@ namespace Gloomdelve
 
         // ------------------------------------------------------------------ the run of it
 
-        static bool AnyPress()
+        /// <summary>A key, mouse button or gamepad button held down now.</summary>
+        static bool AnyHeld()
         {
-            if (Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame) return true;
-            if (Mouse.current != null && (Mouse.current.leftButton.wasPressedThisFrame || Mouse.current.rightButton.wasPressedThisFrame)) return true;
+            if (Keyboard.current != null && Keyboard.current.anyKey.isPressed) return true;
+            if (Mouse.current != null && (Mouse.current.leftButton.isPressed || Mouse.current.rightButton.isPressed)) return true;
             foreach (var pad in Gamepad.all)
                 foreach (var c in pad.allControls)
-                    if (c is UnityEngine.InputSystem.Controls.ButtonControl b && !b.synthetic && b.wasPressedThisFrame) return true;
+                    if (c is UnityEngine.InputSystem.Controls.ButtonControl b && !b.synthetic && b.isPressed) return true;
             return false;
         }
 
@@ -331,17 +333,26 @@ namespace Gloomdelve
             int shot = 0;
             // the first frames after launch can take long: never let the animation jump more than 1/30 s a frame
             float Step() => Mathf.Min(Time.unscaledDeltaTime, 1f / 30f);
-            // the menu under it takes no keys until it is gone (the key that skips must not also press Start)
-            var es = UnityEngine.EventSystems.EventSystem.current;
-            var selected = es != null ? es.currentSelectedGameObject : null;
-            if (es != null) es.enabled = false;
+            // the menu under it takes no keys, buttons or clicks until it is gone (whatever event system there is, also
+            // one that comes up after the splash began)
+            GameObject selected = null;
+            void Hush()
+            {
+                foreach (var e in FindObjectsByType<UnityEngine.EventSystems.EventSystem>(FindObjectsSortMode.None))
+                {
+                    if (!e.enabled) continue;
+                    if (selected == null) selected = e.currentSelectedGameObject;
+                    e.enabled = false; hushed.Add(e);
+                }
+            }
+            Hush();
             Fit();
             Draw(0f);
-            bool skip = false;
-            for (float w = 0f; w < Delay && !(skip = !test && AnyPress()); w += Step()) yield return null;
+            for (float w = 0f; w < Delay; w += Step()) { Hush(); yield return null; }
             float t = 0f;
-            for (; !skip && t < AnimEnd + Hold && !(skip = !test && AnyPress()); t += test ? 1f / 30f : Step() * Speed)
+            for (; t < AnimEnd + Hold; t += test ? 1f / 30f : Step() * Speed)
             {
+                Hush();
                 Fit();
                 Draw(t);
                 if (test && shot < shotTimes.Length && t >= shotTimes[shot])
@@ -352,20 +363,37 @@ namespace Gloomdelve
                 }
                 yield return null;
             }
-            Draw(99f);                                            // skipped part way: the whole logo, then the fade
+            Draw(99f);
             for (t = 0f; t < Out; t += Time.unscaledDeltaTime)
             {
+                Hush();
                 float p = Mathf.SmoothStep(0f, 1f, t / Out);
                 group.alpha = 1f - p;
                 view.rectTransform.localScale = Vector3.one * (1f + ZoomOut * p);
                 yield return null;
             }
-            if (es != null) { es.enabled = true; if (selected != null) es.SetSelectedGameObject(selected); }
+            // a key or button still held from during the splash is let go first: it never presses anything on the menu
+            for (int i = 0; i < 600 && !test && AnyHeld(); i++) { Hush(); yield return null; }
+            yield return null;
+            Wake(selected);
             Running = false;
             Destroy(tex);
             Destroy(gameObject);
         }
 
-        void OnDestroy() { if (Running) Running = false; }
+        readonly List<UnityEngine.EventSystems.EventSystem> hushed = new List<UnityEngine.EventSystems.EventSystem>();
+
+        void Wake(GameObject selected)
+        {
+            foreach (var e in hushed)
+            {
+                if (e == null) continue;
+                e.enabled = true;
+                if (selected != null && e == UnityEngine.EventSystems.EventSystem.current) e.SetSelectedGameObject(selected);
+            }
+            hushed.Clear();
+        }
+
+        void OnDestroy() { if (Running) { Running = false; Wake(null); } }
     }
 }

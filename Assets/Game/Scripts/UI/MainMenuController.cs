@@ -192,8 +192,18 @@ namespace Gloomdelve
             if (ScenarioRunner.MenuCheck("splash"))
             {
                 var splash = StudioSplash.Play(studioLogo, ScenarioRunner.OutDir);
-                System.IO.File.WriteAllText(System.IO.Path.Combine(ScenarioRunner.OutDir, "splash.txt"), splash != null ? "played" : "no logo");
-                while (StudioSplash.Running) yield return null;
+                // the menu under it takes nothing while it plays: no event system on, and back again after
+                int onDuring = 0, frames = 0; bool played = splash != null;      // (asked before it is gone: a destroyed one reads as null)
+                while (StudioSplash.Running)
+                {
+                    yield return null;
+                    frames++;
+                    foreach (var e in FindObjectsByType<UnityEngine.EventSystems.EventSystem>(FindObjectsSortMode.None)) if (e.enabled && StudioSplash.Running) onDuring++;
+                }
+                int onAfter = 0;
+                foreach (var e in FindObjectsByType<UnityEngine.EventSystems.EventSystem>(FindObjectsSortMode.None)) if (e.enabled) onAfter++;
+                System.IO.File.WriteAllText(System.IO.Path.Combine(ScenarioRunner.OutDir, "splash.txt"),
+                    (played ? "played" : "no logo") + $" - frames {frames}, menu input on during the splash: {onDuring} frames, event systems on after: {onAfter}");
             }
             // the snow over the title picture must be falling: where the flakes are now, and again a moment later
             var snow = FindFirstObjectByType<MenuSnow>();
@@ -358,6 +368,7 @@ namespace Gloomdelve
 
         void Update()
         {
+            if (StudioSplash.Running) return;          // (the studio's logo is on: the menu takes nothing until it is gone)
             // Esc, or a gamepad's back button (the bottom face button, as on a Switch), leaves the panel that is open
             var kb = Keyboard.current;
             var gp = Gamepad.current;
