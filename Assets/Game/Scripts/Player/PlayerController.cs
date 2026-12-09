@@ -89,6 +89,15 @@ namespace Gloomdelve
         public bool Swimming => motor.swimming;
         readonly List<SpriteRenderer> bubbles = new List<SpriteRenderer>();
         const int BubbleCount = 5;
+        // A bar over the head for each timed state the player is in (frozen, slowed, dizzy), draining as it wears off,
+        // so it is plain when it will end. (back, fill) per bar.
+        readonly List<SpriteRenderer> effectBars = new List<SpriteRenderer>();
+        static Sprite barPixel;
+        float frozenMax, slowMax, confusedMax;
+        const float EffectBarWidth = 1f, EffectBarHeight = 0.125f;
+        /// <summary>How many state bars are over the head now, and how full each is (tests).</summary>
+        public int EffectBarsShown { get; private set; }
+        public float EffectBarFill(int i) => i >= 0 && i * 2 + 1 < effectBars.Count && effectBars[i * 2 + 1].enabled ? effectBars[i * 2 + 1].transform.localScale.x / EffectBarWidth : 0f;
         public Sprite whipBackSprite;
         public Sprite whipFrontSprite;
 
@@ -371,6 +380,52 @@ namespace Gloomdelve
                 b.transform.localPosition = new Vector3((i - (BubbleCount - 1) * 0.5f) * 0.32f + wob, 1.3f + Mathf.Sin(Time.time * 3f + i) * 0.03f, 0f);
                 b.color = Breath < 0.3f ? new Color(1f, 0.7f, 0.7f) : Color.white;
             }
+        }
+
+        /// <summary>Of a timed state: what is left of it, 0..1, against the longest it was set to since it began.</summary>
+        static float Left(float timer, float max) => timer > 0f && max > 0f ? Mathf.Clamp01(timer / max) : 0f;
+
+        /// <summary>The bars over the head: one for each timed state, in its colour, emptying as it wears off.</summary>
+        void UpdateEffectBars()
+        {
+            int n = 0;
+            if (!IsDead)
+            {
+                n = PlaceBar(n, Left(frozen, frozenMax), TintOf(1));
+                n = PlaceBar(n, Left(slowTimer, slowMax), new Color(0.6f, 0.85f, 1f));
+                n = PlaceBar(n, Left(confused, confusedMax), new Color(0.55f, 1f, 0.4f));
+            }
+            for (int i = n * 2; i < effectBars.Count; i++) effectBars[i].enabled = false;
+            EffectBarsShown = n;
+        }
+
+        int PlaceBar(int n, float left, Color c)
+        {
+            if (left <= 0f) return n;
+            if (barPixel == null) barPixel = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 4, 4), new Vector2(0f, 0.5f), 4f);
+            while (effectBars.Count < n * 2 + 2)
+            {
+                var go = new GameObject("StateBar");
+                go.transform.SetParent(transform, false);
+                var r = go.AddComponent<SpriteRenderer>();
+                r.sprite = barPixel;
+                if (sr != null) { r.sharedMaterial = sr.sharedMaterial; r.sortingLayerID = sr.sortingLayerID; }
+                r.sortingOrder = 60 + effectBars.Count % 2;
+                effectBars.Add(r);
+            }
+            // above the head (above the breath bubbles when they are up), one bar over the other
+            bool bubblesUp = bubbles.Count > 0 && bubbles[0] != null && bubbles[0].enabled;
+            float y = (bubblesUp ? 1.6f : 1.3f) + n * 0.22f, x = -EffectBarWidth * 0.5f;
+            var back = effectBars[n * 2]; var fill = effectBars[n * 2 + 1];
+            back.enabled = fill.enabled = true;
+            back.color = new Color(0f, 0f, 0f, 0.6f);
+            back.transform.localPosition = new Vector3(x - 0.0625f, y, 0f);
+            back.transform.localScale = new Vector3(EffectBarWidth + 0.125f, EffectBarHeight + 0.125f, 1f);
+            // the last moments: it blinks, about to end
+            fill.color = left < 0.2f && Mathf.Repeat(Time.time * 6f, 1f) < 0.4f ? Color.white : c;
+            fill.transform.localPosition = new Vector3(x, y, 0f);
+            fill.transform.localScale = new Vector3(EffectBarWidth * left, EffectBarHeight, 1f);
+            return n + 1;
         }
 
         void MotorEvents(MotorMode prevMode)
@@ -1002,6 +1057,7 @@ namespace Gloomdelve
                 Fx.Text(Center + Vector2.up * 0.9f, "Dizzy", new Color(0.7f, 1f, 0.5f), 0.9f);
                 Sfx.Play("dizzy", pos, 0.35f, 0.6f);
             }
+            if (confused <= 0f || seconds > confused) confusedMax = seconds;
             confused = Mathf.Max(confused, seconds);
         }
 
@@ -1011,6 +1067,7 @@ namespace Gloomdelve
             if (IsDead || godMode) return;
             bool already = slowTimer > 0f;       // kept slow by something (a web underfoot): say it once, not every step
             slowAmount = Mathf.Clamp01(amount);
+            if (!already || seconds > slowTimer) slowMax = seconds;
             slowTimer = Mathf.Max(slowTimer, seconds);
             if (already) return;
             Fx.Text(Center + Vector2.up * 0.9f, "Slowed", new Color(0.7f, 0.9f, 1f), 0.8f);
@@ -1038,6 +1095,7 @@ namespace Gloomdelve
         public void Freeze(float seconds)
         {
             if (IsDead || godMode || DashSafe) return;
+            if (frozen <= 0f || seconds > frozen) frozenMax = seconds;
             frozen = Mathf.Max(frozen, seconds);
             stunTimer = Mathf.Max(stunTimer, seconds);
             Fx.Text(Center + Vector2.up * 0.9f, "Frozen", new Color(0.7f, 0.9f, 1f), 1f);
@@ -1198,6 +1256,7 @@ namespace Gloomdelve
             base.LateUpdate();
             UpdateWisp();
             UpdateBubbles();
+            UpdateEffectBars();
             for (int i = 0; i < ghosts.Count; i++)
             {
                 if (ghosts[i] == null || ghostLife[i] <= 0f) continue;

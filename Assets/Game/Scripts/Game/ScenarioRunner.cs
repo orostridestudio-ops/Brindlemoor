@@ -492,6 +492,9 @@ namespace Gloomdelve
             new Scenario { name = "long fall onto a bounce mushroom: thrown high, no fall damage, higher with jump held", map = m => { Set(m, 3, 1, 'S'); },
                 run = c => BounceCapCase(c) },
 
+            new Scenario { name = "timed states show a bar over the head that empties as they wear off: dizzy, frozen, slowed, one over the other; gone when they end", map = m => { Set(m, 8, 1, 'S'); },
+                run = c => StateBarsCase(c) },
+
             new Scenario { name = "puffshroom swells and puffs: spores swap left and right, a spore mask prevents it", map = m => { Set(m, 3, 1, 'S'); },
                 run = c => PuffshroomCase(c) },
 
@@ -1546,6 +1549,30 @@ namespace Gloomdelve
             c.Expect(peak > 6f, $"at the top nearly the whole throw was rope (longest {peak:0.00})");
             yield return c.Frames(10);
             c.Expect(c.Count<RopeProjectile>() == 0 && (c.run.ropes == 4 || c.Count<Pickup>() == 1), "back down, it is a rope to pick up again");
+        }
+
+        static IEnumerator StateBarsCase(Ctx c)
+        {
+            yield return c.Frames(5); yield return new WaitForEndOfFrame();      // (the bars are drawn after the step)
+            c.Expect(c.p.EffectBarsShown == 0, $"no bar while nothing is on the player ({c.p.EffectBarsShown})");
+            c.p.Confuse(2f);
+            yield return c.Frames(2); yield return new WaitForEndOfFrame();      // (the bars are drawn after the step)
+            c.Expect(c.p.EffectBarsShown == 1 && c.p.EffectBarFill(0) > 0.95f, $"dizzy: one full bar ({c.p.EffectBarsShown}, {c.p.EffectBarFill(0):0.00})");
+            yield return c.Frames(60); yield return new WaitForEndOfFrame();      // (the bars are drawn after the step)
+            float half = c.p.EffectBarFill(0);
+            c.Expect(half > 0.4f && half < 0.6f, $"a second into two it is about half ({half:0.00})");
+            c.p.Slow(0.3f, 2f);
+            c.p.Freeze(1.5f);
+            yield return c.Frames(2); yield return new WaitForEndOfFrame();      // (the bars are drawn after the step)
+            c.Expect(c.p.EffectBarsShown == 3, $"frozen, slowed and dizzy: three bars ({c.p.EffectBarsShown}; frozen {c.p.Frozen}, slowed {c.p.Slowed}, dizzy {c.p.Confused})");
+            ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "state_bars.png"));
+            yield return null;
+            // topping it up: the bar is full again
+            c.p.Confuse(3f);
+            yield return c.Frames(2); yield return new WaitForEndOfFrame();      // (the bars are drawn after the step)
+            c.Expect(c.p.EffectBarFill(2) > 0.95f, $"dizzy again for longer: its bar is full again ({c.p.EffectBarFill(2):0.00})");
+            yield return c.Frames(192); yield return new WaitForEndOfFrame();      // (the bars are drawn after the step)
+            c.Expect(c.p.EffectBarsShown == 0 && !c.p.Confused && !c.p.Frozen && !c.p.Slowed, $"all worn off: no bars ({c.p.EffectBarsShown})");
         }
 
         static IEnumerator RopeStaysCase(Ctx c)
