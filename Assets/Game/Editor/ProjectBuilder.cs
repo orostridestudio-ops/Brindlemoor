@@ -2487,6 +2487,8 @@ namespace Gloomdelve.EditorTools
                     e.runFrames = new Sprite[4]; for (int i = 0; i < 4; i++) e.runFrames[i] = ArtGenerator.S("Sprites/Bosses/reflection_run_" + i);
                     e.animCounter = null; e.counterFx = anims["cfx_buck"]; e.counterMotion = Boss.CounterMotion.Buck; e.counterFxScale = 1.4f;
                     e.beamMaterial = unlitMat; e.hammerSprite = ArtGenerator.S("Sprites/Items/hammer_long");
+                    e.bladeSprite = ArtGenerator.S("Sprites/Bosses/reflection_blade"); e.slingSprite = ArtGenerator.S("Sprites/Bosses/reflection_sling");
+                    e.heldBombSprite = ArtGenerator.S("Sprites/Items/bomb_0");
                     e.bloodColor = new Color(0.45f, 0.35f, 0.7f);
                 }));
             Reg("reflectionstone", Make<BossShot>("ReflectionStone", "Enemies", "a sling stone", new Vector2(0.3f, 0.3f), ArtGenerator.S("Sprites/Items/pebble"), null, 32,

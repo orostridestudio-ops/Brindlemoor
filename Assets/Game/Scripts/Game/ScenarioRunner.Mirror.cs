@@ -616,10 +616,15 @@ namespace Gloomdelve
                 var dodgedShadow = new System.Collections.Generic.HashSet<int>();
                 var seenStones = new System.Collections.Generic.HashSet<BossShot>();
                 string note = "";
+                var heldSeen = new System.Collections.Generic.HashSet<string>(); int bombStillHeld = 0; Vector2 heldAt = Vector2.zero; float bombJump = -1f;
                 b.MoveNow(k);
                 for (int i = 0; i < 400; i++)
                 {
                     yield return new WaitForFixedUpdate();
+                    heldSeen.Add(b.HeldNow);
+                    if (b.HeldNow == "bomb") heldAt = b.HeldAt;
+                    if (bombJump < 0f) foreach (var e in c.world.Entities) if (e is Bomb hb && !hb.Dead && heldAt != Vector2.zero) bombJump = Vector2.Distance(hb.pos, heldAt);
+                    if (b.HeldNow == "bomb" && c.Count<Bomb>() > 0) bombStillHeld++;
                     int away = c.p.pos.x >= b.pos.x ? 1 : -1;
                     switch (k)
                     {
@@ -726,6 +731,13 @@ namespace Gloomdelve
                     }
                     if (done && b.Recovering && c.Count<BossShot>() == 0 && c.Count<Bomb>() == 0 && c.p.grounded) break;
                 }
+                // what it holds is drawn apart from its body, and only the thing of this move: the blade to cut (slash, dash
+                // cut, drop), the sling to shoot, the bomb until it is thrown, nothing for its leaps or its hammer
+                string own = k == 0 || k == 4 || k == 5 ? "blade" : k == 2 || k == 6 ? "sling" : k == 1 ? "bomb" : "";
+                bool onlyOwn = true; foreach (var hs in heldSeen) if (hs != "" && hs != own) onlyOwn = false;
+                if (k == 1) c.Expect(bombJump >= 0f && bombJump < 0.3f, $"move 1: the bomb leaves its hand from where it was seen held ({bombJump:0.00} cells off)");
+                c.Expect(onlyOwn && (own == "" || heldSeen.Contains(own)) && bombStillHeld <= 2,
+                    $"move {k}: holds only {(own == "" ? "nothing (the hammer is its own)" : "the " + own)} (seen: {string.Join(",", heldSeen)}; bomb still in hand after the throw {bombStillHeld} frames)");
                 c.Expect(warned && done && c.run.health == h0 && (k != 7 || stones >= 2), $"move {k}{(dashDodge ? " (dashing through the shadows)" : "")}: warned and dodged (warned {warned}, done {done}, health {h0} -> {c.run.health}, leaps {marks}, stones {stones}, shadows {shadowsSeen}, running out {thrustsSeen}, dashes {dashes}) {note}");
                 int bh = b.health;
                 yield return Strike(320, maxHits);
@@ -733,23 +745,72 @@ namespace Gloomdelve
             }
             for (int k = 0; k < 4; k++) yield return Move(k, true, 1);
 
-            // ---- the sling from close by: it backs off first (a leap or a dash away), and aims from further off
+            // ---- the sling from close by: it leaps back (never a dash), and the stone flies from further off
             for (int pass = 0; pass < 2; pass++)
             {
                 yield return Apart(pass == 0 ? 10f : 27f, pass == 0 ? 12.5f : 29.5f);       // (pass 1: its back to the wall)
                 c.p.godMode = true;
-                int bo0 = b.backedOff; float aimFrom = 0f; bool aimed = false, backing = false;
+                int bo0 = b.backedOff; float shotFrom = -1f; bool backing = false, groundDash = false, shot = false;
+                var seen = new System.Collections.Generic.HashSet<Entity>();
                 b.MoveNow(2);
                 for (int i = 0; i < 300 && !b.AfterMove; i++)
                 {
                     yield return new WaitForFixedUpdate();
                     backing |= b.BackingOff;
-                    if (b.Aiming && !aimed) { aimed = true; aimFrom = Mathf.Abs(b.pos.x - c.p.pos.x); if (pass == 0) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_reflection_backoff.png")); }
+                    groundDash |= b.grounded && Mathf.Abs(b.vel.x) > 3f;
+                    if (backing && pass == 0 && !shot && !b.grounded) { shot = true; ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_reflection_backoff.png")); }
+                    foreach (var e in c.world.Entities)
+                        if (e is BossShot w && !w.Dead && w.owner == b && seen.Add(w) && shotFrom < 0f) shotFrom = Mathf.Abs(b.pos.x - c.p.pos.x);
                 }
                 c.p.godMode = false;
-                c.Expect(backing && b.backedOff > bo0 && aimed && aimFrom >= b.keepAway * 0.8f,
-                    $"the sling with the player {(pass == 0 ? "close" : "close and its back to the wall")}: it backs off first and aims from {aimFrom:0.0} cells (backed off {b.backedOff - bo0})");
+                c.Expect(backing && b.backedOff > bo0 && !groundDash && shotFrom >= b.keepAway * 0.8f,
+                    $"the sling with the player {(pass == 0 ? "close" : "close and its back to the wall")}: it leaps back (no dash: {!groundDash}) and the stone flies from {shotFrom:0.0} cells (leaps {b.backedOff - bo0})");
                 c.run.health = 10;
+            }
+
+            // ---- closed in on while it aims: it leaps back, and its aim keeps its time - the stone flies from the air
+            {
+                yield return Apart(9f, 18f);
+                c.p.godMode = true;
+                b.MoveNow(2);
+                bool airShot = false; int bo0 = b.backedOff;
+                var seen = new System.Collections.Generic.HashSet<Entity>();
+                for (int i = 0; i < 12; i++) yield return new WaitForFixedUpdate();          // (aiming from the floor, the player far)
+                c.Teleport(b.pos.x - 2f, c.p.pos.y);
+                for (int i = 0; i < 300 && !b.AfterMove; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    foreach (var e in c.world.Entities)
+                        if (e is BossShot w && !w.Dead && w.owner == b && seen.Add(w) && b.BackingOff && !b.grounded) airShot = true;
+                }
+                c.p.godMode = false;
+                c.Expect(b.backedOff > bo0 && airShot, $"closed in on as it aims: it leaps back and the stone flies from the air on time (leaps {b.backedOff - bo0}, from the air {airShot})");
+                c.run.health = 10;
+                yield return c.Frames(60);
+            }
+
+            // ---- chased down while it has the sling up (running at it, swinging when in reach): it leaps back each time
+            //      the player closes in, both stones still fly, and it takes no blow
+            {
+                yield return Apart(10f, 12.5f);
+                c.p.godMode = true;
+                int bo0 = b.backedOff, bh = b.health, cd = 0;
+                var stones = new System.Collections.Generic.HashSet<Entity>();
+                b.MoveNow(2);
+                for (int i = 0; i < 400 && !b.AfterMove; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    foreach (var e in c.world.Entities) if (e is BossShot w && !w.Dead && w.owner == b) stones.Add(w);
+                    float d = b.pos.x - c.p.pos.x;
+                    if (--cd <= 0 && Mathf.Abs(d) < 1.6f) { cd = 18; c.Bot(Seq((1, F(x: d > 0 ? 1 : -1, atk: true)), (2, F(x: d > 0 ? 1 : -1)))); }
+                    else if (cd <= 15) c.Bot(Seq((1, F(x: d > 0 ? 1 : -1))));
+                }
+                c.p.godMode = false;
+                c.Bot(Seq((10, F())));
+                c.Expect(b.AfterMove && stones.Count == 2 && b.health == bh && b.backedOff - bo0 >= 2,
+                    $"the sling chased down, swinging at it: it leaps back each time ({b.backedOff - bo0}), both stones fly ({stones.Count}), no blow lands ({bh} -> {b.health})");
+                c.run.health = 10;
+                yield return c.Frames(60);
             }
 
             // ---- it dashes away from a blow while it waits between moves - but never in the rest right after a move

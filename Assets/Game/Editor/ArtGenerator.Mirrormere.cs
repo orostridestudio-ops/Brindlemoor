@@ -76,8 +76,8 @@ namespace Gloomdelve.EditorTools
             KeepMirrormere("Sprites/Items/moonsilkveil", PItem); KeepMirrormere("Sprites/Items/quicksilverlens", PItem);
             // the bosses: Mirth and Mourn - the laughing white spirit, the sorrowful dark one and the two as one (each:
             // floating, floating with the wings a little up, casting; hung from the tips of their trailing veils), the
-            // pieces of their moves; the Reflection (its body is the left 32 px of each picture - the blade, the sling
-            // or the arm reach out to the right: turned on the body)
+            // pieces of their moves; the Reflection (its body alone in each picture, its arm reaching out to the right in
+            // the slash, the sling and the throw; the blade and the sling are pictures of their own, laid over it)
             string b = "Sprites/Bosses/";
             var foot = new Vector2(0.5f, 0f);
             for (int i = 0; i < 3; i++) { KeepMirrormere($"{b}moonspirit_{i}", foot); KeepMirrormere($"{b}nightspirit_{i}", foot); KeepMirrormere($"{b}eclipsespirit_{i}", foot); }
@@ -85,6 +85,9 @@ namespace Gloomdelve.EditorTools
             for (int i = 0; i < 3; i++) KeepMirrormere($"{b}shadowhand_{i}", foot);      // (rising out of the floor)
             var sizes = new[] { 32, 32, 58, 44, 44 };
             for (int i = 0; i < 5; i++) KeepMirrormere($"{b}reflection_{i}", new Vector2(16f / sizes[i], HandFileThere($"{b}reflection_{i}") ? Standing(LoadPx($"{b}reflection_{i}")).y : 0f));
+            // what it holds, apart from its body (laid over the slash and the sling pictures: the same size, hung the same)
+            KeepMirrormere($"{b}reflection_blade", new Vector2(16f / 58f, 7f / 32f));
+            KeepMirrormere($"{b}reflection_sling", new Vector2(16f / 44f, 7f / 34f));
             // its run: the player's four steps in its colours (in a sheet: hung as sheets.json says - its feet where the
             // player's are, the lowest dark row a pixel into the floor and the glow a row under that)
             for (int i = 0; i < 4; i++) KeepMirrormere($"{b}reflection_run_{i}");

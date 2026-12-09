@@ -14,8 +14,9 @@ namespace Gloomdelve
     ///    fuse): run from the blast;
     ///  - sling: "!" and it takes aim (0.5 s: it follows the player for most of that, then holds still), then a
     ///    stone flies: 1 harm - jump or step aside; then it aims again ("!", quicker) and shoots a second. It keeps
-    ///    its distance for it: with the player close it first leaps back or dashes away (over the player when a wall
-    ///    is behind it), and again before a stone if the player has closed in (twice a volley at most);
+    ///    its distance for it: whenever the player comes within 4.5 cells it leaps back 5 (over the player when a wall
+    ///    is behind it) - as often as they close in - and its aim and shots keep their time meanwhile: a stone can
+    ///    fly from the air;
     ///  - leap: "!", then it leaps onto where the player stood: 1 harm to whoever is still there - three leaps
     ///    running, each "!" and aimed at where the player is then.
     /// At half its strength it breaks the mirror: "!", cracks of light run out along the floor both ways (0.8 s), then
@@ -35,7 +36,8 @@ namespace Gloomdelve
     ///    "!" again - where the player stands then is where it comes down - and it dives at that spot fast, bringing
     ///    the hammer down as it lands: 2 harm either side of it, and a wave of shadow runs out along the floor both
     ///    ways (1 harm) - be off the spot once it marks it (or dash through), then jump the waves;
-    ///  - sling volley: four stones, one after another, each aimed ("!") at where the player is - jump each.
+    ///  - sling volley: four stones, one after another, each aimed ("!") at where the player is - jump each (it leaps
+    ///    back from a player in close here too).
     /// In both worlds it dashes away from a blow, as the player can: when the player swings at it or throws something
     /// at it while it stands waiting between moves, it dashes 3 cells, untouchable for the dash, then waits 3 s
     /// (2 s in the world below) before it can again. Never in the rest after one of its moves: that opening holds.
@@ -44,7 +46,10 @@ namespace Gloomdelve
     /// </summary>
     public class Reflection : Boss
     {
-        [Tooltip("Pictures: standing, in the air, the slash, the sling, the throw.")] public Sprite[] frames;
+        [Tooltip("Pictures of its body alone: standing, in the air, the slash, the sling, the throw (what it holds is drawn over them on its own: the blade, the sling, the bomb).")] public Sprite[] frames;
+        [Tooltip("What it holds, each drawn over the body on its own as the player's things are: the blade and the sling (pictures the size of the slash and the sling pictures, hung the same: laid right over them), and the bomb (the bomb's own picture, the one it throws).")]
+        public Sprite bladeSprite, slingSprite, heldBombSprite;
+        [Tooltip("Where the held bomb sits from its feet, facing right (cells).")] public Vector2 heldBombAt = new Vector2(0.75f, 0.75f);
         [Tooltip("Its run, as the player's: four pictures.")] public Sprite[] runFrames;
         [Tooltip("Run pictures a second at full speed (the player's run: 12).")] public float runFps = 12f;
         public string stoneId = "reflectionstone";
@@ -82,9 +87,9 @@ namespace Gloomdelve
         [Tooltip("Landing from its drop: the \"!\" before the two shadows run out both ways, and their speed.")]
         public float thrustTell = 0.4f, thrustSpeed = 13f;
         [Header("Keeping its distance for the sling")]
-        [Tooltip("Closer than this (cells) it backs off before it aims ...")] public float keepAway = 4.5f;
-        [Tooltip("... this far, leaping or dashing ...")] public float backOff = 5f;
-        [Tooltip("... at most this many times in one volley.")] public int backOffs = 2;
+        [Tooltip("With the sling up, the player closer than this (cells) - at any moment of the volley - and it leaps back ...")] public float keepAway = 4.5f;
+        [Tooltip("... this far (over the player with a wall behind it), taking this long in the air. Its aim and its shots keep their time through the leap: a stone can fly from the air.")]
+        public float backOff = 5f;
         public float backLeapTime = 0.5f;
         [Header("Hammer (below)")]
         [Tooltip("The hammer of the old signs as it is held (the player's own picture of it).")] public Sprite hammerSprite;
@@ -96,7 +101,7 @@ namespace Gloomdelve
         public int hammerDamage = 2;
 
         enum State { Idle, Run, SlashWindup, Slash, HoldBomb, Throw, Aim, Shoot, Mark, Leap, FlipUp, FlipFall, Recover, Dodge,
-            DashWindup, Dash, RopeUp, Climb, RoofRun, Hang, Drop, HammerMark, HammerLeap, HammerTop, HammerDive, HammerSlam, BackDash, BackLeap }
+            DashWindup, Dash, RopeUp, Climb, RoofRun, Hang, Drop, HammerMark, HammerLeap, HammerTop, HammerDive, HammerSlam }
         State state;
         float t;
         int flipsDone;
@@ -107,16 +112,18 @@ namespace Gloomdelve
         int dashDir;
         float dashFrom;
         float roofY, roofTop, ropeX;
-        int shotsLeft, leapsLeft, backOffsLeft;
+        int shotsLeft, leapsLeft;
+        /// <summary>In a leap back from the player with the sling up (the aim and the shots go on meanwhile).</summary>
+        bool hopping; float hopAge;
         /// <summary>Times it backed off from the player to shoot (tests).</summary>
         [System.NonSerialized] public int backedOff;
         BeamVisual rope;
-        SpriteRenderer hammer;
+        SpriteRenderer hammer, held;
         float hammerAngle;
         /// <summary>One of the two shadows of it that hang beside it under the roof and drop before it.</summary>
         /// <summary>A shadow of it: one that dives from under the roof at where the player was (dive), or one that runs out
         /// along the floor to a wall where it landed (thrust, dir: which way).</summary>
-        class Shadow { public SpriteRenderer r; public Vector2 pos, target, vel; public float wait, floorY, alpha; public bool falling, landed, hit, warned, thrust; public int dir; }
+        class Shadow { public SpriteRenderer r, blade; public Vector2 pos, target, vel; public float wait, floorY, alpha; public bool falling, landed, hit, warned, thrust; public int dir; }
         readonly List<Shadow> shadows = new List<Shadow>();
         readonly List<SpriteRenderer> ghosts = new List<SpriteRenderer>();
         readonly List<float> ghostLife = new List<float>();
@@ -173,7 +180,7 @@ namespace Gloomdelve
         public int ShadowCount => shadows.Count;
         public bool ShadowIsThrust(int i) => i >= 0 && i < shadows.Count && shadows[i].thrust;
         public bool ShadowShown(int i) => i >= 0 && i < shadows.Count && shadows[i].r != null && shadows[i].r.enabled && !shadows[i].landed;
-        public bool BackingOff => state == State.BackDash || state == State.BackLeap;
+        public bool BackingOff => hopping;
         /// <summary>Where each shadow hangs (x), for the tests.</summary>
         public float ShadowX(int i) => i >= 0 && i < shadows.Count ? shadows[i].pos.x : -1f;
         public bool ShadowFalling(int i) => i >= 0 && i < shadows.Count && shadows[i].falling;
@@ -191,7 +198,7 @@ namespace Gloomdelve
         {
             base.OnSpawn();
             if (Dead) return;
-            state = State.Idle; t = 1.4f;
+            state = State.Idle; t = 1.4f; hopping = false;
             rope = BeamVisual.Create(this, beamMaterial);
             if (hammer == null && hammerSprite != null && sr != null)
             {
@@ -204,6 +211,16 @@ namespace Gloomdelve
                 hammer.color = new Color(0.62f, 0.55f, 0.95f);      // (its own colours, as everything of it is)
             }
             if (hammer != null) hammer.enabled = false;
+            if (held == null && sr != null)
+            {
+                // laid over the body: a child of its picture, so it leans, turns and tumbles with it
+                var go = new GameObject("Held");
+                go.transform.SetParent(sr.transform, false);
+                held = go.AddComponent<SpriteRenderer>();
+                held.sharedMaterial = sr.sharedMaterial;
+                held.sortingLayerID = sr.sortingLayerID; held.sortingOrder = sr.sortingOrder + 1;
+            }
+            if (held != null) held.enabled = false;
         }
 
         Rect SlashRect => facing > 0
@@ -283,9 +300,8 @@ namespace Gloomdelve
                     if (t <= 0f) { state = State.Recover; t = Rest(1.1f); }
                     break;
                 case State.Aim:
-                    vel.x = 0f;
-                    // the player has closed in before the stone flies: off again first
-                    if (p != null && t > aimLock && backOffsLeft > 0 && Mathf.Abs(p.pos.x - pos.x) < keepAway * 0.6f && grounded) { BackOff(p); break; }
+                    if (!hopping) vel.x = 0f;
+                    KeepAway(p);
                     if (p != null && t > aimLock) { aimAt = p.Center; Face(p); }
                     if (t <= 0f)
                     {
@@ -298,11 +314,12 @@ namespace Gloomdelve
                     }
                     break;
                 case State.Shoot:
-                    vel.x = 0f;
+                    if (!hopping) vel.x = 0f;
+                    KeepAway(p);
                     if (t <= 0f)
                     {
                         // another stone: aimed afresh at where the player is now ("!" again, a quicker aim)
-                        if (--shotsLeft > 0 && p != null) AimOrBackOff(p, reAimTime);
+                        if (--shotsLeft > 0 && p != null) AimNow(p, reAimTime);
                         else { state = State.Recover; t = Rest(1.1f); }
                     }
                     break;
@@ -346,7 +363,7 @@ namespace Gloomdelve
                     }
                     break;
                 case State.Recover:
-                    vel.x = 0f;
+                    if (!hopping) vel.x = 0f;
                     if (crackK > 0f) crackK = Mathf.Max(0f, crackK - dt / 0.6f);      // the cracks close up behind them
                     if (t <= 0f) { state = State.Idle; t = Rest(0.5f); }
                     break;
@@ -354,16 +371,6 @@ namespace Gloomdelve
                     vel.x = dashDir * dodgeSpeed;
                     Ghosts(dt);
                     if (t <= 0f) { vel.x = 0f; state = State.Idle; t = Mathf.Max(t, Rest(0.35f)); }
-                    break;
-                case State.BackDash:
-                    // dashing away from the player to shoot from further off (it can be struck: this is no dodge)
-                    vel.x = dashDir * dodgeSpeed;
-                    Face(p);
-                    Ghosts(dt);
-                    if (t <= 0f) { vel.x = 0f; if (p != null) AimNow(p, reAimTime); else { state = State.Idle; t = Rest(0.5f); } }
-                    break;
-                case State.BackLeap:
-                    Face(p);
                     break;
 
                 // ---- the world below
@@ -537,15 +544,40 @@ namespace Gloomdelve
                 }
             }
             else if (state == State.Dodge && (b.hitLeft || b.hitRight)) { vel.x = 0f; state = State.Idle; t = Rest(0.35f); }
-            else if (state == State.BackDash && (b.hitLeft || b.hitRight)) { vel.x = 0f; if (p != null) AimNow(p, reAimTime); }
-            else if (state == State.BackLeap && (b.landed || (grounded && vel.y <= 0f && t < 2.9f)))
+            if (hopping)
             {
-                vel.x = 0f;
-                Fx.Dust(pos, 6);
-                Sfx.Play("land", pos, 0.8f, 0.8f);
-                if (p != null) AimNow(p, reAimTime); else { state = State.Idle; t = Rest(0.5f); }
+                hopAge += dt;
+                if (b.landed || (grounded && vel.y <= 0f && hopAge > 0.1f) || hopAge > 3f)
+                {
+                    hopping = false;
+                    vel.x = 0f;
+                    Fx.Dust(pos, 6);
+                    Sfx.Play("land", pos, 0.8f, 0.8f);
+                }
             }
         }
+
+        /// <summary>What it holds now (null: empty hands), over the body as it is drawn.</summary>
+        void ShowHeld(Sprite item)
+        {
+            if (held == null || sr == null) return;
+            held.sprite = item;
+            held.enabled = item != null && sr.enabled;
+            if (!held.enabled) return;
+            held.flipX = sr.flipX; held.flipY = sr.flipY;
+            held.color = sr.color;
+            // the blade and the sling are hung as the body is: right over it; the bomb sits at the hand
+            Vector2 at = item == heldBombSprite ? heldBombAt : Vector2.zero;
+            held.transform.localPosition = new Vector3(sr.flipX ? -at.x : at.x, sr.flipY ? -at.y : at.y, 0f);
+        }
+
+        /// <summary>Tests: what it holds as drawn now - "blade", "sling", "bomb" or "" (nothing).</summary>
+        public string HeldNow => held == null || !held.enabled || held.sprite == null ? ""
+            : held.sprite == bladeSprite ? "blade" : held.sprite == slingSprite ? "sling" : held.sprite == heldBombSprite ? "bomb" : "?";
+        /// <summary>Tests: where what it holds is drawn (its picture's pivot, in the world).</summary>
+        public Vector2 HeldAt => held != null ? (Vector2)held.transform.position : pos;
+        /// <summary>Tests: the body picture drawn now (its index in frames, -1 for a step of its run).</summary>
+        public int BodyFrame => sr == null || frames == null ? -1 : System.Array.IndexOf(frames, sr.sprite);
 
         void Face(PlayerController p)
         {
@@ -580,8 +612,8 @@ namespace Gloomdelve
                 case 2:     // the sling: two stones above, a volley of four below - from a distance
                 case 6:
                     shotsLeft = k == 6 ? slingShotsBelow : slingShots;
-                    backOffsLeft = backOffs;
-                    AimOrBackOff(p, aimTime);
+                    AimNow(p, aimTime);
+                    KeepAway(p);
                     break;
                 case 3:     // three leaps running
                     leapsLeft = leaps;
@@ -620,11 +652,10 @@ namespace Gloomdelve
             }
         }
 
-        /// <summary>Takes aim ("!"), unless the player is close: then it backs off first and aims after.</summary>
-        void AimOrBackOff(PlayerController p, float aim)
+        /// <summary>With the sling up: the player in close and it on its feet - it leaps back (its aim runs on meanwhile).</summary>
+        void KeepAway(PlayerController p)
         {
-            if (backOffsLeft > 0 && Mathf.Abs(p.pos.x - pos.x) < keepAway && grounded) BackOff(p);
-            else AimNow(p, aim);
+            if (p != null && !hopping && grounded && Mathf.Abs(p.pos.x - pos.x) < keepAway) BackOff(p);
         }
 
         void AimNow(PlayerController p, float aim)
@@ -635,24 +666,15 @@ namespace Gloomdelve
             Sfx.Play("beam_charge", pos, 0.5f, 1.6f);
         }
 
-        /// <summary>Away from the player: a leap back or a dash back (either, by chance); with a wall behind it, a leap over
-        /// the player to the far side of them.</summary>
+        /// <summary>Away from the player: a leap back; with a wall behind it, a leap over the player to the far side of them.</summary>
         void BackOff(PlayerController p)
         {
-            backOffsLeft--; backedOff++;
+            backedOff++;
             int away = pos.x >= p.pos.x ? 1 : -1;
-            Face(p);
             float lo = 1.6f, hi = World.Grid.Width - 1.6f;
-            if (Room(away, backOff) && Random.value < 0.5f)
-            {
-                dashDir = away;
-                state = State.BackDash; t = backOff / dodgeSpeed; ghostT = 0f;
-                Sfx.Play("dash", pos, 0.8f, 0.9f);
-                return;
-            }
             float to = Room(away, backOff * 0.8f) ? pos.x + away * backOff : p.pos.x - away * backOff;
             var at = FloorUnder(new Vector2(Mathf.Clamp(to, lo, hi), pos.y + 0.5f));
-            state = State.BackLeap; t = 3f;
+            hopping = true; hopAge = 0f;
             vel = Lob(pos, at, gravity, backLeapTime);
             grounded = false;
             Sfx.Play("jump", pos, 0.9f, 0.9f);
@@ -662,7 +684,9 @@ namespace Gloomdelve
         void ThrowBomb(PlayerController p)
         {
             state = State.Throw; t = 0.3f;
-            var from = new Vector2(pos.x + facing * 0.6f, pos.y + 1.15f);       // (the bomb drawn in the throwing picture)
+            // from where it is seen in its hand (the held bomb's picture and the thrown one are the same, hung the same)
+            var from = held != null && held.enabled && held.sprite == heldBombSprite ? (Vector2)held.transform.position
+                : new Vector2(pos.x + facing * heldBombAt.x, pos.y + heldBombAt.y);
             var bomb = World.SpawnById(bombId, from) as Bomb;
             if (bomb != null)
             {
@@ -904,7 +928,7 @@ namespace Gloomdelve
             }
         }
 
-        void HideShadows() { foreach (var sh in shadows) if (sh.r != null) sh.r.enabled = false; }
+        void HideShadows() { foreach (var sh in shadows) { if (sh.r != null) sh.r.enabled = false; if (sh.blade != null) sh.blade.enabled = false; } }
 
         Vector2 FloorUnder(Vector2 at)
         {
@@ -1069,6 +1093,7 @@ namespace Gloomdelve
             if (rope != null) rope.Hide();
             HideShadows();
             if (hammer != null) hammer.enabled = false;
+            if (held != null) held.enabled = false;
             EndFall(p);
             crackK = 0f; HideCracks();
             base.Die(d);
@@ -1100,16 +1125,17 @@ namespace Gloomdelve
             base.LateUpdate();
             if (sr != null && frames != null && frames.Length >= 5)
             {
-                Sprite f = Countering || state == State.SlashWindup || state == State.Slash || state == State.DashWindup || state == State.Dash
-                        || state == State.Drop || state == State.HammerSlam ? frames[2]
+                bool blade = Countering || state == State.SlashWindup || state == State.Slash || state == State.DashWindup || state == State.Dash || state == State.Drop;
+                Sprite f = blade || state == State.HammerSlam ? frames[2]
                     : state == State.HammerMark ? frames[4]
                     : state == State.Aim || state == State.Shoot ? frames[3]
                     : state == State.HoldBomb ? frames[4]
-                    : !grounded || state == State.Leap || state == State.HammerLeap || state == State.HammerTop || state == State.HammerDive || state == State.Dodge || state == State.BackDash || state == State.BackLeap || state == State.RopeUp || state == State.Climb || state == State.RoofRun || state == State.Hang ? frames[1]
+                    : !grounded || state == State.Leap || state == State.HammerLeap || state == State.HammerTop || state == State.HammerDive || state == State.Dodge || state == State.RopeUp || state == State.Climb || state == State.RoofRun || state == State.Hang ? frames[1]
                     : grounded && Mathf.Abs(vel.x) > 0.1f && (state == State.Idle || state == State.Run) && runFrames != null && runFrames.Length > 0 ? RunFrame()
                     : frames[0];
                 if (runFrames == null || System.Array.IndexOf(runFrames, f) < 0) runT = 0f;      // (a run starts on its first step)
                 sr.sprite = f;
+                ShowHeld(blade ? bladeSprite : state == State.Aim || state == State.Shoot ? slingSprite : state == State.HoldBomb ? heldBombSprite : null);
             }
             if (sr != null && posed)
             {
@@ -1138,13 +1164,29 @@ namespace Gloomdelve
             // the shadows hanging under the roof: its own picture, in the colour of its dash's trail
             foreach (var sh in shadows)
             {
-                if (sh.r == null || !sh.r.enabled) continue;
+                if (sh.r == null || !sh.r.enabled) { if (sh.blade != null) sh.blade.enabled = false; continue; }
                 sh.r.sprite = frames != null && frames.Length > 2 ? (sh.falling || sh.thrust ? frames[2] : frames[1]) : null;
                 sh.r.flipX = sh.falling || sh.thrust ? (artFacesLeft ? sh.dir > 0 : sh.dir < 0) : sr != null && sr.flipX;
                 sh.r.flipY = sr != null && sr.flipY;
                 sh.r.transform.position = new Vector3(sh.pos.x, sh.pos.y, 0f);
                 if (sr != null) sh.r.transform.localScale = sr.transform.lossyScale;
                 sh.r.color = new Color(GhostColor.r, GhostColor.g, GhostColor.b, Mathf.Clamp01(sh.alpha));
+                // its blade, levelled as it dives or runs out (its own layer, as its maker's)
+                if (sh.blade == null && bladeSprite != null)
+                {
+                    var go = new GameObject("ShadowBlade");
+                    go.transform.SetParent(sh.r.transform, false);
+                    sh.blade = go.AddComponent<SpriteRenderer>();
+                    sh.blade.sharedMaterial = sh.r.sharedMaterial;
+                    sh.blade.sortingLayerID = sh.r.sortingLayerID; sh.blade.sortingOrder = sh.r.sortingOrder + 1;
+                    sh.blade.sprite = bladeSprite;
+                }
+                if (sh.blade != null)
+                {
+                    sh.blade.enabled = sh.falling || sh.thrust;
+                    sh.blade.flipX = sh.r.flipX; sh.blade.flipY = sh.r.flipY;
+                    sh.blade.color = sh.r.color;
+                }
             }
         }
     }

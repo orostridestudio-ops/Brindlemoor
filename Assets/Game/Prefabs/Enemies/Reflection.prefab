@@ -80,6 +80,10 @@ MonoBehaviour:
   - {fileID: 858972932, guid: 146e02cc0e7e6fe49951d5e0ec32340a, type: 3}
   - {fileID: -1840500143, guid: 146e02cc0e7e6fe49951d5e0ec32340a, type: 3}
   - {fileID: -1520405254, guid: 146e02cc0e7e6fe49951d5e0ec32340a, type: 3}
+  bladeSprite: {fileID: 21300000, guid: 78d21dce9e52f0741b817dd97d220227, type: 3}
+  slingSprite: {fileID: 21300000, guid: f2a384075df72ec47a9a62183d74ec32, type: 3}
+  heldBombSprite: {fileID: -871733701, guid: 9c713ceb75d249846ac6ed8a644c3d96, type: 3}
+  heldBombAt: {x: 0.75, y: 0.75}
   runFrames:
   - {fileID: 489924405, guid: ab4e88ad4a44e9c45a088f4d342841fd, type: 3}
   - {fileID: 287071888, guid: ab4e88ad4a44e9c45a088f4d342841fd, type: 3}
@@ -134,7 +138,6 @@ MonoBehaviour:
   thrustSpeed: 13
   keepAway: 4.5
   backOff: 5
-  backOffs: 2
   backLeapTime: 0.5
   hammerSprite: {fileID: 21300000, guid: 5a236e3ca90694148b66f818bfc4da32, type: 3}
   hammerMark: 0.6
