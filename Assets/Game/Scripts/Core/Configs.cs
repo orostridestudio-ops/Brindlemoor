@@ -101,6 +101,8 @@ namespace Gloomdelve
         [Tooltip("Above 0: a gust cannot push the wearer while on their feet (the Ice Pick).")] public float icePick;
         [Tooltip("Above 0: a Tinker leaves alone what the wearer switched (the Spark Wrench).")] public float sparkWrench;
         [Tooltip("Added to the honey wall climbing speed (fraction), and a little to the leap off one (the Comb Hooks).")] public float honeyClimb;
+        [Tooltip("Above 0: a tick block of the Stilled Hours blinks twice as long before it goes (the Pocket Watch).")] public float watchSense;
+        [Tooltip("Above 0: a sand wraith struck down cannot rise again - its heap is gone at once (the Hourglass Charm).")] public float sandBane;
 
         public void Add(StatModifiers o)
         {
@@ -112,14 +114,15 @@ namespace Gloomdelve
             mend += o.mend; venomGuard += o.venomGuard; ropeBonus += o.ropeBonus; climbBonus += o.climbBonus; fireGuard += o.fireGuard; lavaGuard += o.lavaGuard;
             swimBonus += o.swimBonus; breathBonus += o.breathBonus;
             thornGuard += o.thornGuard; vineReach += o.vineReach; honeyGuard += o.honeyGuard; honeyClimb += o.honeyClimb; icePick += o.icePick; sparkWrench += o.sparkWrench;
+            watchSense += o.watchSense; sandBane += o.sandBane;
         }
 
         public void Clear()
         {
-            jumpBonus = 0f; whipDamageBonus = 0; whipRangeBonus = 0f; blastRadiusBonus = 0f; iceGrip = 0f; coldResist = 0f; sporeResist = 0f; lightBonus = 0f; beltGrip = 0f; shieldPierce = 0f; sandGrip = 0f; goldWard = 0f; shardWard = 0f; mimicSight = 0f; beamWard = 0f; mirrorSight = 0f; pebbleBonus = 0; stompBonus = 0; headGuard = 0f; fallBonus = 0f; lookBonus = 0f; revive = 0; mend = 0; venomGuard = 0f; ropeBonus = 0; climbBonus = 0f; fireGuard = 0f; lavaGuard = 0f; swimBonus = 0f; breathBonus = 0f; thornGuard = 0f; vineReach = 0f; honeyGuard = 0f; honeyClimb = 0f; icePick = 0f; sparkWrench = 0f;
+            jumpBonus = 0f; whipDamageBonus = 0; whipRangeBonus = 0f; blastRadiusBonus = 0f; iceGrip = 0f; coldResist = 0f; sporeResist = 0f; lightBonus = 0f; beltGrip = 0f; shieldPierce = 0f; sandGrip = 0f; goldWard = 0f; shardWard = 0f; mimicSight = 0f; beamWard = 0f; mirrorSight = 0f; pebbleBonus = 0; stompBonus = 0; headGuard = 0f; fallBonus = 0f; lookBonus = 0f; revive = 0; mend = 0; venomGuard = 0f; ropeBonus = 0; climbBonus = 0f; fireGuard = 0f; lavaGuard = 0f; swimBonus = 0f; breathBonus = 0f; thornGuard = 0f; vineReach = 0f; honeyGuard = 0f; honeyClimb = 0f; icePick = 0f; sparkWrench = 0f; watchSense = 0f; sandBane = 0f;
         }
 
-        public bool IsZero => jumpBonus == 0f && whipDamageBonus == 0 && whipRangeBonus == 0f && blastRadiusBonus == 0f && iceGrip == 0f && coldResist == 0f && sporeResist == 0f && lightBonus == 0f && beltGrip == 0f && shieldPierce == 0f && sandGrip == 0f && goldWard == 0f && shardWard == 0f && mimicSight == 0f && beamWard == 0f && mirrorSight == 0f && pebbleBonus == 0 && stompBonus == 0 && headGuard == 0f && fallBonus == 0f && lookBonus == 0f && revive == 0 && mend == 0 && venomGuard == 0f && ropeBonus == 0 && climbBonus == 0f && fireGuard == 0f && lavaGuard == 0f && swimBonus == 0f && breathBonus == 0f && thornGuard == 0f && vineReach == 0f && honeyGuard == 0f && honeyClimb == 0f && icePick == 0f && sparkWrench == 0f;
+        public bool IsZero => jumpBonus == 0f && whipDamageBonus == 0 && whipRangeBonus == 0f && blastRadiusBonus == 0f && iceGrip == 0f && coldResist == 0f && sporeResist == 0f && lightBonus == 0f && beltGrip == 0f && shieldPierce == 0f && sandGrip == 0f && goldWard == 0f && shardWard == 0f && mimicSight == 0f && beamWard == 0f && mirrorSight == 0f && pebbleBonus == 0 && stompBonus == 0 && headGuard == 0f && fallBonus == 0f && lookBonus == 0f && revive == 0 && mend == 0 && venomGuard == 0f && ropeBonus == 0 && climbBonus == 0f && fireGuard == 0f && lavaGuard == 0f && swimBonus == 0f && breathBonus == 0f && thornGuard == 0f && vineReach == 0f && honeyGuard == 0f && honeyClimb == 0f && icePick == 0f && sparkWrench == 0f && watchSense == 0f && sandBane == 0f;
     }
 
     /// <summary>

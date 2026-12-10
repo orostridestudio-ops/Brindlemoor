@@ -65,7 +65,7 @@ namespace Gloomdelve
             for (int i = 0; i < cfg.stages.Length; i++)
             {
                 var st = cfg.stages[i];
-                if ((st.kind != LevelKind.Area && st.kind != LevelKind.Boss) || st.area == null) continue;
+                if ((st.kind != LevelKind.Area && st.kind != LevelKind.Boss) || st.area == null || !st.area.inRuns) continue;
                 if (!of.TryGetValue(st.area, out var bl)) { bl = new List<int>(); of[st.area] = bl; list.Add((st.area, bl)); }
                 bl.Add(i);
             }

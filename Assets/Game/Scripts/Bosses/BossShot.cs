@@ -20,6 +20,8 @@ namespace Gloomdelve
         [Tooltip("Above 0: whoever it hits is slowed to half speed this long (silk, honey).")] public float slowOnHit;
         [Tooltip("Honey (Waxhive): the Beekeeper's Veil takes its harm and its slowing away.")] public bool honey;
         [Tooltip("A wave along the floor that throws up dust and grit (in its own colour) as it runs: the shockwave.")] public bool floorTrail;
+        [Tooltip("Pictures it runs through as it flies (the Hourless's wall of sand rolling); empty = its one picture.")] public Sprite[] frames;
+        public float framesPerSecond = 10f;
 
         [Tooltip("Above 0: once 'Home Delay' has passed it steers after the player at 'Home Speed' - this is how fast it turns (tiles/s each second). A drifting spore.")]
         public float homing;
@@ -106,6 +108,7 @@ namespace Gloomdelve
             if (faceVelocity && vel.sqrMagnitude > 0.01f)
                 sr.transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(vel.y, vel.x) * Mathf.Rad2Deg);
             if (flipByVelocity) sr.flipX = vel.x < 0f;
+            if (frames != null && frames.Length > 0) sr.sprite = frames[(int)(age * framesPerSecond) % frames.Length];
         }
 
         /// <summary>Dust and grit thrown up behind a wave as it runs along the floor.</summary>

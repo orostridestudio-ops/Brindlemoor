@@ -1104,6 +1104,8 @@ namespace Gloomdelve
             Mine.Fill(data, area, rng, InShop, scale, gasMarks, torchMarks, liftMarks, liftTops);
             // ---------------------------------------------------------------- 9o. Cinderfall Caldera: lava, lava pits, vents, salamanders (rafts: Works)
             Caldera.Fill(data, area, rng, InShop, scale, lavaMarks);
+            // ---------------------------------------------------------------- 9p. The Stilled Hours: still zones, pendulums, star orbs, the echo
+            Hours.Fill(data, area, rng, InShop, scale);
 
             // ---------------------------------------------------------------- 10. safety + cleanup
             SafetyPass(data, cfg, area);

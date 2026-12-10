@@ -1,0 +1,124 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 06738f64539d49641be8e8a59431daaf, type: 3}
+  m_Name: TileSet_Hours
+  m_EditorClassIdentifier: Assembly-CSharp::Gloomdelve.TileSet
+  dirt:
+  - {fileID: 11400000, guid: c22f0f9d159726d439d65c2dfc2faa68, type: 2}
+  - {fileID: 11400000, guid: 7f51a842fcd06c144b08e2e7035617dd, type: 2}
+  - {fileID: 11400000, guid: 7c2f63e1f2271df48bb1e04c2bc4b33c, type: 2}
+  - {fileID: 11400000, guid: 9e47760b4143925498f9a3865e897cc9, type: 2}
+  - {fileID: 11400000, guid: 7ea639effa4f4404c928e48952bb0ec8, type: 2}
+  - {fileID: 11400000, guid: de0165ac7c5ca8748b923bad31a53126, type: 2}
+  - {fileID: 11400000, guid: 8993cffae9d406e43a3116eb83792410, type: 2}
+  - {fileID: 11400000, guid: 770cd24080674ac4b88a183a7d783121, type: 2}
+  - {fileID: 11400000, guid: 6f4d32647c0bc424c803d14c5da67ade, type: 2}
+  - {fileID: 11400000, guid: d8106844083fd8446924636b64a5b408, type: 2}
+  - {fileID: 11400000, guid: 1cfea78adbfdfb54cb778ba444efb417, type: 2}
+  - {fileID: 11400000, guid: 2bb6e6cdd9781784fb5ff3dacee4dacc, type: 2}
+  - {fileID: 11400000, guid: 51835dbbe005dd841a715a11c2aa44c5, type: 2}
+  - {fileID: 11400000, guid: c0edaab4e5052f64f9b3bd14817561ea, type: 2}
+  - {fileID: 11400000, guid: 660adc3e7c90174418a73d9d2cbb8048, type: 2}
+  - {fileID: 11400000, guid: 689a505f6d680d847a4468d26b18f325, type: 2}
+  - {fileID: 11400000, guid: f2f54612e8977ca498065680e2bfcde4, type: 2}
+  - {fileID: 11400000, guid: edebe61922f17b54e9e2796c22dac8b4, type: 2}
+  - {fileID: 11400000, guid: 84172c5bfd920a04bac0be2a41b67711, type: 2}
+  - {fileID: 11400000, guid: 74841fde325b1c741ba57d4122a0e3c0, type: 2}
+  - {fileID: 11400000, guid: 1b8c18f0ce8b94949bb9108a81088646, type: 2}
+  - {fileID: 11400000, guid: 1a385500cae05e64a80453f53f76772f, type: 2}
+  - {fileID: 11400000, guid: 80b30fe3df94d3141a89880e5b034a65, type: 2}
+  - {fileID: 11400000, guid: afd9993d7668ad445b5af36a2f791e0f, type: 2}
+  - {fileID: 11400000, guid: 6efd3f7fa9a38a94caf9bf4cb6906f18, type: 2}
+  - {fileID: 11400000, guid: 389d2779e5fda664cb79bf4ee9164c44, type: 2}
+  - {fileID: 11400000, guid: e5e23c21c95218440872cdb83b382f2b, type: 2}
+  - {fileID: 11400000, guid: c6296c4344385c54fa5d7aaaed209649, type: 2}
+  - {fileID: 11400000, guid: 0511c493456ca004d99847e706f98b9c, type: 2}
+  - {fileID: 11400000, guid: 334a894bc1292f34293c0d0abc06e257, type: 2}
+  - {fileID: 11400000, guid: bd6e422ccd177f2409ddd04e98098f81, type: 2}
+  - {fileID: 11400000, guid: 31e5f9d65535dd842995bf7cd032cc88, type: 2}
+  bedrock:
+  - {fileID: 11400000, guid: 50779a7f8c189d946b1f4ae55cd644e9, type: 2}
+  - {fileID: 11400000, guid: a1087d6b517f8ca4a9ead539472ba13a, type: 2}
+  - {fileID: 11400000, guid: d0a66cea27498cb4d83e471cf5be076a, type: 2}
+  - {fileID: 11400000, guid: 93d1525c67041be4c8d9edc19186b10c, type: 2}
+  - {fileID: 11400000, guid: 9821ab6aa18b789479554a97f57ada7a, type: 2}
+  - {fileID: 11400000, guid: 5796b01609be1fa46bce69df3aec0380, type: 2}
+  - {fileID: 11400000, guid: 24e95315ea506b84f9779b18b2455245, type: 2}
+  - {fileID: 11400000, guid: 059511bf741fc474187ecc03c2de8e84, type: 2}
+  - {fileID: 11400000, guid: b8ec803f66e298a419d705ed4ca6b580, type: 2}
+  - {fileID: 11400000, guid: 5db1e627048747640ad916d39f2514a0, type: 2}
+  - {fileID: 11400000, guid: 3fdc7ef0fc9533441ab3499df32d0cc8, type: 2}
+  - {fileID: 11400000, guid: b344d4d850e26cd4c9c40cdffafca4ad, type: 2}
+  - {fileID: 11400000, guid: 853f36539e2a3774fb5461594609020c, type: 2}
+  - {fileID: 11400000, guid: de5e87eca526a0d45985bb534ffd44d4, type: 2}
+  - {fileID: 11400000, guid: a6d50d07cda676846b1b1b16b0fd42bb, type: 2}
+  - {fileID: 11400000, guid: f7aba03fd6d2313499e46ee587fbb0d1, type: 2}
+  brick:
+  - {fileID: 11400000, guid: de02bc5aafb86da469a337b2bcfa8db2, type: 2}
+  - {fileID: 11400000, guid: 5fa497ed0cc7a64498da43b9463940a8, type: 2}
+  - {fileID: 11400000, guid: 1394b00f91ded2241bb6393317754398, type: 2}
+  - {fileID: 11400000, guid: 10f80636e3d40d94cb760f5ba5f564d6, type: 2}
+  - {fileID: 11400000, guid: 443e0f09e4f23a64d9fb4f8061ef60a5, type: 2}
+  - {fileID: 11400000, guid: c739cb6e0662f4e44b9e0ea9d7e43e86, type: 2}
+  - {fileID: 11400000, guid: a02de7dd0bf825c4fb8bf9a53a91f7db, type: 2}
+  - {fileID: 11400000, guid: 8a65b90628f648648be6bb3d65b4a2da, type: 2}
+  - {fileID: 11400000, guid: 71669f852c08d414ea7a28f8f90971ad, type: 2}
+  - {fileID: 11400000, guid: 1e7e2580ed0eb454da49fb805be50871, type: 2}
+  - {fileID: 11400000, guid: ff2f6d4f6b456ad4d92044fb67c8049c, type: 2}
+  - {fileID: 11400000, guid: bb404fbe1fd04ef4bbf1d24cc5ab4bf1, type: 2}
+  - {fileID: 11400000, guid: 355073e685e381a4d995b38219855a8d, type: 2}
+  - {fileID: 11400000, guid: a0e87ee202754174e883b86d252d0dd9, type: 2}
+  - {fileID: 11400000, guid: d7ea3191d89398e4b82ffd977ec28c31, type: 2}
+  - {fileID: 11400000, guid: 23fdcde731d6cc846882a73f8d59b882, type: 2}
+  platform: {fileID: 11400000, guid: c8d46943a78b63547b135c65f10da494, type: 2}
+  ladder: {fileID: 11400000, guid: d06572cf00a57a64787fb7943530f5de, type: 2}
+  spikes: {fileID: 11400000, guid: cc83de7f705cdcd429fedbfdccf549e1, type: 2}
+  trapBlock: {fileID: 11400000, guid: 4e892f097ab8dba4fbf7d4c3720766b2, type: 2}
+  ventBlock: {fileID: 11400000, guid: 99d2e90669b51f846b44b01da3deac1d, type: 2}
+  rubble: {fileID: 11400000, guid: 699264e207983424f9533a4d21f03e5f, type: 2}
+  goldOverlay: {fileID: 11400000, guid: dc1b790c90da63d469b9248649b0a6ca, type: 2}
+  gemOverlay: {fileID: 11400000, guid: 447303f2eeb952740aa003722a097d78, type: 2}
+  background:
+  - {fileID: 11400000, guid: 91e3625d2147878409073800885d932e, type: 2}
+  - {fileID: 11400000, guid: c4a82f8f0a691f94b8d05c013c111b85, type: 2}
+  - {fileID: 11400000, guid: d6d65ca8d39848048932e0190e46a434, type: 2}
+  - {fileID: 11400000, guid: ae60390573a43fe4ea519600410c526c, type: 2}
+  shopBackground: {fileID: 11400000, guid: ce1bec056021c804ca7b60977b5985a8, type: 2}
+  shade:
+  - {fileID: 11400000, guid: 253540e6159fcfe4cb2a0feb17aa2fb7, type: 2}
+  - {fileID: 11400000, guid: 720c5e896b9584e46a799ce3994c0c34, type: 2}
+  - {fileID: 11400000, guid: aa0bdbe561a1d9e4fbb935cb29053a12, type: 2}
+  - {fileID: 11400000, guid: 31a31b697f0bb0e43868d4d028dd3e87, type: 2}
+  - {fileID: 11400000, guid: 740318a34a9e7a749b3badcce65b467c, type: 2}
+  - {fileID: 11400000, guid: 57842bc87d4850648bfe1d4340fd6b33, type: 2}
+  - {fileID: 11400000, guid: f9c27cf23b6f1544e8e4641d43c4e1a7, type: 2}
+  - {fileID: 11400000, guid: 4e4eedd27af923c499e2fe0f17ac9221, type: 2}
+  - {fileID: 11400000, guid: 8079d049ddfb7b34ea4de6a2e2bdc2cb, type: 2}
+  - {fileID: 11400000, guid: 1736723dce3ef2044a923f27e2ec258b, type: 2}
+  - {fileID: 11400000, guid: 0772cd3d20ffc464abbad39b5a38c693, type: 2}
+  - {fileID: 11400000, guid: 1edf6b465a9591f41b02ff528e201c8d, type: 2}
+  - {fileID: 11400000, guid: 0b91a8ebd371f674fae2c1f74296bdd1, type: 2}
+  - {fileID: 11400000, guid: 79ebacccd7ee7374aabf5a88df589e45, type: 2}
+  - {fileID: 11400000, guid: 73303b93cd2fd9a4a8a738e4083611d1, type: 2}
+  - {fileID: 11400000, guid: a53c9cbfa6d05ba42ac8183f1d5e68ea, type: 2}
+  decorFloor:
+  - {fileID: 11400000, guid: 56b3339d106af82409d192f7e7d0b573, type: 2}
+  - {fileID: 11400000, guid: 8a38d1a52e36f324287c58b5e5c9951c, type: 2}
+  - {fileID: 11400000, guid: 579f7593d14b6b7468611b896798c139, type: 2}
+  - {fileID: 11400000, guid: 4f865541ce62f5646ad682a52d88aed0, type: 2}
+  decorCeiling:
+  - {fileID: 11400000, guid: 2bda4d37117c7e8438d6752a721c2a32, type: 2}
+  - {fileID: 11400000, guid: 5e2f594980a027b499b3875c106000fa, type: 2}
+  - {fileID: 11400000, guid: d46e341e52693a4408fcb0cc823ad5a1, type: 2}
+  decorChance: 0.18
+  outdoor: 0
+  openAir: 0

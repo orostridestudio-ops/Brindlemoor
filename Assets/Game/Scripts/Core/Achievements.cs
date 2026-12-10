@@ -85,6 +85,8 @@ namespace Gloomdelve
             ("Mirth and Mourn", "boss_mirth_mourn", "moonspirit", "Two Moons"),
             ("Nnarb", "boss_nnarb", "reflection", "Mirror, Mirror"),
             ("Eclipse King", "boss_eclipse_king", "eclipseking", "Totality"),
+            ("The Hourless", "boss_hourless", "hourless", "Out of Time"),
+            ("Aeon", "boss_aeon", "aeon", "Full Circle"),
         };
 
         /// <summary>The id of a boss's achievement (by its displayName), or null when it has none.</summary>

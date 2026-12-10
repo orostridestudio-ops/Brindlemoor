@@ -221,6 +221,7 @@ namespace Gloomdelve.EditorTools
                 case "sandsunk/Pluck": return 104;        // sitar (for the oud)
                 case "mossroot/Marimba": return 108;      // kalimba
                 case "mirrormere/Marimba": return 10;     // music box
+                case "hours/Marimba": return 115;         // wood block: the clock's tick
                 case "title/Bell": return 8;              // celesta
                 case "frostdeep/Bell": return 11;         // vibraphone
                 case "boss/Bass": case "final/Bass": return 43;     // contrabass under the fights

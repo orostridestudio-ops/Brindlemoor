@@ -111,6 +111,8 @@ namespace Gloomdelve
         [NonSerialized] public MotorState motor;
         [NonSerialized] public Item held;
         [NonSerialized] public bool godMode;
+        /// <summary>What hurt the player, on which step and where (tests: cleared by them).</summary>
+        [NonSerialized] public string lastHurt = "";
         /// <summary>Lying in something (Tam's hammock): it holds the player where it likes and lays them down at restAngle; no control meanwhile.</summary>
         [NonSerialized] public Entity restingIn;
         [NonSerialized] public float restAngle;
@@ -964,6 +966,7 @@ namespace Gloomdelve
             Sfx.Play("hurt", pos);
             // a blow that kills, unless a Hearth Wisp worn turns the death away: then it is told as a hurt, not a death
             bool fatal = Run.health <= 0 && (d.type == DamageType.Wraith || Run.stats.revive <= 0);
+            lastHurt += $" [{Describe(d, false)} @{(World != null ? World.Frame : 0)} x{pos.x:0.0} y{pos.y:0.0}{(DashSafe ? " dashing" : "")}]";
             if (GameDirector.Instance != null) GameDirector.Instance.OnPlayerHurt(d, lost, Describe(d, fatal));
             // a Hearth Wisp worn: it gives its light, and the death is turned away once (the Reaper takes whom it takes)
             if (Run.health <= 0 && d.type != DamageType.Wraith && Run.stats.revive > 0 && Revive()) return true;

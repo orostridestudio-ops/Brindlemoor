@@ -100,6 +100,16 @@ namespace Gloomdelve
             inst.global.intensity = inst.ambientBase * Mathf.Clamp01(k);
         }
 
+        /// <summary>Tints the level's own light towards 'tint' by 'k' (0 = the area's own colour). The Hourless's stopped
+        /// time: the hall goes grey-blue.</summary>
+        public static void SetAmbientTint(Color tint, float k)
+        {
+            var inst = Instance;
+            if (inst == null || inst.global == null) return;
+            inst.global.color = Color.Lerp(inst.ambientColorBase, tint, Mathf.Clamp01(k));
+        }
+        Color ambientColorBase = Color.white;
+
         /// <summary>Applies the area's ambient light and places torches for this level. A boss hall ('bossHall') is
         /// lit up - a bright ambient light, and torches all along its floors - unless the hall itself keeps the dark
         /// (LevelData.darkHall: the Rot Heart's).</summary>
@@ -109,6 +119,7 @@ namespace Gloomdelve
             bool lit = bossHall && area != null && (level == null || !level.darkHall);
             if (lit) ambient = Mathf.Max(ambient, bossAmbient);
             global.color = area != null ? area.ambientColor : Color.white;
+            ambientColorBase = global.color;
             global.intensity = ambient;
             ambientBase = ambient;
             playerBase = area != null ? area.playerLightIntensity : 0.8f;

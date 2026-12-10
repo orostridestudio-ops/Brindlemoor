@@ -434,6 +434,36 @@ MonoBehaviour:
     levelNumber: 4
     handcrafted: {fileID: 4900000, guid: 03beda9eaf6cef549af85d533f846296, type: 3}
     lateBoss: 1
+  - displayName: 14-1
+    kind: 0
+    area: {fileID: 11400000, guid: f2f80a0b21abd834aa982eed2f57e7b1, type: 2}
+    levelNumber: 1
+    handcrafted: {fileID: 0}
+    lateBoss: 0
+  - displayName: 14-2
+    kind: 0
+    area: {fileID: 11400000, guid: f2f80a0b21abd834aa982eed2f57e7b1, type: 2}
+    levelNumber: 2
+    handcrafted: {fileID: 0}
+    lateBoss: 0
+  - displayName: 14-3
+    kind: 0
+    area: {fileID: 11400000, guid: f2f80a0b21abd834aa982eed2f57e7b1, type: 2}
+    levelNumber: 3
+    handcrafted: {fileID: 0}
+    lateBoss: 0
+  - displayName: 14-4
+    kind: 3
+    area: {fileID: 11400000, guid: f2f80a0b21abd834aa982eed2f57e7b1, type: 2}
+    levelNumber: 4
+    handcrafted: {fileID: 4900000, guid: 76da8eb8131a39a4fba29a07c62d57a9, type: 3}
+    lateBoss: 0
+  - displayName: 
+    kind: 3
+    area: {fileID: 11400000, guid: f2f80a0b21abd834aa982eed2f57e7b1, type: 2}
+    levelNumber: 4
+    handcrafted: {fileID: 4900000, guid: 908c7417292b952478a5841a39d94bf1, type: 3}
+    lateBoss: 1
   areasPerRun: 4
   firstAreaFixed: 0
   tutorial:
@@ -520,4 +550,4 @@ MonoBehaviour:
   cameraOrthoSize: 6.75
   collapseInterval: 0.9
   heartstoneBonusGold: 2000
-  dataVersion: 10
+  dataVersion: 15

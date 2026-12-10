@@ -215,7 +215,7 @@ namespace Gloomdelve
             if (Stage.kind == LevelKind.Final && exitDoor != null && !(AutoTest.Active && !Level.goal.HasValue)) exitDoor.SetLocked(true);
             if (Stage.kind == LevelKind.Boss && BossAlive && exitDoor != null)
             {
-                exitDoor.lockedPrompt = "Sealed. It opens when the boss falls.";
+                exitDoor.silentWhenLocked = true;          // (no words over a boss's shut door)
                 exitDoor.SetLocked(true);
             }
             linkPending = true;

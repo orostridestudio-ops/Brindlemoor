@@ -1,0 +1,16 @@
+name: The Stopped Hall
+boss: hourless
+---
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+X..............................X
+X..............................X
+X..............................X
+X..............................X
+X..............................X
+X..............................X
+X..............................X
+X..............................X
+X..............................X
+X....S..............Z......G...X
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX

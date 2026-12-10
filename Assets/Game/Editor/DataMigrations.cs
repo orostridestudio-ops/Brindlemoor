@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
@@ -28,6 +29,11 @@ namespace Gloomdelve.EditorTools
             (8, "the jellyfish as wide as its picture (1): its bell no longer goes into walls", JellyWidth8),
             (9, "the Tomb King rests less between moves (0.8 s) and stands dazed for less (0.9 s)", TombKingPace9),
             (10, "the Tomb King's khopesh flies faster and less far (14 cells/s, 7 cells, 0.2 s at the turn); raging, the low one follows 0.5 s after", KhopeshPace10),
+            (11, "the Stilled Hours: its three levels in the catalogue (not drawn for runs while its bosses are being made)", HoursLevels11),
+            (12, "the Stilled Hours less one-sided: fewer sand wraiths (0.2), more moths and spiders (0.55), about three each of star orbs and pendulums a level", HoursMix12),
+            (13, "the Stilled Hours: bridges of tick blocks over its gaps (0.9) in place of the still zones; with those gone, a little fewer pendulums (0.27); star orbs only where their (smaller) loop is open air (0.25): about three of each", TickBridges13),
+            (14, "the Stilled Hours' bosses: the Hourless's hall after its third level, Aeon's (its late boss) at the end of the catalogue", HoursHalls14),
+            (15, "the Stilled Hours finished: its own music, the Pocket Watch and the Hourglass Charm in the shop and featured in its shops, and drawn for runs", HoursDone15),
         };
 
         /// <summary>The number of the newest step.</summary>
@@ -184,6 +190,108 @@ namespace Gloomdelve.EditorTools
                 if (!Mathf.Approximately(k.pairDelay, 0.8f)) return false;
                 k.pairDelay = 0.5f; return true;
             });
+        }
+
+        // The Stilled Hours (version 11): its three levels, written at the end of the catalogue (the stages of saved runs
+        // keep their numbers). The area is not drawn for runs until its bosses are there (AreaConfig.inRuns).
+        static void HoursLevels11(GameConfig cfg)
+        {
+            var hours = AssetDatabase.LoadAssetAtPath<AreaConfig>(Data + "Area15_Hours.asset");
+            if (hours != null) AddHoursLevels(cfg, hours);
+        }
+
+        // The Stilled Hours (version 12): a level was some seventeen sand wraiths and little else. Each value moves only if it
+        // is still the old one.
+        static void HoursMix12(GameConfig cfg)
+        {
+            var a = AssetDatabase.LoadAssetAtPath<AreaConfig>(Data + "Area15_Hours.asset");
+            if (a == null) return;
+            if (Mathf.Approximately(a.groundEnemyChance, 0.45f)) a.groundEnemyChance = 0.2f;
+            if (Mathf.Approximately(a.ceilingEnemyChance, 0.35f)) a.ceilingEnemyChance = 0.55f;
+            if (Mathf.Approximately(a.starOrbChance, 0.03f)) a.starOrbChance = 0.22f;
+            if (Mathf.Approximately(a.pendulumChance, 0.05f)) a.pendulumChance = 0.35f;
+            EditorUtility.SetDirty(a);
+        }
+
+        // The Stilled Hours (version 13): the still zones gave way to bridges of tick blocks. Each value moves only if it
+        // is still the old one.
+        static void TickBridges13(GameConfig cfg)
+        {
+            var a = AssetDatabase.LoadAssetAtPath<AreaConfig>(Data + "Area15_Hours.asset");
+            if (a == null) return;
+            if (a.tickBridgeChance <= 0f) a.tickBridgeChance = 0.9f;
+            if (Mathf.Approximately(a.pendulumChance, 0.35f)) a.pendulumChance = 0.27f;
+            if (Mathf.Approximately(a.starOrbChance, 0.22f)) a.starOrbChance = 0.25f;
+            EditorUtility.SetDirty(a);
+        }
+
+        /// <summary>The Stilled Hours in the catalogue, whatever of it is not there yet: its three levels (at the end), the
+        /// Hourless's hall after the third, and Aeon's hall (its late boss) at the end.</summary>
+        public static void AddHoursLevels(GameConfig cfg, AreaConfig hours)
+        {
+            if (cfg.stages == null || hours == null) return;
+            var list = new System.Collections.Generic.List<StageDef>(cfg.stages);
+            if (!list.Exists(st => st != null && st.area == hours && st.kind == LevelKind.Area))
+            {
+                int blocks = 1; AreaConfig prev = null;
+                foreach (var st in list) if ((st.kind == LevelKind.Area || st.kind == LevelKind.Boss) && !st.lateBoss && st.area != prev) { blocks++; prev = st.area; }
+                for (int lv = 1; lv <= 3; lv++) list.Add(new StageDef { displayName = $"{blocks}-{lv}", kind = LevelKind.Area, area = hours, levelNumber = lv });
+            }
+            var early = AssetDatabase.LoadAssetAtPath<TextAsset>(Data + "Levels/Boss_Hours.txt");
+            var late = AssetDatabase.LoadAssetAtPath<TextAsset>(Data + "Levels/Boss_Aeon.txt");
+            if (early != null && !list.Exists(st => st != null && st.area == hours && st.kind == LevelKind.Boss && !st.lateBoss))
+            {
+                int last = list.FindLastIndex(st => st != null && st.area == hours && st.kind == LevelKind.Area);
+                string block = last >= 0 ? list[last].displayName.Split('-')[0] : "?";
+                list.Insert(last + 1, new StageDef { displayName = $"{block}-4", kind = LevelKind.Boss, area = hours, levelNumber = 4, handcrafted = early });
+            }
+            if (late != null && !list.Exists(st => st != null && st.area == hours && st.kind == LevelKind.Boss && st.lateBoss))
+                list.Add(new StageDef { displayName = "", kind = LevelKind.Boss, area = hours, levelNumber = 4, lateBoss = true, handcrafted = late });
+            if (list.Count == cfg.stages.Length) return;
+            cfg.stages = list.ToArray();
+            EditorUtility.SetDirty(cfg);
+        }
+
+        /// <summary>The Stilled Hours' two pieces in the shop: the Pocket Watch, the Hourglass Charm.</summary>
+        public static ShopOffer[] HoursOffers() => new[]
+        {
+            new ShopOffer { id = "pocketwatch", displayName = "Pocket Watch", price = 500, isUpgrade = true, slot = "charm",
+                description = "the tick blocks of the Stilled Hours blink twice as long before they go", modifiers = new StatModifiers { watchSense = 1f } },
+            new ShopOffer { id = "hourglasscharm", displayName = "Hourglass Charm", price = 550, isUpgrade = true, slot = "charm",
+                description = "a sand wraith struck down stays down", modifiers = new StatModifiers { sandBane = 1f } },
+        };
+
+        // The Stilled Hours (version 15): finished - its own music; its two pieces in the shop (each with its icon) and
+        // featured in its shops; drawn for runs. Each value moves only if it is still the old one.
+        static void HoursDone15(GameConfig cfg)
+        {
+            var a = AssetDatabase.LoadAssetAtPath<AreaConfig>(Data + "Area15_Hours.asset");
+            if (a != null)
+            {
+                if (a.musicId == "mirrormere") a.musicId = "hours";
+                if (a.shopFeatured == null || a.shopFeatured.Length == 0) a.shopFeatured = new[] { "pocketwatch", "hourglasscharm" };
+                a.inRuns = true;
+                EditorUtility.SetDirty(a);
+            }
+            var shop = AssetDatabase.LoadAssetAtPath<ShopConfig>(Data + "ShopConfig.asset");
+            if (shop != null)
+            {
+                foreach (var o in HoursOffers())
+                {
+                    if (shop.offers.Exists(x => x != null && x.id == o.id)) continue;
+                    o.icon = AssetDatabase.LoadAllAssetsAtPath("Assets/Game/Art/Sprites/Items/" + o.id + ".png").OfType<Sprite>().FirstOrDefault();
+                    shop.offers.Add(o);
+                }
+                EditorUtility.SetDirty(shop);
+            }
+        }
+
+        // The Stilled Hours (version 14): its bosses' halls - the Hourless's after its third level, Aeon's (the late boss)
+        // at the end of the catalogue.
+        static void HoursHalls14(GameConfig cfg)
+        {
+            var hours = AssetDatabase.LoadAssetAtPath<AreaConfig>(Data + "Area15_Hours.asset");
+            if (hours != null) AddHoursLevels(cfg, hours);
         }
 
         static void Shapes5(GameConfig cfg)

@@ -49,6 +49,7 @@ namespace Gloomdelve
             for (int i = 0; i < cfg.stages.Length; i++)
             {
                 var st = cfg.stages[i];
+                if (st.area != null && !st.area.inRuns) continue;          // (an area still being made: not drawn for runs)
                 if (st.kind == LevelKind.Area || st.kind == LevelKind.Boss)
                 {
                     if (st.area == null || !blockOf.TryGetValue(st.area, out var bl))

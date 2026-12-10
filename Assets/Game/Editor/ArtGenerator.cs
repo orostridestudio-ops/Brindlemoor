@@ -449,6 +449,7 @@ namespace Gloomdelve.EditorTools
 
         static void AllTiles()
         {
+            TileSetArt("Hours", Sand, 239);            // (The Stilled Hours: its files are hand-kept, nothing is drawn over them)
             TileSetArt("Mirrormere", MirrorSilver, 211);
             TileSetArt("MirrormereBelow", MirrorGlass, 223);
             MirrorFaceArt();
@@ -1322,6 +1323,7 @@ namespace Gloomdelve.EditorTools
             WaxhiveArt();
             CalderaArt();
             MirrormereArt();
+            HoursArt();
             FrostdeepArt();
             LateBossArt();
             SpiritArt();

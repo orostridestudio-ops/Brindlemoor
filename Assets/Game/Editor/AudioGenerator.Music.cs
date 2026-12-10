@@ -431,6 +431,20 @@ namespace Gloomdelve.EditorTools
                     Play(s, FluteI, Melody(s, 7, 0.35f, 4, 16, 89), 0.14f);
                 });
 
+            // The Stilled Hours: a tower where time has stopped. A minor, steady; a wood block ticking every beat like a
+            // great clock, a harp turning over the chords, the hour struck on bells every four bars, a soft pad, a flute.
+            Song("hours", 88, 16, -3, Dorian,
+                new[] { Ch(0, Min), Ch(-2, Maj), Ch(-4, Maj), Ch(-5, Maj), Ch(0, Min7), Ch(3, Maj), Ch(-2, Maj), Ch(-5, Dom7) },
+                0f, 0.55f, 251, s =>
+                {
+                    Arp(s, MarimbaI(0.06f), 1f, new[] { 0, 0, 0, 0 }, 24, 0.07f);
+                    Arp(s, PluckI, 0.5f, new[] { 0, 1, 2, 1, 0, 2, 1, 2 }, 0, 0.06f);
+                    Hold(s, PadI, -12, 0.05f);
+                    for (int bar = 0; bar < s.bars; bar += 4) Bell(s.T(bar * 4), 2.6f, s.Hz(ChordRoot(s, bar) + 12), 0.08f);
+                    BassLine(s, 2, -24, 0.3f);
+                    Play(s, FluteI, Melody(s, 5, 0.35f, 4, 16, 97), 0.13f);
+                });
+
             // The Sunken Vault: an old, solemn place of stone. C minor, a choir, low bells on the bars, a slow horn.
             Song("vault", 76, 16, -9, HarmonicMinor,
                 new[] { Ch(0, Min), Ch(-4, Maj), Ch(-7, Min), Ch(-5, Maj), Ch(0, Min), Ch(-4, Maj), Ch(-2, Maj), Ch(-5, Dom7) },

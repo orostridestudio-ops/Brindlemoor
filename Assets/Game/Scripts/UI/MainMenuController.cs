@@ -344,6 +344,16 @@ namespace Gloomdelve
             yield return new WaitForSecondsRealtime(0.3f);
             ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(ScenarioRunner.OutDir, "menu_boss.png"));
             Layout("challenge");
+            if (bossButtons != null)
+            {
+                // the foot of the list too (the newest places' banners): the last boss picked, the list scrolls to it
+                Selectable last = null;
+                foreach (var b in bossButtons) if (b != null && b.gameObject.activeSelf) last = b;
+                if (last != null) UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(last.gameObject);
+                yield return new WaitForSecondsRealtime(0.6f);
+                ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(ScenarioRunner.OutDir, "menu_boss_end.png"));
+                yield return new WaitForSecondsRealtime(0.3f);
+            }
             yield return new WaitForSecondsRealtime(0.3f);
             OpenAchievements();
             yield return new WaitForSecondsRealtime(0.3f);

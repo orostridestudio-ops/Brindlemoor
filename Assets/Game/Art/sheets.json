@@ -7306,6 +7306,385 @@
                     "py": 0.5
                 }
             ]
+        },
+        {
+            "sheet": "Sprites/Enemies/hoursmoth_sheet",
+            "frames": [
+                {
+                    "name": "hoursmoth_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 26,
+                    "h": 22,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "hoursmoth_1",
+                    "x": 28,
+                    "y": 0,
+                    "w": 26,
+                    "h": 22,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "hoursmoth_2",
+                    "x": 56,
+                    "y": 0,
+                    "w": 26,
+                    "h": 22,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "hoursmoth_3",
+                    "x": 84,
+                    "y": 0,
+                    "w": 14,
+                    "h": 8,
+                    "px": 0.5,
+                    "py": 0.5
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Enemies/minutespider_sheet",
+            "frames": [
+                {
+                    "name": "minutespider_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 16,
+                    "h": 12,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "minutespider_1",
+                    "x": 18,
+                    "y": 0,
+                    "w": 16,
+                    "h": 12,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Enemies/sandwraith_sheet",
+            "frames": [
+                {
+                    "name": "sandwraith_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 19,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "sandwraith_1",
+                    "x": 21,
+                    "y": 0,
+                    "w": 19,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "sandwraith_2",
+                    "x": 42,
+                    "y": 0,
+                    "w": 22,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "sandwraith_3",
+                    "x": 66,
+                    "y": 0,
+                    "w": 19,
+                    "h": 6,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Enemies/starorb_sheet",
+            "frames": [
+                {
+                    "name": "starorb_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 15,
+                    "h": 11,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "starorb_1",
+                    "x": 17,
+                    "y": 0,
+                    "w": 15,
+                    "h": 11,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Traps/tickblock_sheet",
+            "frames": [
+                {
+                    "name": "tickblock_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 16,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "tickblock_1",
+                    "x": 18,
+                    "y": 0,
+                    "w": 16,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "tickblock_2",
+                    "x": 36,
+                    "y": 0,
+                    "w": 16,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "tickblock_3",
+                    "x": 54,
+                    "y": 0,
+                    "w": 16,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Bosses/aeon_sheet",
+            "frames": [
+                {
+                    "name": "aeon_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 52,
+                    "h": 42,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "aeon_1",
+                    "x": 54,
+                    "y": 0,
+                    "w": 52,
+                    "h": 42,
+                    "px": 0.5,
+                    "py": 0.5
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Bosses/hourless_sheet",
+            "frames": [
+                {
+                    "name": "hourless_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 96,
+                    "h": 102,
+                    "px": 0.4375,
+                    "py": 0.05882352963089943
+                },
+                {
+                    "name": "hourless_1",
+                    "x": 98,
+                    "y": 0,
+                    "w": 96,
+                    "h": 102,
+                    "px": 0.4375,
+                    "py": 0.05882352963089943
+                },
+                {
+                    "name": "hourless_2",
+                    "x": 196,
+                    "y": 0,
+                    "w": 96,
+                    "h": 102,
+                    "px": 0.4375,
+                    "py": 0.05882352963089943
+                },
+                {
+                    "name": "hourless_3",
+                    "x": 294,
+                    "y": 0,
+                    "w": 96,
+                    "h": 102,
+                    "px": 0.4375,
+                    "py": 0.05882352963089943
+                },
+                {
+                    "name": "hourless_4",
+                    "x": 392,
+                    "y": 0,
+                    "w": 96,
+                    "h": 102,
+                    "px": 0.4375,
+                    "py": 0.05882352963089943
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Bosses/hourlesswave_sheet",
+            "frames": [
+                {
+                    "name": "hourlesswave_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 64,
+                    "h": 48,
+                    "px": 0.53125,
+                    "py": 0.027499999850988389
+                },
+                {
+                    "name": "hourlesswave_1",
+                    "x": 66,
+                    "y": 0,
+                    "w": 64,
+                    "h": 48,
+                    "px": 0.53125,
+                    "py": 0.027499999850988389
+                },
+                {
+                    "name": "hourlesswave_2",
+                    "x": 132,
+                    "y": 0,
+                    "w": 64,
+                    "h": 48,
+                    "px": 0.53125,
+                    "py": 0.027499999850988389
+                },
+                {
+                    "name": "hourlesswave_3",
+                    "x": 198,
+                    "y": 0,
+                    "w": 64,
+                    "h": 48,
+                    "px": 0.53125,
+                    "py": 0.027499999850988389
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Bosses/timebomb_sheet",
+            "frames": [
+                {
+                    "name": "timebomb_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 16,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "timebomb_1",
+                    "x": 18,
+                    "y": 0,
+                    "w": 16,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "timebomb_2",
+                    "x": 36,
+                    "y": 0,
+                    "w": 16,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "timebomb_3",
+                    "x": 54,
+                    "y": 0,
+                    "w": 16,
+                    "h": 16,
+                    "px": 0.5,
+                    "py": 0.5
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Bosses/sandglassburst_sheet",
+            "frames": [
+                {
+                    "name": "sandglassburst_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 36,
+                    "h": 22,
+                    "px": 0.5,
+                    "py": 0.04545454680919647
+                },
+                {
+                    "name": "sandglassburst_1",
+                    "x": 38,
+                    "y": 0,
+                    "w": 36,
+                    "h": 22,
+                    "px": 0.5,
+                    "py": 0.04545454680919647
+                },
+                {
+                    "name": "sandglassburst_2",
+                    "x": 76,
+                    "y": 0,
+                    "w": 36,
+                    "h": 22,
+                    "px": 0.5,
+                    "py": 0.04545454680919647
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Bosses/sandglassglint_sheet",
+            "frames": [
+                {
+                    "name": "sandglassglint_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 9,
+                    "h": 9,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "sandglassglint_1",
+                    "x": 11,
+                    "y": 0,
+                    "w": 9,
+                    "h": 9,
+                    "px": 0.5,
+                    "py": 0.5
+                }
+            ]
         }
     ]
 }

@@ -266,6 +266,40 @@ MonoBehaviour:
     prefab: {fileID: 2537432330794362422, guid: 7e11acc70151ea8489b06cb2db680782, type: 3}
   - id: moonrabbit
     prefab: {fileID: 8238082735495212089, guid: d1073101d51411a489e74c777c7fae91, type: 3}
+  - id: hoursmoth
+    prefab: {fileID: 8385464129019910069, guid: 3694e75c982b9a34998be47444dd4ed7, type: 3}
+  - id: sandwraith
+    prefab: {fileID: 4200630141313833281, guid: 643e91482a98ca54a8cc04f377eba462, type: 3}
+  - id: minutespider
+    prefab: {fileID: 4312261326830031650, guid: 6f28ec125d6f1aa488fa4a68abc8e53d, type: 3}
+  - id: starorb
+    prefab: {fileID: 9080382863967721516, guid: f03103c5b46357f41933bfd93c770ecc, type: 3}
+  - id: startrail
+    prefab: {fileID: 394219633935053394, guid: 5d36dd276a783514699784de3cda36de, type: 3}
+  - id: tickblock
+    prefab: {fileID: 6672218797757733429, guid: 89aeb19e2598cab43b802758c4422990, type: 3}
+  - id: pendulum
+    prefab: {fileID: 7157325640370308099, guid: d431821730005204cb15550c79d20e30, type: 3}
+  - id: echo
+    prefab: {fileID: 2230381817474066067, guid: 3c270e2df6d9e6f4e99cb7fe9e39001e, type: 3}
+  - id: hourless
+    prefab: {fileID: 7878503728419904076, guid: f6c6c026a8e20a94e8b75276d15b713e, type: 3}
+  - id: hourlesswave
+    prefab: {fileID: 5349040148596293784, guid: 708ef9527671c3849a5c21d0defb1072, type: 3}
+  - id: timebomb
+    prefab: {fileID: 3674190001728127862, guid: 94092c7f9e8ec474ca2b0efb1a93ffc6, type: 3}
+  - id: hourglassdrop
+    prefab: {fileID: 6435589764567709533, guid: 9bd83f8ee0270eb459bf0cdd1be0eec8, type: 3}
+  - id: hourlessknife
+    prefab: {fileID: 7018310544743769688, guid: 5378783c6ef33a5459978c27fb16e25b, type: 3}
+  - id: aeon
+    prefab: {fileID: 5356647487785126384, guid: 3b4f487767f76484794153d9ceda8dfe, type: 3}
+  - id: aeonstar
+    prefab: {fileID: 3293937336415974006, guid: 76af5f5e64724724aa6e999e7ec499b7, type: 3}
+  - id: aeonwave
+    prefab: {fileID: 2636685558665427639, guid: 059b15a06f00df7449574a59a6729ef7, type: 3}
+  - id: aeonrift
+    prefab: {fileID: 1574036274877061037, guid: bf1849ce9bd2bfa4cb06b4cd496a874b, type: 3}
   - id: moonlamp
     prefab: {fileID: 7308552231702001913, guid: b01834a671e41a24f8e00377e9c76cab, type: 3}
   - id: moonbeam

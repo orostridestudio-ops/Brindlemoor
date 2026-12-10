@@ -65,6 +65,8 @@ MonoBehaviour:
   slowOnHit: 0
   honey: 0
   floorTrail: 1
+  frames: []
+  framesPerSecond: 10
   homing: 0
   homeSpeed: 2.6
   homeDelay: 0.4

@@ -501,7 +501,7 @@ namespace Gloomdelve.EditorTools
         {
             var result = new Dictionary<string, TileSet>();
             // "Village" is the Frost art used in the open: the snow of Brindlemoor under the night sky
-            foreach (var setName in new[] { "Mossroot", "Emberdeep", "Vault", "Sunfall", "Frost", "Sporegloom", "Gearworks", "Sandsunk", "Geode", "Grotto", "Briarwood", "Waxhive", "Caldera", "Mirrormere", "MirrormereBelow", "Village" })
+            foreach (var setName in new[] { "Mossroot", "Emberdeep", "Vault", "Sunfall", "Frost", "Sporegloom", "Gearworks", "Sandsunk", "Geode", "Grotto", "Briarwood", "Waxhive", "Caldera", "Mirrormere", "MirrormereBelow", "Hours", "Village" })
             {
                 string area = setName == "Village" ? "Frost" : setName;
                 string d = "Tiles/" + area + "/";
@@ -649,6 +649,7 @@ namespace Gloomdelve.EditorTools
             icons["icepick"] = "Sprites/Items/icepick"; icons["sparkwrench"] = "Sprites/Items/sparkwrench"; icons["minerspick"] = "Sprites/Items/minerspick";
             icons["pebblepouch"] = "Sprites/Items/pebblepouch";
             icons["moonsilkveil"] = "Sprites/Items/moonsilkveil"; icons["quicksilverlens"] = "Sprites/Items/quicksilverlens";
+            icons["pocketwatch"] = "Sprites/Items/pocketwatch"; icons["hourglasscharm"] = "Sprites/Items/hourglasscharm";
             icons["obsidianboots"] = "Sprites/Items/obsidianboots"; icons[FrostFlaskGear.OfferId] = "Sprites/Items/frostflask";
             icons[Story.Paper] = "Sprites/Items/paper";
             icons[MapScreen.ItemId] = "Sprites/Items/map";
@@ -781,6 +782,7 @@ namespace Gloomdelve.EditorTools
             // The Mirrormere: the beams under the lake, and a look at the other world
             Offer(new ShopOffer { id = "moonsilkveil", displayName = "Moonsilk Veil", price = 600, isUpgrade = true, slot = "body",
                 description = "the waves of the moon lamps under the Mirrormere's lake do not hurt you", modifiers = new StatModifiers { beamWard = 1f } });
+            foreach (var o in DataMigrations.HoursOffers()) Offer(o);
             Offer(new ShopOffer { id = "quicksilverlens", displayName = "Quicksilver Lens", price = 550, isUpgrade = true, slot = "charm",
                 description = "the world on the other side of the Mirrormere's lake shows faintly over this one", modifiers = new StatModifiers { mirrorSight = 1f } });
             Offer(new ShopOffer { id = Villagers.KeyLetter, displayName = "Lost Letter", price = 750, resource = Villagers.KeyLetter, amount = 1,
@@ -1247,6 +1249,36 @@ namespace Gloomdelve.EditorTools
                 EditorUtility.SetDirty(mirror);
             }
 
+            // The Stilled Hours: a tower where time is stuck, climbed from the bottom up. Bridges of tick blocks (two
+            // kinds taking turns on the beat), pendulum blades, star orbs, the level's echo. Not drawn for runs while its
+            // bosses are being made (inRuns).
+            var hours = LoadOrCreate<AreaConfig>(G + "Data/Area15_Hours.asset", out bool newHours);
+            if (newHours)
+            {
+                hours.displayName = "The Stilled Hours"; hours.areaNumber = 15; hours.musicId = "hours";
+                hours.cameraBackground = new Color(0.06f, 0.05f, 0.09f);
+                hours.items = new[] { new WeightedId("rock", 3f), new WeightedId("pot", 2f), new WeightedId("crate", 1f) };
+                hours.spikes = true; hours.arrowTraps = true; hours.stalactites = false; hours.crushers = false; hours.flameVents = false;
+                hours.goldVeinChance = 0.025f; hours.gemVeinChance = 0.01f; hours.treasureChancePath = 0.35f; hours.treasureChanceSide = 0.7f;
+                hours.shopChanceByLevel = new[] { 1f, 0.6f, 0.5f };
+                hours.roomsX = 5; hours.roomsY = 7;
+                hours.pathAcross = false; hours.pathUp = 2f; hours.pathSide = 3f; hours.pathDown = 0.3f; hours.pathStartBottom = true;
+                hours.branchDensity = 0.2f; hours.layoutVersion = 4;
+                hours.groundEnemies = new[] { new WeightedId("sandwraith", 2f) };
+                hours.ceilingEnemies = new[] { new WeightedId("hoursmoth", 1f), new WeightedId("minutespider", 1f) };
+                hours.groundEnemyChance = 0.2f; hours.ceilingEnemyChance = 0.55f; hours.extraEnemiesPerRoom = 0.2f;
+                hours.spikeDensity = 0.02f; hours.arrowTrapDensity = 0.01f; hours.ceilingHazardChance = 0f;
+                hours.tickBridgeChance = 0.9f; hours.pendulumChance = 0.27f; hours.starOrbChance = 0.25f; hours.echo = true;
+                hours.shopFeatured = new[] { "pocketwatch", "hourglasscharm" };
+                hours.inRuns = true;
+                hours.ambientColor = new Color(1f, 0.86f, 0.66f); hours.ambientIntensity = 0.55f;
+                hours.torchColor = new Color(1f, 0.8f, 0.45f); hours.torchChance = 0.035f;
+                hours.ambientParticles = AmbientParticles.Spirits; hours.ambientParticleCount = 25;
+                hours.backdropTint = new Color(0.3f, 0.26f, 0.32f);
+                hours.tiles = ts["Hours"];
+                EditorUtility.SetDirty(hours);
+            }
+
             var vault = LoadOrCreate<AreaConfig>(G + "Data/Area3_Vault.asset", out bool newVault);
             if (newVault)
             {
@@ -1559,6 +1591,8 @@ namespace Gloomdelve.EditorTools
                         handcrafted = AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/Levels/Boss_Mirrormere.txt") });
                     cfg.stages = list.ToArray();
                 }
+                // ... and the Stilled Hours: its three levels, the Hourless's hall, Aeon's hall at the end (not drawn for runs until it is finished)
+                DataMigrations.AddHoursLevels(cfg, hours);
                 // The areas' second, harder bosses: fought when the area comes third or fourth in a run (RunPlan.Fight).
                 // Written at the end of the catalogue, so the stages of runs saved before them keep their numbers.
                 foreach (var (area, arena) in new[] { (moss, "Boss_Mossfang"), (ember, "Boss_Cindermaw"), (frost, "Boss_Frost"), (sunfall, "Boss_Thunderhorn"), (spore, "Boss_Sporegloom"), (gear, "Boss_Foreman"), (sand, "Boss_TombKing"), (geode, "Boss_Cantor"), (grotto, "Boss_Kraken"), (briar, "Boss_Elderbark"), (hive, "Boss_Waxmoth"), (caldera, "Boss_Ashwing"), (mirror, "Boss_Reflection") })
@@ -1712,6 +1746,12 @@ namespace Gloomdelve.EditorTools
             ["FlameVent"] = (new Color(1f, 0.5f, 0.15f), 5.5f, 1.9f, 0.3f, false, false, new Vector2(0f, 1f)),
             ["Ashwing"] = (new Color(1f, 0.6f, 0.25f), 6f, 1.3f, 0.3f, false, true, new Vector2(0f, 0.8f)),
             ["CinderTortoise"] = (new Color(1f, 0.5f, 0.2f), 4.5f, 0.8f, 0.25f, true, true, new Vector2(0f, 3.5f)),
+            // the Stilled Hours' bosses: the Hourless's halo, the serpent of light and the blades of sand shine
+            ["Hourless"] = (new Color(1f, 0.82f, 0.5f), 5f, 0.9f, 0.1f, true, true, new Vector2(0f, 4.5f)),
+            ["HourlessKnife"] = (new Color(0.7f, 0.85f, 1f), 1.6f, 0.6f, 0.2f, false, true, Vector2.zero),
+            ["TimeBomb"] = (new Color(1f, 0.8f, 0.45f), 2.2f, 0.7f, 0.2f, true, true, new Vector2(0f, 0.5f)),
+            ["AeonStar"] = (new Color(0.85f, 0.92f, 1f), 1.8f, 0.8f, 0.2f, false, true, Vector2.zero),
+            ["AeonRift"] = (new Color(0.75f, 0.92f, 1f), 3.5f, 1.2f, 0.3f, false, true, new Vector2(0f, 3f)),
             ["LavaBomb"] = (new Color(1f, 0.5f, 0.15f), 2.4f, 1f, 0.3f, false, true, Vector2.zero),
             ["MagmaWave"] = (new Color(1f, 0.5f, 0.15f), 2.6f, 1f, 0.3f, false, true, new Vector2(0f, 0.5f)),
             ["LavaMark"] = (new Color(1f, 0.5f, 0.15f), 2f, 0.9f, 0.35f, false, true, new Vector2(0f, 0.3f)),
@@ -2384,6 +2424,81 @@ namespace Gloomdelve.EditorTools
                 (e, go, sr) => { e.maxHealth = 2; e.goldDrop = 100; e.stompable = false; e.bloodColor = new Color(0.95f, 0.85f, 0.6f); e.frames = Fr("koi", 3); e.framesBelow = Fr("koibelow", 3); e.flopFrames = Fr("koiflop", 2); e.flopFramesBelow = Fr("koibelowflop", 2); e.ripple = ArtGenerator.S("Sprites/Enemies/koi_ripple"); }));
             Reg("moonrabbit", Make<MoonRabbit>("MoonRabbit", "Enemies", "moon rabbit", new Vector2(0.75f, 0.85f), ArtGenerator.S("Sprites/Enemies/moonrabbit_0"), null, 14,
                 (e, go, sr) => { e.maxHealth = 2; e.goldDrop = 80; e.bloodColor = new Color(0.95f, 0.9f, 1f); e.frames = Fr("moonrabbit", 4); e.framesBelow = Fr("moonrabbitbelow", 4); }));
+            // The Stilled Hours: the moment moth, the sand wraith, the minute spider, the star orb and its light, the
+            // still zone, the pendulum, the echo
+            Reg("hoursmoth", Make<MomentMoth>("MomentMoth", "Enemies", "moment moth", new Vector2(0.6f, 0.5f), ArtGenerator.S("Sprites/Enemies/hoursmoth_0"), null, 14,
+                (e, go, sr) => { e.maxHealth = 1; e.goldDrop = 60; e.gravity = 0f; e.stompable = true; e.flipWithFacing = false; e.bloodColor = new Color(1f, 0.85f, 0.5f); e.frames = Fr("hoursmoth", 4); }));
+            Reg("sandwraith", Make<SandWraith>("SandWraith", "Enemies", "sand wraith", new Vector2(0.75f, 1.0f), ArtGenerator.S("Sprites/Enemies/sandwraith_0"), null, 14,
+                (e, go, sr) => { e.maxHealth = 2; e.goldDrop = 80; e.bloodColor = new Color(0.95f, 0.78f, 0.45f); e.biteRange = 1.4f; e.biteWindup = 0.45f; e.frames = Fr("sandwraith", 4); }));
+            Reg("minutespider", Make<MinuteSpider>("MinuteSpider", "Enemies", "minute spider", new Vector2(0.55f, 0.45f), ArtGenerator.S("Sprites/Enemies/minutespider_0"), null, 14,
+                (e, go, sr) => { e.maxHealth = 1; e.goldDrop = 60; e.gravity = 0f; e.flipWithFacing = false; e.bloodColor = new Color(0.45f, 0.5f, 0.9f); e.frames = Fr("minutespider", 2); e.threadSprite = ArtGenerator.S("Sprites/Traps/pendulumchain"); }));
+            Reg("starorb", Make<StarOrb>("StarOrb", "Enemies", "star orb", new Vector2(0.65f, 0.55f), ArtGenerator.S("Sprites/Enemies/starorb_0"), null, 14,
+                (e, go, sr) => { e.maxHealth = 2; e.goldDrop = 80; e.gravity = 0f; e.stompable = true; e.flipWithFacing = false; e.bloodColor = new Color(0.55f, 0.65f, 1f); e.frames = Fr("starorb", 2); }));
+            Reg("startrail", Make<StarTrail>("StarTrail", "Traps", "a star orb's light", new Vector2(0.6f, 0.25f), ArtGenerator.S("Sprites/Traps/startrail"), null, 12,
+                (e, go, sr) => { e.flipWithFacing = false; sr.sharedMaterial = unlitMat; }));
+            Reg(Hours.TickId, Make<TickBlock>("TickBlock", "Traps", "a tick block", new Vector2(1f, 1f), ArtGenerator.S("Sprites/Traps/tickblock_0"), null, 2,
+                (e, go, sr) => { e.flipWithFacing = false; e.frames = new[] { ArtGenerator.S("Sprites/Traps/tickblock_0"), ArtGenerator.S("Sprites/Traps/tickblock_1"), ArtGenerator.S("Sprites/Traps/tickblock_2"), ArtGenerator.S("Sprites/Traps/tickblock_3") }; }));
+            Reg(Hours.PendulumId, Make<Pendulum>("Pendulum", "Traps", "a pendulum", new Vector2(0.2f, 0.2f), ArtGenerator.S("Sprites/Traps/pendulumblade"), null, 8,
+                (e, go, sr) => { e.flipWithFacing = false; e.bladeSprite = ArtGenerator.S("Sprites/Traps/pendulumblade"); e.chainSprite = ArtGenerator.S("Sprites/Traps/pendulumchain"); }));
+            Reg(Hours.EchoId, Make<Echo>("Echo", "Enemies", "an echo", new Vector2(0.6f, 0.85f), ArtGenerator.S("Sprites/Player/idle_0"), null, 19,
+                (e, go, sr) => { e.flipWithFacing = false; }));
+            // The Stilled Hours' bosses: the Hourless (its still blades, its wall of sand, its hourglasses; its clock is its own)
+            // and Aeon (its stars, its wave of time, its rifts)
+            Reg("hourless", Make<Hourless>("Hourless", "Enemies", "The Hourless", new Vector2(1.8f, 5f), ArtGenerator.S("Sprites/Bosses/hourless_0"), null, 15,
+                (e, go, sr) =>
+                {
+                    e.maxHealth = 30; e.contactDamage = 0; e.goldDrop = 0; e.heartDropChance = 0f; e.rewardId = "heartvessel"; e.stompable = true; e.flipWithFacing = true;
+                    e.bombs = 1; e.bombsRaging = 3;
+                    e.dialSprite = ArtGenerator.S("Sprites/Bosses/hourlessdial");
+                    e.longHandSprite = ArtGenerator.S("Sprites/Bosses/hourlesshandlong");
+                    e.shortHandSprite = ArtGenerator.S("Sprites/Bosses/hourlesshandshort");
+                    e.shockId = "hourlesswave";
+                    e.frames = new Sprite[5]; for (int i = 0; i < 5; i++) e.frames[i] = ArtGenerator.S("Sprites/Bosses/hourless_" + i);
+                    e.animCounter = null; e.counterFx = anims["cfx_gust"]; e.counterMotion = Boss.CounterMotion.Burst; e.counterFxScale = 2.2f;
+                    e.bloodColor = new Color(0.95f, 0.78f, 0.45f);
+                }));
+            // (its body as wide and as high as the wave's picture over its middle, the low tail behind left out)
+            Reg("hourlesswave", Make<BossShot>("HourlessWave", "Enemies", "a wall of sand", new Vector2(2.4f, 2.6f), ArtGenerator.S("Sprites/Bosses/hourlesswave_0"), null, 32,
+                (e, go, sr) =>
+                {
+                    e.flipWithFacing = false; e.flipByVelocity = true; e.damage = 1; e.lifetime = 4f; e.unbreakable = true; e.floorTrail = true; e.burstColor = new Color(1f, 0.8f, 0.4f);
+                    e.frames = new Sprite[4]; for (int i = 0; i < 4; i++) e.frames[i] = ArtGenerator.S("Sprites/Bosses/hourlesswave_" + i);
+                    e.framesPerSecond = 8f;
+                }));
+            Reg("timebomb", Make<TimeBomb>("TimeBomb", "Enemies", "a time bomb", new Vector2(0.8f, 0.8f), ArtGenerator.S("Sprites/Bosses/timebomb_0"), null, 30,
+                (e, go, sr) =>
+                {
+                    e.flipWithFacing = false;
+                    e.frames = new Sprite[4]; for (int i = 0; i < 4; i++) e.frames[i] = ArtGenerator.S("Sprites/Bosses/timebomb_" + i);
+                    e.warnSprite = ArtGenerator.S("Sprites/Bosses/timebombwarn");
+                    e.ringSprite = ArtGenerator.S("Sprites/Bosses/timering");
+                }));
+            Reg("hourglassdrop", Make<HourglassDrop>("HourglassDrop", "Enemies", "an hourglass", new Vector2(0.7f, 1.1f), ArtGenerator.S("Sprites/Bosses/sandglass"), null, 30,
+                (e, go, sr) =>
+                {
+                    e.flipWithFacing = false;
+                    e.trailSprite = ArtGenerator.S("Sprites/Bosses/sandglasstrail");
+                    e.glintFrames = new[] { ArtGenerator.S("Sprites/Bosses/sandglassglint_0"), ArtGenerator.S("Sprites/Bosses/sandglassglint_1") };
+                    e.burstFrames = new Sprite[3]; for (int i = 0; i < 3; i++) e.burstFrames[i] = ArtGenerator.S("Sprites/Bosses/sandglassburst_" + i);
+                }));
+            Reg("hourlessknife", Make<BossShot>("HourlessKnife", "Enemies", "a cold knife", new Vector2(0.4f, 0.3f), ArtGenerator.S("Sprites/Bosses/hourlessknife"), null, 32,
+                (e, go, sr) => { e.flipWithFacing = false; e.faceVelocity = true; e.damage = 1; e.lifetime = 2f; e.unbreakable = true; e.burstColor = new Color(0.7f, 0.85f, 1f); sr.sharedMaterial = unlitMat; }));
+            Reg("aeon", Make<Aeon>("Aeon", "Enemies", "Aeon", new Vector2(5f, 5f), ArtGenerator.S("Sprites/Bosses/aeonring"), null, 15,
+                (e, go, sr) =>
+                {
+                    e.maxHealth = 38; e.contactDamage = 0; e.goldDrop = 0; e.heartDropChance = 0f; e.rewardId = "heartvessel"; e.stompable = true; e.flipWithFacing = false;
+                    e.shockId = "aeonwave";
+                    e.ringSprite = ArtGenerator.S("Sprites/Bosses/aeonring");
+                    e.starSprite = ArtGenerator.S("Sprites/Bosses/aeonstar");
+                    e.animCounter = null; e.counterFx = anims["cfx_buck"]; e.counterMotion = Boss.CounterMotion.Burst; e.counterFxScale = 2.4f;
+                    e.bloodColor = new Color(0.45f, 0.5f, 0.9f);
+                }));
+            Reg("aeonstar", Make<BossShot>("AeonStar", "Enemies", "a star", new Vector2(0.45f, 0.45f), ArtGenerator.S("Sprites/Bosses/aeonstar"), null, 32,
+                (e, go, sr) => { e.flipWithFacing = false; e.damage = 1; e.lifetime = 5f; e.burstColor = new Color(0.8f, 0.92f, 1f); sr.sharedMaterial = unlitMat; }));
+            Reg("aeonwave", Make<BossShot>("AeonWave", "Enemies", "a wave of time", new Vector2(0.8f, 1.2f), ArtGenerator.S("Sprites/Bosses/aeonwave"), null, 32,
+                (e, go, sr) => { e.flipWithFacing = false; e.flipByVelocity = true; e.damage = 1; e.lifetime = 4f; e.unbreakable = true; e.burstColor = new Color(0.7f, 0.9f, 1f); sr.sharedMaterial = unlitMat; }));
+            Reg("aeonrift", Make<AeonRift>("AeonRift", "Enemies", "a rift in time", new Vector2(0.7f, 8f), ArtGenerator.S("Sprites/Bosses/aeonrift"), null, 31,
+                (e, go, sr) => { e.flipWithFacing = false; sr.sharedMaterial = unlitMat; }));
             Reg(Mirrormere.LampId, Make<MoonLamp>("MoonLamp", "Traps", "a moon lamp", new Vector2(0.6f, 1.5f), ArtGenerator.S("Sprites/Traps/moonlamp_0"), null, 6,
                 (e, go, sr) => { e.flipWithFacing = false; e.frames = TrFr("moonlamp", 3); }));
             Reg(Mirrormere.BeamId, Make<MoonBeam>("MoonBeam", "Traps", "a moon lamp's light", new Vector2(0.6f, 1.5f), ArtGenerator.S("Sprites/Traps/moonlampbelow_0"), null, 6,
@@ -3149,6 +3264,7 @@ namespace Gloomdelve.EditorTools
                 case "Waxhive": return ("Waxhive", new Color(1f, 0.75f, 0.3f), "Waxhive");
                 case "Cinderfall Caldera": return ("Caldera", new Color(1f, 0.45f, 0.18f), "Caldera");
                 case "The Mirrormere": return ("Mirrormere", new Color(0.7f, 0.8f, 1f), "Mirrormere");
+                case "The Stilled Hours": return ("Stilled Hours", new Color(0.95f, 0.8f, 0.45f), "Hours");
                 default: return (n, new Color(0.85f, 0.85f, 0.85f), null);
             }
         }

@@ -381,6 +381,30 @@ namespace Gloomdelve
                 "At half its strength it breaks the mirror: cracks run along the floor, it shatters, and you and it fall through to the same places in the world below, where the fight ends. " +
                 "There it crouches and dashes along the floor blade first: jump over it. It climbs a rope, swings over you and hangs - and two shadows of it hang beside it: one after the other each shows a \"!\" and dives at where you stood then, cutting as it lands - be gone from the spot, or dash through it as it comes. Then it drops, and where it lands two more shadows spring out and run along the floor both ways to the walls, blades levelled: jump them. It raises the hammer of the old signs and leaps straight up; at the top it shows a \"!\" and dives at where you stand then, bringing the hammer down as it lands, and waves of shadow run out along the floor both ways: be off that spot as it dives, then jump the waves. It shoots four sling stones, one after another, leaping back if you close in: jump each.");
 
+            Place("The Stilled Hours",
+                "A tower where time has stopped: sandstone and gold, built round a clock that no longer turns. Here the way goes up, not down: you start at the bottom and climb.\n\n" +
+                "Over its gaps stand bridges of tick blocks, two kinds that take turns on the beat - the gold ones there while the night ones are gone, then the other way. A block about to go blinks first; whoever stands on it when it goes falls. " +
+                "Pendulum blades swing from its ceilings down to the floor under them. And somewhere behind you walks your own echo, three seconds late. A Pocket Watch makes the tick blocks blink twice as long before they go; an Hourglass Charm stops the sand wraiths from rising again.");
+            Info("Tick Block", "tickblock", "Trap, of a kind: a way over. Blocks of sandstone with a clock face, two kinds - gold and night - that take turns on the beat of the clock: one kind is there, the other gone, every second and a half. A block about to go blinks. Stand on one when it goes and you fall. It never comes back into anyone: it waits for its cell to be clear. A Pocket Watch makes them blink twice as long.");
+            Info("Pendulum", "pendulum", "Trap. A crescent blade of night on a gold chain, swinging on a steady beat from the ceiling down to just over the floor under it, a whoosh at the bottom of each swing (2, and a shove the way it swings). Time the run under it, or dash through.");
+            One("Moment Moth", "hoursmoth", "A moth of night and gold. It drifts where it hangs about; near it, it shows a \"!\" and the spot where you stand is set - then it turns to light and streaks straight there, a moth again on the spot, its wings sweeping (1). Off the spot by then, it misses. As light nothing touches it. After its sweep it hangs dazed a moment, wings down: strike it then. One blow.");
+            One("Sand Wraith", "sandwraith", "A hunched shape of running sand with two cold lights for eyes. It walks its floor and, close by, shows a \"!\" and lunges claws first (1). Struck down it falls into a heap of sand - its eyes still lit in it - and a moment later it stands up again, whole. Stomp the heap, or blow it up, and it is gone for good. An Hourglass Charm keeps it from rising again.");
+            One("Minute Spider", "minutespider", "A spider of night with an hourglass in its body, hanging on its thread. When you pass under it, it shows a \"!\" and drops straight down (1), waits on the floor a moment, then climbs back up. Don't stop under it. One blow.");
+            One("Star Orb", "starorb", "A little sphere of night that wanders a loop about its place, leaving a streak of light that stands still in the air a while behind it. The streak hurts (1); the orb itself does not. Two blows.");
+            One("Echo", "echo", "You, three seconds ago - faint and cold, walking where you walked. Where you swung three seconds before, it swings now, a \"!\" over it first: don't stand where you struck. Touching it does nothing. A blow scatters it for a while.");
+            One("The Hourless", "hourless",
+                "A tall figure of sand under a hood of night, the halo of the twelve hours behind its head, and after it, faint, itself a moment ago. Every move shows a \"!\" over its head first; touching it does nothing. " +
+                "It leaps and comes down, and a wall of sand runs out along the floor both ways: dash through it. It stands a moment after: strike it. " +
+                "It throws a time bomb that turns as it flies - three when it is hurt - one where you are, the others ahead of you and behind. On the floor each shows the reach of its blast, then bursts into a ring where time stands still: inside, you are frozen; cold knives go into the ring from above, and one each side flies level the length of the hall. Be out of the ring before it bursts, and jump the level knives. " +
+                "A faint clock face shows behind it and its hands sweep round from its chest - the long gold one slow, the short night one quick, the other way. Keep out of their reach, or dash through; a pebble that meets a hand is knocked away. " +
+                "Arms up, it brings little hourglasses down from the ceiling one after another round you, a star of light on the floor where each will land: keep running, and read the stars when you turn. After the rain it is spent a moment: strike it.");
+            One("Aeon", "aeon",
+                "The serpent of time, a ring with its tail in its mouth that never lets go. Met by those who reach the tower late in a climb. It hangs in the middle of its hall, turning, and works light, stars and time. Every move shows a \"!\" first. " +
+                "It rises to the ceiling over you, hangs a moment, and comes down (2); where it lands a wave of time runs out along the floor both ways: be out from under it, then jump the wave. " +
+                "Two dozen stars gather in orbit round it and go at you in three spreads: step into the gaps. When the last has fallen it shows a \"!\" again and turns time back - every star rises from where it fell and flies back along its own way: get away from where they lie. " +
+                "Three columns of light come out of the walls and sweep the hall: stand between them, or dash through one. It is gone a moment and is there again round the whole hall, then draws in: only under it, in the middle, is its ring never crossed. " +
+                "After a move it is weary: it comes down to the floor, its head at the bottom, and lies still - a blow then counts twice. At half its strength the eclipse comes: the hall goes dark, it grows, and it makes two moves before it rests.");
+
             Place("The Sunken Vault",
                 "The last hall, under all the others: bare stone, no traps, nothing alive but its keeper. The Sunstone is here - in his chest.");
             One("Eclipse King", "eclipseking",
@@ -415,6 +439,7 @@ namespace Gloomdelve
             { "Iron Door", "Sprites/Traps/powerdoor" }, { "Switch", "Sprites/Traps/switch_1" }, { "Rail Cart", "Sprites/Traps/railcart" }, { "Arc Coil", "Sprites/Traps/coilpost_1" }, { "Fast Belt", "Sprites/Props/conveyor_0" },
             { "Honey Wall", "Sprites/Traps/honeycoat_2" }, { "Honey Puddle", "Sprites/Traps/honeypuddle" }, { "Full Comb", "Sprites/Traps/dripcomb_0" },
             { "Lava", "Sprites/Traps/lavatop_0" }, { "Lava Vent", "Sprites/Traps/lavavent_1" }, { "Pumice Raft", "Sprites/Traps/raft" },
+            { "Tick Block", "Sprites/Traps/tickblock_0" }, { "Pendulum", "Sprites/Traps/pendulumblade" },
         };
 
         /// <summary>Which tiles each place is built of (the name of its tile set).</summary>
@@ -422,7 +447,7 @@ namespace Gloomdelve
         {
             { "The Mountain", "Sunfall" }, { "Mossroot Caverns", "Mossroot" }, { "Emberdeep Mines", "Emberdeep" }, { "Sunfall Cliffs", "Sunfall" },
             { "Frostdeep Hollows", "Frost" }, { "Sporegloom", "Sporegloom" }, { "Gearworks", "Gearworks" }, { "Sandsunk Tombs", "Sandsunk" },
-            { "Shardlight Geode", "Geode" }, { "Drowned Grotto", "Grotto" }, { "Briarwood Canopy", "Briarwood" }, { "Waxhive", "Waxhive" }, { "Cinderfall Caldera", "Caldera" }, { "The Mirrormere", "Mirrormere" }, { "The Sunken Vault", "Vault" },
+            { "Shardlight Geode", "Geode" }, { "Drowned Grotto", "Grotto" }, { "Briarwood Canopy", "Briarwood" }, { "Waxhive", "Waxhive" }, { "Cinderfall Caldera", "Caldera" }, { "The Mirrormere", "Mirrormere" }, { "The Stilled Hours", "Hours" }, { "The Sunken Vault", "Vault" },
         };
     }
 }

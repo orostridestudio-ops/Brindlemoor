@@ -93,6 +93,7 @@ namespace Gloomdelve
                 var e = entities[i];
                 if (e == null || e.Dead) continue;
                 e.prevPos = e.pos;
+                // (the Stilled Hours: what a still zone holds does not take its step - it stands where it is)
                 e.Tick(dt);
                 if (Grid.mirror != null && !(e is PlayerController)) e.MirrorCross();      // (the player's motor does its own)
             }

@@ -14,6 +14,8 @@ namespace Gloomdelve
         [System.NonSerialized] public bool locked;
         /// <summary>Prompt shown while locked (set by whoever locks it).</summary>
         [System.NonSerialized] public string lockedPrompt;
+        /// <summary>Locked, it says nothing at all (a boss's hall: shut until the boss falls).</summary>
+        [System.NonSerialized] public bool silentWhenLocked;
 
         public override void OnSpawn()
         {
@@ -43,6 +45,7 @@ namespace Gloomdelve
         public string GetPrompt(PlayerController p)
         {
             if (!isExit) return null;
+            if (locked && silentWhenLocked) return null;
             if (locked) return string.IsNullOrEmpty(lockedPrompt) ? "The gate is sealed. Bring the Sunstone here!" : lockedPrompt;
             return "[enter]  Enter";
         }

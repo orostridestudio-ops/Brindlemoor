@@ -169,6 +169,18 @@ namespace Gloomdelve
         [Tooltip("Chance of a moon lamp on each plain floor of the world above (they keep apart); its beam burns in the world below. 0 = none.")]
         [Range(0, 0.3f)] public float moonLampChance = 0f;
 
+        [Header("The Stilled Hours")]
+        [Tooltip("Chance of a bridge of tick blocks (two kinds taking turns on the beat of the clock) over each gap of three to six cells between two floors at the same height; they keep apart. 0 = none.")]
+        [Range(0, 1)] public float tickBridgeChance = 0f;
+        [Tooltip("Chance of a pendulum blade hung from each stretch of ceiling with room under it to swing. 0 = none.")]
+        [Range(0, 0.6f)] public float pendulumChance = 0f;
+        [Tooltip("Each level has one echo: the player three seconds ago, who swings where the player swung.")]
+        public bool echo = false;
+        [Tooltip("Chance of a star orb in each open spot of a room (they keep apart). 0 = none.")]
+        [Range(0, 0.4f)] public float starOrbChance = 0f;
+        [Tooltip("Off: the area is not drawn for runs (it is being made: its levels can be tried, its bosses are not there yet).")]
+        public bool inRuns = true;
+
         [Header("Frostdeep Hollows")]
         [Tooltip("Chance of a gust vent in each cell of wall with plain floor running four cells or more in front of it (it blows whoever is there away from the wall, on a beat). 0 = none.")]
         [Range(0, 0.3f)] public float gustVentChance = 0f;
