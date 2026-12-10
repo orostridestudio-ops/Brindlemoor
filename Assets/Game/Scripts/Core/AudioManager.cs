@@ -56,7 +56,9 @@ namespace Gloomdelve
             if (boosted != null && boosted.isActiveAndEnabled) return;
             var l = FindAnyObjectByType<AudioListener>();
             if (l == null) return;
+#if !(UNITY_WEBGL && !UNITY_EDITOR)       // (the browser boosts the mix itself: a gain and a limiter in the page, WebGLTemplates)
             if (l.GetComponent<LoudnessBoost>() == null) l.gameObject.AddComponent<LoudnessBoost>();
+#endif
             boosted = l;
         }
 
@@ -112,7 +114,7 @@ namespace Gloomdelve
             {
                 var src = pool[(next + k) % pool.Length];
                 if (!src.isPlaying) { next = (next + k + 1) % pool.Length; return src; }
-                float left = src.clip != null ? (src.clip.length - src.time) / Mathf.Max(0.05f, Mathf.Abs(src.pitch)) : 0f;
+                float left = src.clip != null && src.clip.loadState == AudioDataLoadState.Loaded ? (src.clip.length - src.time) / Mathf.Max(0.05f, Mathf.Abs(src.pitch)) : 0f;
                 if (left < bestLeft) { bestLeft = left; best = src; }
             }
             return best;

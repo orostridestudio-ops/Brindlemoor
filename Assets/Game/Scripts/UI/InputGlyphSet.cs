@@ -125,7 +125,9 @@ namespace Gloomdelve
 
         static bool IsNintendo(InputDevice d)
         {
+#if !UNITY_WEBGL
             if (d is UnityEngine.InputSystem.Switch.SwitchProControllerHID) return true;
+#endif
             string s = Describe(d);
             return s.Contains("nintendo") || s.Contains("pro controller") || s.Contains("joy-con") || s.Contains("switch");
         }

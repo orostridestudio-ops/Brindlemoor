@@ -4606,6 +4606,41 @@ namespace Gloomdelve.EditorTools
         [MenuItem("Brindlemoor/Build Test (Windows)", priority = 21)]
         public static void BuildTest() => Build("Builds/Test", new[] { "BRINDLEMOOR_TEST" });
 
+        /// <summary>
+        /// The web demo (Builds/Web, for itch.io: zip the folder, upload as HTML). Two areas a run (GameDirector.DemoAreas),
+        /// saves in the browser (WebStorage), the page from Assets/WebGLTemplates/Brindlemoor. Run with -buildTarget WebGL.
+        /// </summary>
+        [MenuItem("Brindlemoor/Build Web Demo", priority = 22)]
+        public static void BuildWeb()
+        {
+            string outDir = Path.Combine(Directory.GetCurrentDirectory(), "Builds/Web");
+            if (Directory.Exists(outDir)) Directory.Delete(outDir, true);
+            Directory.CreateDirectory(outDir);
+            PlayerSettings.SplashScreen.show = false;
+            PlayerSettings.SplashScreen.showUnityLogo = false;
+            PlayerSettings.defaultWebScreenWidth = 1280;
+            PlayerSettings.defaultWebScreenHeight = 720;
+            PlayerSettings.runInBackground = false;
+            PlayerSettings.WebGL.template = "PROJECT:Brindlemoor";
+            // itch.io serves the files without telling the browser they are packed: the page unpacks them itself
+            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
+            PlayerSettings.WebGL.decompressionFallback = true;
+            PlayerSettings.WebGL.dataCaching = true;
+            PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.ExplicitlyThrownExceptionsOnly;
+            PlayerSettings.WebGL.nameFilesAsHashes = false;
+            PlayerSettings.SetManagedStrippingLevel(UnityEditor.Build.NamedBuildTarget.WebGL, ManagedStrippingLevel.Minimal);
+            var opts = new BuildPlayerOptions
+            {
+                scenes = new[] { G + "Scenes/MainMenu.unity", G + "Scenes/Game.unity" },
+                locationPathName = outDir,
+                target = BuildTarget.WebGL,
+                options = BuildOptions.None,
+            };
+            var report = UnityEditor.BuildPipeline.BuildPlayer(opts);
+            Debug.Log($"[Build] Result: {report.summary.result}, size {report.summary.totalSize / (1024 * 1024)} MB, errors {report.summary.totalErrors}");
+            if (Application.isBatchMode) EditorApplication.Exit(report.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded ? 0 : 1);
+        }
+
         static void Build(string folder, string[] defines)
         {
             // never a game whose menu or achievements are out of step with the code (see CheckAchievements)

@@ -60,6 +60,9 @@ namespace Gloomdelve
             UIUtil.Wire(recordsButton, () => { RefreshRecords(); Open(recordsPanel, recordsBack); });
             if (achievementsPanel != null) achievementsPanel.onStats = RefreshRecords;
             UIUtil.Wire(quitButton, GameDirector.QuitGame);
+#if UNITY_WEBGL && !UNITY_EDITOR
+            if (quitButton != null) quitButton.gameObject.SetActive(false);     // (a page is closed, not quit)
+#endif
             UIUtil.Wire(recordsBack, ShowMain);
             UIUtil.Wire(achievementsButton, OpenAchievements);
             if (achievementsPanel != null) UIUtil.Wire(achievementsPanel.back, ShowMain);

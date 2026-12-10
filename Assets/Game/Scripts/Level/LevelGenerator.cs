@@ -60,7 +60,11 @@ namespace Gloomdelve
             // The first attempt usually passes and runs alone. When it does not, the following attempts are built
             // and checked side by side on the other processor cores, and the earliest one that passes wins - the
             // same level as trying them one after another, without waiting for each failure in turn.
+#if UNITY_WEBGL && !UNITY_EDITOR
+            int batch = 1;      // (the browser has one thread)
+#else
             int batch = Mathf.Clamp(System.Environment.ProcessorCount - 1, 1, 8);
+#endif
             for (int a0 = 0; a0 < max;)
             {
                 int n = a0 == 0 ? 1 : Mathf.Min(batch, max - a0);

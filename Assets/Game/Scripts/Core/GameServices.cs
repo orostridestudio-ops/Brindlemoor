@@ -117,6 +117,9 @@ namespace Gloomdelve
         public static void ApplyDisplaySettings()
         {
             if (Application.isEditor) return;
+#if UNITY_WEBGL
+            return;         // (the page sets the size; full screen is the page's own button)
+#endif
             if (TestRun)
             {
                 // automated runs (scenarios, bot runs, picture runs) stay in a small window: the person at the
@@ -193,8 +196,10 @@ namespace Gloomdelve
         {
             get
             {
+#if !UNITY_WEBGL      // (the browser has no window of its own to ask about)
                 var d = Screen.mainWindowDisplayInfo;
                 if (d.width > 0 && d.height > 0) return new Vector2Int(d.width, d.height);
+#endif
                 var r = Screen.currentResolution;
                 return new Vector2Int(r.width, r.height);
             }

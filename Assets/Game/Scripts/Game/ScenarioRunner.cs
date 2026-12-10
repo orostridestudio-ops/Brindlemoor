@@ -1315,6 +1315,7 @@ namespace Gloomdelve
                 yield return Send(pad, none, 0.15f);
                 c.Expect(pm.settingsPanel.gameObject.activeSelf, "an ordinary pad's right-hand face button confirms the entry in focus, as on a Switch");
                 InputSystem.RemoveDevice(pad);
+#if !UNITY_WEBGL      // (no Switch pads in the browser)
                 // ... and on a Nintendo pad the same: the right-hand one, A, confirms; its bottom one, B, goes back (real presses on a virtual Pro Controller)
                 var sw = InputSystem.AddDevice<UnityEngine.InputSystem.Switch.SwitchProControllerHID>("ScenarioSwitchPad");
                 IEnumerator Press(UnityEngine.InputSystem.Controls.ButtonControl button)
@@ -1337,6 +1338,7 @@ namespace Gloomdelve
                 yield return Press(sw.buttonSouth);
                 c.Expect(!c.dir.Paused, "B, B: out of Settings and back into the game");
                 InputSystem.RemoveDevice(sw);
+#endif
                 // a pad the Input System has no name for comes in as a plain joystick: it must play the game too
                 var joy = InputSystem.AddDevice<Joystick>("ScenarioPlainPad");
                 var jmap = c.dir.input.actions.FindActionMap("Player", true);

@@ -772,6 +772,10 @@ namespace Gloomdelve
             var run = Run;
             // through a boss arena's door: which area next, one of three (RunPlan.Choice)
             int slot = RunPlan.ChoiceAt(config, run, run.stageIndex + 1);
+#if UNITY_WEBGL
+            // the web demo: a run is two areas - through the second boss's door the demo ends
+            if (slot >= DemoAreas && !run.bossPractice) { DemoEnd(); return; }
+#endif
             if (slot >= 0 && areaChoice != null)
             {
                 areaChoice.Show(slot, RunPlan.Offers(config, run, slot), a => { if (a != null) RunPlan.Choose(config, run, slot, a); GoToNextStage(); });
@@ -792,6 +796,29 @@ namespace Gloomdelve
             }
             SceneChange.To(GameConst.SceneGame, () => run.stageIndex++);
         }
+
+#if UNITY_WEBGL
+        /// <summary>How many areas a run of the web demo goes through.</summary>
+        public const int DemoAreas = 2;
+
+        /// <summary>
+        /// The end of the web demo: the second boss is beaten. The run ends as one given up (no death, no win) and
+        /// the results say so; its button is the way home to the village, to wake in bed as after any run.
+        /// </summary>
+        void DemoEnd()
+        {
+            if (Ended) return;
+            Ended = true;
+            world.enabled = false;
+            var run = Run;
+            run.finished = true;
+            Sfx.PlayUI("victory");
+            if (AudioManager.Instance != null) AudioManager.Instance.SetMusicPitch(1f);
+            SaveSystem.RecordRunEnd(run, true);
+            SaveSystem.AppendRunLog($"seed {run.seed} DEMO END time {run.totalTime:0.0} gold {run.gold}");
+            results.ShowDemoEnd(run);
+        }
+#endif
 
         void Victory()
         {

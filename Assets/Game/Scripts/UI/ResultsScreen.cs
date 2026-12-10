@@ -154,6 +154,18 @@ namespace Gloomdelve
             UIUtil.Select(newRunButton);
         }
 
+        /// <summary>The web demo is over (two areas and their bosses): the run's numbers, and home to the village.</summary>
+        public void ShowDemoEnd(RunState run)
+        {
+            ShowRunEnd(run, true, "", 0);
+            title.text = "END OF THE DEMO";
+            title.color = new Color(1f, 0.85f, 0.3f);
+            cause.text = "Two areas down - the mountain goes much deeper.";
+            reached.text = "<color=#B4A6C6><i>Thank you for playing Brindlemoor.</i></color>";
+            var label = menuButton != null ? menuButton.GetComponentInChildren<TMPro.TMP_Text>() : null;
+            if (label != null) label.text = "BACK TO VILLAGE";
+        }
+
         /// <summary>The thin gold line under the heading.</summary>
         void ShowRule(bool on)
         {

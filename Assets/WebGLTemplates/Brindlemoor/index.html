@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no">
+    <title>{{{ PRODUCT_NAME }}} - Demo</title>
+    <style>
+      html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; overflow: hidden; }
+      /* the game is 16:9: as large as the page allows, black bands around it */
+      #unity-canvas { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+        width: min(100vw, calc(100vh * 16 / 9)); height: min(100vh, calc(100vw * 9 / 16)); background: #000; outline: none; }
+      #loading { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 40%; max-width: 420px;
+        font-family: monospace; color: #d9c9a8; text-align: center; font-size: 14px; letter-spacing: 2px; }
+      #bar { margin-top: 10px; height: 6px; border: 1px solid #6b5a43; }
+      #fill { height: 100%; width: 0; background: #e8b858; }
+    </style>
+  </head>
+  <body>
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+    <div id="loading">BRINDLEMOOR<div id="bar"><div id="fill"></div></div></div>
+    <script>
+      // The sound files are mixed quiet; the Windows build raises the whole mix (+13 dB) with a soft limiter
+      // (LoudnessBoost). The browser cannot run that, so every sound of the page goes through the same here:
+      // a gain, then a compressor working as a limiter, then the speakers.
+      (function () {
+        var Base = window.BaseAudioContext || window.AudioContext || window.webkitAudioContext;
+        if (!Base) return;
+        var real = Object.getOwnPropertyDescriptor(Base.prototype, 'destination');
+        if (!real || !real.get) return;
+        Object.defineProperty(Base.prototype, 'destination', { configurable: true, get: function () {
+          if (!this.__boost) {
+            var out = real.get.call(this);
+            var gain = this.createGain(); gain.gain.value = 4.44;
+            var lim = this.createDynamicsCompressor();
+            lim.threshold.value = -3; lim.knee.value = 3; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.1;
+            gain.connect(lim); lim.connect(out);
+            gain.maxChannelCount = out.maxChannelCount;
+            this.__boost = gain;
+          }
+          return this.__boost;
+        }});
+      })();
+    </script>
+    <script src="Build/{{{ LOADER_FILENAME }}}"></script>
+    <script>
+      var canvas = document.querySelector("#unity-canvas");
+      createUnityInstance(canvas, {
+        arguments: [],
+        dataUrl: "Build/{{{ DATA_FILENAME }}}",
+        frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+#if USE_WASM
+        codeUrl: "Build/{{{ CODE_FILENAME }}}",
+#endif
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+        productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+        productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+      }, function (p) {
+        document.getElementById("fill").style.width = Math.round(p * 100) + "%";
+      }).then(function () {
+        document.getElementById("loading").style.display = "none";
+        canvas.focus();
+      }).catch(function (message) { alert(message); });
+      // a click on the game gives it the keyboard (inside itch's frame too)
+      canvas.addEventListener("pointerdown", function () { canvas.focus(); window.focus(); });
+    </script>
+  </body>
+</html>

@@ -25,6 +25,9 @@ namespace Gloomdelve
         /// </summary>
         public static void Pregenerate(GameConfig cfg, StageDef stage, int runSeed, int stageIndex)
         {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            return;         // (the browser has no other thread: Create() builds it when it is needed)
+#endif
             if (cfg == null || stage == null || stage.kind != LevelKind.Area || stage.area == null || EditorPlaytest.Active) return;
             Blueprints.Refresh();           // (what the shelves may carry, read here on the main thread for the worker)
             string key = Key(stage, runSeed, stageIndex);

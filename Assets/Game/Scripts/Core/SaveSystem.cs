@@ -445,6 +445,14 @@ namespace Gloomdelve
             try
             {
                 Directory.CreateDirectory(Dir);
+#if UNITY_WEBGL && !UNITY_EDITOR
+                // (the browser's storage cannot swap files: the old one is copied aside, then written over, then
+                // the storage is told to keep it - WebStorage)
+                if (File.Exists(path)) File.Copy(path, path + ".bak", true);
+                File.WriteAllText(path, JsonUtility.ToJson(o, true));
+                WebStorage.Flush();
+                return;
+#endif
                 string tmp = path + ".tmp";
                 File.WriteAllText(tmp, JsonUtility.ToJson(o, true));
                 if (!File.Exists(path)) { File.Move(tmp, path); return; }

@@ -232,7 +232,7 @@ namespace Gloomdelve
 
         static void Write(Saved s)
         {
-            try { File.WriteAllText(FilePath, JsonUtility.ToJson(s, true)); }
+            try { File.WriteAllText(FilePath, JsonUtility.ToJson(s, true)); WebStorage.Flush(); }
             catch (Exception e) { Debug.LogWarning("[Achievements] could not write: " + e.Message); }
         }
 
