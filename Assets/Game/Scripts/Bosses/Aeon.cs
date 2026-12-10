@@ -303,7 +303,7 @@ namespace Gloomdelve
                     break;
                 case State.Tell:
                     vel = Vector2.zero;
-                    if (timer <= 0f) Start(p);
+                    if (timer <= 0f) BeginMove(p);
                     break;
                 case State.Well:
                 {
@@ -855,7 +855,7 @@ namespace Gloomdelve
             }
         }
 
-        void Start(PlayerController p)
+        void BeginMove(PlayerController p)      // (not "Start": Unity takes that name for its own call at launch)
         {
             switch (move)
             {
