@@ -19,13 +19,14 @@ namespace Gloomdelve
     ///  - The jets: the well opens and the two poles of its ring light up across it; then two beams of light burst out of
     ///    the well both ways, level, and turn slowly round it half a turn - the one on the player's side going down -
     ///    so their ends sweep the floor across the hall (1). Where a beam meets rock it is cut off by it, its light lying
-    ///    on the face it meets. Run ahead of the sweep, or dash through the beam as it comes.
+    ///    on the face it meets. Run ahead of the sweep, or dash through the beam as it comes. Spent, its power gone, it
+    ///    falls - faster and faster - and lands hard on the floor, and lies dazed a moment: any blow lands then (1).
     ///  - The white hole: its well turns white and eight motes of light come out of it and drift slowly round it in a
     ///    ring; then ("!") they flash white-hot - each set on where the player stands then - and all rush there, very
     ///    fast (1): be off that spot.
     ///  - Bending light: ("!") it lets go two small black holes, one either side; then it shoots stars at them, one after
-    ///    another, and each is slung round its small hole and bent back at where the player stood when it was shot (1):
-    ///    keep moving.
+    ///    another, and each is slung round its small hole, bent up over where the player stood when it was shot and
+    ///    straight down on that spot (1): keep moving.
     /// It never rests: a moment between moves and it is at the next. It bobs on a beat, its core from five tiles over the
     /// floor down to two and up again every seven seconds (but in the jets, high and still). Its body takes no blows;
     /// only its core does, while it is open in a move: a blow of the blade reaching it at the low of its bob (1), a star
@@ -74,6 +75,7 @@ namespace Gloomdelve
         [Tooltip("The poles lighting up before the beams burst out.")] public float jetCharge = 0.7f;
         [Tooltip("Half a turn in this long.")] public float jetTime = 3.2f;
         [Tooltip("How far either side of a beam's middle line it hurts (tiles).")] public float jetHalf = 0.5f;
+        [Tooltip("After the jets it drops to the floor and lies dazed this long: any blow lands.")] public float dazedTime = 1.5f;
         [Header("White hole")]
         [Tooltip("Its well turned white (frames).")] public Sprite[] whiteWellSprites;
         [Tooltip("A mote of light: drifting, white-hot.")] public Sprite[] moteSprites;
@@ -97,19 +99,21 @@ namespace Gloomdelve
         [Header("Bob")]
         [Tooltip("Its core over the floor at the top and the bottom of its bob (tiles), and one bob in this long.")] public float bobHigh = 5f, bobLow = 2f, bobPeriod = 7f;
         [Tooltip("How near its core a blow of the blade must come to count (tiles from its middle).")] public float coreReach = 2.3f;
+        [Tooltip("Its core over the floor when its ring rests on the floor (the ring's body reaches this far below its middle): the bob goes no lower, and it lands at this when it falls.")] public float restHeight = 2.3f;
         [Header("Eclipse")]
         [Tooltip("In the eclipse, everything it throws goes this much faster.")] public float eclipseSpeed = 1.3f;
         [Tooltip("The eclipse in its hole (frames), from half its health on.")] public Sprite[] eclipseSprites;
         [Tooltip("The turn: risen and roaring, its stars drawn back, the eclipse forming, the ripple - this long in all.")] public float turnTime = 2.2f;
         [Tooltip("When in the turn the eclipse forms (and the ripple goes out).")] public float turnForms = 1.1f;
 
-        public enum State { Hang, Tell, Well, Orbits, Jets, White, Bend, Turn }
+        public enum State { Hang, Tell, Well, Orbits, Jets, Dazed, White, Bend, Turn }
         public enum Move { Well, Orbits, Jets, WhiteHole, Bend }
         State state;
         Move move;
         float timer, spin, scale = 1f;
         float bobT, turnAge;
-        bool turned;
+        bool turned, landed;
+        float fallSpeed;
         readonly List<BossShot> drawnBack = new List<BossShot>();
         bool eclipse;
         // the white hole's motes
@@ -153,6 +157,7 @@ namespace Gloomdelve
         public float CoreHeight => Middle.y - floorY;
         /// <summary>Tests: in the turn to the eclipse; the eclipse shown in its hole.</summary>
         public bool Turning => state == State.Turn;
+        public bool Dazed => state == State.Dazed;
         public bool EclipseShown => wellR != null && wellR.enabled && eclipse && eclipseSprites != null && System.Array.IndexOf(eclipseSprites, wellR.sprite) >= 0;
         public Vector2 ReflectAt => Middle;
         [System.NonSerialized] public bool holdMoves;
@@ -218,6 +223,12 @@ namespace Gloomdelve
         public override bool TakeDamage(in DamageInfo d)
         {
             if (state == State.Turn) return false;          // (the turn: nothing hurts it)
+            if (state == State.Dazed)
+            {
+                // dazed on the floor after the jets: any blow lands
+                Fx.Sparks(Middle, new Color(1f, 0.9f, 0.6f), 6, 3f);
+                return base.TakeDamage(d);
+            }
             bool reached = d.type == DamageType.Whip && d.source != null && (d.source.Center - Middle).magnitude < coreReach;
             bool counts = CoreOpen && (reached || d.type == DamageType.Thrown || d.type == DamageType.Explosion);
             if (counts && reached) Fx.Sparks(Middle, new Color(1f, 0.9f, 0.6f), 8, 4f);
@@ -275,9 +286,9 @@ namespace Gloomdelve
             // the turn to the eclipse: under half its health, once
             if (Raging && !turned) BeginTurn();
             scale = 1f;
-            if (state != State.Jets && state != State.Turn) bobT += dt;
+            if (state != State.Jets && state != State.Turn && state != State.Dazed) bobT += dt;
             // spinning up as the great stars are born, and fast all the while they go round (it drives them)
-            float spinRate = 30f;
+            float spinRate = state == State.Dazed && landed ? 0f : 30f;
             if (state == State.Orbits)
             {
                 float bornAll = orbitOpen + orbitBornEvery * 2f + 0.3f;
@@ -339,7 +350,30 @@ namespace Gloomdelve
                     if (fire - dt < 0f) { Fx.Shake(0.5f); Sfx.Play("boss_roar_big", pos, 1f, 1.4f); }
                     jetAngle = jetTurn * Mathf.PI * Mathf.Clamp01(fire / span);
                     Jets(p);
-                    if (fire >= span) { JetsOff(); Done(); }
+                    if (fire >= span) { JetsOff(); state = State.Dazed; timer = dazedTime; landed = false; fallSpeed = 0f; Sfx.Play("tick", pos, 0.8f, 0.3f); }
+                    break;
+                }
+                case State.Dazed:
+                {
+                    // spent: its power gone, it falls like the weight it is - faster and faster - and lands hard
+                    vel = Vector2.zero;
+                    if (!landed)
+                    {
+                        float rest = floorY + restHeight - size.y * 0.5f;          // (its ring's body on the floor)
+                        fallSpeed += 46f * dt;
+                        pos.y = Mathf.Max(rest, pos.y - fallSpeed * dt);
+                        if (pos.y <= rest + 0.001f)
+                        {
+                            landed = true; timer = dazedTime;
+                            Fx.Shake(1f); Sfx.Play("thud", pos, 1f, 0.35f); Sfx.Play("boss_roar_big", pos, 0.5f, 0.4f);
+                            for (int k = -1; k <= 1; k += 2) { Fx.Dust(new Vector2(pos.x + k * 1.6f, floorY), 8); Fx.Debris(new Vector2(pos.x + k * 1.2f, floorY + 0.1f), new Color(0.6f, 0.5f, 0.4f), 5); }
+                        }
+                    }
+                    else
+                    {
+                        if (World.Frame % 10 == 0) Fx.Sparks(Middle + new Vector2(Random.Range(-1.6f, 1.6f), Radius + 0.4f), new Color(1f, 0.92f, 0.6f), 1, 1f);
+                        if (timer <= 0f) { bobT = bobPeriod * 0.5f; Done(); }        // (up again from the low of its bob - where it lies)
+                    }
                     break;
                 }
                 case State.White:
@@ -372,9 +406,13 @@ namespace Gloomdelve
                     break;
                 }
             }
-            // bobbing on its beat (not in the jets, nor the turn: high and still)
-            if (state != State.Jets && state != State.Turn)
-                pos.y = floorY + (bobHigh + bobLow) * 0.5f + (bobHigh - bobLow) * 0.5f * Mathf.Cos(bobT * Mathf.PI * 2f / Mathf.Max(0.5f, bobPeriod)) - size.y * 0.5f;
+            // bobbing on its beat (not in the jets, nor the turn: high and still; nor dazed on the floor)
+            if (state != State.Jets && state != State.Turn && state != State.Dazed)
+            {
+                // (no lower than its ring resting on the floor)
+                float lo = Mathf.Max(bobLow, restHeight);
+                pos.y = floorY + (bobHigh + lo) * 0.5f + (bobHigh - lo) * 0.5f * Mathf.Cos(bobT * Mathf.PI * 2f / Mathf.Max(0.5f, bobPeriod)) - size.y * 0.5f;
+            }
         }
 
 
@@ -595,13 +633,14 @@ namespace Gloomdelve
                 var target = p != null ? p.Center : Middle + Vector2.down * 4f;
                 var p0 = Middle + new Vector2(side * (Radius + 0.4f), over * 0.5f);
                 var p1 = holeAt[h] + new Vector2(-side * 0.25f, over > 0 ? 2.4f : -2.1f);
-                var p2 = holeAt[h] + new Vector2(side * 2.6f, over > 0 ? 0.4f : -1.4f);
+                // round the hole, then up over where the player stood, and straight down on it
+                var p2 = new Vector2(target.x, Mathf.Max(holeAt[h].y + 1.5f, floorY + 5.5f));
                 var s = FireShot(p0, Vector2.zero, starId);
                 if (s != null)
                 {
                     StarTrail(s, new Color(0.6f, 0.78f, 1f), true);
-                    // (the bend stays up in the air: a star always comes down at the player slanting, never along the floor)
-                    p1.y = Mathf.Clamp(p1.y, floorY + 2.2f, ceilY - 0.6f); p2.y = Mathf.Clamp(p2.y, floorY + 2.2f, ceilY - 0.6f);
+                    // (the bend stays up in the air: a star always comes down on the spot from above, never along the floor)
+                    p1.y = Mathf.Clamp(p1.y, floorY + 2.2f, ceilY - 0.6f); p2.y = Mathf.Clamp(p2.y, floorY + 2.2f, ceilY - 0.8f);
                     float len = (p1 - p0).magnitude + (p2 - p1).magnitude + (target - p2).magnitude;
                     bent.Add(new Bent { shot = s, p0 = p0, p1 = p1, p2 = p2, p3 = target, t = 0f, dur = len / (bendSpeed * k) });
                 }

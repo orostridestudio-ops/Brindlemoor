@@ -578,7 +578,7 @@ namespace Gloomdelve
 
             new Scenario { name = "bosses: the hourless played by keys - its wall of sand (dashed through; standing, it lands), and after it a blow lands while it stands; its time bomb (one; raging, three): thrown turning, it shows its reach on the floor, then burst into a ring where time stands still and knives go at its middle - out of the circle before it bursts nothing happens, standing in it the player is frozen and the knives land; raging, three bombs; its clock: out of the hands' reach untouched, within it the hands land, a dash out as a hand comes clears it, a pebble that meets a hand is knocked away, and it goes straight on with no rest; its rain of hourglasses: running along the hall the player keeps clear of them all, standing one lands, and spent after it a blow lands; and it can be beaten", map = ThunderhornMap, width = 32, height = 13,
                 run = c => HourlessCase(c) },
-            new Scenario { name = "bosses: aeon played by keys - the star well (run against its pull out of reach; standing, it draws the player in and its stars land; a bent star whipped flies back into its core, the orbits' great stars cannot be), the orbits (each great star jumped as it comes along the floor, or dashed through when two cross; clear of them when, blinking as they go round, they burst - beside one, its burst reaches), the jets (dashed through as a beam's end comes along the floor), the white hole (off the spot as its motes flash), bending light (out of each bent star's way), each one lands on a player who stands; it bobs from five tiles down to two and back in seven seconds; its body takes nothing between moves; in a move a blade at its core as it bobs low lands; under half its health it turns: its stars drawn back, nothing hurts it meanwhile, the eclipse forming in its hole; and it can be beaten", map = ThunderhornMap, width = 34, height = 13,
+            new Scenario { name = "bosses: aeon played by keys - the star well (run against its pull out of reach; standing, it draws the player in and its stars land; a white hole's mote whipped flies back into its core, the orbits' great stars cannot be), the orbits (each great star jumped as it comes along the floor, or dashed through when two cross; clear of them when, blinking as they go round, they burst - beside one, its burst reaches), the jets (dashed through as a beam's end comes along the floor; spent, it drops to the floor dazed and a blow lands), the white hole (off the spot as its motes flash), bending light (out of each bent star's way), each one lands on a player who stands; it bobs from five tiles down to its ring resting on the floor and back in seven seconds; its body takes nothing between moves; in a move a blade at its core as it bobs low lands; under half its health it turns: its stars drawn back, nothing hurts it meanwhile, the eclipse forming in its hole; and it can be beaten", map = ThunderhornMap, width = 34, height = 13,
                 run = c => AeonCase(c) },
             new Scenario { name = "bosses: the tomb king sinks and bursts out of the sarcophagus whose eyes glow (keeping away clears the sweep, then he is dazed and can be struck; hidden, nothing reaches him), throws his khopesh out high and back low (stay down, then jump it), opens a coffin for a mummy", map = ThunderhornMap, width = 32,
                 run = c => TombKingCase(c) },
@@ -10002,7 +10002,7 @@ namespace Gloomdelve
                     if (b.CoreHeight > hi) { hi = b.CoreHeight; highAt = i; }
                 }
                 float half = Mathf.Abs(lowAt - highAt) * Time.fixedDeltaTime;
-                c.Expect(lo < 2.15f && hi > 4.85f && half > 3.0f && half < 4.0f, $"it bobs on its beat, its core from five tiles over the floor down to two and back in seven seconds ({lo:0.00} .. {hi:0.00}, top to bottom {half:0.0} s)");
+                c.Expect(lo < 2.4f && lo > 2.2f && hi > 4.85f && half > 3.0f && half < 4.0f, $"it bobs on its beat, its core from five tiles over the floor down to where its ring rests on the floor, and back in seven seconds ({lo:0.00} .. {hi:0.00}, top to bottom {half:0.0} s)");
             }
             IEnumerator Settle(float px)
             {
@@ -10044,8 +10044,8 @@ namespace Gloomdelve
                 {
                     // dash through it against its way; out of dashes - one coming down from above: step aside; one low: jump it
                     if (c.p.CanAffordDash) { c.Bot(Seq((2, F(x: against, dash: true)), (10, F()))); dodgeUntil = i + 12; }
-                    else if (at.y > pc.y + 0.3f) { c.Bot(Seq((8, F(x: -against)))); dodgeUntil = i + 8; }
-                    else { c.Bot(Seq((1, F(x: -against, jp: true, jh: true)), (14, F(x: -against, jh: true)))); dodgeUntil = i + 15; }
+                    else if (by != null && Mathf.Abs(by.vel.y) > Mathf.Abs(by.vel.x) * 0.8f) { c.Bot(Seq((8, F(x: against)))); dodgeUntil = i + 8; }      // (steep: it lands ahead of where it was going - step back under its way)
+                    else { c.Bot(Seq((1, F(x: against, jp: true, jh: true)), (14, F(x: against, jh: true)))); dodgeUntil = i + 15; }       // (shallow: over it)
                 }
                 else if (keepRunning) c.Bot(Seq((1, F(x: runDir))));
                 else { int dir = pc.x < at.x ? -1 : 1; if (c.p.pos.x < 2.5f) dir = 1; else if (c.p.pos.x > c.world.Grid.Width - 2.5f) dir = -1; c.Bot(Seq((4, F(x: dir)))); dodgeUntil = i + 4; }
@@ -10088,27 +10088,28 @@ namespace Gloomdelve
                     c.Expect(xAfter - x0 > 1.5f && c.run.health < h0,
                         $"standing, it draws the player in ({x0:0.0} -> {xAfter:0.0} in a second) and its stars land (health {h0} -> {c.run.health}; {c.p.lastHurt})");
             }
-            // ---- struck back: a star of its bending light whipped as it comes flies back into its core (2)
+            // ---- struck back: a mote of its white hole whipped as it rushes in flies back into its core (2)
             {
                 yield return Settle(10f);
                 int hp = b.health; c.p.godMode = true;
-                b.MoveNow(Aeon.Move.Bend);
                 int swings = 0, lastSwing = -99;
-                for (int i = 0; i < 900 && (Busy() || i < 5) && b.health == hp; i++)
+                for (int i = 0; i < 1500 && b.health == hp; i++)
                 {
+                    if (b.Now == Aeon.State.Hang) b.MoveNow(Aeon.Move.WhiteHole);
                     yield return new WaitForFixedUpdate();
                     foreach (var e in c.world.Entities)
-                        if (e is BossShot st0 && !st0.Dead && !st0.reflected && st0.owner == b)
+                        if (e is BossShot st0 && !st0.Dead && !st0.reflected && st0.owner == b && st0.vel.sqrMagnitude > 25f)
                         {
                             var to = c.p.Center - st0.Center;
                             bool coming = Vector2.Dot(to, st0.vel) > 0f;
-                            if (coming && to.magnitude < st0.vel.magnitude * 0.12f + 1.1f && i - lastSwing >= 12)
+                            // pressed early enough for the blade's front to be out as it arrives (it is fast)
+                            if (coming && to.magnitude < st0.vel.magnitude * 0.16f + 0.9f && i - lastSwing >= 12)
                             { swings++; lastSwing = i; c.Bot(Seq((1, F(x: to.x < 0 ? 1 : -1, atk: true)), (8, F()))); break; }
                         }
                 }
                 for (int i = 0; i < 60 && b.health == hp; i++) yield return new WaitForFixedUpdate();
                 c.p.godMode = false;
-                c.Expect(hp - b.health >= 2, $"a bent star whipped as it comes flies back into its core: two points ({hp} -> {b.health}; {swings} swings)");
+                c.Expect(hp - b.health >= 2, $"a mote whipped as it rushes in flies back into its core: two points ({hp} -> {b.health}; {swings} swings)");
                 for (int i = 0; i < 900 && Busy(); i++) yield return new WaitForFixedUpdate();
             }
             // ---- the orbits' great stars cannot be struck back
@@ -10263,6 +10264,29 @@ namespace Gloomdelve
                 yield return c.Frames(20);
                 if (pass == 0) c.Expect(seenOn && dashed && c.run.health == h0, $"two beams burst out and turn; dashing through the one sweeping the floor as its end comes ({seen}), out to where it has been: untouched (health {h0} -> {c.run.health}; {c.p.lastHurt})");
                 else c.Expect(c.run.health < h0, $"standing, a beam lands (health {h0} -> {c.run.health})");
+            }
+            // ---- spent after the jets it drops to the floor, dazed a second and a half: a plain blow lands
+            {
+                yield return Settle(b.Home.x - 3f);
+                c.p.godMode = true;
+                b.MoveNow(Aeon.Move.Jets);
+                for (int i = 0; i < 600 && !b.Dazed; i++) yield return new WaitForFixedUpdate();
+                for (int i = 0; i < 60 && b.CoreHeight > 2.35f; i++) yield return new WaitForFixedUpdate();
+                int hp = b.health; float dazedFor = 0f; bool low = Mathf.Abs(b.CoreHeight - 2.3f) < 0.05f; float restAt = b.CoreHeight;
+                for (int i = 0; i < 200 && b.Dazed; i++)
+                {
+                    if (i == 20) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_aeon_dazed.png"));
+                    dazedFor += Time.fixedDeltaTime;
+                    float d = b.Middle.x - c.p.Center.x;
+                    c.Bot(Seq((1, F(x: Mathf.Abs(d) > 2.2f ? (d > 0 ? 1 : -1) : 0, atk: Mathf.Abs(d) <= 2.2f && i % 8 == 0))));
+                    yield return new WaitForFixedUpdate();
+                }
+                c.p.godMode = false;
+                // rising again: no jump in its height from one step to the next
+                float was = b.CoreHeight, worst = 0f;
+                for (int i = 0; i < 30; i++) { yield return new WaitForFixedUpdate(); worst = Mathf.Max(worst, Mathf.Abs(b.CoreHeight - was)); was = b.CoreHeight; }
+                c.Expect(low && hp > b.health && dazedFor > 1.2f && dazedFor < 1.8f && worst < 0.1f, $"after the jets it falls till its ring rests on the floor (core {restAt:0.00}), dazed {dazedFor:0.0} s, a plain blow lands ({hp} -> {b.health}), and it rises again smoothly (biggest step {worst:0.00})");
+                for (int i = 0; i < 300 && Busy(); i++) yield return new WaitForFixedUpdate();
             }
             // ---- the white hole: off the spot as the motes flash white-hot, none lands; standing, they do
             for (int pass = 0; pass < 2; pass++)
