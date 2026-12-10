@@ -77,33 +77,120 @@ MonoBehaviour:
   ringSprite: {fileID: 21300000, guid: b463d51d1dafe6a47be5ab425310e627, type: 3}
   starSprite: {fileID: 21300000, guid: ff796c649d5f8024e9e58ef5447d39b5, type: 3}
   starId: aeonstar
-  riftId: aeonrift
   tellTime: 0.75
-  wearyTime: 1.5
-  idleTime: 0.8
   ringRadius: 1.875
   rimHalf: 0.45
   hangHeight: 5
-  riseSpeed: 14
-  dropSpeed: 26
-  hangAbove: 0.6
-  waveSpeed: 10
-  volleys: 3
-  perVolley: 7
-  volleySpread: 13
-  starSpeed: 9
-  volleyEvery: 0.55
-  gatherTime: 0.9
-  rewindAfter: 0.9
-  riftSpeeds:
-  - 4
-  - 6.5
-  - 5
-  nooseFrom: 16
-  nooseTo: 6.5
-  nooseTime: 3
-  eclipseLight: 0.35
-  eclipseScale: 1.3
+  wellSprites:
+  - {fileID: 182121580, guid: db1ef945bcf3e894ab613949e8bd0933, type: 3}
+  - {fileID: -229999619, guid: db1ef945bcf3e894ab613949e8bd0933, type: 3}
+  - {fileID: 1937653358, guid: db1ef945bcf3e894ab613949e8bd0933, type: 3}
+  - {fileID: 177990470, guid: db1ef945bcf3e894ab613949e8bd0933, type: 3}
+  wellTime: 3
+  pullSpeed: 3.2
+  wellOut: 8
+  wellOutTime: 0.6
+  wellTurn: 1.8
+  wellStars: 8
+  burstStars: 8
+  burstStarsEclipse: 12
+  burstSpeed: 10
+  orbId: aeonorb
+  orbSprites:
+  - {fileID: 147163072, guid: 858838985466ea04298adc9c836b6c5e, type: 3}
+  - {fileID: 471610169, guid: 858838985466ea04298adc9c836b6c5e, type: 3}
+  - {fileID: -1247441009, guid: 858838985466ea04298adc9c836b6c5e, type: 3}
+  - {fileID: -974852908, guid: 59fa2936c76682f4299a03b651d2e854, type: 3}
+  - {fileID: 926373322, guid: 59fa2936c76682f4299a03b651d2e854, type: 3}
+  - {fileID: -1881178001, guid: 59fa2936c76682f4299a03b651d2e854, type: 3}
+  - {fileID: -213307338, guid: e4738347587e5af4bbe3b8f2f1f2fc5c, type: 3}
+  - {fileID: -708001453, guid: e4738347587e5af4bbe3b8f2f1f2fc5c, type: 3}
+  - {fileID: 942497538, guid: e4738347587e5af4bbe3b8f2f1f2fc5c, type: 3}
+  orbBurst:
+  - {fileID: -346486100, guid: 457f61f8cbb16c142a0c0a3e80990279, type: 3}
+  - {fileID: -836671789, guid: 457f61f8cbb16c142a0c0a3e80990279, type: 3}
+  - {fileID: -830208099, guid: 457f61f8cbb16c142a0c0a3e80990279, type: 3}
+  - {fileID: -707301069, guid: 457f61f8cbb16c142a0c0a3e80990279, type: 3}
+  - {fileID: 959791173, guid: 53fb0dcc34fcc2647bd138b16a07868b, type: 3}
+  - {fileID: -2035056659, guid: 53fb0dcc34fcc2647bd138b16a07868b, type: 3}
+  - {fileID: -608650257, guid: 53fb0dcc34fcc2647bd138b16a07868b, type: 3}
+  - {fileID: 1360124923, guid: 53fb0dcc34fcc2647bd138b16a07868b, type: 3}
+  - {fileID: 78269325, guid: 3451329b1ffd9114c8235d4abb887252, type: 3}
+  - {fileID: 1531369015, guid: 3451329b1ffd9114c8235d4abb887252, type: 3}
+  - {fileID: 1773949539, guid: 3451329b1ffd9114c8235d4abb887252, type: 3}
+  - {fileID: 800528528, guid: 3451329b1ffd9114c8235d4abb887252, type: 3}
+  orbitTime: 5
+  orbitTurns:
+  - 0.16
+  - -0.13
+  - 0.12
+  orbitOut:
+  - 9
+  - 12
+  - 15.5
+  orbitFlat: 0.62
+  orbitDrift: 1.2
+  orbitOpen: 0.5
+  orbitBornEvery: 0.2
+  orbitThrow: 0.25
+  orbitBlink: 0.8
+  orbitBlast: 1.6
+  jetSprites:
+  - {fileID: 1725510674, guid: 4fa12e346cdc156418c0a3b722730994, type: 3}
+  - {fileID: -322530912, guid: 4fa12e346cdc156418c0a3b722730994, type: 3}
+  - {fileID: 2128138232, guid: 4fa12e346cdc156418c0a3b722730994, type: 3}
+  - {fileID: 1763351562, guid: 4fa12e346cdc156418c0a3b722730994, type: 3}
+  jetFlare:
+  - {fileID: -1662712764, guid: c8c4847a9cad6a84596ae34ee73efbc5, type: 3}
+  - {fileID: -2131235597, guid: c8c4847a9cad6a84596ae34ee73efbc5, type: 3}
+  jetLight:
+  - {fileID: 21300000, guid: eb8a64d69ded9fe4485b4973bbba4df1, type: 3}
+  - {fileID: 21300000, guid: ba44cf6e48ee63e4793f9c1a279a7724, type: 3}
+  - {fileID: 21300000, guid: 7f61d2f04f1967c4f9b9e43cdd9cf308, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 71f4b9bdde8354942977b450a30471f2, type: 2}
+  jetCharge: 0.7
+  jetTime: 3.2
+  jetHalf: 0.5
+  whiteWellSprites:
+  - {fileID: -198006834, guid: ae63eb86dd71d754babfdb869bc8e063, type: 3}
+  - {fileID: -1824810096, guid: ae63eb86dd71d754babfdb869bc8e063, type: 3}
+  - {fileID: 1272757340, guid: ae63eb86dd71d754babfdb869bc8e063, type: 3}
+  - {fileID: 439807925, guid: ae63eb86dd71d754babfdb869bc8e063, type: 3}
+  moteSprites:
+  - {fileID: 2112988558, guid: 99b6f2028b50611479049392d96d30c9, type: 3}
+  - {fileID: 794004064, guid: 99b6f2028b50611479049392d96d30c9, type: 3}
+  moteId: aeonmote
+  motes: 8
+  moteRing: 3
+  moteTurns: 0.12
+  moteDrift: 1.8
+  moteFlash: 0.4
+  moteSpeed: 22
+  smallHoleSprites:
+  - {fileID: 2004843299, guid: 1d2102b48fe23b146ab833d96d90c6ee, type: 3}
+  - {fileID: -1054673227, guid: 1d2102b48fe23b146ab833d96d90c6ee, type: 3}
+  - {fileID: -1238563662, guid: 1d2102b48fe23b146ab833d96d90c6ee, type: 3}
+  - {fileID: 1004223909, guid: 1d2102b48fe23b146ab833d96d90c6ee, type: 3}
+  holeOut: 6
+  holeTime: 0.5
+  bendStars: 6
+  bendEvery: 0.25
+  bendSpeed: 11
+  pauseTime: 0.4
+  pauseEclipse: 0.25
+  reflectDamage: 2
+  bobHigh: 5
+  bobLow: 2
+  bobPeriod: 7
+  coreReach: 2.3
+  eclipseSpeed: 1.3
+  eclipseSprites:
+  - {fileID: -189936065, guid: 25460183aa719104f9988487ad0ec7f7, type: 3}
+  - {fileID: 2122734132, guid: 25460183aa719104f9988487ad0ec7f7, type: 3}
+  - {fileID: -1565275727, guid: 25460183aa719104f9988487ad0ec7f7, type: 3}
+  - {fileID: -1669731272, guid: 25460183aa719104f9988487ad0ec7f7, type: 3}
+  turnTime: 2.2
+  turnForms: 1.1
 --- !u!1 &2290877428920087921
 GameObject:
   m_ObjectHideFlags: 0
@@ -190,7 +277,7 @@ SpriteRenderer:
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 5.25, y: 5.25}
+  m_Size: {x: 5.5, y: 5.5}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1

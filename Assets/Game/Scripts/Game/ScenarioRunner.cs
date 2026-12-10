@@ -578,7 +578,7 @@ namespace Gloomdelve
 
             new Scenario { name = "bosses: the hourless played by keys - its wall of sand (dashed through; standing, it lands), and after it a blow lands while it stands; its time bomb (one; raging, three): thrown turning, it shows its reach on the floor, then burst into a ring where time stands still and knives go at its middle - out of the circle before it bursts nothing happens, standing in it the player is frozen and the knives land; raging, three bombs; its clock: out of the hands' reach untouched, within it the hands land, a dash out as a hand comes clears it, a pebble that meets a hand is knocked away, and it goes straight on with no rest; its rain of hourglasses: running along the hall the player keeps clear of them all, standing one lands, and spent after it a blow lands; and it can be beaten", map = ThunderhornMap, width = 32, height = 13,
                 run = c => HourlessCase(c) },
-            new Scenario { name = "bosses: aeon played by keys - the collapse (out from under it, the wave jumped), the star storm and its rewind (a step into the gaps), the rift (dashed through), the noose (under it in the middle); each one lands on a player who stands; weary, a blow counts twice; the eclipse darkens the hall and it makes two moves; and it can be beaten", map = ThunderhornMap, width = 34, height = 13,
+            new Scenario { name = "bosses: aeon played by keys - the star well (run against its pull out of reach; standing, it draws the player in and its stars land; a bent star whipped flies back into its core, the orbits' great stars cannot be), the orbits (each great star jumped as it comes along the floor, or dashed through when two cross; clear of them when, blinking as they go round, they burst - beside one, its burst reaches), the jets (dashed through as a beam's end comes along the floor), the white hole (off the spot as its motes flash), bending light (out of each bent star's way), each one lands on a player who stands; it bobs from five tiles down to two and back in seven seconds; its body takes nothing between moves; in a move a blade at its core as it bobs low lands; under half its health it turns: its stars drawn back, nothing hurts it meanwhile, the eclipse forming in its hole; and it can be beaten", map = ThunderhornMap, width = 34, height = 13,
                 run = c => AeonCase(c) },
             new Scenario { name = "bosses: the tomb king sinks and bursts out of the sarcophagus whose eyes glow (keeping away clears the sweep, then he is dazed and can be struck; hidden, nothing reaches him), throws his khopesh out high and back low (stay down, then jump it), opens a coffin for a mummy", map = ThunderhornMap, width = 32,
                 run = c => TombKingCase(c) },
@@ -9992,170 +9992,365 @@ namespace Gloomdelve
             b.holdMoves = true;
             yield return c.Frames(60);
             ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_aeon_idle.png"));
+            {
+                float lo = 99f, hi = 0f;
+                int lowAt = -1, highAt = -1;
+                for (int i = 0; i < 380; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    if (b.CoreHeight < lo) { lo = b.CoreHeight; lowAt = i; }
+                    if (b.CoreHeight > hi) { hi = b.CoreHeight; highAt = i; }
+                }
+                float half = Mathf.Abs(lowAt - highAt) * Time.fixedDeltaTime;
+                c.Expect(lo < 2.15f && hi > 4.85f && half > 3.0f && half < 4.0f, $"it bobs on its beat, its core from five tiles over the floor down to two and back in seven seconds ({lo:0.00} .. {hi:0.00}, top to bottom {half:0.0} s)");
+            }
             IEnumerator Settle(float px)
             {
                 for (int i = 0; i < 900 && b.Now != Aeon.State.Hang; i++) yield return new WaitForFixedUpdate();
                 c.Bot(Seq((5, F()))); yield return c.Frames(60);
                 c.Teleport(px, 1f); yield return c.Frames(4); c.run.health = 40; c.p.lastHurt = "";
             }
-            bool Busy() => b.Now != Aeon.State.Hang && b.Now != Aeon.State.Weary && b.Now != Aeon.State.Return;
+            bool Busy() => b.Now != Aeon.State.Hang;
+            // reading its shots: where each will be over the next half second; out of the way of any coming at the player
+            int dodgeUntil = -1, runDir = 1;
+            void Dodge(int i, bool keepRunning = false)
+            {
+                if (i < dodgeUntil) return;
+                Vector2 pc = c.p.Center; float soonest = 99f; Vector2 at = Vector2.zero;
+                foreach (var e in c.world.Entities)
+                    if (e is BossShot sh && !sh.Dead && !sh.reflected && sh.owner == b && sh.vel.sqrMagnitude > 4f)
+                        for (float t = 0f; t <= 0.5f; t += 0.02f)
+                        {
+                            var q = sh.Center + sh.vel * t;
+                            if (Mathf.Abs(q.x - pc.x) < 1.0f && Mathf.Abs(q.y - pc.y) < 1.1f) { if (t < soonest) { soonest = t; at = q; } break; }
+                        }
+                if (soonest > 0.5f)
+                {
+                    // nothing coming: stand - or, against shots set on where the player stood, keep running on
+                    if (keepRunning)
+                    {
+                        if (c.p.pos.x > c.world.Grid.Width - 3f) runDir = -1; else if (c.p.pos.x < 3f) runDir = 1;
+                        c.Bot(Seq((1, F(x: runDir))));
+                    }
+                    else c.Bot(Seq((1, F())));
+                    return;
+                }
+                // close: dash through it, against the way it flies (or jump it); not yet: keep on (or step away from it)
+                BossShot by = null; float best = 99f;
+                foreach (var e in c.world.Entities)
+                    if (e is BossShot sh && !sh.Dead && !sh.reflected && sh.owner == b) { float dd = (sh.Center - at).magnitude; if (dd < best) { best = dd; by = sh; } }
+                int against = by != null && Mathf.Abs(by.vel.x) > 0.5f ? (by.vel.x > 0 ? -1 : 1) : (pc.x < at.x ? -1 : 1);
+                if (soonest < 0.3f)
+                {
+                    // dash through it against its way; out of dashes - one coming down from above: step aside; one low: jump it
+                    if (c.p.CanAffordDash) { c.Bot(Seq((2, F(x: against, dash: true)), (10, F()))); dodgeUntil = i + 12; }
+                    else if (at.y > pc.y + 0.3f) { c.Bot(Seq((8, F(x: -against)))); dodgeUntil = i + 8; }
+                    else { c.Bot(Seq((1, F(x: -against, jp: true, jh: true)), (14, F(x: -against, jh: true)))); dodgeUntil = i + 15; }
+                }
+                else if (keepRunning) c.Bot(Seq((1, F(x: runDir))));
+                else { int dir = pc.x < at.x ? -1 : 1; if (c.p.pos.x < 2.5f) dir = 1; else if (c.p.pos.x > c.world.Grid.Width - 2.5f) dir = -1; c.Bot(Seq((4, F(x: dir)))); dodgeUntil = i + 4; }
+            }
+            // the blade at its core: under it, a jump and a swing as its bob brings it low
+            int lastJab = -99;
+            void Jab(int i)
+            {
+                float d = b.Middle.x - c.p.Center.x;
+                if (Mathf.Abs(d) > 0.6f) { c.Bot(Seq((1, F(x: d > 0 ? 1 : -1)))); return; }
+                if (b.CoreHeight < 2.5f && c.p.motor.grounded && i - lastJab >= 20) { lastJab = i; c.Bot(Seq((1, F(jp: true, jh: true)), (6, F(jh: true)), (1, F(jh: true, atk: true)), (12, F()))); }
+            }
 
-            // ---- the collapse: out from under it, then the wave jumped; standing under it, it lands
+            // ---- the star well: running away against its pull (to the wall) nothing reaches; standing, it draws the
+            // player in, and the stars and the burst land
             for (int pass = 0; pass < 2; pass++)
             {
                 yield return Settle(12.5f);
                 int h0 = c.run.health;
-                b.MoveNow(Aeon.Move.Collapse);
-                bool ran = false, jumped = false, shot = false;
-                for (int i = 0; i < 500 && (Busy() || i < 5); i++)
+                float x0 = c.p.pos.x, xAfter = x0;
+                b.MoveNow(Aeon.Move.Well);
+                bool ran = false, shot = false, shown = false; int most = 0; float wellFor = 0f;
+                for (int i = 0; i < 600 && (Busy() || i < 5); i++)
                 {
                     yield return new WaitForFixedUpdate();
-                    if (pass == 0 && !ran && b.Now == Aeon.State.Above) { ran = true; c.Bot(Seq((55, F(x: -1)), (300, F()))); }
-                    if (!shot && b.Now == Aeon.State.Above && pass == 1) { shot = true; ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_aeon_collapse.png")); }
-                    if (pass == 0 && ran && !jumped)
-                        foreach (var e in c.world.Entities)
-                            if (e is BossShot w && !w.Dead && w.displayName == "a wave of time" && (c.p.pos.x - w.pos.x) * w.vel.x > 0f && Mathf.Abs(w.pos.x - c.p.pos.x) < 1.9f)
-                            { jumped = true; c.Bot(Seq((1, F(jp: true, jh: true)), (22, F(jh: true)), (300, F()))); }
+                    if (pass == 0 && !ran) { ran = true; c.Bot(Seq((420, F(x: -1)), (200, F()))); }
+                    if (b.Now == Aeon.State.Well)
+                    {
+                        wellFor += Time.fixedDeltaTime;
+                        shown |= b.WellShown; most = Mathf.Max(most, b.WindingCount);
+                        if (pass == 1 && wellFor > 1f && xAfter == x0) xAfter = c.p.pos.x;
+                        if (pass == 1 && !shot && wellFor > 1.4f) { shot = true; ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_aeon_well.png")); }
+                    }
                 }
-                yield return c.Frames(30);
-                if (pass == 0) c.Expect(ran && c.run.health == h0, $"out from under it as it hangs, and over its wave of time (jumped {jumped}): untouched (health {h0} -> {c.run.health}; {c.p.lastHurt})");
-                else c.Expect(c.run.health <= h0 - 2, $"standing under it, its fall lands (health {h0} -> {c.run.health})");
+                yield return c.Frames(40);
+                if (pass == 0)
+                    c.Expect(shown && most == 8 && c.run.health == h0 && c.p.pos.x < 6f,
+                        $"the well shows in its ring and eight stars wind in; running against its pull to the wall, nothing reaches (health {h0} -> {c.run.health}; at x {c.p.pos.x:0.0}; {c.p.lastHurt})");
+                else
+                    c.Expect(xAfter - x0 > 1.5f && c.run.health < h0,
+                        $"standing, it draws the player in ({x0:0.0} -> {xAfter:0.0} in a second) and its stars land (health {h0} -> {c.run.health}; {c.p.lastHurt})");
             }
-            // ---- weary: a blow counts twice
+            // ---- struck back: a star of its bending light whipped as it comes flies back into its core (2)
             {
-                for (int i = 0; i < 200 && b.Now != Aeon.State.Weary; i++) yield return new WaitForFixedUpdate();
-                int hp = b.health; bool twice = false;
-                for (int i = 0; i < 90 && b.Now == Aeon.State.Weary && b.health == hp; i++)
+                yield return Settle(10f);
+                int hp = b.health; c.p.godMode = true;
+                b.MoveNow(Aeon.Move.Bend);
+                int swings = 0, lastSwing = -99;
+                for (int i = 0; i < 900 && (Busy() || i < 5) && b.health == hp; i++)
                 {
-                    float d = b.pos.x - c.p.pos.x;
-                    c.Bot(Seq((1, F(x: Mathf.Abs(d) > 2.4f ? (d > 0 ? 1 : -1) : 0, atk: Mathf.Abs(d) <= 2.4f && i % 6 == 0))));
                     yield return new WaitForFixedUpdate();
-                    if (b.health < hp) twice = hp - b.health >= 2;
+                    foreach (var e in c.world.Entities)
+                        if (e is BossShot st0 && !st0.Dead && !st0.reflected && st0.owner == b)
+                        {
+                            var to = c.p.Center - st0.Center;
+                            bool coming = Vector2.Dot(to, st0.vel) > 0f;
+                            if (coming && to.magnitude < st0.vel.magnitude * 0.12f + 1.1f && i - lastSwing >= 12)
+                            { swings++; lastSwing = i; c.Bot(Seq((1, F(x: to.x < 0 ? 1 : -1, atk: true)), (8, F()))); break; }
+                        }
                 }
-                c.Expect(twice, $"weary on the floor, a blow counts twice ({hp} -> {b.health})");
+                for (int i = 0; i < 60 && b.health == hp; i++) yield return new WaitForFixedUpdate();
+                c.p.godMode = false;
+                c.Expect(hp - b.health >= 2, $"a bent star whipped as it comes flies back into its core: two points ({hp} -> {b.health}; {swings} swings)");
+                for (int i = 0; i < 900 && Busy(); i++) yield return new WaitForFixedUpdate();
             }
-            // ---- the star storm and its rewind: a step into the gap each volley; standing, the stars land
+            // ---- the orbits' great stars cannot be struck back
+            {
+                yield return Settle(10f);
+                b.MoveNow(Aeon.Move.Orbits);
+                BossShot great = null;
+                for (int i = 0; i < 200 && great == null; i++) { yield return new WaitForFixedUpdate(); foreach (var o in b.Orbiting) { great = o; break; } }
+                if (great != null) great.OnWhipped(c.p, 1, 1);
+                c.Expect(great != null && !great.reflected && !great.Dead, "a great star of its orbits whipped is not struck back");
+                for (int i = 0; i < 900 && Busy(); i++) { if (c.run.health < 20) c.run.health = 40; yield return new WaitForFixedUpdate(); }
+            }
+            // ---- its body takes nothing: hanging between moves, a blow or a bomb does nothing; its core open, a thrown thing counts
+            {
+                yield return Settle(12.5f);
+                int hp = b.health;
+                b.TakeDamage(new DamageInfo(1, DamageType.Whip, c.p, Vector2.zero, "test"));
+                b.TakeDamage(new DamageInfo(1, DamageType.Thrown, c.p, Vector2.zero, "test"));
+                c.Expect(b.health == hp, $"hanging between moves its body takes nothing ({hp} -> {b.health})");
+            }
+            // ---- in a move, the blade reaches its core at the low of its bob: a point
+            {
+                yield return Settle(b.Home.x);
+                int hp = b.health; c.p.godMode = true;
+                for (int i = 0; i < 1200 && b.health == hp; i++)
+                {
+                    if (b.Now == Aeon.State.Hang) b.MoveNow(Aeon.Move.Bend);         // (moves one after another until its bob brings it low in one)
+                    Jab(i); yield return new WaitForFixedUpdate();
+                }
+                c.p.godMode = false;
+                c.Expect(b.health < hp, $"in a move, a jump and a swing at its core as it bobs low land ({hp} -> {b.health})");
+                for (int i = 0; i < 900 && Busy(); i++) yield return new WaitForFixedUpdate();
+            }
+            // ---- the orbits: jumping each great star as it comes along the floor (dashing through one when two cross), nothing
+            // lands; standing, they do
             for (int pass = 0; pass < 2; pass++)
             {
                 yield return Settle(11.5f);
                 int h0 = c.run.health;
-                b.MoveNow(Aeon.Move.Storm);
-                bool shot = false; int steps = 0;
-                var seenStars = new Dictionary<BossShot, Vector2>(); var fell = new List<float>(); int hpWas = c.run.health;
-                for (int i = 0; i < 700 && (Busy() || i < 5); i++)
+                b.MoveNow(Aeon.Move.Orbits);
+                bool shot = false; int jumps = 0, dashes = 0, most = 0, airFor = 0, hpSeen = c.run.health; string hitLog = "", lastSeen = ""; bool blinked = false, blinkShot = false;
+                for (int i = 0; i < 900 && (Busy() || i < 5); i++)
                 {
                     yield return new WaitForFixedUpdate();
-                    // where each star still coming crosses the player's height: the player goes to where none does
-                    // (where each star that is gone fell: the rewind brings them up from there)
-                    foreach (var e in c.world.Entities) if (e is BossShot st0 && st0.displayName == "a star") seenStars[st0] = st0.Dead ? seenStars.TryGetValue(st0, out var was0) ? was0 : st0.pos : st0.pos;
-                    foreach (var kv in new List<KeyValuePair<BossShot, Vector2>>(seenStars)) if (kv.Key == null || kv.Key.Dead) { fell.Add(kv.Value.x); seenStars.Remove(kv.Key); }
-                    if (pass == 0 && i % 4 == 0)
+                    if (b.Now != Aeon.State.Orbits) continue;
+                    int n = 0; foreach (var o in b.Orbiting) n++;
+                    most = Mathf.Max(most, n);
+                    if (!shot && pass == 0 && n == 3 && i > 200) { shot = true; ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_aeon_orbits.png")); }
+                    if (!shot && pass == 1 && n >= 2 && i > 12) { shot = true; ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_aeon_orbits_born.png")); }
+                    if (!blinkShot && pass == 1 && b.OrbitsBlinking) { blinkShot = true; ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_aeon_orbits_blink.png")); }
+                    if (pass != 0) continue;
+                    if (c.run.health < hpSeen)
                     {
-                        float yc = c.p.Center.y; var xs = new List<float>();
-                        bool rising = b.Now == Aeon.State.Rewind && b.Left > 0f;
-                        if (rising) xs.AddRange(fell);
-                        foreach (var e in c.world.Entities)
-                            if (e is BossShot st && !st.Dead && st.displayName == "a star" && Mathf.Abs(st.vel.y) > 0.01f)
-                            {
-                                float tt = (yc - st.Center.y) / st.vel.y;
-                                if (tt > -0.05f && tt < 2.5f) xs.Add(st.Center.x + st.vel.x * tt);
-                            }
-                        float best = c.p.pos.x, bestGap = -1f;
-                        float reach = rising ? 8f : 4f;
-                        for (float x = c.p.pos.x - reach; x <= c.p.pos.x + reach; x += 0.25f)
+                        hpSeen = c.run.health;
+                        hitLog += " before:" + lastSeen;
+                        hitLog += $" player {c.p.Center.x:0.0},{c.p.Center.y:0.0} air {airFor};";
+                    }
+                    lastSeen = ""; foreach (var o in b.Orbiting) lastSeen += $" [{o.Center.x:0.0},{o.Center.y:0.0} v{o.vel.x:0.0},{o.vel.y:0.0}]";
+                    lastSeen += $" p {c.p.Center.x:0.0},{c.p.Center.y:0.0} g{c.p.motor.grounded} air{airFor}";
+                    // blinking: in the last moment before they burst, away from any close by (still jumping those that come)
+                    if (b.OrbitsBlinking)
+                    {
+                        blinked = true;
+                        // where each will be when they burst: the player heads for the spot farthest from them all
+                        if (airFor <= 0 && c.p.motor.grounded)
                         {
-                            if (x < 3.5f || x > c.world.Grid.Width - 3.5f) continue;
-                            float g = 99f; foreach (var xi in xs) g = Mathf.Min(g, Mathf.Abs(xi - x));
-                            g -= Mathf.Abs(x - c.p.pos.x) * 0.05f;
-                            if (g > bestGap) { bestGap = g; best = x; }
+                            float tb = Mathf.Max(0f, b.BurstIn), reachX = 6f * tb, bestX = c.p.Center.x, bestD = -1f;
+                            for (float d = -reachX; d <= reachX + 0.01f; d += 0.25f)
+                            {
+                                float x = Mathf.Clamp(c.p.Center.x + d, 1.8f, c.world.Grid.Width - 1.8f), near = 99f;
+                                foreach (var o in b.Orbiting) near = Mathf.Min(near, (new Vector2(x, c.p.Center.y) - (o.Center + o.vel * tb)).magnitude);
+                                if (near > bestD + 0.05f || (Mathf.Abs(near - bestD) <= 0.05f && Mathf.Abs(d) < Mathf.Abs(bestX - c.p.Center.x))) { bestD = near; bestX = x; }
+                            }
+                            float go = bestX - c.p.Center.x;
+                            c.Bot(Seq((1, F(x: Mathf.Abs(go) > 0.3f ? (go > 0 ? 1 : -1) : 0))));
                         }
-                        float dx = best - c.p.pos.x;
-                        c.Bot(Seq((4, F(x: Mathf.Abs(dx) > 0.2f ? (dx > 0 ? 1 : -1) : 0)), (300, F())));
-                        if (Mathf.Abs(dx) > 0.2f) steps++;
                     }
-                    if (c.run.health < hpWas)
+                    if (airFor > 0) { airFor--; continue; }
+                    // a great star low and coming at the player: over it
+                    foreach (var o in b.Orbiting)
                     {
-                        hpWas = c.run.health; string near = "";
-                        foreach (var e in c.world.Entities) if (e is BossShot sx && sx.displayName == "a star" && (sx.pos - c.p.pos).magnitude < 2f) near += $" star {sx.pos.x:0.0},{sx.pos.y:0.0} v{sx.vel.x:0.0},{sx.vel.y:0.0}";
-                        c.p.lastHurt += $" <{b.Now} left {b.Left:0.00} fell [{string.Join(",", fell.ConvertAll(f => f.ToString("0.0")))}]{near}>";
+                        float dx = o.Center.x - c.p.Center.x;
+                        bool low = o.Center.y < c.p.pos.y + 1.4f, coming = dx * o.vel.x < 0f;
+                        // another one low on the floor coming the other way soon too: dash through this one, else jump it
+                        bool crossing = false;
+                        foreach (var q in b.Orbiting)
+                            if (q != o && q.Center.y < c.p.pos.y + 1.4f && (q.Center.x - c.p.Center.x) * q.vel.x < 0f && Mathf.Abs(q.Center.x - c.p.Center.x) < Mathf.Abs(q.vel.x) * 0.9f + 1.5f) crossing = true;
+                        float reach = crossing ? Mathf.Abs(o.vel.x) * 0.07f + 1.1f : Mathf.Abs(o.vel.x) * 0.16f + 1.1f;
+                        if (low && coming && Mathf.Abs(dx) < reach && c.p.motor.grounded)
+                        {
+                            if (crossing && c.p.CanAffordDash) { dashes++; airFor = 18; c.Bot(Seq((2, F(x: dx > 0 ? 1 : -1, dash: true)), (16, F()))); }
+                            else { jumps++; airFor = 30; c.Bot(Seq((1, F(jp: true, jh: true)), (20, F(jh: true)), (10, F()))); }
+                            break;
+                        }
                     }
-                    if (!shot && pass == 0 && b.Now == Aeon.State.Rewind && b.Left < 0f) { shot = true; ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_aeon_rewind.png")); }
-                    if (!shot && pass == 1 && b.Now == Aeon.State.Volleys) { shot = true; ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_aeon_storm.png")); }
                 }
                 yield return c.Frames(30);
-                if (pass == 0) c.Expect(c.run.health == h0, $"a step aside into the gap at each volley and at the rewind: no star lands ({steps} steps; health {h0} -> {c.run.health}; {c.p.lastHurt})");
-                else c.Expect(c.run.health < h0, $"standing, its stars land (health {h0} -> {c.run.health})");
+                if (pass == 0)
+                    c.Expect(most == 3 && blinked && c.run.health == h0, $"three great stars are born in its well and go round it; at the end they blink as they go round and burst, the player clear of them; jumping each one coming along the floor, or dashing through one when two cross ({jumps} jumps, {dashes} dashes), nothing lands (health {h0} -> {c.run.health}; {c.p.lastHurt}{hitLog})");
+                else
+                    c.Expect(c.run.health < h0, $"standing, a great star lands (health {h0} -> {c.run.health}; {c.p.lastHurt})");
             }
-            // ---- the rift: dashed through as each column comes; standing, they land
+            // ---- its great stars' burst reaches round them: beside one as it bursts (not touching it), the player is hurt
+            {
+                yield return Settle(4f);
+                int hits0 = b.hitsOnPlayer;
+                c.p.godMode = true;              // (untouched until it is put beside a star: no grace left from an earlier hit)
+                b.MoveNow(Aeon.Move.Orbits);
+                bool placed = false, burstShot = false; string where = "";
+                for (int i = 0; i < 900 && (Busy() || i < 5); i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    if (b.Now != Aeon.State.Orbits) { if (placed && !burstShot) { burstShot = true; ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_aeon_orbits_burst.png")); } continue; }
+                    c.run.health = 40;
+                    if (!placed && b.OrbitsBlinking && b.BurstIn < 0.06f)
+                        foreach (var o in b.Orbiting)
+                        {
+                            var at = o.Center + o.vel * 0.06f + new Vector2(o.Center.x > c.world.Grid.Width * 0.5f ? -1.3f : 1.3f, 0f);
+                            c.Teleport(at.x, at.y - 0.6f); placed = true; c.p.godMode = false;
+                            where = $"star {o.Center.x:0.0},{o.Center.y:0.0}, player {c.p.Center.x:0.0},{c.p.Center.y:0.0}, grace {c.p.InvulnTime:0.00}";
+                            break;
+                        }
+                }
+                c.Expect(placed && b.hitsOnPlayer > hits0, $"beside a great star as it bursts (not touching it), its burst reaches the player (hits {hits0} -> {b.hitsOnPlayer}; {where})");
+                c.p.godMode = false;
+            }
+            // ---- the jets: dashed through the beam as its end comes along the floor (out to where it has been); standing,
+            // it lands
             for (int pass = 0; pass < 2; pass++)
             {
-                yield return Settle(17f);
+                yield return Settle(22f);
                 int h0 = c.run.health;
-                b.MoveNow(Aeon.Move.Rift);
-                var dashedAt = new HashSet<AeonRift>(); bool shot = false; int dashes = 0; int lastDash = -999;
+                b.MoveNow(Aeon.Move.Jets);
+                bool shot = false, dashed = false, seenOn = false; string seen = "";
                 for (int i = 0; i < 700 && (Busy() || i < 5); i++)
                 {
                     yield return new WaitForFixedUpdate();
-                    foreach (var e in c.world.Entities)
-                        if (e is AeonRift r && !r.Dead)
-                        {
-                            float d = (c.p.pos.x - r.pos.x) * r.Dir;
-                            if (!shot && pass == 1 && d > 0f && d < 3f) { shot = true; ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_aeon_rift.png")); }
-                            if (pass == 0 && d > 0f && d < 1.4f && !dashedAt.Contains(r) && i - lastDash > 12) { dashedAt.Add(r); dashes++; lastDash = i; c.p.lastHurt += $" (dash @{c.world.Frame} x{c.p.pos.x:0.0} rift {r.pos.x:0.0} dir {r.Dir})"; c.Bot(Seq((1, F(x: -r.Dir, dash: true)), (300, F()))); }
-                        }
+                    if (!b.JetsOn) continue;
+                    seenOn = true;
+                    for (int k = 0; k < 2; k++)
+                    {
+                        float fx = b.JetFloorX(k);
+                        if (float.IsNaN(fx)) continue;
+                        float d = fx - c.p.Center.x;
+                        if (!shot && pass == 1 && Mathf.Abs(d) < 4f) { shot = true; ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_aeon_jets.png")); }
+                        // how high the beam is over the player's feet here (it slants down to where it meets the floor)
+                        float over = Mathf.Abs(fx - b.Middle.x) < 0.05f ? 99f : d * (b.Middle.y - c.p.pos.y) / (fx - b.Middle.x);
+                        if (pass == 0 && !dashed && over > -0.5f && over < 2.6f && c.p.CanAffordDash)
+                        { dashed = true; seen = $"end at {fx:0.0}, player {c.p.Center.x:0.0}"; c.Bot(Seq((2, F(x: d > 0 ? 1 : -1, dash: true)), (300, F()))); }
+                    }
                 }
                 yield return c.Frames(20);
-                if (pass == 0) c.Expect(c.run.health == h0, $"dashed through each column of light as it comes: untouched ({dashes} dashes; health {h0} -> {c.run.health}; {c.p.lastHurt}; energy {c.p.DashEnergy:0})");
-                else c.Expect(c.run.health < h0, $"standing, a column of light lands (health {h0} -> {c.run.health})");
+                if (pass == 0) c.Expect(seenOn && dashed && c.run.health == h0, $"two beams burst out and turn; dashing through the one sweeping the floor as its end comes ({seen}), out to where it has been: untouched (health {h0} -> {c.run.health}; {c.p.lastHurt})");
+                else c.Expect(c.run.health < h0, $"standing, a beam lands (health {h0} -> {c.run.health})");
             }
-            // ---- the noose: under it in the middle, never crossed; by the wall, it lands
+            // ---- the white hole: off the spot as the motes flash white-hot, none lands; standing, they do
             for (int pass = 0; pass < 2; pass++)
             {
-                yield return Settle(pass == 0 ? b.Home.x + 0.5f : 4.5f);
-                int h0 = b.hitsOnPlayer;
-                b.MoveNow(Aeon.Move.Noose);
-                bool shot = false;
-                for (int i = 0; i < 500 && (Busy() || i < 5); i++)
+                yield return Settle(10f);
+                int h0 = c.run.health;
+                dodgeUntil = -1; runDir = 1;
+                b.MoveNow(Aeon.Move.WhiteHole);
+                bool shot = false, ran = false; int most = 0;
+                for (int i = 0; i < 700 && (Busy() || i < 5); i++)
                 {
                     yield return new WaitForFixedUpdate();
-                    if (!shot && pass == 0 && b.Now == Aeon.State.Noose && b.Left < 1.5f) { shot = true; ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_aeon_noose.png")); }
-                }
-                if (pass == 0) c.Expect(b.hitsOnPlayer == h0, $"under it in the middle, its noose never crosses the player ({b.hitsOnPlayer - h0})");
-                else c.Expect(b.hitsOnPlayer > h0, $"by the wall, its noose passes over the player ({b.hitsOnPlayer - h0})");
-            }
-            // ---- the eclipse: the hall dark, two moves before it is weary
-            yield return Settle(8.5f);
-            b.health = b.maxHealth / 2 - 1;
-            {
-                b.MoveNow(Aeon.Move.Rift);
-                c.Bot(Seq((900, F())));
-                int tells = 1; Aeon.State was = b.Now;
-                for (int i = 0; i < 1500 && b.Now != Aeon.State.Weary; i++)
-                {
-                    yield return new WaitForFixedUpdate();
-                    if (b.Now == Aeon.State.Tell && was != Aeon.State.Tell) tells++;
-                    was = b.Now;
-                    if (c.run.health < 10) c.run.health = 40;
+                    if (b.Now != Aeon.State.White) continue;
+                    most = Mathf.Max(most, b.MoteCount);
+                    if (b.MotesHot && !shot && pass == 1) { shot = true; ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_aeon_whitehole.png")); }
+                    if (pass == 0 && b.MotesHot) { ran = true; Dodge(i); }
                 }
                 yield return c.Frames(30);
-                ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_aeon_eclipse.png"));
-                c.Expect(b.Eclipse && tells >= 2 && b.Now == Aeon.State.Weary, $"the eclipse: the hall dark, and two moves before it is weary ({tells} moves)");
+                if (pass == 0) c.Expect(most == 8 && ran && c.run.health == h0, $"eight motes drift round its white well; reading their ways as they rush, out of them, none lands (health {h0} -> {c.run.health}; {c.p.lastHurt})");
+                else c.Expect(c.run.health < h0, $"standing, the motes land (health {h0} -> {c.run.health})");
+            }
+            // ---- bending light: running on (each star is bent at where the player stood) and out of any coming, none lands; standing, they land
+            for (int pass = 0; pass < 2; pass++)
+            {
+                yield return Settle(8f);
+                int h0 = c.run.health;
+                dodgeUntil = -1; runDir = 1;
+                b.MoveNow(Aeon.Move.Bend);
+                bool shot = false, holes = false; int shots = 0, hpWas = c.run.health; string bendLog = "", near = "";
+                // each star is bent at where the player stood when it was shot: running on steadily, they all land behind
+                if (pass == 0) c.Bot(Seq((1, F())));
+                for (int i = 0; i < 900 && (Busy() || i < 5); i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    if (pass == 0)
+                    {
+                        if (c.run.health < hpWas) { hpWas = c.run.health; bendLog += " HIT before:" + near; }
+                        near = $" p{c.p.Center.x:0.0},{c.p.Center.y:0.0} g{c.p.motor.grounded}";
+                        foreach (var e in c.world.Entities) if (e is BossShot sh && !sh.Dead && sh.owner == b && (sh.Center - c.p.Center).magnitude < 3f) near += $" [{sh.Center.x:0.0},{sh.Center.y:0.0} v{sh.vel.x:0.0},{sh.vel.y:0.0}]";
+                    }
+                    if (pass == 0) Dodge(i, true);
+                    if (b.Now != Aeon.State.Bend) continue;
+                    holes |= b.HolesOut; shots = b.BentShot;
+                    if (!shot && pass == 1 && b.BentShot >= 3) { shot = true; ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_aeon_bend.png")); }
+                }
+                yield return c.Frames(40);
+                if (pass == 0) c.Expect(holes && shots == 6 && c.run.health == h0, $"two small holes go out either side and six stars are slung round them; read and stepped out of, none lands (health {h0} -> {c.run.health}; {c.p.lastHurt}{bendLog})");
+                else c.Expect(c.run.health < h0, $"standing, a bent star lands (health {h0} -> {c.run.health})");
+            }
+            // ---- the turn to the eclipse: under half its health it leaves its move, rises, draws its stars back (harmless),
+            // nothing hurts it meanwhile; the eclipse forms in its hole and stays
+            yield return Settle(12f);
+            {
+                int h0 = c.run.health;
+                b.MoveNow(Aeon.Move.Bend);
+                for (int i = 0; i < 200 && b.BentShot < 3; i++) yield return new WaitForFixedUpdate();
+                b.health = b.maxHealth / 2 - 1;
+                bool turning = false, untouchable = true, shot = false; int stars = 0, formedFor = 0;
+                for (int i = 0; i < 400 && (b.Turning || i < 3); i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    if (b.Turning)
+                    {
+                        turning = true;
+                        int hp = b.health;
+                        b.TakeDamage(new DamageInfo(1, DamageType.Thrown, c.p, Vector2.zero, "test"));
+                        if (b.health < hp) untouchable = false;
+                        if (b.Eclipse) formedFor++;
+                        if (!shot && formedFor == 25) { shot = true; ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_aeon_eclipse.png")); }
+                    }
+                }
+                foreach (var e in c.world.Entities) if (e is BossShot sh && !sh.Dead && sh.owner == b) stars++;
+                yield return c.Frames(20);
+                c.Expect(turning && untouchable && b.Eclipse && b.EclipseShown && stars == 0 && c.run.health == h0,
+                    $"the turn: it leaves its move and nothing hurts it ({untouchable}); its stars are drawn back ({stars} left) and touch no one (health {h0} -> {c.run.health}); the eclipse forms in its hole and stays ({b.Eclipse}, shown {b.EclipseShown})");
             }
             // ---- beaten
             yield return Settle(10.5f);
             bool wasTutorial = c.run.isTutorial;
             c.run.isTutorial = false;           // (the tests play in a tutorial run, which earns nothing: this fall is on a real one)
-            b.health = 2;
-            for (int i = 0; i < 1500 && !b.Dead; i++)
+            b.health = 2; c.p.godMode = true;
+            for (int i = 0; i < 2000 && !b.Dead; i++)
             {
-                if (c.run.health < 10) c.run.health = 40;
-                if (b.Now == Aeon.State.Hang && !b.holdMoves) { }
-                float d = b.pos.x - c.p.pos.x;
-                bool low = b.Now == Aeon.State.Weary;
-                c.Bot(Seq((1, F(x: Mathf.Abs(d) > 2.4f ? (d > 0 ? 1 : -1) : 0, atk: low && Mathf.Abs(d) <= 2.4f && i % 6 == 0))));
-                if (b.Now == Aeon.State.Hang && i % 120 == 0) b.MoveNow(Aeon.Move.Collapse);
+                if (b.Now == Aeon.State.Hang) b.MoveNow(Aeon.Move.Bend);
+                Jab(i);
                 yield return new WaitForFixedUpdate();
             }
+            c.p.godMode = false;
             c.Expect(b.Dead, "struck down, aeon is beaten");
             yield return c.Frames(10);
             c.run.isTutorial = wasTutorial;

@@ -43,6 +43,19 @@ namespace Gloomdelve.EditorTools
             KeepFile(b + "hourlesshandshort", new Vector2(3f / 52f, 0.5f));
             KeepFile(b + "aeonring", mid);
             KeepFile(b + "aeonstar", mid);
+            for (int i = 0; i < 4; i++) KeepFile(b + "aeonwell_" + i, mid);      // its star well, turning in the ring's hole
+            foreach (var k in new[] { "gold", "blue", "rose" })
+            {
+                for (int i = 0; i < 3; i++) KeepFile(b + "aeonorb" + k + "_" + i, mid);   // its three great stars, twinkling (2: white-hot, about to burst)
+                for (int i = 0; i < 4; i++) KeepFile(b + "aeonorbburst" + k + "_" + i, mid);   // and each one's burst
+            }
+            for (int i = 0; i < 4; i++) KeepFile(b + "aeonjet_" + i, new Vector2(0f, 0.5f));     // its jets: a stretch of the beam, tiled out from the well
+            for (int i = 0; i < 2; i++) KeepFile(b + "aeonjetflare_" + i, mid);
+            foreach (var k in new[] { "short", "mid", "long" }) KeepFile(b + "aeonjetlight" + k, mid);   // light lying on the face it meets (three lengths)
+            for (int i = 0; i < 4; i++) KeepFile(b + "aeonwhitewell_" + i, mid);       // its white hole, turning in the ring's hole
+            for (int i = 0; i < 2; i++) KeepFile(b + "aeonmote_" + i, mid);            // the white hole's motes of light (1: white-hot)
+            for (int i = 0; i < 4; i++) KeepFile(b + "aeonsmallhole_" + i, mid);       // the small black holes it lets go (bending light)
+            for (int i = 0; i < 4; i++) KeepFile(b + "aeoneclipse_" + i, mid);         // the eclipse in its hole, from half its health
             KeepFile(b + "aeonwave", null);
             KeepFile(b + "aeonrift", new Vector2(0.5f, 0f));
             Save(BadgeFit(LoadPx(b + "hourless_0"), C(40, 30, 22)), "UI/ach_boss_hourless", PCenter);

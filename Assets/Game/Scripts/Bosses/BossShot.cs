@@ -2,6 +2,15 @@ using UnityEngine;
 
 namespace Gloomdelve
 {
+    /// <summary>A boss whose shots the blade sends back at it (Aeon: struck back into its core).</summary>
+    public interface IReflectTarget
+    {
+        /// <summary>Where a shot struck back flies to.</summary>
+        Vector2 ReflectAt { get; }
+        /// <summary>A shot struck back has reached it.</summary>
+        void CatchReflected(BossShot s);
+    }
+
     /// <summary>A boss projectile: flies straight, hurts the player it touches, bursts on terrain. A whip crack destroys it.</summary>
     public class BossShot : Entity
     {
@@ -36,6 +45,10 @@ namespace Gloomdelve
         [System.NonSerialized] public float hang;
         /// <summary>A wave along the floor (Boss.Shockwave): it ends where the floor under it ends rather than run on through the air.</summary>
         [System.NonSerialized] public bool onFloor;
+        /// <summary>Struck back by the blade: it flies at its owner (an IReflectTarget), harmless to the player.</summary>
+        [System.NonSerialized] public bool reflected;
+        /// <summary>Not to be struck back (Aeon's great stars of the orbits): the blade does to it what it does to any other.</summary>
+        [System.NonSerialized] public bool noStrikeBack;
         protected float life;
         Vector3 picAt;
         bool picAtKnown;
@@ -46,7 +59,7 @@ namespace Gloomdelve
             life = lifetime;
             harmless = 0f;
             hang = 0f;
-            onFloor = false;
+            onFloor = false; reflected = false; noStrikeBack = false;
             age = 0f;
             if (sr != null) { if (!picAtKnown) { picAt = sr.transform.localPosition; picAtKnown = true; } sr.transform.localPosition = picAt; }
         }
@@ -61,6 +74,16 @@ namespace Gloomdelve
             }
             life -= dt;
             harmless -= dt;
+            if (reflected)
+            {
+                // struck back: straight at its owner's heart, through anything, until it gets there
+                if (!(owner is IReflectTarget t) || owner.Dead || life <= 0f) { Burst(false); return; }
+                var to = t.ReflectAt - Center;
+                vel = to.normalized * 20f;
+                pos += vel * dt;
+                if (to.magnitude < 0.7f) { t.CatchReflected(this); Despawn(); }
+                return;
+            }
             if (fall > 0f) vel.y = Mathf.Max(vel.y - fall * dt, -20f);
             age += dt;
             if (homing > 0f)
@@ -151,7 +174,17 @@ namespace Gloomdelve
         /// <summary>A sealed lake's face is a floor: a shot that comes down on it bursts there, as on rock.</summary>
         protected override void OnSealedFace() => Burst();
 
-        public override void OnWhipped(PlayerController p, int damage, int dir) { if (unbreakable) return; Sfx.Play("hit", pos); Burst(false); }
+        public override void OnWhipped(PlayerController p, int damage, int dir)
+        {
+            if (owner is IReflectTarget && !owner.Dead && !reflected && !noStrikeBack)
+            {
+                // struck back at the one that made it
+                reflected = true; harmless = 99f; life = 3f;
+                Sfx.Play("hit", pos, 1f, 1.5f); Fx.Sparks(Center, burstColor, 8, 4f);
+                return;
+            }
+            if (unbreakable) return; Sfx.Play("hit", pos); Burst(false);
+        }
         public override void OnExplosion(Vector2 center, float radius, Entity source, int generation, int damage) { if (!unbreakable) Burst(); }
     }
 }

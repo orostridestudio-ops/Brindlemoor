@@ -1751,6 +1751,8 @@ namespace Gloomdelve.EditorTools
             ["HourlessKnife"] = (new Color(0.7f, 0.85f, 1f), 1.6f, 0.6f, 0.2f, false, true, Vector2.zero),
             ["TimeBomb"] = (new Color(1f, 0.8f, 0.45f), 2.2f, 0.7f, 0.2f, true, true, new Vector2(0f, 0.5f)),
             ["AeonStar"] = (new Color(0.85f, 0.92f, 1f), 1.8f, 0.8f, 0.2f, false, true, Vector2.zero),
+            ["AeonOrb"] = (new Color(1f, 0.9f, 0.95f), 2.6f, 1f, 0.2f, false, true, Vector2.zero),
+            ["AeonMote"] = (new Color(1f, 0.95f, 0.8f), 1.8f, 0.9f, 0.2f, false, true, Vector2.zero),
             ["AeonRift"] = (new Color(0.75f, 0.92f, 1f), 3.5f, 1.2f, 0.3f, false, true, new Vector2(0f, 3f)),
             ["LavaBomb"] = (new Color(1f, 0.5f, 0.15f), 2.4f, 1f, 0.3f, false, true, Vector2.zero),
             ["MagmaWave"] = (new Color(1f, 0.5f, 0.15f), 2.6f, 1f, 0.3f, false, true, new Vector2(0f, 0.5f)),
@@ -2490,9 +2492,30 @@ namespace Gloomdelve.EditorTools
                     e.shockId = "aeonwave";
                     e.ringSprite = ArtGenerator.S("Sprites/Bosses/aeonring");
                     e.starSprite = ArtGenerator.S("Sprites/Bosses/aeonstar");
+                    e.wellSprites = new Sprite[4];
+                    for (int i = 0; i < 4; i++) e.wellSprites[i] = ArtGenerator.S("Sprites/Bosses/aeonwell_" + i);
+                    e.eclipseSprites = new Sprite[4];
+                    for (int i = 0; i < 4; i++) e.eclipseSprites[i] = ArtGenerator.S("Sprites/Bosses/aeoneclipse_" + i);
+                    e.whiteWellSprites = new Sprite[4]; e.smallHoleSprites = new Sprite[4]; e.moteSprites = new Sprite[2];
+                    for (int i = 0; i < 4; i++) { e.whiteWellSprites[i] = ArtGenerator.S("Sprites/Bosses/aeonwhitewell_" + i); e.smallHoleSprites[i] = ArtGenerator.S("Sprites/Bosses/aeonsmallhole_" + i); }
+                    for (int i = 0; i < 2; i++) e.moteSprites[i] = ArtGenerator.S("Sprites/Bosses/aeonmote_" + i);
+                    e.jetSprites = new Sprite[4]; e.jetFlare = new Sprite[2]; e.jetLight = new Sprite[3];
+                    for (int i = 0; i < 4; i++) e.jetSprites[i] = ArtGenerator.S("Sprites/Bosses/aeonjet_" + i);
+                    for (int i = 0; i < 2; i++) e.jetFlare[i] = ArtGenerator.S("Sprites/Bosses/aeonjetflare_" + i);
+                    string[] lens = { "short", "mid", "long" };
+                    for (int i = 0; i < 3; i++) e.jetLight[i] = ArtGenerator.S("Sprites/Bosses/aeonjetlight" + lens[i]);
+                    e.glowMaterial = unlitMat;
+                    e.orbSprites = new Sprite[9]; e.orbBurst = new Sprite[12];
+                    string[] orbs = { "gold", "blue", "rose" };
+                    for (int i = 0; i < 9; i++) e.orbSprites[i] = ArtGenerator.S("Sprites/Bosses/aeonorb" + orbs[i / 3] + "_" + i % 3);
+                    for (int i = 0; i < 12; i++) e.orbBurst[i] = ArtGenerator.S("Sprites/Bosses/aeonorbburst" + orbs[i / 4] + "_" + i % 4);
                     e.animCounter = null; e.counterFx = anims["cfx_buck"]; e.counterMotion = Boss.CounterMotion.Burst; e.counterFxScale = 2.4f;
                     e.bloodColor = new Color(0.45f, 0.5f, 0.9f);
                 }));
+            Reg("aeonmote", Make<BossShot>("AeonMote", "Enemies", "a mote of light", new Vector2(0.55f, 0.55f), ArtGenerator.S("Sprites/Bosses/aeonmote_0"), null, 32,
+                (e, go, sr) => { e.flipWithFacing = false; e.damage = 1; e.lifetime = 5f; e.unbreakable = true; e.burstColor = new Color(1f, 0.96f, 0.85f); sr.sharedMaterial = unlitMat; }));
+            Reg("aeonorb", Make<BossShot>("AeonOrb", "Enemies", "a great star", new Vector2(0.8f, 0.8f), ArtGenerator.S("Sprites/Bosses/aeonorbgold_0"), null, 32,
+                (e, go, sr) => { e.flipWithFacing = false; e.damage = 1; e.lifetime = 6f; e.unbreakable = true; e.framesPerSecond = 6f; e.burstColor = new Color(1f, 0.9f, 0.95f); sr.sharedMaterial = unlitMat; }));
             Reg("aeonstar", Make<BossShot>("AeonStar", "Enemies", "a star", new Vector2(0.45f, 0.45f), ArtGenerator.S("Sprites/Bosses/aeonstar"), null, 32,
                 (e, go, sr) => { e.flipWithFacing = false; e.damage = 1; e.lifetime = 5f; e.burstColor = new Color(0.8f, 0.92f, 1f); sr.sharedMaterial = unlitMat; }));
             Reg("aeonwave", Make<BossShot>("AeonWave", "Enemies", "a wave of time", new Vector2(0.8f, 1.2f), ArtGenerator.S("Sprites/Bosses/aeonwave"), null, 32,

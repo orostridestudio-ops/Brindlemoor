@@ -7685,6 +7685,476 @@
                     "py": 0.5
                 }
             ]
+        },
+        {
+            "sheet": "Sprites/Bosses/aeonwell_sheet",
+            "frames": [
+                {
+                    "name": "aeonwell_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 44,
+                    "h": 44,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "aeonwell_1",
+                    "x": 46,
+                    "y": 0,
+                    "w": 44,
+                    "h": 44,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "aeonwell_2",
+                    "x": 92,
+                    "y": 0,
+                    "w": 44,
+                    "h": 44,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "aeonwell_3",
+                    "x": 138,
+                    "y": 0,
+                    "w": 44,
+                    "h": 44,
+                    "px": 0.5,
+                    "py": 0.5
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Bosses/aeonorbblue_sheet",
+            "frames": [
+                {
+                    "name": "aeonorbblue_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 21,
+                    "h": 21,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "aeonorbblue_1",
+                    "x": 23,
+                    "y": 0,
+                    "w": 21,
+                    "h": 21,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "aeonorbblue_2",
+                    "x": 46,
+                    "y": 0,
+                    "w": 21,
+                    "h": 21,
+                    "px": 0.5,
+                    "py": 0.5
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Bosses/aeonorbgold_sheet",
+            "frames": [
+                {
+                    "name": "aeonorbgold_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 21,
+                    "h": 21,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "aeonorbgold_1",
+                    "x": 23,
+                    "y": 0,
+                    "w": 21,
+                    "h": 21,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "aeonorbgold_2",
+                    "x": 46,
+                    "y": 0,
+                    "w": 21,
+                    "h": 21,
+                    "px": 0.5,
+                    "py": 0.5
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Bosses/aeonorbrose_sheet",
+            "frames": [
+                {
+                    "name": "aeonorbrose_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 21,
+                    "h": 21,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "aeonorbrose_1",
+                    "x": 23,
+                    "y": 0,
+                    "w": 21,
+                    "h": 21,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "aeonorbrose_2",
+                    "x": 46,
+                    "y": 0,
+                    "w": 21,
+                    "h": 21,
+                    "px": 0.5,
+                    "py": 0.5
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Bosses/aeonorbburstblue_sheet",
+            "frames": [
+                {
+                    "name": "aeonorbburstblue_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 56,
+                    "h": 56,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "aeonorbburstblue_1",
+                    "x": 58,
+                    "y": 0,
+                    "w": 56,
+                    "h": 56,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "aeonorbburstblue_2",
+                    "x": 116,
+                    "y": 0,
+                    "w": 56,
+                    "h": 56,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "aeonorbburstblue_3",
+                    "x": 174,
+                    "y": 0,
+                    "w": 56,
+                    "h": 56,
+                    "px": 0.5,
+                    "py": 0.5
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Bosses/aeonorbburstgold_sheet",
+            "frames": [
+                {
+                    "name": "aeonorbburstgold_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 56,
+                    "h": 56,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "aeonorbburstgold_1",
+                    "x": 58,
+                    "y": 0,
+                    "w": 56,
+                    "h": 56,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "aeonorbburstgold_2",
+                    "x": 116,
+                    "y": 0,
+                    "w": 56,
+                    "h": 56,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "aeonorbburstgold_3",
+                    "x": 174,
+                    "y": 0,
+                    "w": 56,
+                    "h": 56,
+                    "px": 0.5,
+                    "py": 0.5
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Bosses/aeonorbburstrose_sheet",
+            "frames": [
+                {
+                    "name": "aeonorbburstrose_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 56,
+                    "h": 56,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "aeonorbburstrose_1",
+                    "x": 58,
+                    "y": 0,
+                    "w": 56,
+                    "h": 56,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "aeonorbburstrose_2",
+                    "x": 116,
+                    "y": 0,
+                    "w": 56,
+                    "h": 56,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "aeonorbburstrose_3",
+                    "x": 174,
+                    "y": 0,
+                    "w": 56,
+                    "h": 56,
+                    "px": 0.5,
+                    "py": 0.5
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Bosses/aeonjetflare_sheet",
+            "frames": [
+                {
+                    "name": "aeonjetflare_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 40,
+                    "h": 40,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "aeonjetflare_1",
+                    "x": 42,
+                    "y": 0,
+                    "w": 40,
+                    "h": 40,
+                    "px": 0.5,
+                    "py": 0.5
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Bosses/aeonjet_sheet",
+            "frames": [
+                {
+                    "name": "aeonjet_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 32,
+                    "h": 20,
+                    "px": 0.0,
+                    "py": 0.5
+                },
+                {
+                    "name": "aeonjet_1",
+                    "x": 34,
+                    "y": 0,
+                    "w": 32,
+                    "h": 20,
+                    "px": 0.0,
+                    "py": 0.5
+                },
+                {
+                    "name": "aeonjet_2",
+                    "x": 68,
+                    "y": 0,
+                    "w": 32,
+                    "h": 20,
+                    "px": 0.0,
+                    "py": 0.5
+                },
+                {
+                    "name": "aeonjet_3",
+                    "x": 102,
+                    "y": 0,
+                    "w": 32,
+                    "h": 20,
+                    "px": 0.0,
+                    "py": 0.5
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Bosses/aeonmote_sheet",
+            "frames": [
+                {
+                    "name": "aeonmote_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 15,
+                    "h": 15,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "aeonmote_1",
+                    "x": 17,
+                    "y": 0,
+                    "w": 15,
+                    "h": 15,
+                    "px": 0.5,
+                    "py": 0.5
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Bosses/aeonsmallhole_sheet",
+            "frames": [
+                {
+                    "name": "aeonsmallhole_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 26,
+                    "h": 26,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "aeonsmallhole_1",
+                    "x": 28,
+                    "y": 0,
+                    "w": 26,
+                    "h": 26,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "aeonsmallhole_2",
+                    "x": 56,
+                    "y": 0,
+                    "w": 26,
+                    "h": 26,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "aeonsmallhole_3",
+                    "x": 84,
+                    "y": 0,
+                    "w": 26,
+                    "h": 26,
+                    "px": 0.5,
+                    "py": 0.5
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Bosses/aeonwhitewell_sheet",
+            "frames": [
+                {
+                    "name": "aeonwhitewell_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 44,
+                    "h": 44,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "aeonwhitewell_1",
+                    "x": 46,
+                    "y": 0,
+                    "w": 44,
+                    "h": 44,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "aeonwhitewell_2",
+                    "x": 92,
+                    "y": 0,
+                    "w": 44,
+                    "h": 44,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "aeonwhitewell_3",
+                    "x": 138,
+                    "y": 0,
+                    "w": 44,
+                    "h": 44,
+                    "px": 0.5,
+                    "py": 0.5
+                }
+            ]
+        },
+        {
+            "sheet": "Sprites/Bosses/aeoneclipse_sheet",
+            "frames": [
+                {
+                    "name": "aeoneclipse_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 44,
+                    "h": 44,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "aeoneclipse_1",
+                    "x": 46,
+                    "y": 0,
+                    "w": 44,
+                    "h": 44,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "aeoneclipse_2",
+                    "x": 92,
+                    "y": 0,
+                    "w": 44,
+                    "h": 44,
+                    "px": 0.5,
+                    "py": 0.5
+                },
+                {
+                    "name": "aeoneclipse_3",
+                    "x": 138,
+                    "y": 0,
+                    "w": 44,
+                    "h": 44,
+                    "px": 0.5,
+                    "py": 0.5
+                }
+            ]
         }
     ]
 }

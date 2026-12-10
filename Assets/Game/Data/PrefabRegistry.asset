@@ -294,6 +294,10 @@ MonoBehaviour:
     prefab: {fileID: 7018310544743769688, guid: 5378783c6ef33a5459978c27fb16e25b, type: 3}
   - id: aeon
     prefab: {fileID: 5356647487785126384, guid: 3b4f487767f76484794153d9ceda8dfe, type: 3}
+  - id: aeonmote
+    prefab: {fileID: 5433323004735645257, guid: b2e3496360eb0804eb8c3ccbea5abd80, type: 3}
+  - id: aeonorb
+    prefab: {fileID: 6927165939171838622, guid: 2d7bc8dc19e0d2f4f84a4dff53c311b3, type: 3}
   - id: aeonstar
     prefab: {fileID: 3293937336415974006, guid: 76af5f5e64724724aa6e999e7ec499b7, type: 3}
   - id: aeonwave
