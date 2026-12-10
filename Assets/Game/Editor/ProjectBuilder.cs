@@ -4622,10 +4622,12 @@ namespace Gloomdelve.EditorTools
             PlayerSettings.defaultWebScreenHeight = 720;
             PlayerSettings.runInBackground = false;
             PlayerSettings.WebGL.template = "PROJECT:Brindlemoor";
-            // itch.io serves the files without telling the browser they are packed: the page unpacks them itself
-            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
-            PlayerSettings.WebGL.decompressionFallback = true;
-            PlayerSettings.WebGL.dataCaching = true;
+            // unpacked files, no cache in the browser's storage: on itch.io (a page inside a frame of another site) a
+            // build that unpacks itself with its cache on stayed on its loading bar (Unity 6). itch's server packs
+            // the files on the way by itself.
+            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;
+            PlayerSettings.WebGL.decompressionFallback = false;
+            PlayerSettings.WebGL.dataCaching = false;
             PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.ExplicitlyThrownExceptionsOnly;
             PlayerSettings.WebGL.nameFilesAsHashes = false;
             PlayerSettings.SetManagedStrippingLevel(UnityEditor.Build.NamedBuildTarget.WebGL, ManagedStrippingLevel.Minimal);
