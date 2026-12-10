@@ -41,11 +41,53 @@
         }});
       })();
     </script>
+    <script>
+      // What the loading is doing, written on the page (itch's frame blocks alert(), and Unity's bar stays at 0 when
+      // the server does not say how large a file is): the megabytes come in as they arrive, and any error shows.
+      var BR = { got: {}, total: 0 };
+      function brShow(html, bad) {
+        var el = document.getElementById("pct"); if (!el) return;
+        el.innerHTML = html; if (bad) el.style.color = "#ff8a7a";
+      }
+      function showError(m) {
+        var l = document.getElementById("loading");
+        if (!l || l.style.display === "none") { console.warn(m); return; }       // (the game is running: not over it)
+        brShow("Could not start: " + String(m && (m.message || m)).replace(/</g, "&lt;"), true);
+      }
+      window.addEventListener("error", function (e) { showError(e.message || "a file did not load (" + (e.target && (e.target.src || e.target.href) || "?") + ")"); }, true);
+      window.addEventListener("unhandledrejection", function (e) { showError(e.reason); });
+      (function () {
+        var f = window.fetch; if (!f) return;
+        window.fetch = function (url, opts) {
+          var u = String(url && url.url || url);
+          if (u.indexOf("Build/") < 0) return f.apply(this, arguments);
+          return f.apply(this, arguments).then(function (r) {
+            if (!r.ok) { showError(u.split("/").pop() + ": " + r.status + " " + r.statusText); return r; }
+            if (!r.body || !window.ReadableStream) return r;
+            var name = u.split("/").pop(), reader = r.body.getReader();
+            BR.got[name] = 0;
+            var stream = new ReadableStream({ pull: function (c) {
+              return reader.read().then(function (x) {
+                if (x.done) { c.close(); return; }
+                BR.got[name] += x.value.length; c.enqueue(x.value);
+                var sum = 0; for (var k in BR.got) sum += BR.got[k];
+                brShow((sum / 1048576).toFixed(1) + " MB");
+              });
+            }});
+            return new Response(stream, { status: r.status, statusText: r.statusText, headers: r.headers });
+          }, function (e) { showError(u.split("/").pop() + ": " + e); throw e; });
+        };
+      })();
+      // the loader file itself
+      var brLoaderTimer = setTimeout(function () { if (typeof createUnityInstance === "undefined") showError("the loader did not arrive (Build/...loader.js)"); }, 15000);
+    </script>
     <script src="Build/{{{ LOADER_FILENAME }}}"></script>
     <script>
       var canvas = document.querySelector("#unity-canvas");
-      createUnityInstance(canvas, {
+      if (typeof createUnityInstance === "undefined") showError("the loader did not arrive (Build/...loader.js)");
+      else createUnityInstance(canvas, {
         arguments: [],
+        showBanner: function (msg, type) { if (type === "error") showError(msg); else console.warn(msg); },
         dataUrl: "Build/{{{ DATA_FILENAME }}}",
         frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
 #if USE_WASM
@@ -57,19 +99,11 @@
         productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
       }, function (p) {
         document.getElementById("fill").style.width = Math.round(p * 100) + "%";
-        document.getElementById("pct").textContent = Math.round(p * 100) + "%";
+        if (p > 0) brShow(Math.round(p * 100) + "%");
       }).then(function () {
         document.getElementById("loading").style.display = "none";
         canvas.focus();
       }).catch(function (message) { showError(message); });
-      // (itch's frame blocks alert(): what went wrong is written on the page instead)
-      function showError(m) {
-        var l = document.getElementById("loading");
-        l.style.display = "block";
-        l.innerHTML = "BRINDLEMOOR<br><br><span style='color:#ff8a7a;font-size:12px;letter-spacing:0'>Could not start: " +
-          String(m).replace(/</g, "&lt;") + "</span>";
-      }
-      window.addEventListener("error", function (e) { if (document.getElementById("loading").style.display !== "none") showError(e.message); });
       // a click on the game gives it the keyboard (inside itch's frame too)
       canvas.addEventListener("pointerdown", function () { canvas.focus(); window.focus(); });
     </script>
