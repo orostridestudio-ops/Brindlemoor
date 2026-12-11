@@ -2476,6 +2476,20 @@ namespace Gloomdelve
             run.Wear("iceboots");
             c.Expect(run.IsWorn("iceboots") && !run.IsWorn("springboots") && run.stats.jumpBonus == 0f && run.stats.iceGrip > 0f,
                 "wearing the cleats takes the spring boots off (one pair of feet)");
+            // the Tempered Blade is the blade itself, not a piece in the hand: always on, and the hand stays free
+            foreach (var id in new[] { "ironwhip", "climbgloves" }) run.RemoveUpgrade(id);
+            run.AddUpgrade(shop.Find("ironwhip"));
+            run.AddUpgrade(shop.Find("climbgloves"));
+            c.Expect(run.IsWorn("ironwhip") && run.stats.whipDamageBonus > 0 && run.IsWorn("climbgloves") && run.stats.climbBonus > 0f && !run.TakeOff("ironwhip"),
+                $"the tempered blade and climbing gloves work together - the blade is no piece of the hand, and cannot be taken off (blade {run.stats.whipDamageBonus}, gloves {run.stats.climbBonus})");
+            foreach (var id in new[] { "ironwhip", "climbgloves" }) run.RemoveUpgrade(id);
+            // three charms are worn at once; a fourth goes in the bag
+            var charms = new[] { "compass", "lantern", "spyglass", "pebblepouch" };
+            foreach (var id in charms) run.RemoveUpgrade(id);
+            foreach (var id in charms) run.AddUpgrade(shop.Find(id));
+            int wornCharms = 0; foreach (var id in charms) if (run.IsWorn(id)) wornCharms++;
+            c.Expect(wornCharms == 3 && !run.IsWorn("pebblepouch") && RunState.SlotCapacity("charm") == 3, $"three charms are worn at once, a fourth waits in the bag ({wornCharms} worn)");
+            foreach (var id in charms) run.RemoveUpgrade(id);
 
             // on ice: cleats on -> stops quickly; cleats off -> slides
             float old = c.world.Level.grip;

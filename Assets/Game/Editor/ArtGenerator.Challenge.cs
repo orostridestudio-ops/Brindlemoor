@@ -48,6 +48,48 @@ namespace Gloomdelve.EditorTools
             draw(x => BW - 1 - x, true);
         }
 
+        /// <summary>
+        /// The lock on a Challenge row whose boss has not been met yet (ChallengeLocks): an iron padlock the size of a
+        /// boss's badge (24 px) - a rounded shackle, a body lit from the top left, rivets at its corners, a keyhole.
+        /// </summary>
+        static void ChallengeLockArt()
+        {
+            const int S = 24;
+            var p = new Px(S, S);
+            Color32 bodyHi = C(150, 156, 172), body = C(104, 110, 128), bodyLo = C(70, 74, 92), line = C(18, 14, 22),
+                    shHi = C(190, 194, 206), sh = C(140, 146, 160), shLo = C(92, 96, 112), hole = C(20, 16, 26), rivet = C(170, 174, 188);
+            void At(int x, int y, Color32 c) { if (x >= 0 && y >= 0 && x < S && y < S) p.Set(x, S - 1 - y, c); }      // (drawn from the top down)
+            bool Drawn(int x, int y) => x >= 0 && y >= 0 && x < S && y < S && p.Opaque(x, S - 1 - y);
+            // the shackle: an arch three pixels thick
+            float cx = 11.5f, cy = 9.5f, rOut = 6.2f, rIn = 3.4f;
+            for (int y = 0; y < S; y++)
+                for (int x = 0; x < S; x++)
+                {
+                    float dx = x + 0.5f - cx, dy = y + 0.5f - cy, d = Mathf.Sqrt(dx * dx + dy * dy);
+                    if (y + 0.5f <= cy && d >= rIn && d <= rOut) At(x, y, dx < -1f ? shHi : dx > 2.5f ? shLo : sh);
+                    if (y + 0.5f > cy && y < 12 && Mathf.Abs(dx) >= rIn && Mathf.Abs(dx) <= rOut) At(x, y, dx < 0f ? shHi : shLo);
+                }
+            // the body, its corners cut
+            int x0 = 4, x1 = 19, y0 = 11, y1 = 21;
+            for (int y = y0; y <= y1; y++)
+                for (int x = x0; x <= x1; x++)
+                {
+                    if ((x == x0 || x == x1) && (y == y0 || y == y1)) continue;
+                    At(x, y, y == y0 + 1 || x == x0 + 1 ? bodyHi : (y >= y1 - 1 || x >= x1 - 1 ? bodyLo : body));
+                }
+            // the keyhole: a round head, a slot that widens a little at its foot
+            int[,] keyhole = { {11,13},{12,13},{10,14},{11,14},{12,14},{13,14},{10,15},{11,15},{12,15},{13,15},{11,16},{12,16},{11,17},{12,17},{10,18},{11,18},{12,18},{13,18} };
+            for (int i = 0; i < keyhole.GetLength(0); i++) At(keyhole[i, 0], keyhole[i, 1], hole);
+            At(6, 13, rivet); At(17, 13, rivet); At(6, 19, rivet); At(17, 19, rivet);
+            // a dark line round it all
+            var edge = new System.Collections.Generic.List<Vector2Int>();
+            for (int y = 0; y < S; y++)
+                for (int x = 0; x < S; x++)
+                    if (!Drawn(x, y) && (Drawn(x + 1, y) || Drawn(x - 1, y) || Drawn(x, y + 1) || Drawn(x, y - 1))) edge.Add(new Vector2Int(x, y));
+            foreach (var e in edge) At(e.x, e.y, line);
+            Save(p, "UI/challenge_lock", PCenter);
+        }
+
         static void ChallengeBannerArt()
         {
             // Mossroot: a mossy cave - vines hanging from the top, grass and little mushrooms below, a web in a corner

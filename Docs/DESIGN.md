@@ -178,7 +178,7 @@ Lúc nó hở (bị kẹt ở dạng vỏ, mở ngực ở dạng lõi), đòn c
 
 **Máu:** tim (+1) từ bình (~5%), thùng (~18%), quái (5%); đầy máu thì không nhặt. Shop bày một trong ba: Heart Tonic +3 ($150), Healing Flask +5 ($250), Elixir of Dawn đầy máu ($500), tức 50 vàng mỗi tim (Elixir tính như 10 tim). Heart Vessel từ boss và Heart Draught ở làng tăng máu tối đa.
 
-**Túi đồ** (I / Select): tab **WEAR** (ô feet, body, hand và 2 ô charm; chỉ món đang mặc mới có tác dụng; món mới tự mặc nếu ô trống), **ITEMS** (đồ dùng và số còn lại), **KEY ITEMS** (Ember Pouch, Field Guide, Map, bản chép chữ cổ, lời giải của trưởng làng; mục nào đọc được thì có nút Read). LB/RB (S/Tab) chuyển tab.
+**Túi đồ** (I / Select): tab **WEAR** (ô feet, body, hand và 3 ô charm; món không có ô (Tempered Blade) luôn có tác dụng; chỉ món đang mặc mới có tác dụng; món mới tự mặc nếu ô trống), **ITEMS** (đồ dùng và số còn lại), **KEY ITEMS** (Ember Pouch, Field Guide, Map, bản chép chữ cổ, lời giải của trưởng làng; mục nào đọc được thì có nút Read). LB/RB (S/Tab) chuyển tab.
 
 **Cửa hàng** (`ShopConfig`): kệ 5 món = 2 món tiêu hao khác nhau bốc từ bom, dây, đá ná (Pebble Sack: +5 đá, $100) và các đồ tiêu hao đã mở bản thiết kế (Lamp Oil, Flares, Heart Draught; chưa mở thì chỉ có ba món đầu), một món hồi máu (Heart Tonic 45%, Healing Flask 40%, Elixir of Dawn 15%), 2 trang bị (món nổi bật của khu, hoặc ngẫu nhiên trong số không bị khoá). Trang bị có bản thiết kế bị khoá trên núi tới khi mua (mục 5); những món mở sẵn thì không bao giờ bị khoá. Rương gỗ và rương ở The Last Camp cũng theo luật này. Trang bị chỉ mua một lần. Chủ shop đang hiền thì mua lại **tượng vàng** tại chỗ ("[enter] Sell", trả đúng giá trị vàng; không áp dụng cho Sunstone). Chủ shop: 2 lần bị đánh chỉ cảnh báo, lần 3 nổi giận; còn sống thì mọi shop sau đóng cửa và ông ta phục kích cùng 2 người anh em, chết thì các shop sau trống.
 
@@ -188,7 +188,7 @@ Lúc nó hở (bị kẹt ở dạng vỏ, mở ngực ở dạng lõi), đòn c
 | Lamp Oil | $200 | – | Thần chết tới muộn 120 s |
 | Heart Draught | $400 | – | +1 máu tối đa và +1 máu cho lượt này (Maren bán ở làng) |
 | Spring Boots | $900 | feet | Nhảy mạnh hơn 17% (mô tả trong game vẫn ghi ~40%) |
-| Tempered Blade | $750 | hand | +1 sát thương, tầm xa hơn |
+| Tempered Blade | $750 | — (nâng cấp kiếm, không chiếm ô) | +1 sát thương, tầm xa hơn; mua là kiếm được rèn luôn, ô tay để cho món khác |
 | Compass | $450 | charm | Dấu chỉ đường tới cửa ra / Sunstone |
 | Blast Powder | $800 | charm | Bán kính nổ +0,9 |
 | Ice Cleats / Fur Coat | $600 / $650 | feet / body | Không trượt trên băng / không bị đóng băng |
@@ -204,7 +204,7 @@ Lúc nó hở (bị kẹt ở dạng vỏ, mở ngực ở dạng lõi), đòn c
 | Mending Charm | $900 | charm | Đầu mỗi màn trên núi hồi 1 máu, mỗi màn một lần (`mend`, `RunState.Mend`). Bản thiết kế ở Maren |
 | Antidote Vial | $500 | charm | Tơ nhện không làm chậm, nọc độc của Broodmother giảm 1 sát thương, vũng độc của Mossfang không gây sát thương mà chỉ làm chậm (`venomGuard`). Bản thiết kế ở Maren |
 | Grappling Hook | $750 | charm | Dây ném cao hơn 3 ô và dài hơn 3 ô (`ropeBonus`; bộ kiểm tra màn không tính món này). Bản thiết kế ở Tam |
-| Climbing Gloves | $550 | hand | Leo thang/dây nhanh gấp rưỡi (`climbBonus`); trùng ô với Tempered Blade. Bản thiết kế ở Tam |
+| Climbing Gloves | $550 | hand | Leo thang/dây nhanh gấp rưỡi (`climbBonus`). Bản thiết kế ở Tam |
 | Fire Cloak | $700 | body | Lỗ phun lửa, lỗ phun dung nham và lửa trên sàn không gây sát thương; rơi vào dung nham và tia sáng (Geode) vẫn gây (`fireGuard`). Bán nổi bật ở Emberdeep và Caldera khi đã mở. Bản thiết kế ở Bera |
 | Obsidian Boots | $650 | feet | Đi trên mặt dung nham như đất (`lavaGuard`, MotorInput.lavaWalk); đòn dung nham của lỗ phun, boss, kỳ nhông vẫn đau. Bán nổi bật ở Caldera |
 | Frost Flasks | $450 | – | 2 bình kèm đồ dùng Frost Flask (`FrostFlaskGear`): ném như Flare; rơi vào dung nham thì đóng cầu băng 3 ô trong 8 s, rơi xuống đất thì vỡ. Bán nổi bật ở Caldera |

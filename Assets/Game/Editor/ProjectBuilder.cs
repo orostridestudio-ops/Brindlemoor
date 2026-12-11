@@ -685,7 +685,7 @@ namespace Gloomdelve.EditorTools
             Offer(new ShopOffer { id = "heart", displayName = "Heart Tonic", price = 150, resource = Res.Health, amount = 3, description = "+3 health" });
             Offer(new ShopOffer { id = "springboots", displayName = "Spring Boots", price = 900, isUpgrade = true, slot = "feet", description = "jump about 40% higher",
                 modifiers = new StatModifiers { jumpBonus = 0.17f } });
-            Offer(new ShopOffer { id = "ironwhip", displayName = "Tempered Blade", price = 750, isUpgrade = true, slot = "hand", description = "blade deals 2 damage and reaches further",
+            Offer(new ShopOffer { id = "ironwhip", displayName = "Tempered Blade", price = 750, isUpgrade = true, slot = "", description = "your blade itself is tempered: 2 damage, and it reaches further",
                 modifiers = new StatModifiers { whipDamageBonus = 1, whipRangeBonus = 0.45f } });
             Offer(new ShopOffer { id = "compass", displayName = "Compass", price = 450, isUpgrade = true, description = "marks the exit on screen" });
             Offer(new ShopOffer { id = "blastpowder", displayName = "Blast Powder", price = 800, isUpgrade = true, description = "bigger bomb blasts",
@@ -3523,7 +3523,7 @@ namespace Gloomdelve.EditorTools
             // boss test: one button per boss stage of the run (area bosses and the final guardian)
             {
                 var ui = BossListPanel(t, cfg, new Vector2(0, -40));
-                menu.bossButtons = ui.buttons; menu.bossBest = ui.best; menu.bossNames = ui.names; menu.bossStages = ui.stages; menu.bossLockIcon = ArtGenerator.S("UI/ach_lock");
+                menu.bossButtons = ui.buttons; menu.bossBest = ui.best; menu.bossNames = ui.names; menu.bossStages = ui.stages; menu.bossLockIcon = ArtGenerator.S("UI/challenge_lock");
                 menu.bossBack = ui.back; menu.bossPanel = ui.panel;
             }
             // save slots: Start Run asks which of the three to play
@@ -4516,7 +4516,7 @@ namespace Gloomdelve.EditorTools
             // the list of bosses, inside the game: another boss without going out to the title screen
             {
                 var ui = BossListPanel(proot.transform, cfg, Vector2.zero);
-                pm.bossButtons = ui.buttons; pm.bossBest = ui.best; pm.bossNames = ui.names; pm.bossStages = ui.stages; pm.bossLockIcon = ArtGenerator.S("UI/ach_lock");
+                pm.bossButtons = ui.buttons; pm.bossBest = ui.best; pm.bossNames = ui.names; pm.bossStages = ui.stages; pm.bossLockIcon = ArtGenerator.S("UI/challenge_lock");
                 pm.bossBack = ui.back; pm.bossPanel = ui.panel;
                 ui.panel.SetActive(false);
             }

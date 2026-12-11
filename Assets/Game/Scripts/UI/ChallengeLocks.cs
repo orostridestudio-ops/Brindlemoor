@@ -43,8 +43,8 @@ namespace Gloomdelve
                 if (label != null) label.text = locked ? "???" : r.label;
                 if (badge != null) badge.sprite = locked && lockIcon != null ? lockIcon : r.badge;
                 foreach (var img in b.GetComponentsInChildren<Image>(true))
-                    if (img.name == "Banner" || img.name == "Badge" || img.name == "Chevron") img.color = locked ? Dark : Color.white;
-                if (label != null) label.color = locked ? new Color(1f, 1f, 1f, 0.5f) : Color.white;
+                    if (img.name == "Banner" || img.name == "Chevron") img.color = locked ? Dark : Color.white;      // (the lock itself stays bright: plain on the dark row)
+                if (label != null) label.color = Color.white;      // ("???" as plain as a name: only the banner goes dark)
                 var plate = b.transform.Find("BestPlate");
                 if (plate != null && locked) plate.gameObject.SetActive(false);
             }
