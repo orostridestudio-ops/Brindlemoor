@@ -265,17 +265,18 @@ namespace Gloomdelve.EditorTools
 
         public static SettingsPanel Settings(Transform parent)
         {
-            var p = Panel(parent, "SettingsPanel", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(760, 700));
-            Label(p.transform, "Title", "Settings", 46, Gold, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -50), new Vector2(700, 70));
+            var p = Panel(parent, "SettingsPanel", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(760, 720));
+            // (the heading a little higher, the rows a little lower: written small, it sat on the first row)
+            Label(p.transform, "Title", "Settings", 46, Gold, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -44), new Vector2(700, 70));
             var sp = p.gameObject.AddComponent<SettingsPanel>();
             PopupMotion.On(p.gameObject, p.rectTransform);
-            sp.master = Slider(p.transform, "Master", "Master", new Vector2(0, -120), out sp.masterValue);
-            sp.music = Slider(p.transform, "Music", "Music", new Vector2(0, -190), out sp.musicValue);
-            sp.sfx = Slider(p.transform, "Sfx", "Effects", new Vector2(0, -260), out sp.sfxValue);
-            sp.fullscreen = Toggle(p.transform, "Fullscreen", "Fullscreen  (F11)", new Vector2(0, -340));
-            sp.shake = Toggle(p.transform, "Shake", "Screen shake", new Vector2(0, -410));
-            sp.keys = Button(p.transform, "Keys", "CONTROLS / KEYS", new Vector2(0.5f, 1f), new Vector2(0, -486), new Vector2(420, 64));
-            sp.back = Button(p.transform, "Back", "BACK", new Vector2(0.5f, 0f), new Vector2(0, 46), new Vector2(320, 70));
+            sp.master = Slider(p.transform, "Master", "Master", new Vector2(0, -140), out sp.masterValue);
+            sp.music = Slider(p.transform, "Music", "Music", new Vector2(0, -210), out sp.musicValue);
+            sp.sfx = Slider(p.transform, "Sfx", "Effects", new Vector2(0, -280), out sp.sfxValue);
+            sp.fullscreen = Toggle(p.transform, "Fullscreen", "Fullscreen  (F11)", new Vector2(0, -360));
+            sp.shake = Toggle(p.transform, "Shake", "Screen shake", new Vector2(0, -430));
+            sp.keys = Button(p.transform, "Keys", "Controls / Keys", new Vector2(0.5f, 1f), new Vector2(0, -506), new Vector2(420, 64));
+            sp.back = Button(p.transform, "Back", "Back", new Vector2(0.5f, 0f), new Vector2(0, 46), new Vector2(320, 70));
             return sp;
         }
 
@@ -344,8 +345,8 @@ namespace Gloomdelve.EditorTools
                 kp.keyTexts[i] = key;
             }
             kp.hint = Label(p.transform, "Hint", "", 22, new Color(1f, 1f, 1f, 0.8f), TextAnchor.MiddleCenter, new Vector2(0.5f, 0f), new Vector2(0, 124), new Vector2(760, 64));
-            kp.resetButton = Button(p.transform, "Reset", "DEFAULT KEYS", new Vector2(0.5f, 0f), new Vector2(-175, 45), new Vector2(330, 70));
-            kp.back = Button(p.transform, "Back", "BACK", new Vector2(0.5f, 0f), new Vector2(175, 45), new Vector2(300, 70));
+            kp.resetButton = Button(p.transform, "Reset", "Default Keys", new Vector2(0.5f, 0f), new Vector2(-175, 45), new Vector2(330, 70));
+            kp.back = Button(p.transform, "Back", "Back", new Vector2(0.5f, 0f), new Vector2(175, 45), new Vector2(300, 70));
             return kp;
         }
     }

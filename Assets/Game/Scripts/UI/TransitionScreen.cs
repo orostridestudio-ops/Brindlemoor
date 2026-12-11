@@ -32,7 +32,7 @@ namespace Gloomdelve
             onContinue = cont;
             t = 0f; done = false;
             autoDelay = autoDelayOverride > 0f ? autoDelayOverride : autoContinue;
-            title.text = $"{stage.displayName} COMPLETE";
+            title.text = $"{UIUtil.TitleCase(stage.displayName)} Complete";
             body.text =
                 $"Level time:  {UIUtil.FormatTime(run.levelTime)}\n" +
                 $"Total time:  {UIUtil.FormatTime(run.totalTime)}\n" +

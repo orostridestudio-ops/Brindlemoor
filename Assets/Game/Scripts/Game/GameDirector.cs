@@ -523,7 +523,7 @@ namespace Gloomdelve
             p.y = Mathf.Clamp(p.y, 1f, Level.Height - 1f);
             world.SpawnById("wraith", p);
             wraiths++;
-            hud.ShowBanner("THE REAPER HAS COME", "It passes through walls. Do not let it touch you!");
+            hud.ShowBanner("The Reaper Has Come", "It passes through walls. Do not let it touch you!");
             Sfx.PlayUI("wraith");
             if (AudioManager.Instance != null) AudioManager.Instance.SetMusicPitch(0.85f);
         }
@@ -564,7 +564,7 @@ namespace Gloomdelve
             if (Level == null || !Level.goal.HasValue)
             {
                 // the last hall has no way out: the stone in hand, the run is won and the way home is the ending itself
-                hud.ShowBanner("THE SUNSTONE IS YOURS", "", 2.5f);
+                hud.ShowBanner("The Sunstone Is Yours", "", 2.5f);
                 Sfx.PlayUI("sunstone_lift");
                 if (Stage != null && Stage.kind == LevelKind.Final) StartCoroutine(VictoryAfter(1.4f));
                 return;
@@ -572,7 +572,7 @@ namespace Gloomdelve
             collapsing = true;
             collapseTimer = 1.2f;
             if (exitDoor != null) exitDoor.SetLocked(false);
-            hud.ShowBanner("THE VAULT IS COLLAPSING!", "Carry the Sunstone back up to the Surface Gate!");
+            hud.ShowBanner("The Vault Is Collapsing!", "Carry the Sunstone back up to the Surface Gate!");
             Sfx.PlayUI("collapse");
             Fx.Shake(0.5f);
             if (AudioManager.Instance != null) AudioManager.Instance.SetMusicPitch(1.12f);
@@ -600,7 +600,7 @@ namespace Gloomdelve
             }
             if (Run != null && Run.bossPractice)
             {
-                hud.ShowBanner($"{b.displayName.ToUpperInvariant()} DEFEATED", "", 2.2f);
+                hud.ShowBanner($"{b.displayName} Defeated", "", 2.2f);
                 Sfx.PlayUI("victory");
                 if (AudioManager.Instance != null) AudioManager.Instance.SetMusicPitch(1f);
                 PracticeEnding = true;
@@ -612,7 +612,7 @@ namespace Gloomdelve
             }
             // (with the hammer in the bag there are two things to do with the stone, and the screen says so)
             bool hammer = final && Run != null && Run.gear.Contains(Story.HammerGear);
-            hud.ShowBanner($"{b.displayName.ToUpperInvariant()} DEFEATED",
+            hud.ShowBanner($"{b.displayName} Defeated",
                 hammer ? "The Sunstone lies where he fell. Lift it - or take the hammer to it."
                 : final ? (Level != null && Level.goal.HasValue ? "The Sunstone is yours. Lift it and run!" : "The Sunstone lies where he fell. Lift it.") : "The way on is open.", hammer ? 6.5f : 4.5f);
             Sfx.PlayUI("victory");

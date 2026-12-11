@@ -548,6 +548,7 @@ namespace Gloomdelve
         /// </summary>
         public void ShowAreaIntro(string place, float seconds = 3.6f)
         {
+            place = UIUtil.TitleCase(place);         // (a name kept in capitals - "TUTORIAL" - is shown as a heading is written)
             if (introGroup == null) { ShowBanner(place, "", seconds); return; }
             introName.text = place ?? "";            // (as the place is named: capitals only where its name has them)
             introT = 0f;

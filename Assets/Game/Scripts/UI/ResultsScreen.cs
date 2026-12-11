@@ -77,9 +77,9 @@ namespace Gloomdelve
             retrySeedButton.gameObject.SetActive(false);
             SetX(newRunButton, -172f);
             SetX(menuButton, 172f);
-            if (newRunLabel) newRunLabel.text = "NEW RUN";
+            if (newRunLabel) newRunLabel.text = "New Run";
             var homeLabel = menuButton != null ? menuButton.GetComponentInChildren<TMPro.TMP_Text>() : null;
-            if (homeLabel != null) homeLabel.text = "BACK TO VILLAGE";
+            if (homeLabel != null) homeLabel.text = "Back to Village";
             UIUtil.Wire(menuButton, () => GameDirector.Instance.RestartRun(false, true));
             UIUtil.Select(newRunButton);
             // a run that was won has one way on: the stone has been carried home, and what follows is the bed
@@ -94,7 +94,7 @@ namespace Gloomdelve
             if (victory)
             {
                 SetX(menuButton, 0f);
-                if (homeLabel != null) homeLabel.text = "CONFIRM";
+                if (homeLabel != null) homeLabel.text = "Confirm";
                 UIUtil.Select(menuButton);
             }
         }
@@ -111,7 +111,7 @@ namespace Gloomdelve
             cause.text = "You broke the Sunstone. The day moves on in Brindlemoor.";
             reached.text = "<color=#FFD98A><i>A sliver of it hangs at Brann's throat, still warm.</i></color>";
             var label = menuButton != null ? menuButton.GetComponentInChildren<TMPro.TMP_Text>() : null;
-            if (label != null) label.text = "CONFIRM";
+            if (label != null) label.text = "Confirm";
             UIUtil.Wire(menuButton, () => GameDirector.Instance.RollCredits());
             UIUtil.Select(menuButton);
         }
@@ -144,9 +144,9 @@ namespace Gloomdelve
                       : firstFlawless ? "FIRST WIN WITHOUT DAMAGE!" : "";
             records.text = $"Best time   {UIUtil.FormatTime(bestTime)}" + (everFlawless ? "      [flawless]  beaten without damage" : "");
             retrySeedButton.gameObject.SetActive(false);
-            if (newRunLabel) newRunLabel.text = "FIGHT AGAIN";
+            if (newRunLabel) newRunLabel.text = "Fight Again";
             var menuLabel = menuButton != null ? menuButton.GetComponentInChildren<TMPro.TMP_Text>() : null;
-            if (menuLabel != null) menuLabel.text = "BOSS LIST";
+            if (menuLabel != null) menuLabel.text = "Boss List";
             UIUtil.Wire(menuButton, () => GameDirector.Instance.BackToBossList());
             // with the middle button gone the other two sit side by side in the middle
             SetX(newRunButton, -172f);
@@ -198,14 +198,14 @@ namespace Gloomdelve
             statsRoot.SetActive(false);
             body.text = "You know the way of it now: run, jump, hang, climb, slash, dash, throw, bomb and rope.\n\nThe Field Guide is in your bag, under Key items.  Brindlemoor is a short walk from here - and the mountain is behind it.";
             var go = newRunButton != null ? newRunButton.GetComponentInChildren<TMPro.TMP_Text>() : null;
-            if (go != null) { runLabel = runLabel ?? go.text; go.text = "TO THE VILLAGE"; }
+            if (go != null) { runLabel = runLabel ?? go.text; go.text = "To the Village"; }
             records.text = "";
             news.text = $"Time {UIUtil.FormatTime(run.totalTime)}";
             retrySeedButton.gameObject.SetActive(false);
             // with the middle button gone the other two sit side by side in the middle, not out at the corners
             SetX(newRunButton, -172f);
             SetX(menuButton, 172f);
-            if (newRunLabel) newRunLabel.text = "START A RUN";
+            if (newRunLabel) newRunLabel.text = "Start a Run";
             UIUtil.Select(newRunButton);
         }
 

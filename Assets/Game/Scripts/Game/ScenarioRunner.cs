@@ -188,6 +188,10 @@ namespace Gloomdelve
                 map = m => { Set(m, 2, 1, 'S'); Set(m, 34, 0, 'f'); }, width = 40,
                 run = c => WiderPiecesCase(c) },
 
+            new Scenario { name = "hold to confirm (erasing a save): a click does nothing, holding runs a line round the button and lets go back to nothing, only a full hold does the deed - once per hold",
+                map = m => { Set(m, 3, 1, 'S'); },
+                run = c => HoldToConfirmCase(c) },
+
             new Scenario { name = "talk reach: somebody can be spoken to from a step or two away, not only face to face - a thing still only when touched",
                 map = m => { Set(m, 2, 1, 'S'); },
                 run = c => TalkReachCase(c) },
@@ -1300,6 +1304,43 @@ namespace Gloomdelve
             yield return new WaitForSecondsRealtime(0.2f);
         }
 
+        static IEnumerator HoldToConfirmCase(Ctx c)
+        {
+            var canvas = c.dir.hud != null ? c.dir.hud.GetComponentInParent<Canvas>() : null;
+            c.Expect(canvas != null, "a canvas to put the button on");
+            if (canvas == null) yield break;
+            var go = new GameObject("TestHold", typeof(RectTransform), typeof(UnityEngine.UI.Image), typeof(UnityEngine.UI.Button));
+            go.transform.SetParent(canvas.transform, false);
+            var rt = (RectTransform)go.transform; rt.sizeDelta = new Vector2(170f, 92f); rt.anchoredPosition = Vector2.zero;
+            go.GetComponent<UnityEngine.UI.Image>().color = new Color(0.15f, 0.15f, 0.25f);
+            var hold = go.AddComponent<HoldToConfirm>();
+            int done = 0; hold.onDone = () => done++;
+            yield return null;
+            // a click (a moment held) does nothing
+            hold.testHeld = true; yield return new WaitForSecondsRealtime(0.1f); hold.testHeld = false;
+            yield return new WaitForSecondsRealtime(0.4f);
+            c.Expect(done == 0 && hold.Progress < 0.01f, $"a click does nothing (done {done}, line {hold.Progress:0.00})");
+            // held part way: the line runs round, then runs back when let go
+            hold.testHeld = true; yield return new WaitForSecondsRealtime(0.75f);
+            float half = hold.Progress;
+            var edges = go.GetComponentsInChildren<UnityEngine.UI.Image>();
+            float topFill = 0f, leftFill = 1f;
+            foreach (var e in edges) { if (e.name == "EdgeTop") topFill = e.fillAmount; if (e.name == "EdgeLeft") leftFill = e.fillAmount; }
+            ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "hold_to_confirm.png"));
+            hold.testHeld = false;
+            yield return new WaitForSecondsRealtime(0.5f);
+            c.Expect(done == 0 && half > 0.35f && half < 0.65f && topFill > 0.99f && leftFill < 0.01f && hold.Progress < 0.01f,
+                $"held half way the line has run along the top and on (not yet up the left), and let go it runs back (line {half:0.00}, top {topFill:0.00}, left {leftFill:0.00}, after {hold.Progress:0.00}, done {done})");
+            // held to the end: done, once - holding on does nothing more
+            hold.testHeld = true; yield return new WaitForSecondsRealtime(1.7f);
+            int afterFull = done;
+            yield return new WaitForSecondsRealtime(1.6f);
+            hold.testHeld = false;
+            c.Expect(afterFull == 1 && done == 1, $"held to the end it does the deed, once for the whole hold ({afterFull}, then {done})");
+            UnityEngine.Object.Destroy(go);
+            yield return null;
+        }
+
         static IEnumerator TutorialLevelCase(Ctx c)
         {
             var dir = c.dir; var g = c.world.Grid;
@@ -1897,7 +1938,7 @@ namespace Gloomdelve
             c.Expect(c.dir.results.root.activeSelf && !c.dir.results.Appearing, "results visible");
             var rs = c.dir.results;
             var back = rs.menuButton != null ? rs.menuButton.GetComponentInChildren<TMPro.TMP_Text>() : null;
-            c.Expect(!rs.retrySeedButton.gameObject.activeSelf && rs.newRunLabel.text == "NEW RUN" && back != null && back.text == "BACK TO VILLAGE",
+            c.Expect(!rs.retrySeedButton.gameObject.activeSelf && rs.newRunLabel.text == "New Run" && back != null && back.text == "Back to Village",
                 "after a death there are two ways on: a new run, or back to the village");
             ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "results_death.png"));
             yield return c.Frames(3);

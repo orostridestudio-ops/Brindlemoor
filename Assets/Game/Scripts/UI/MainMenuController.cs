@@ -34,10 +34,9 @@ namespace Gloomdelve
         public GameObject slotPanel;
         [Tooltip("One button per save slot (Start Run asks which save to play).")] public Button[] slotButtons;
         public TMPro.TMP_Text[] slotTexts;
-        [Tooltip("Erase button beside each slot: the first press asks, the second erases.")] public Button[] slotErase;
+        [Tooltip("Erase button beside each slot: held down until the line round it closes, it erases (HoldToConfirm).")] public Button[] slotErase;
         public TMPro.TMP_Text[] slotEraseLabels;
         public Button slotBack;
-        int eraseArmed = -1;
 
         void Start()
         {
@@ -53,7 +52,13 @@ namespace Gloomdelve
                 {
                     int slot = i;
                     UIUtil.Wire(slotButtons[i], () => { SaveSystem.SelectSlot(slot); if (SaveSystem.SavedRun != null) ContinueRun(); else StartRun(); });
-                    if (slotErase != null && i < slotErase.Length) UIUtil.Wire(slotErase[i], () => EraseSlot(slot));
+                    // erasing a save: the button has to be held until the line round it closes (HoldToConfirm) - a click does nothing
+                    if (slotErase != null && i < slotErase.Length && slotErase[i] != null)
+                    {
+                        var hold = slotErase[i].GetComponent<HoldToConfirm>();
+                        if (hold == null) hold = slotErase[i].gameObject.AddComponent<HoldToConfirm>();
+                        hold.onDone = () => EraseSlot(slot);
+                    }
                 }
             UIUtil.Wire(tutorialButton, StartTutorial);
             UIUtil.Wire(settingsButton, () => Open(settingsPanel.gameObject, settingsPanel.First));
@@ -400,11 +405,10 @@ namespace Gloomdelve
             if (versionText != null) versionText.text = $"v{GameConst.Version}   ·   save {SaveSystem.Slot + 1}";
         }
 
-        /// <summary>The save slots: what each one holds. Picking one plays it; Erase wipes it (asks once).</summary>
+        /// <summary>The save slots: what each one holds. Picking one plays it; Erase, held down, wipes it.</summary>
         public void OpenSlots()
         {
             if (slotPanel == null) { StartRun(); return; }
-            eraseArmed = -1;
             RefreshSlots();
             Selectable first = slotBack;
             if (slotButtons != null && slotButtons.Length > 0) first = slotButtons[Mathf.Clamp(SaveSystem.Slot, 0, slotButtons.Length - 1)];
@@ -427,14 +431,12 @@ namespace Gloomdelve
                     slotTexts[i].text = head + going + $"\n<color=#FFFFFFCC>{freed}/{Villagers.All.Length} villagers home   ·   {r.embers} embers, {r.sparks} sparks</color>";
                 }
                 if (slotErase != null && i < slotErase.Length) slotErase[i].gameObject.SetActive(used);
-                if (slotEraseLabels != null && i < slotEraseLabels.Length) slotEraseLabels[i].text = eraseArmed == i ? "SURE?" : "ERASE";
+                if (slotEraseLabels != null && i < slotEraseLabels.Length) slotEraseLabels[i].text = "Hold to\nErase";
             }
         }
 
         void EraseSlot(int i)
         {
-            if (eraseArmed != i) { eraseArmed = i; RefreshSlots(); return; }       // first press: ask
-            eraseArmed = -1;
             SaveSystem.EraseSlot(i);
             RefreshSlots();
             RefreshVersion();
