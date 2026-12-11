@@ -79,7 +79,20 @@ namespace Gloomdelve
                     char ch = x < row.Length ? row[x] : 'X';
                     var cell = new Vector2Int(x, y);
                     TileType t = TileType.Empty;
-                    if (own.TryGetValue(ch, out var ownId)) { d.spawns.Add(new SpawnPoint(ownId, cell)); g.SetRaw(x, y, t); continue; }
+                    if (own.TryGetValue(ch, out var ownId))
+                    {
+                        // "breakable": dirt, and the hall's ground keeps its shape everywhere else (TileGrid.breakableOnly)
+                        // "frozensnake": a snake held fast in ice (Snake.Frozen: the tutorial's, to learn the whip on)
+                        if (ownId == "frozensnake") { d.spawns.Add(new SpawnPoint("snake", cell, -1, Snake.FrozenParam)); g.SetRaw(x, y, t); continue; }
+                        if (ownId == "breakable") { (g.breakableOnly ??= new HashSet<Vector2Int>()).Add(cell); g.SetRaw(x, y, TileType.Dirt); continue; }
+                        // "signN" with "signN: words" in the header: one more lesson than the nine numbers hold
+                        if (ownId.StartsWith("sign") && header.TryGetValue(ownId, out var ownMsg))
+                        {
+                            int.TryParse(ownId.Substring(4), out int ownNo);
+                            d.spawns.Add(new SpawnPoint("sign", cell, 0, ownNo, ownMsg)); d.signs.Add(ownMsg); g.SetRaw(x, y, t); continue;
+                        }
+                        d.spawns.Add(new SpawnPoint(ownId, cell)); g.SetRaw(x, y, t); continue;
+                    }
                     switch (ch)
                     {
                         case '#': t = TileType.Dirt; break;
@@ -198,6 +211,30 @@ namespace Gloomdelve
                 if (header.TryGetValue("mirrorFace", out var face) && face.Trim() == "sealed") d.grid.mirror.sealedFace = true;
                 // a boss's hall: the fight is in one world at a time - the view leans into the player's (MirrorInfo.leanView)
                 d.grid.mirror.leanView = header.TryGetValue("boss", out var hallBoss) && hallBoss.Trim().Length > 0;
+            }
+            // picture boards: "board3: grab @ 2.5, 3 | [right] + [jump]" - the board of the lesson of sign 3, its middle
+            // that far (cells) from the sign's cell, and the buttons of each step it pictures (groups parted by ';');
+            // "board6: frozen flip @ ..." turns it to face left
+            foreach (var sp in d.spawns)
+            {
+                if (sp.id != "sign" || !header.TryGetValue("board" + sp.param, out var spec)) continue;
+                var parts = spec.Split('|');
+                var head = parts[0].Split('@');
+                var words = head[0].Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                var b = new BoardSpec { art = words.Length > 0 ? words[0] : "", flip = Array.IndexOf(words, "flip") > 0, order = sp.param,
+                                        at = new Vector2(sp.cell.x + 0.5f, sp.cell.y + 3f) };
+                if (head.Length > 1)
+                {
+                    var xy = head[1].Split(',');
+                    var inv = System.Globalization.CultureInfo.InvariantCulture;
+                    if (xy.Length == 2 && float.TryParse(xy[0].Trim(), System.Globalization.NumberStyles.Float, inv, out float dx)
+                        && float.TryParse(xy[1].Trim(), System.Globalization.NumberStyles.Float, inv, out float dy))
+                        b.at = new Vector2(sp.cell.x + 0.5f + dx, sp.cell.y + dy);
+                }
+                var groups = parts.Length > 1 ? parts[1].Split(';') : new string[0];
+                b.keys = new string[groups.Length];
+                for (int k = 0; k < groups.Length; k++) b.keys[k] = groups[k].Trim();
+                d.boards.Add(b);
             }
             return d;
         }

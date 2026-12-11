@@ -1327,6 +1327,7 @@ namespace Gloomdelve.EditorTools
             FrostdeepArt();
             LateBossArt();
             SpiritArt();
+            TutorialBoardArt();
             BroodArt(pv18);
             TreeArt();
             // Spider
@@ -3708,6 +3709,27 @@ namespace Gloomdelve.EditorTools
             }
             Round("pad_green", C(84, 176, 84)); Round("pad_blue", C(74, 124, 222)); Round("pad_red", C(214, 74, 74));
             Round("pad_yellow", C(236, 190, 56)); Round("pad_dark", PadBody);
+            // a mouse, for a key that is a mouse button: the button pressed picked out in gold (the wheel for the middle one)
+            foreach (var which in new[] { "left", "right", "middle" })
+            {
+                const int W = 12, H = 16;
+                var p = new Px(W, H);
+                Color32 face = KeyFace, shine = C(255, 255, 255), shade = C(150, 144, 150), gold = C(232, 176, 64);
+                int[] x0 = { 3, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 3 }, x1 = { 8, 9, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 9, 8 };
+                void At(int x, int y, Color32 c) => p.Set(x, H - 1 - y, c);            // (drawn from the top down)
+                for (int y = 0; y < H; y++)
+                    for (int x = x0[y]; x <= x1[y]; x++) At(x, y, y == 0 || y == H - 1 || x == x0[y] || x == x1[y] ? KeyLine : face);
+                for (int x = 3; x <= 8; x++) { At(x, 1, shine); At(x, H - 2, shade); }
+                for (int y = 1; y < 7; y++) { At(5, y, KeyLine); At(6, y, KeyLine); }
+                for (int x = 2; x <= 9; x++) At(x, 7, KeyLine);
+                for (int y = 1; y < 7; y++)
+                {
+                    if (which == "left") for (int x = x0[y] + 1; x < 5; x++) At(x, y, gold);
+                    if (which == "right") for (int x = 7; x < x1[y]; x++) At(x, y, gold);
+                }
+                for (int y = 2; y < 6; y++) { At(5, y, which == "middle" ? gold : shade); At(6, y, which == "middle" ? gold : shade); }
+                Save(p, "UI/Glyphs/mouse_" + which, PCenter);
+            }
         }
 
         /// <summary>Reads a sprite written earlier in this run back into a pixel buffer.</summary>

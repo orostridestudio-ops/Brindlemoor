@@ -111,6 +111,7 @@ namespace Gloomdelve.EditorTools
                     // not a button either: the mark in front of a list of things to do, "up / down chooses" ("[updown]")
                     new InputGlyphSet.Entry { token = "updown", keyboard = GS("updown"), keyboardLabel = "" },
                 };
+                glyphs.mouseLeft = GS("mouse_left"); glyphs.mouseRight = GS("mouse_right"); glyphs.mouseMiddle = GS("mouse_middle");
                 EditorUtility.SetDirty(glyphs);
                 UIBuilder.glyphSet = glyphs;
                 BuildMenuScene(cfg);
@@ -3870,6 +3871,10 @@ namespace Gloomdelve.EditorTools
             dir.spiritFrames = new Sprite[6];
             for (int i = 0; i < 6; i++) dir.spiritFrames[i] = ArtGenerator.S("Sprites/Props/spirit_" + i);
             dir.spiritMaterial = unlitMat;
+            dir.frozenIce = ArtGenerator.S("Sprites/Tutorial/frozen_ice");
+            // the tutorial's picture boards (TutorialBoard)
+            dir.tutorialBoards = new Sprite[ArtGenerator.TutorialBoards.Length];
+            for (int i = 0; i < dir.tutorialBoards.Length; i++) dir.tutorialBoards[i] = ArtGenerator.S("Sprites/Tutorial/board_" + ArtGenerator.TutorialBoards[i]);
 
             // UI
             var gold = new Color(1f, 0.84f, 0.38f);

@@ -6,11 +6,14 @@ namespace Gloomdelve
     public class Sign : Entity, IInteractable
     {
         [TextArea] public string message;
+        /// <summary>Its number in the level (sign1, sign2...): the order of the tutorial's lessons.</summary>
+        public int number;
 
         public override void Configure(SpawnPoint sp)
         {
             base.Configure(sp);
             if (!string.IsNullOrEmpty(sp.text)) message = sp.text;
+            number = sp.param;
         }
 
         public string GetPrompt(PlayerController p) => message;

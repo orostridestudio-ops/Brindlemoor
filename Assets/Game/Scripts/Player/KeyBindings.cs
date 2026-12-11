@@ -216,6 +216,19 @@ namespace Gloomdelve
             return false;
         }
 
+        /// <summary>The mouse button an action's key is ("leftButton", "rightButton", "middleButton"...), or null when it is a
+        /// key of the keyboard: its picture is then a mouse, not a key with a name (InputGlyphSet).</summary>
+        public static string MouseButtonOf(string token)
+        {
+            foreach (var s in Slots)
+                if (s.token == token)
+                {
+                    string key = KeyOf(s.id);
+                    return key != null && key.StartsWith(MousePrefix) ? key.Substring(MousePrefix.Length) : null;
+                }
+            return null;
+        }
+
         /// <summary>Short name of a key for its picture: "z" -> "Z", "leftShift" -> "Shift", "numpad4" -> "Num 4".</summary>
         public static string Label(string key)
         {

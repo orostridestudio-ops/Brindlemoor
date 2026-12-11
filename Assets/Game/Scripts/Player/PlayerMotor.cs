@@ -98,6 +98,9 @@ namespace Gloomdelve
         public float coyote, jumpBuffer, grabCooldown, climbCooldown, dropThrough, pullTimer;
         public Vector2 pullFrom, pullTo;
         public int hangDir, hangX, hangY, climbX;
+        /// <summary>Hanging from the edge it crawled off with the down button still held from crawling: that press does
+        /// not let go - down has to be let up and pressed again (or the player would drop the moment the hang began).</summary>
+        public bool hangDownHeld;
         public float apexY;
         /// <summary>On a vine (MotorMode.Vine): which.</summary>
         public int vine;
@@ -635,6 +638,7 @@ namespace Gloomdelve
             s.grounded = false; s.crouching = false; s.jumping = false;
             s.grabbedThisStep = true;
             s.apexY = s.pos.y;
+            s.hangDownHeld = true;
             return true;
         }
 
@@ -659,6 +663,7 @@ namespace Gloomdelve
             s.pos = hp; s.vel = Vector2.zero;
             s.jumping = false; s.grounded = false;
             s.grabbedThisStep = true;
+            s.hangDownHeld = false;
             return true;
         }
 
@@ -671,6 +676,7 @@ namespace Gloomdelve
             }
             s.vel = Vector2.zero;
             s.facing = s.hangDir;
+            if (s.hangDownHeld && !i.down) s.hangDownHeld = false;
             if (s.jumpBuffer > 0f)
             {
                 s.jumpBuffer = 0f;
@@ -683,7 +689,7 @@ namespace Gloomdelve
                 s.grabCooldown = 0.2f;
                 return;
             }
-            if (i.down)
+            if (i.down && !s.hangDownHeld)
             {
                 s.mode = MotorMode.Normal; s.grabCooldown = 0.3f; s.apexY = s.pos.y;
                 return;
