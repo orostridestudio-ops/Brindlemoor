@@ -26,12 +26,12 @@ namespace Gloomdelve
             { this.id = id; this.title = title; this.action = action; this.assetKey = defaultKey; this.defaultKey = WebKey(defaultKey); this.token = token; }
         }
 
-        /// <summary>In the browser Ctrl is the browser's (Ctrl+W closes the tab, Ctrl+D keeps a bookmark - with W and D the
-        /// game's own keys): there walking slowly is Alt (the page holds back Alt's chords, index.html).</summary>
+        /// <summary>In the browser Ctrl and Alt are the browser's and the system's (Ctrl+W closes the tab, Alt+Shift switches
+        /// the keyboard's language, Alt+Tab the window - with W, Shift and Tab the game's own keys): there walking slowly is Z.</summary>
         static string WebKey(string key)
         {
 #if UNITY_WEBGL
-            if (key == "leftCtrl") return "leftAlt";
+            if (key == "leftCtrl") return "z";
 #endif
             return key;
         }

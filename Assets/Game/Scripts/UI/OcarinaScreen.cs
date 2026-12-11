@@ -175,7 +175,7 @@ namespace Gloomdelve
             if (testHeld != null) return testLow;
             var k = Keyboard.current; var g = Gamepad.current;
 #if UNITY_WEBGL
-            bool low = k != null && k.altKey.isPressed;       // (in the browser Ctrl is the browser's: Alt, as walking slowly)
+            bool low = k != null && k.zKey.isPressed;         // (in the browser Ctrl is the browser's: Z, as walking slowly)
 #else
             bool low = k != null && k.ctrlKey.isPressed;
 #endif
