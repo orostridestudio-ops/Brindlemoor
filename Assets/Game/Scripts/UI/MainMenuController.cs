@@ -436,9 +436,32 @@ namespace Gloomdelve
                     slotTexts[i].text = head + going + $"\n<color=#FFFFFFCC>{freed}/{Villagers.All.Length} villagers home   ·   {r.embers} embers, {r.sparks} sparks</color>";
                 }
                 if (slotErase != null && i < slotErase.Length) slotErase[i].gameObject.SetActive(used);
+                FitSlot(i, used);
                 if (slotEraseLabels != null && i < slotEraseLabels.Length) slotEraseLabels[i].text = "Erase";
             }
         }
+
+        /// <summary>A save with nothing in it has no Erase button beside it: its button then reaches across the Erase
+        /// button's place too, so every row of the list starts and ends at the same edges.</summary>
+        void FitSlot(int i, bool used)
+        {
+            if (slotButtons == null || i >= slotButtons.Length || slotButtons[i] == null) return;
+            var rt = (RectTransform)slotButtons[i].transform;
+            if (slotShape == null) slotShape = new (Vector2, Vector2)[slotButtons.Length];
+            if (slotShape[i].Item2 == Vector2.zero) slotShape[i] = (rt.anchoredPosition, rt.sizeDelta);
+            var (at, size) = slotShape[i];
+            var erase = slotErase != null && i < slotErase.Length && slotErase[i] != null ? (RectTransform)slotErase[i].transform : null;
+            if (used || erase == null) { rt.anchoredPosition = at; rt.sizeDelta = size; }
+            else
+            {
+                // from the slot's left edge to the Erase button's right edge
+                float left = at.x - size.x * 0.5f, right = erase.anchoredPosition.x + erase.sizeDelta.x * 0.5f;
+                rt.anchoredPosition = new Vector2((left + right) * 0.5f, at.y);
+                rt.sizeDelta = new Vector2(right - left, size.y);
+            }
+            if (i < slotTexts.Length && slotTexts[i] != null) slotTexts[i].rectTransform.sizeDelta = new Vector2(rt.sizeDelta.x, slotTexts[i].rectTransform.sizeDelta.y);
+        }
+        (Vector2, Vector2)[] slotShape;
 
         void EraseSlot(int i)
         {
