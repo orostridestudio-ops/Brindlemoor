@@ -213,18 +213,43 @@ namespace Gloomdelve
         /// <summary>Its last words, then it fades away.</summary>
         public void Farewell(string text, Action gone = null)
         {
-            // (said as somebody speaks: the player stands and listens, and the buttons read on)
-            var h = Hud;
-            if (h != null) h.ShowTalk(SpiritName, text, 0f, () => { leaving = true; onGone = gone; Sfx.Play("glim_vanish", at); });
-            else { leaving = true; onGone = gone; }
+            // (said as somebody speaks: the player stands and listens, and the buttons read on. The words wait until the
+            // scene is uncovered - a screen over the game puts words away - and however they end, read out or put away
+            // some other way, it fades: see Update)
+            onGone = gone;
+            if (Hud == null) Vanish(); else farewellText = text;
         }
         Action onGone;
+        /// <summary>Its goodbye, not said yet (the scene is still covered).</summary>
+        string farewellText;
+        /// <summary>The words of its goodbye on show (HUD.TalkSerial), 0 while it is not saying goodbye.</summary>
+        int farewellTalk;
+
+        static bool Covered(GameDirector d) =>
+            d == null || d.Paused || (d.transition != null && d.transition.root != null && d.transition.root.activeSelf);
+
+        void Vanish()
+        {
+            if (leaving) return;
+            leaving = true; farewellTalk = 0;
+            Sfx.Play("glim_vanish", at);
+        }
 
         void Update()
         {
             var dir = GameDirector.Instance;
             var p = dir != null ? dir.Player : null;
             float dt = Time.deltaTime;
+            // its goodbye: said once the scene is uncovered; no longer on show (closed, or somebody else spoke over it),
+            // it goes all the same
+            if (farewellText != null && !leaving && !Covered(dir))
+            {
+                var h = Hud;
+                if (h == null) Vanish();
+                else { h.ShowTalk(SpiritName, farewellText, 0f, Vanish); farewellTalk = h.TalkSerial; }
+                farewellText = null;
+            }
+            else if (farewellTalk != 0 && !leaving) { var h = Hud; if (h == null || !h.TalkUp || h.TalkSerial != farewellTalk) Vanish(); }
             // the lessons: each begins when its spot is reached (the farthest reached, if several were passed at a run),
             // and goes a step at a time - a step with a goal waits until it is done
             if (p != null && !p.IsDead && !leaving)

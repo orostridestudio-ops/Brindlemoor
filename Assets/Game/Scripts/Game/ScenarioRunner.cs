@@ -913,6 +913,14 @@ namespace Gloomdelve
             for (int i = 0; i < 40 && hud.TalkUp; i++) { c.Bot(Seq((1, F(act: true)), (6, F()))); bedPresses++; yield return c.Frames(8); }
             for (int i = 0; i < 600 && TutorialSpirit.Instance != null; i++) yield return c.Frames(1);
             c.Expect(!hud.TalkUp && TutorialSpirit.Instance == null, $"heard out, it fades away by the bed too ({bedPresses} presses)");
+            // a goodbye whose words are put away some other way (the player is carried off from them) still ends: it never stays on
+            c.dir.GoodbyeByBed(c.p.pos);
+            yield return c.Frames(4);
+            var byBed = c.p.pos;
+            c.p.Teleport(new Vector2(byBed.x + 5f, byBed.y));
+            for (int i = 0; i < 600 && TutorialSpirit.Instance != null; i++) yield return c.Frames(1);
+            c.Expect(!hud.TalkUp && TutorialSpirit.Instance == null, $"its goodbye left unread (the player off and away), Glim fades all the same - it never stays to follow (talk {hud.TalkUp}, glim {TutorialSpirit.Instance != null}, moved {c.p.pos.x - byBed.x:0.0})");
+            c.p.Teleport(byBed);
             // the first run's task: out of the village gate, which its marker points at
             QuestLog.ResetForTests();
             c.run.inVillage = true;

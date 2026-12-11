@@ -307,6 +307,7 @@ namespace Gloomdelve
         public void ShowTalk(string speaker, string text, float seconds = 0f, System.Action heardOut = null, bool follows = false, bool whole = false, bool locked = false)
         {
             heldSpeaker = speaker; heldTalkT = 1f; heldNoteT = 0f;
+            TalkSerial++;
             talkLocked = locked;           // (a thing to do: it stays until it is done - the button is the player's)
             talkFollows = follows;         // (a companion's words go along with the player: walking on does not close them)
             talkHeardOut = heardOut;       // (called when the last sentence is put away - not when the player walks off)
@@ -431,6 +432,8 @@ namespace Gloomdelve
         public bool HeldUp => heldNoteT > 0f || heldTalkT > 0f;
         public bool NoteUp => heldNoteT > 0f;
         public bool TalkUp => heldTalkT > 0f;
+        /// <summary>Counts the words put up (ShowTalk): who spoke last can tell whether its words are still the ones on show.</summary>
+        public int TalkSerial { get; private set; }
 
         /// <summary>
         /// Takes a prompt apart. The things of the world still hand over one line - "[enter]  open the chest",
