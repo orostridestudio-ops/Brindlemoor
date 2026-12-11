@@ -105,41 +105,7 @@
         canvas.focus();
       }).catch(function (message) { showError(message); });
       // a click on the game gives it the keyboard (inside itch's frame too)
-      canvas.addEventListener("pointerdown", function () { canvas.focus(); window.focus(); brArm(); });
-
-      // The game's keys stay the game's: while it is played the browser's own shortcuts are held back.
-      // - every key that would scroll the page or move the focus away (Space, arrows, Tab, Backspace, Firefox's ' and / find)
-      // - every Ctrl / Cmd / Alt chord the page is allowed to stop (Ctrl+D bookmark, Ctrl+S, Ctrl+F, Ctrl+P, Ctrl+R, Alt+Left...)
-      // Ctrl+W / Ctrl+T / Ctrl+N cannot be stopped by any page: for those the browser asks "Leave site?" first (below),
-      // and in full screen the keyboard is locked to the game where the browser allows it (Chrome, Edge).
-      var brPlaying = false;
-      function brArm() {
-        brPlaying = true;
-        if (!window.__brAsk) {   // only once the player has clicked into the game: a visitor who only looks is never asked
-          window.__brAsk = true;
-          window.addEventListener("beforeunload", function (e) { e.preventDefault(); e.returnValue = ""; return ""; });
-        }
-      }
-      canvas.addEventListener("focus", function () { brPlaying = true; });
-      canvas.addEventListener("blur", function () { brPlaying = false; });
-      var brHeld = { " ": 1, "Spacebar": 1, "ArrowUp": 1, "ArrowDown": 1, "ArrowLeft": 1, "ArrowRight": 1, "Tab": 1, "Backspace": 1,
-                     "'": 1, "/": 1, "PageUp": 1, "PageDown": 1, "Home": 1, "End": 1, "F1": 1, "F3": 1, "F5": 1, "F6": 1, "F7": 1, "F10": 1 };
-      function brHold(e) {
-        if (!brPlaying) return;
-        if (e.key === "Escape" || e.key === "F11" || e.key === "F12") return;   // leaving full screen and the tools stay the browser's
-        if (e.ctrlKey || e.metaKey || e.altKey || brHeld[e.key]) e.preventDefault();
-      }
-      window.addEventListener("keydown", brHold, true);
-      window.addEventListener("keyup", function (e) { if (brPlaying && e.key === "Alt") e.preventDefault(); }, true);   // (Alt alone opens the menu bar)
-      function brLock() {
-        var kb = navigator.keyboard;
-        if (!kb || !kb.lock) return;
-        try {
-          if (document.fullscreenElement) kb.lock().catch(function () { });   // hold Esc to leave full screen
-          else kb.unlock();
-        } catch (x) { }
-      }
-      document.addEventListener("fullscreenchange", brLock);
+      canvas.addEventListener("pointerdown", function () { canvas.focus(); window.focus(); });
     </script>
   </body>
 </html>
