@@ -174,7 +174,12 @@ namespace Gloomdelve
         {
             if (testHeld != null) return testLow;
             var k = Keyboard.current; var g = Gamepad.current;
-            return (k != null && k.ctrlKey.isPressed) || (g != null && g.leftShoulder.isPressed);
+#if UNITY_WEBGL
+            bool low = k != null && k.altKey.isPressed;       // (in the browser Ctrl is the browser's: Alt, as walking slowly)
+#else
+            bool low = k != null && k.ctrlKey.isPressed;
+#endif
+            return low || (g != null && g.leftShoulder.isPressed);
         }
 
         int Semis(int hole) => Scale[hole] + (Sharp() ? 1 : 0) - (Low() ? 12 : 0);

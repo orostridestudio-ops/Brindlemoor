@@ -19,9 +19,21 @@ namespace Gloomdelve
     {
         public class Slot
         {
-            public string id, title, action, defaultKey, token;
+            /// <summary>'assetKey': its key in GameInput; 'defaultKey': the key it has until the player changes it (the
+            /// same, except in the browser: see WebKey).</summary>
+            public string id, title, action, assetKey, defaultKey, token;
             public Slot(string id, string title, string action, string defaultKey, string token)
-            { this.id = id; this.title = title; this.action = action; this.defaultKey = defaultKey; this.token = token; }
+            { this.id = id; this.title = title; this.action = action; this.assetKey = defaultKey; this.defaultKey = WebKey(defaultKey); this.token = token; }
+        }
+
+        /// <summary>In the browser Ctrl is the browser's (Ctrl+W closes the tab, Ctrl+D keeps a bookmark - with W and D the
+        /// game's own keys): there walking slowly is Alt (the page holds back Alt's chords, index.html).</summary>
+        static string WebKey(string key)
+        {
+#if UNITY_WEBGL
+            if (key == "leftCtrl") return "leftAlt";
+#endif
+            return key;
         }
 
         /// <summary>id, name on the screen, input action, default key, token used in UI texts ("[jump]").</summary>
@@ -182,7 +194,7 @@ namespace Gloomdelve
                     string key = b.isComposite ? null : KeyOfPath(b.path);
                     if (key == null) continue;
                     Slot slot = null;
-                    foreach (var s in Slots) if (s.action == action.name && s.defaultKey == key) slot = s;
+                    foreach (var s in Slots) if (s.action == action.name && s.assetKey == key) slot = s;
                     if (slot != null)
                     {
                         string cur = KeyOf(slot.id);
