@@ -314,12 +314,14 @@ namespace Gloomdelve
             // A run of a save sets out with what the last one ended with (Supplies; a save's first run: full bags) -
             // nothing fills the bags by itself. The tutorial hands out its own few; a Challenge fight and the plain
             // test runs set out with their bags full.
-            if (tutorial) { Current.bombs = 3; Current.ropes = 3; }
+            // The tutorial sets out empty-handed: its bombs are in the sack by the dirt wall and its rope in the coil by
+            // the high wall, each picked up where its lesson begins.
+            if (tutorial) { Current.bombs = 0; Current.ropes = 0; }
             else if (Supplies.Applies(Current)) Supplies.TakeInto(Current);
             else FillBags(Current);
             if (challenge) Current.ropes = 0;       // (no rope in the bag, so none counted on the screen)
             // A run begins with the first of its gear in hand: the slingshot. The tutorial teaches the bombs first
-            // ("Your GEAR is BOMBS"), so there the bombs are in hand.
+            // ("Your GEAR is BOMBS"), so there the bombs are in hand (none in the bag yet: the sack fills it).
             if (tutorial) Current.equipped = Mathf.Max(0, Current.gear.IndexOf("bomb"));
             // (the Recall Charm is found in the tutorial's chest, not carried into it - except by the test bots, whose room is a tutorial too)
             if (tutorial && !ScenarioRunner.Active && !AutoTest.Active) Current.gear.Remove("recall");

@@ -888,9 +888,7 @@ namespace Gloomdelve
                 var spirit = TutorialSpirit.Instance;
                 var back = spirit != null && spirit.HasCheckpoint ? spirit.Checkpoint : new Vector2(Level.entrance.x + 0.5f, Level.entrance.y);
                 Player.Respawn(back);
-                RestoreTutorial();
-                Run.bombs = Mathf.Max(Run.bombs, 3);
-                Run.ropes = Mathf.Max(Run.ropes, 3);
+                RestoreTutorial();      // (bags used up: the sack and the rope are back where they lay; nothing is topped up)
                 TutorialRespawns++;
                 Fx.Sparks(Player.Center, new Color(0.8f, 0.92f, 1f), 20, 4f);
                 Sfx.Play("revive", Player.pos);
@@ -1020,11 +1018,12 @@ namespace Gloomdelve
         public void SnapshotTutorialGround() { if (world != null && world.Grid != null) tutorialGround = world.Grid.Clone(); }
 
         /// <summary>Things of the lessons that are put back after a fall when they are gone (thrown away, broken).</summary>
-        static readonly string[] LessonThings = { "rock", "pot", "crate" };
+        static readonly string[] LessonThings = { "rock", "pot", "crate", "bombbag", "ropepile" };
 
         /// <summary>
         /// The tutorial after a fall: the ground is as it was built again (a wall bombed open, a hole bombed in the
-        /// floor - the lesson can be done over in its order), and a rock, pot or crate that is gone is back in its place.
+        /// floor - the lesson can be done over in its order), and a rock, pot or crate that is gone is back in its place
+        /// (the bomb sack and the rope coil too, but only when the bag of them is empty).
         /// Every cell is put back but one the player stands in; what lies in a hole is lifted onto the ground.
         /// </summary>
         public void RestoreTutorial()
@@ -1056,6 +1055,9 @@ namespace Gloomdelve
             foreach (var sp in Level.spawns)
             {
                 if (System.Array.IndexOf(LessonThings, sp.id) < 0) continue;
+                // the bomb sack and the rope coil come back only to an empty bag: never a way to pick up more and more
+                if (sp.id == "bombbag" && (Run == null || Run.bombs > 0)) continue;
+                if (sp.id == "ropepile" && (Run == null || Run.ropes > 0)) continue;
                 var prefab = config.prefabs.Get(sp.id);
                 if (prefab == null) continue;
                 var at = new Vector2(sp.cell.x + 0.5f, sp.cell.y);

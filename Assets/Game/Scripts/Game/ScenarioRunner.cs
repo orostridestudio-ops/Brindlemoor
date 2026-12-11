@@ -171,7 +171,7 @@ namespace Gloomdelve
                 run = c => TutorialSpiritCase(c) },
 
             new Scenario { name = "tutorial: a fall puts the lesson back as it was - the wall a bomb broke stands again and a rock that was thrown away is back",
-                map = m => { Set(m, 2, 1, 'S'); Set(m, 5, 1, 'o'); for (int y = 1; y <= 3; y++) { Set(m, 9, y, '#'); Set(m, 10, y, '#'); } },
+                map = m => { Set(m, 2, 1, 'S'); Set(m, 3, 1, 'k'); Set(m, 4, 1, 'q'); Set(m, 5, 1, 'o'); for (int y = 1; y <= 3; y++) { Set(m, 9, y, '#'); Set(m, 10, y, '#'); } },
                 run = c => TutorialRestoreCase(c) },
 
             new Scenario { name = "tutorial: Glim teaches one step at a time and waits until it is done - walk, jump, grab the wall's edge, climb on top, pick the rock up, throw it - and the step in hand stays in the corner",
@@ -1136,6 +1136,12 @@ namespace Gloomdelve
         {
             var hud = c.dir.hud;
             GameDirector.TutorialRespawns = 0; GameDirector.TutorialRestores = 0;
+            // the tutorial sets out empty-handed: its bombs and its rope are picked up on the way
+            var fresh = RunSession.NewRun(1, true, c.dir.config.player);
+            c.Expect(fresh.bombs == 0 && fresh.ropes == 0 && fresh.EquippedId == "bomb",
+                $"the tutorial begins with no bombs and no rope, the bombs in hand for the sack (bombs {fresh.bombs}, ropes {fresh.ropes}, in hand {fresh.EquippedId})");
+            RunSession.Resume(c.run);
+            c.run.bombs = 0; c.run.ropes = 0;
             var spirit = TutorialSpirit.Spawn(c.dir.spiritFrames, c.dir.spiritMaterial, c.p.pos);
             c.dir.SnapshotTutorialGround();
             yield return c.Frames(2);
@@ -1151,6 +1157,8 @@ namespace Gloomdelve
             c.run.health = 1;
             c.Bot(Seq((400, F(x: 1))));
             for (int i = 0; i < 400 && c.p.pos.x < 8.2f; i++) yield return c.Frames(1);
+            int gotBombs = c.run.bombs, gotRopes = c.run.ropes;
+            c.Expect(gotBombs > 0 && gotRopes > 0, $"the sack and the rope on the way fill the empty bags (bombs {gotBombs}, ropes {gotRopes})");
             c.Bot(Seq((3, F()), (1, F(down: true, bomb: true)), (200, F(down: true))));
             for (int i = 0; i < 400 && !c.p.IsDead; i++) yield return c.Frames(1);
             bool broke = !c.world.Grid.IsSolid(9, 1) || !c.world.Grid.IsSolid(9, 2);
@@ -1177,6 +1185,16 @@ namespace Gloomdelve
             c.Expect(!c.p.IsDead && GameDirector.TutorialRespawns == 1 && wall && GameDirector.TutorialRestores > 0,
                 $"brought back, the wall stands again and the floor is whole (wall {wall}, cells put back {GameDirector.TutorialRestores})");
             c.Expect(rocks == 1, $"the rock is back in its place ({rocks})");
+            int Lying(string prefix) { int n = 0; foreach (var e in c.world.EntitiesAndNew) if (e != null && !e.Dead && e.name.StartsWith(prefix)) n++; return n; }
+            string sackName = c.world.config.prefabs.Get("bombbag").name, coilName = c.world.config.prefabs.Get("ropepile").name;
+            c.Expect(Lying(sackName) == 0 && Lying(coilName) == 0 && c.run.bombs == gotBombs - 1 && c.run.ropes == gotRopes,
+                $"with bombs and rope still in the bags, no sack or rope is put back and nothing is topped up (sacks {Lying(sackName)}, coils {Lying(coilName)}, bombs {c.run.bombs}, ropes {c.run.ropes})");
+            // with the bags used up, a fall puts the sack and the rope back where they lay
+            c.run.bombs = 0; c.run.ropes = 0;
+            c.dir.RestoreTutorial();
+            yield return c.Frames(2);
+            c.Expect(Lying(sackName) == 1 && Lying(coilName) == 1,
+                $"with the bags empty, the sack and the rope are back to be picked up again (sacks {Lying(sackName)}, coils {Lying(coilName)})");
             c.Expect(!c.world.Grid.IsSolid(Mathf.FloorToInt(c.p.pos.x), Mathf.FloorToInt(c.p.pos.y + 0.5f)), "nothing was put back inside the player");
             ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "tutorial_restored.png"));
             yield return new WaitForSecondsRealtime(0.2f);
