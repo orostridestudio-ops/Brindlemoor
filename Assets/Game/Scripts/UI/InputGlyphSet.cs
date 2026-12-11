@@ -32,6 +32,8 @@ namespace Gloomdelve
         }
 
         public Entry[] entries;
+        [Tooltip("A key that is a mouse button is drawn as the mouse, the button pressed picked out (not a key reading \"Mouse L\").")]
+        public Sprite mouseLeft, mouseRight, mouseMiddle;
 
         Dictionary<string, Entry> map;
 
@@ -52,6 +54,9 @@ namespace Gloomdelve
             {
                 shape = en.keyboard; label = en.keyboardLabel ?? ""; ink = en.keyboardInk;
                 if (KeyBindings.GlyphLabel(token, out var chosen)) label = chosen;      // the key the player chose for it
+                string mouse = KeyBindings.MouseButtonOf(token);
+                var mousePicture = mouse == "leftButton" ? mouseLeft : mouse == "rightButton" ? mouseRight : mouse == "middleButton" ? mouseMiddle : null;
+                if (mousePicture != null) { shape = mousePicture; label = ""; }
             }
             return shape != null;
         }

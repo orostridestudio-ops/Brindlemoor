@@ -19,6 +19,22 @@ namespace Gloomdelve
         }
     }
 
+    /// <summary>
+    /// A picture board on the wall of the tutorial (TutorialBoard): its art (Sprites/Tutorial/board_&lt;art&gt;), the
+    /// middle of it in the world, and the buttons drawn on it - one group per step pictured ("[down] + [use]").
+    /// </summary>
+    [Serializable]
+    public struct BoardSpec
+    {
+        public string art;
+        public Vector2 at;
+        public string[] keys;
+        /// <summary>Drawn facing left (a stretch of the way that goes left): the picture turned, the buttons on its right.</summary>
+        public bool flip;
+        /// <summary>The number of its lesson (its sign's): it is dark until that lesson begins.</summary>
+        public int order;
+    }
+
     /// <summary>Output of the generator / handcrafted parser. Pure data, no Unity objects.</summary>
     public class LevelData
     {
@@ -40,6 +56,8 @@ namespace Gloomdelve
         public readonly List<SpawnPoint> droppedInWalls = new List<SpawnPoint>();
         public readonly List<RectInt> shopRects = new List<RectInt>();
         public readonly List<string> signs = new List<string>();
+        /// <summary>Picture boards on the walls (the tutorial's lessons): header "boardN" by sign N.</summary>
+        public readonly List<BoardSpec> boards = new List<BoardSpec>();
         public int[,] roomTypes;                 // procedural levels only
         public string[,] roomTemplates;
         /// <summary>Where each room of the grid lies in the level [column, row] (procedural levels only).</summary>

@@ -104,6 +104,8 @@ namespace Gloomdelve
             public int height;
             /// <summary>The Mirrormere's two worlds in its map (null: an ordinary one).</summary>
             public MirrorInfo mirror;
+            /// <summary>Played in the real tutorial level (Data/Levels/Tutorial.txt), not in a map of its own.</summary>
+            public bool realTutorial;
         }
 
         static List<FrameInput> Seq(params (int frames, FrameInput input)[] parts)
@@ -171,12 +173,16 @@ namespace Gloomdelve
                 run = c => TutorialSpiritCase(c) },
 
             new Scenario { name = "tutorial: a fall puts the lesson back as it was - the wall a bomb broke stands again and a rock that was thrown away is back",
-                map = m => { Set(m, 2, 1, 'S'); Set(m, 5, 1, 'o'); for (int y = 1; y <= 3; y++) { Set(m, 9, y, '#'); Set(m, 10, y, '#'); } },
+                map = m => { Set(m, 2, 1, 'S'); Set(m, 3, 1, 'k'); Set(m, 4, 1, 'q'); Set(m, 5, 1, 'o'); for (int y = 1; y <= 3; y++) { Set(m, 9, y, '#'); Set(m, 10, y, '#'); } },
                 run = c => TutorialRestoreCase(c) },
 
             new Scenario { name = "tutorial: Glim teaches one step at a time and waits until it is done - walk, jump, grab the wall's edge, climb on top, pick the rock up, throw it - and the step in hand stays in the corner",
                 map = m => { Set(m, 2, 1, 'S'); for (int x = 12; x <= 16; x++) for (int y = 1; y <= 3; y++) Set(m, x, y, '#'); Set(m, 15, 4, 'o'); },
                 run = c => TutorialStepsCase(c) },
+
+            new Scenario { name = "tutorial level: every lesson has its picture board with its buttons, boards are dark until their lesson begins, Glim's steps can all be done in the level as built on its three floors (walk, jump, grab, crawl off the edge, planks, frozen snakes, dash, throw, ladder down, bomb, rope, slow steps, swim), the frozen snakes never bite, and only the bomb lesson's wall can be broken",
+                realTutorial = true, map = m => { },
+                run = c => TutorialLevelCase(c) },
 
             new Scenario { name = "talk reach: somebody can be spoken to from a step or two away, not only face to face - a thing still only when touched",
                 map = m => { Set(m, 2, 1, 'S'); },
@@ -1132,10 +1138,250 @@ namespace Gloomdelve
             yield return new WaitForSecondsRealtime(0.8f);
         }
 
+        static IEnumerator TutorialLevelCase(Ctx c)
+        {
+            var dir = c.dir; var g = c.world.Grid;
+            Snake.IceBroken = 0; Snake.IceStomped = 0;
+            // the boards: one by every lesson but the last (the bag and the book are taught on their own screens)
+            c.Expect(dir.Boards.Count == 13, $"thirteen picture boards hang in the tutorial ({dir.Boards.Count})");
+            foreach (var b in dir.Boards)
+            {
+                var sr = b.GetComponent<SpriteRenderer>();
+                bool art = sr != null && sr.sprite != null && sr.sprite.name == "board_" + b.Spec.art;
+                bool two = sr != null && sr.sprite != null && sr.sprite.rect.width > 120f;
+                int steps = b.Shown != null ? b.Shown.Length : 0;
+                bool keys = steps == (two ? 2 : 1);
+                if (b.Shown != null) foreach (var s in b.Shown) if (string.IsNullOrEmpty(s) || s.IndexOf('[') < 0) keys = false;
+                var bounds = sr != null ? sr.bounds : default;
+                int rock = 0;
+                for (int y = Mathf.FloorToInt(bounds.min.y + 0.1f); y <= Mathf.FloorToInt(bounds.max.y - 0.1f); y++)
+                    for (int x = Mathf.FloorToInt(bounds.min.x + 0.1f); x <= Mathf.FloorToInt(bounds.max.x - 0.1f); x++)
+                        if (g.IsSolid(x, y)) rock++;
+                c.Expect(art && keys && rock == 0, $"board '{b.Spec.art}': its picture ({art}), buttons for each of its steps ({steps}, {(b.Shown != null ? string.Join(" / ", b.Shown) : "")}), on open wall ({rock} cells of rock behind it)");
+            }
+            // every board's buttons stay inside its frame - with the keyboard's keys (the blade on the left mouse
+            // button: "Mouse L") and with a pad's buttons
+            for (int mode = 0; mode < 2; mode++)
+            {
+                foreach (var b in dir.Boards) b.forceDevice = mode;
+                yield return null; yield return null; yield return null;
+                foreach (var b in dir.Boards)
+                {
+                    var bsr = b.GetComponent<SpriteRenderer>();
+                    var inner = bsr.bounds; inner.Expand(new Vector3(-10f / 16f, -10f / 16f, 0f));      // (the paper inside the wooden frame, 5 px a side)
+                    int outside = 0; string what = "";
+                    foreach (var tt in b.GetComponentsInChildren<TMPro.TMP_Text>(true))
+                    {
+                        tt.ForceMeshUpdate();
+                        // the letters seen ("+", and the keys' names): not the clear dots each line is held between
+                        var ti = tt.textInfo;
+                        for (int ci = 0; ci < ti.characterCount; ci++)
+                        {
+                            var ch = ti.characterInfo[ci];
+                            if (!ch.isVisible || ch.character == '.' || ch.color.a == 0) continue;
+                            var lo = tt.rectTransform.TransformPoint(ch.bottomLeft); var hi = tt.rectTransform.TransformPoint(ch.topRight);
+                            if (lo.x < inner.min.x || hi.x > inner.max.x || lo.y < inner.min.y || hi.y > inner.max.y) { outside++; what += " '" + ch.character + "'"; }
+                        }
+                        foreach (var img in tt.GetComponentsInChildren<UnityEngine.UI.Image>(false))
+                        {
+                            var wc = new Vector3[4]; img.rectTransform.GetWorldCorners(wc);
+                            if (wc[0].x < inner.min.x || wc[2].x > inner.max.x || wc[0].y < inner.min.y || wc[2].y > inner.max.y) { outside++; what += " " + img.name; }
+                        }
+                    }
+                    c.Expect(outside == 0, $"board '{b.Spec.art}': its {(mode == 0 ? "keys" : "pad buttons")} stay inside its frame ({outside} out:{what})");
+                    if (mode == 0 && b.Spec.art == "throw" && KeyBindings.MouseButtonOf("whip") == "leftButton")
+                    {
+                        bool mouse = false;
+                        foreach (var img in b.GetComponentsInChildren<UnityEngine.UI.Image>(false)) if (img.sprite != null && img.sprite.name == "mouse_left") mouse = true;
+                        c.Expect(mouse, "the blade on the left mouse button is drawn as a mouse, its left button picked out (not a key reading 'Mouse L')");
+                    }
+                }
+                if (mode == 0)
+                    foreach (var b in dir.Boards)
+                    {
+                        // a picture of each board with the keyboard's keys
+                        c.Teleport(b.Spec.at.x, b.Spec.at.y - 2.5f);
+                        c.p.godMode = true;
+                        yield return c.Frames(45);
+                        ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "tutorial_board_" + b.Spec.order.ToString("00") + "_" + b.Spec.art + ".png"));
+                        yield return new WaitForSecondsRealtime(0.2f);
+                    }
+                c.p.godMode = false;
+            }
+            foreach (var b in dir.Boards) b.forceDevice = -1;
+            // Glim, with the level's lessons (as the game makes it)
+            var spirit = TutorialSpirit.Spawn(dir.spiritFrames, dir.spiritMaterial, c.p.pos);
+            var signs = new List<Sign>();
+            foreach (var e in c.world.EntitiesAndNew) if (e is Sign sg && !sg.Dead) signs.Add(sg);
+            foreach (var sg in signs)
+                if (sg.number <= 13 && sg.message.IndexOf('[') >= 0) c.Expect(false, $"Glim only says what to do where a board shows the buttons (lesson {sg.number}: '{sg.message}')");
+            foreach (var sg in signs) { spirit.AddLesson(sg.pos, sg.message, sg.number); sg.Despawn(); }
+            dir.SnapshotTutorialGround();
+            {
+                var area = dir.Stage != null ? dir.Stage.area : null;
+                c.Expect(area != null && area.ambientIntensity >= 0.9f && string.IsNullOrEmpty(area.grantGear) && !area.inRuns,
+                    $"the tutorial is in the light (its own area, like the Sunfall Cliffs: {(area != null ? area.name + " " + area.ambientIntensity : "none")}), and hands out no gear");
+                var move = dir.Boards.Find(bd => bd.Spec.art == "move");
+                c.Expect(move != null && move.Shown != null && move.Shown.Length == 1 && move.Shown[0].IndexOf('\n') < 0, "left and right side by side on the walking board");
+            }
+            var built = g.Clone();
+            c.Expect(spirit.LessonCount == 14, $"fourteen lessons ({spirit.LessonCount})");
+            c.Expect(g.breakableOnly != null && g.breakableOnly.Count == 10 && !g.IsDestructible(8, 35) && !g.IsDestructible(50, 38) && g.IsDestructible(24, 12),
+                $"only the bomb lesson's wall can be broken ({(g.breakableOnly != null ? g.breakableOnly.Count : 0)} cells)");
+            var hud = dir.hud;
+            IEnumerator Until(System.Func<bool> done, int frames) { for (int i = 0; i < frames && !done(); i++) yield return c.Frames(1); }
+            IEnumerator Snap(string name) { yield return c.Frames(40); ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "tutorial_level_" + name + ".png")); yield return new WaitForSecondsRealtime(0.25f); }
+            IEnumerator Step(string goal, List<FrameInput> moves, int frames = 400)
+            {
+                yield return Until(() => spirit.Goal == goal, 300);
+                c.Expect(spirit.Goal == goal, $"Glim asks for '{goal}' (asks for '{spirit.Goal}', player at {c.p.pos})");
+                if (spirit.Goal != goal) yield break;
+                int before = spirit.StepsDone;
+                c.Bot(moves);
+                yield return Until(() => spirit.StepsDone > before, frames);
+                c.Expect(spirit.StepsDone > before, $"'{goal}' can be done here (player at {c.p.pos}, mode {c.p.motor.mode})");
+            }
+            TutorialBoard BoardOf(int order) { foreach (var b in dir.Boards) if (b.Spec.order == order) return b; return null; }
+            var none = F();
+            // a bomb anywhere else breaks nothing
+            c.Teleport(3.5f, 36f);
+            var stray = c.Spawn<Bomb>("bomb", 12, 36);
+            if (stray != null) stray.Light(null, 0f);
+            yield return c.Frames(220);
+            int changed = 0;
+            for (int y = 0; y < g.Height; y++) for (int x = 0; x < g.Width; x++) if (g.Get(x, y) != built.Get(x, y)) changed++;
+            c.Expect(stray == null || stray.Dead, "the stray bomb went off");
+            c.Expect(changed == 0, $"a bomb on the floor of a lesson breaks nothing ({changed} cells changed)");
+            c.run.health = c.run.maxHealth;
+            // the boards are dark until their lesson begins, and light up then
+            {
+                var first = BoardOf(1); var later = BoardOf(6);
+                c.Expect(first != null && first.Brightness > 0.95f && later != null && later.Brightness < 0.4f,
+                    $"the first lesson's board is lit, a later one still dark ({(first != null ? first.Brightness : -1f):0.00}, {(later != null ? later.Brightness : -1f):0.00})");
+            }
+            yield return Snap("start");
+            // tier 1, going right: walk, jump, grab the wall, crawl off its edge, down through the planks
+            yield return Step("walk", Seq((40, F(x: 1)), (10, none)));
+            c.Teleport(18.5f, 36f);
+            yield return Step("jump", Seq((1, F(jp: true, jh: true)), (30, none)));
+            yield return c.Frames(60);
+            c.Expect(BoardOf(2) != null && BoardOf(2).Brightness > 0.95f, $"the jump board lit up as its lesson began ({(BoardOf(2) != null ? BoardOf(2).Brightness : -1f):0.00})");
+            c.Teleport(21.5f, 36f);
+            yield return Step("up:1.9", Seq((3, F(x: 1)), (1, F(x: 1, jp: true, jh: true)), (30, F(x: 1, jh: true)), (4, F(x: 1)), (1, F(x: 1, jp: true, jh: true)), (30, F(x: 1, jh: true)), (20, F(x: 1)), (30, none)));
+            c.Teleport(38.5f, 38f);
+            yield return Step("hang", Seq((60, F(x: 1)), (1, F(x: 1, jp: true, jh: true)), (40, F(x: 1, jh: true))));
+            yield return Step("up:2.9", Seq((60, F(up: true)), (10, F(x: 1)), (20, none)));
+            c.Teleport(60.5f, 41f);
+            yield return Snap("edge");
+            yield return Step("edgehang", Seq((1000, F(x: 1, down: true))), 1100);
+            {
+                // still holding right and down from crawling: it keeps hanging there - that press does not let go
+                yield return c.Frames(40);
+                c.Expect(c.p.motor.mode == MotorMode.Hang, $"crawled off the edge with right and down still held, the player hangs from it and stays there (mode {c.p.motor.mode})");
+            }
+            yield return Step("down:4.5", Seq((5, none), (10, F(down: true)), (60, none)));
+            c.Teleport(78.5f, 36f);
+            yield return Step("down:7.5", Seq((75, F(x: 1)), (1, F(down: true, jp: true, jh: true)), (80, none)));
+            // tier 2, going left: the frozen snakes, dash, throw, the ladder down
+            Snake s1 = null, s2 = null;
+            foreach (var e in c.world.Entities) if (e is Snake sn && !sn.Dead) { if (s1 == null || sn.pos.x > s1.pos.x) { s2 = s1 ?? s2; s1 = sn; } else s2 = sn; }
+            c.Expect(s1 != null && s2 != null && s1.Frozen && s2.Frozen, "two frozen snakes lie in the snakes' lesson");
+            if (s1 == null || s2 == null) yield break;
+            c.Teleport(80.5f, 28f);
+            yield return Until(() => spirit.Goal == "icewhip", 300);
+            c.Teleport(s1.pos.x + 0.9f, 28f); c.p.facing = -1;
+            yield return Snap("frozen");
+            int hp = c.run.health; Vector2 was1 = s1.pos;
+            c.Bot(Seq((90, none)));
+            yield return c.Frames(90);
+            c.Expect(c.run.health == hp && (s1.pos - was1).magnitude < 0.05f && !s1.Dead, $"a frozen snake right by the player neither moves nor bites (health {hp} -> {c.run.health})");
+            yield return Step("icewhip", Seq((2, F(x: -1)), (1, F(atk: true)), (40, none)));
+            c.Expect(s1.Dead, "the whip broke the first snake's ice");
+            c.Teleport(s2.pos.x, 30.5f);
+            yield return Step("icestomp", Seq((60, none)));
+            c.Expect(s2.Dead, "a jump on it broke the other");
+            c.Teleport(56.5f, 28f);
+            yield return Step("dash", Seq((1, F(x: -1, dash: true)), (30, none)));
+            c.Teleport(38.5f, 28f);
+            yield return Until(() => spirit.Goal == "pickup", 300);
+            Entity lessonRock = null;
+            foreach (var e in c.world.EntitiesAndNew) if (e != null && !e.Dead && e.name.StartsWith("Rock") && e.pos.y < 30f && e.pos.y > 27f) lessonRock = e;
+            c.Expect(lessonRock != null, "a rock lies in the throwing lesson");
+            {
+                // walk to it, as the player would
+                var walk = new List<FrameInput>();
+                for (int i = 0; i < 200; i++) walk.Add(F());
+                c.Bot(walk);
+                for (int i = 0; i < 200 && lessonRock != null && c.p.pos.x > lessonRock.pos.x + 0.1f; i++) { c.Bot(Seq((1, F(x: -1)), (200, none))); yield return c.Frames(1); }
+                c.Bot(Seq((30, none)));
+                yield return c.Frames(30);
+            }
+            yield return Step("pickup", Seq((1, F(down: true, atk: true)), (20, none)));
+            if (spirit.Goal == "pickup") c.Expect(false, $"(rock at {(lessonRock != null ? lessonRock.pos.ToString() : "none")}, player {c.p.pos}, held {c.p.held})");
+            yield return Step("throw", Seq((2, F(x: -1)), (1, F(atk: true)), (20, none)));
+            c.Teleport(16.5f, 28f);
+            yield return Until(() => spirit.Goal == "ladder", 300);
+            c.Teleport(6.5f, 28.3f);
+            yield return Step("ladder", Seq((15, none), (400, F(down: true))));
+            yield return Step("down:15.5", Seq((400, F(down: true)), (10, F(x: 1)), (20, none)), 500);
+            // tier 3, going right: the bomb sack and the wall, the rope, slow steps, the pool
+            c.Teleport(10.5f, 12f);
+            yield return Snap("bomb");
+            yield return Until(() => spirit.Goal == "bomb", 300);
+            c.Bot(Seq((40, F(x: 1)), (10, none)));
+            yield return c.Frames(50);
+            c.Expect(c.run.bombs > 0, $"the bomb sack fills the empty bag ({c.run.bombs})");
+            c.Teleport(23.4f, 12f);
+            yield return Step("bomb", Seq((10, none), (1, F(down: true, bomb: true)), (5, F(down: true)), (80, F(x: -1)), (200, none)), 500);
+            int broken = 0, elsewhere = 0;
+            for (int y = 0; y < g.Height; y++) for (int x = 0; x < g.Width; x++)
+                if (g.Get(x, y) != built.Get(x, y)) { if (g.breakableOnly.Contains(new Vector2Int(x, y))) broken++; else elsewhere++; }
+            c.Expect(broken > 0 && elsewhere == 0 && !g.IsSolid(24, 12) && !g.IsSolid(25, 12), $"the bomb broke the lesson's wall and nothing else ({broken} of its cells, {elsewhere} elsewhere)");
+            c.run.health = c.run.maxHealth;
+            c.Teleport(34.5f, 12f);
+            yield return Snap("rope");
+            yield return Until(() => spirit.Goal == "ropeequip", 300);
+            c.Bot(Seq((30, F(x: 1))));
+            yield return c.Frames(30);
+            c.Expect(c.run.ropes > 0, $"the rope coil fills the empty bag ({c.run.ropes})");
+            c.run.Equip("rope");
+            yield return Step("rope", Seq((150, F(x: 1)), (2, none), (1, F(rope: true)), (30, none)));
+            yield return c.Frames(30);
+            {
+                RopeProjectile hooked = null;
+                foreach (var e in c.world.Entities) if (e is RopeProjectile rp && !rp.Dead) hooked = rp;
+                c.Expect(hooked != null && hooked.Hold != RopeProjectile.HoldKind.None, $"the rope holds on the high wall (rope {(hooked != null ? hooked.Hold + " at column " + hooked.Column : "none")}, player at {c.p.pos})");
+            }
+            yield return Step("up:7.9", Seq((160, F(up: true)), (1, F(x: 1, jp: true, jh: true)), (40, F(x: 1, jh: true)), (20, none)), 400);
+            c.Teleport(50.5f, 20f);
+            yield return Step("walkslow", Seq((80, new FrameInput { x = 1, walk = true }), (10, none)));
+            c.Teleport(64.5f, 20f);
+            yield return Step("swim", Seq((400, F(x: 1, jh: true, up: true))), 600);
+            c.Teleport(82.5f, 21f);
+            yield return Until(() => spirit.Goal == "throw", 200);
+            c.Expect(spirit.Goal == "throw", $"the last lesson, by the chest (player at {c.p.pos}, goal {spirit.Goal})");
+            c.Bot(Seq((600, none)));
+            for (int i = 0; i < 600 && (hud.TalkTyping || !hud.TalkUp); i++) yield return null;
+            yield return new WaitForSecondsRealtime(0.8f);      // (the talk box has opened and its words are written out)
+            ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "tutorial_level_end.png"));
+            yield return new WaitForSecondsRealtime(0.3f);
+            // (Glim's step stays up until it is done: Glim goes, and the talk box is put away before the screen is looked over)
+            UnityEngine.Object.Destroy(spirit.gameObject);
+            hud.ShowTalk(TutorialSpirit.SpiritName, ".");
+            for (int i = 0; i < 8 && hud.TalkUp; i++) { c.Bot(Seq((1, F(act: true)), (6, none))); yield return c.Frames(8); }
+            yield return new WaitForSecondsRealtime(0.8f);
+        }
+
         static IEnumerator TutorialRestoreCase(Ctx c)
         {
             var hud = c.dir.hud;
             GameDirector.TutorialRespawns = 0; GameDirector.TutorialRestores = 0;
+            // the tutorial sets out empty-handed: its bombs and its rope are picked up on the way
+            var fresh = RunSession.NewRun(1, true, c.dir.config.player);
+            c.Expect(fresh.bombs == 0 && fresh.ropes == 0 && fresh.EquippedId == "bomb",
+                $"the tutorial begins with no bombs and no rope, the bombs in hand for the sack (bombs {fresh.bombs}, ropes {fresh.ropes}, in hand {fresh.EquippedId})");
+            RunSession.Resume(c.run);
+            c.run.bombs = 0; c.run.ropes = 0;
             var spirit = TutorialSpirit.Spawn(c.dir.spiritFrames, c.dir.spiritMaterial, c.p.pos);
             c.dir.SnapshotTutorialGround();
             yield return c.Frames(2);
@@ -1151,6 +1397,8 @@ namespace Gloomdelve
             c.run.health = 1;
             c.Bot(Seq((400, F(x: 1))));
             for (int i = 0; i < 400 && c.p.pos.x < 8.2f; i++) yield return c.Frames(1);
+            int gotBombs = c.run.bombs, gotRopes = c.run.ropes;
+            c.Expect(gotBombs > 0 && gotRopes > 0, $"the sack and the rope on the way fill the empty bags (bombs {gotBombs}, ropes {gotRopes})");
             c.Bot(Seq((3, F()), (1, F(down: true, bomb: true)), (200, F(down: true))));
             for (int i = 0; i < 400 && !c.p.IsDead; i++) yield return c.Frames(1);
             bool broke = !c.world.Grid.IsSolid(9, 1) || !c.world.Grid.IsSolid(9, 2);
@@ -1177,6 +1425,16 @@ namespace Gloomdelve
             c.Expect(!c.p.IsDead && GameDirector.TutorialRespawns == 1 && wall && GameDirector.TutorialRestores > 0,
                 $"brought back, the wall stands again and the floor is whole (wall {wall}, cells put back {GameDirector.TutorialRestores})");
             c.Expect(rocks == 1, $"the rock is back in its place ({rocks})");
+            int Lying(string prefix) { int n = 0; foreach (var e in c.world.EntitiesAndNew) if (e != null && !e.Dead && e.name.StartsWith(prefix)) n++; return n; }
+            string sackName = c.world.config.prefabs.Get("bombbag").name, coilName = c.world.config.prefabs.Get("ropepile").name;
+            c.Expect(Lying(sackName) == 0 && Lying(coilName) == 0 && c.run.bombs == gotBombs - 1 && c.run.ropes == gotRopes,
+                $"with bombs and rope still in the bags, no sack or rope is put back and nothing is topped up (sacks {Lying(sackName)}, coils {Lying(coilName)}, bombs {c.run.bombs}, ropes {c.run.ropes})");
+            // with the bags used up, a fall puts the sack and the rope back where they lay
+            c.run.bombs = 0; c.run.ropes = 0;
+            c.dir.RestoreTutorial();
+            yield return c.Frames(2);
+            c.Expect(Lying(sackName) == 1 && Lying(coilName) == 1,
+                $"with the bags empty, the sack and the rope are back to be picked up again (sacks {Lying(sackName)}, coils {Lying(coilName)})");
             c.Expect(!c.world.Grid.IsSolid(Mathf.FloorToInt(c.p.pos.x), Mathf.FloorToInt(c.p.pos.y + 0.5f)), "nothing was put back inside the player");
             ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "tutorial_restored.png"));
             yield return new WaitForSecondsRealtime(0.2f);
@@ -14193,6 +14451,11 @@ namespace Gloomdelve
         /// <summary>Called by GameDirector instead of the normal level creation.</summary>
         public static LevelData BuildLevel()
         {
+            if (all[index].realTutorial)
+            {
+                var cfg = GameDirector.Instance.config;
+                return LevelFactory.Create(cfg, cfg.tutorial, 1, 999);
+            }
             int height = all[index].name.StartsWith("bosses: the rot heart") ? 12 : all[index].name.StartsWith("long fall") || all[index].name.StartsWith("new wares") || all[index].name.StartsWith("rope into open air") || all[index].name.StartsWith("gliding down") || all[index].name.StartsWith("rope hook visibly") || all[index].name.StartsWith("room toys") || all[index].name.StartsWith("grotto: swimming") || all[index].name.StartsWith("bosses: the deepjaw") ? 16 : H;
             if (all[index].height > 0) height = all[index].height;
             W = all[index].width > 0 ? all[index].width : all[index].name.StartsWith("waypoint") ? 64 : 26;

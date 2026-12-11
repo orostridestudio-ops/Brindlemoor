@@ -34,6 +34,7 @@ namespace Gloomdelve.EditorTools
             (13, "the Stilled Hours: bridges of tick blocks over its gaps (0.9) in place of the still zones; with those gone, a little fewer pendulums (0.27); star orbs only where their (smaller) loop is open air (0.25): about three of each", TickBridges13),
             (14, "the Stilled Hours' bosses: the Hourless's hall after its third level, Aeon's (its late boss) at the end of the catalogue", HoursHalls14),
             (15, "the Stilled Hours finished: its own music, the Pocket Watch and the Hourglass Charm in the shop and featured in its shops, and drawn for runs", HoursDone15),
+            (16, "the tutorial in the light: an area of its own (Area0_Tutorial) that looks like the Sunfall Cliffs - their rock, sky and sunlight - with the tutorial's old music, no gear handed out, never drawn for runs", TutorialLight16),
         };
 
         /// <summary>The number of the newest step.</summary>
@@ -260,6 +261,31 @@ namespace Gloomdelve.EditorTools
             new ShopOffer { id = "hourglasscharm", displayName = "Hourglass Charm", price = 550, isUpgrade = true, slot = "charm",
                 description = "a sand wraith struck down stays down", modifiers = new StatModifiers { sandBane = 1f } },
         };
+
+        // The tutorial (version 16): out of the dark Mossroot into the light - an area of its own, made from the Sunfall
+        // Cliffs as they are (rock, sky, light, motes), that keeps the tutorial's music and hands out no gear (the
+        // Sunfall's glider chest), has no flying creatures of its own and is never drawn for runs.
+        static void TutorialLight16(GameConfig cfg)
+        {
+            const string path = Data + "Area0_Tutorial.asset";
+            var sun = AssetDatabase.LoadAssetAtPath<AreaConfig>(Data + "Area4_Sunfall.asset");
+            if (sun == null || cfg.tutorial == null) return;
+            var a = AssetDatabase.LoadAssetAtPath<AreaConfig>(path);
+            if (a == null)
+            {
+                a = UnityEngine.Object.Instantiate(sun);
+                a.displayName = "Tutorial";
+                a.musicId = cfg.tutorial.area != null ? cfg.tutorial.area.musicId : "mossroot";
+                a.grantGear = "";
+                a.requiredGear = "";
+                a.airEnemies = new WeightedId[0];
+                a.airEnemiesPerLevel = 0;
+                a.inRuns = false;
+                AssetDatabase.CreateAsset(a, path);
+            }
+            cfg.tutorial.area = a;
+            EditorUtility.SetDirty(cfg);
+        }
 
         // The Stilled Hours (version 15): finished - its own music; its two pieces in the shop (each with its icon) and
         // featured in its shops; drawn for runs. Each value moves only if it is still the old one.

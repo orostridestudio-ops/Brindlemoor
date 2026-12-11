@@ -12,7 +12,8 @@ namespace Gloomdelve
     /// A lesson's words are written in the level file as steps parted by "||"; a step that begins with {goal} waits
     /// for that goal (Goal), one without is only said:
     ///     sign3: {hang} Jump at the wall and keep holding toward it. || {up:2.5} Now press [up] to climb on top.
-    /// Reaching a later lesson's spot leaves what is left of the one before. The spot of the last lesson reached is
+    /// Lessons go in the order of their numbers (the level's sign1, sign2...: the way winds, right and left and down),
+    /// and one begins when the player is at its spot. Reaching a later lesson's spot leaves what is left of the one before. The spot of the last lesson reached is
     /// where a fallen player is brought back (GameDirector). In the village, after the tutorial, it says a few last
     /// words and fades away (Farewell).
     /// </summary>
@@ -22,13 +23,13 @@ namespace Gloomdelve
         public static TutorialSpirit Instance { get; private set; }
 
         struct Step { public string goal; public string text; }
-        struct Lesson { public Vector2 at; public List<Step> steps; }
+        struct Lesson { public Vector2 at; public int order; public List<Step> steps; }
         readonly List<Lesson> lessons = new List<Lesson>();
-        int next;
+        int next, touched = -1;
         int lesson = -1, step;
         float stepT;
         // where the step began: what it is measured from
-        Vector2 stepFrom; int stepBlasts, stepRopes; bool heldDuring;
+        Vector2 stepFrom; int stepBlasts, stepRopes, lessonIceBroken, lessonIceStomped; bool heldDuring, swamDuring; float slowWalked;
         static readonly string[] Praise = { "Nice!", "Well done!", "That's it!", "Good!", "Great!" };
         int praised;
 
@@ -41,7 +42,6 @@ namespace Gloomdelve
 
         Sprite[] frames;
         SpriteRenderer sr;
-        GlowLight glow;
         float shown;            // 0..1: fades in when it comes, out when it goes
         bool leaving;
         Vector2 at;
@@ -66,8 +66,7 @@ namespace Gloomdelve
             s.sr.sortingOrder = 40;
             s.sr.sprite = frames != null && frames.Length > 0 ? frames[0] : null;
             s.sr.color = new Color(1f, 1f, 1f, 0f);
-            s.glow = go.AddComponent<GlowLight>();
-            s.glow.color = new Color(0.7f, 0.86f, 1f); s.glow.radius = 3.4f; s.glow.intensity = 0.8f; s.glow.flicker = 0.1f; s.glow.pulse = true; s.glow.offset = Vector2.zero;
+            // (no light of its own: it does not light up the cave around it)
             s.at = near + new Vector2(0f, 1.6f);
             go.transform.position = s.at;
             Instance = s;
@@ -80,7 +79,7 @@ namespace Gloomdelve
 
         /// <summary>A lesson, begun when the player reaches its spot (in the order they lie along the way). Its
         /// steps are parted by "||"; "{goal} words" waits for the goal.</summary>
-        public void AddLesson(Vector2 spot, string text)
+        public void AddLesson(Vector2 spot, string text, int order = -1)
         {
             var steps = new List<Step>();
             foreach (var raw in (text ?? "").Split(new[] { "||" }, StringSplitOptions.RemoveEmptyEntries))
@@ -93,8 +92,18 @@ namespace Gloomdelve
                 }
                 if (part.Length > 0 || goal != null) steps.Add(new Step { goal = goal, text = part });
             }
-            lessons.Add(new Lesson { at = spot, steps = steps });
-            lessons.Sort((a, b) => a.at.x.CompareTo(b.at.x));
+            lessons.Add(new Lesson { at = spot, order = order >= 0 ? order : lessons.Count, steps = steps });
+            lessons.Sort((a, b) => a.order.CompareTo(b.order));
+        }
+
+        /// <summary>The number of the latest lesson begun (-1: none yet) - a lesson's picture board lights up then (TutorialBoard).</summary>
+        public int ReachedOrder => lesson >= 0 ? lessons[lesson].order : -1;
+
+        /// <summary>The player is at a lesson's spot: beside it, on its floor or a jump above it (the first: a few steps before it).</summary>
+        bool AtSpot(int i, PlayerController p)
+        {
+            var d = p.pos - lessons[i].at;
+            return Mathf.Abs(d.x) <= (i == 0 ? 4f : 1.2f) && d.y >= -1f && d.y <= 3f;
         }
 
         /// <summary>Has the player done what the step asks? (See the class: the words of the goals.)</summary>
@@ -108,11 +117,24 @@ namespace Gloomdelve
                 float.TryParse(goal.Substring(3), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float h);
                 return p.pos.y >= at.y + h - 0.05f && p.motor.mode == MotorMode.Normal && p.motor.grounded;
             }
+            // standing that far below the lesson's spot: let go of an edge, dropped through planks
+            if (goal.StartsWith("down:"))
+            {
+                float.TryParse(goal.Substring(5), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float h);
+                return p.pos.y <= at.y - h + 0.05f && p.motor.mode == MotorMode.Normal && p.motor.grounded;
+            }
             switch (goal)
             {
                 case "walk": return Mathf.Abs(p.pos.x - stepFrom.x) >= 2f;
                 case "jump": return p.motor.jumping || (!p.motor.grounded && p.motor.vel.y > 1f && p.motor.mode == MotorMode.Normal);
                 case "hang": return p.motor.mode == MotorMode.Hang || p.motor.mode == MotorMode.PullUp;
+                // crawled off the edge of the floor the lesson began on, and hanging from it
+                case "edgehang": return p.motor.mode == MotorMode.Hang && p.pos.y < at.y - 0.3f;
+                // (counted from the start of the lesson: which snake goes first, and how, is the player's choice)
+                case "icewhip": return Snake.IceBroken > lessonIceBroken;
+                case "icestomp": return Snake.IceStomped > lessonIceStomped;
+                case "walkslow": return slowWalked >= 2f;
+                case "swim": return swamDuring && p.motor.grounded && !p.Swimming;
                 case "ladder": return p.motor.mode == MotorMode.Climb;
                 case "dash": return p.DashSafe;
                 case "pickup": return p.held != null;
@@ -136,7 +158,7 @@ namespace Gloomdelve
         /// <summary>Goals that can already be true as their step begins (a place reached, a thing in hand, a chest open).</summary>
         bool GoalDoneAtStart(string goal, PlayerController p)
         {
-            if (!(goal.StartsWith("up:") || goal == "pickup" || goal == "chest" || goal == "book" || goal == "snake" || goal == "ropeequip" || goal == "bag" || goal == "keys")) return false;
+            if (!(goal.StartsWith("up:") || goal.StartsWith("down:") || goal == "pickup" || goal == "chest" || goal == "book" || goal == "snake" || goal == "icewhip" || goal == "icestomp" || goal == "ropeequip" || goal == "bag" || goal == "keys")) return false;
             return GoalDone(goal, p);
         }
 
@@ -157,6 +179,8 @@ namespace Gloomdelve
             stepBlasts = World.Instance != null ? World.Instance.ExplosionsThisLevel : 0;
             stepRopes = run != null ? run.ropes : 0;
             heldDuring = p != null && p.held != null;
+            swamDuring = p != null && p.Swimming;
+            slowWalked = 0f;
             Objective = st.goal != null ? st.text : null;
             // a thing to do stays up, as it is, until it is done (the button does not put it away); words only to be
             // read go a sentence at a time, and [enter] reads on
@@ -205,8 +229,9 @@ namespace Gloomdelve
             // and goes a step at a time - a step with a goal waits until it is done
             if (p != null && !p.IsDead && !leaving)
             {
-                int reached = -1;
-                for (int i = next; i < lessons.Count; i++) if (p.pos.x >= lessons[i].at.x - (i == 0 ? 4f : 0.5f)) reached = i;
+                // (a spot passed while the step before was still in hand is remembered: the lesson begins once it may)
+                for (int i = next; i < lessons.Count; i++) if (AtSpot(i, p) && i > touched) touched = i;
+                int reached = touched >= next ? touched : -1;
                 // a lesson does not cut in on a step given only a moment ago (the player may have walked on while
                 // reading it): it waits a few seconds - or until the step is done
                 bool busy = lesson >= 0 && step < lessons[lesson].steps.Count && lessons[lesson].steps[step].goal != null && stepT < 4f;
@@ -216,6 +241,7 @@ namespace Gloomdelve
                     if (HasCheckpoint) Sfx.Play("checkpoint", p.pos, 0.7f);      // (a new place to come back to after a fall)
                     Checkpoint = lessons[reached].at; HasCheckpoint = true;
                     lesson = reached; step = 0;
+                    lessonIceBroken = Snake.IceBroken; lessonIceStomped = Snake.IceStomped;
                     StartStep(p);
                 }
                 if (lesson >= 0 && step < lessons[lesson].steps.Count)
@@ -223,6 +249,11 @@ namespace Gloomdelve
                     var st = lessons[lesson].steps[step];
                     stepT += dt;
                     if (p.held != null) heldDuring = true;
+                    if (p.Swimming) swamDuring = true;
+                    // careful steps: walking on the ground with the walk button held, two cells of it in a row
+                    float sx = Mathf.Abs(p.motor.vel.x);
+                    if (p.WalkHeld && p.motor.grounded && !p.Crouching && sx > 0.3f) slowWalked += sx * dt;
+                    else if (!p.WalkHeld && sx > 0.3f) slowWalked = 0f;
                     if (st.goal != null && GoalDone(st.goal, p))
                     {
                         // done: a chime and a little shower of light, and the next step with a word of praise in front
@@ -269,7 +300,6 @@ namespace Gloomdelve
                 if (UnityEngine.Random.value < dt * 30f) Fx.Sparks(at + UnityEngine.Random.insideUnitCircle * 0.4f, new Color(0.8f, 0.92f, 1f), 1, 1.5f);
                 transform.position += Vector3.up * dt * 0.8f;
                 at = transform.position;
-                if (shown < 0.4f && glow != null) glow.SetOn(false);
                 if (shown <= 0f)
                 {
                     Gone = true;

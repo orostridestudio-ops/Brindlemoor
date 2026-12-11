@@ -376,6 +376,7 @@ namespace Gloomdelve
                 Achievements.ResetTestState();
             }
             RunSession.NewRun(1, true, config.player);
+            RunSession.Current.bombs = 4; RunSession.Current.ropes = 4;       // (as for every scenario after it: the tutorial itself sets out empty-handed)
             SceneChange.To(GameConst.SceneGame);
         }
 

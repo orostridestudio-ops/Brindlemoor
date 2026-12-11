@@ -87,6 +87,8 @@ namespace Gloomdelve
         public bool Underwater { get; private set; }
         /// <summary>Swimming (the motor says so).</summary>
         public bool Swimming => motor.swimming;
+        /// <summary>The walk button is held: careful, slow steps (the tutorial's lesson).</summary>
+        public bool WalkHeld { get; private set; }
         readonly List<SpriteRenderer> bubbles = new List<SpriteRenderer>();
         const int BubbleCount = 5;
         // Over the head, for each timed state the player is in (frozen, slowed, dizzy): its icon and a bar draining as it
@@ -295,6 +297,7 @@ namespace Gloomdelve
                 else { DashRefusals++; Sfx.Play("error", pos, 0.6f); }
             }
 
+            WalkHeld = fi.walk;
             var mi = new MotorInput
             {
                 x = fi.x, up = fi.up, down = fi.down, jumpPressed = fi.jumpPressed, jumpHeld = fi.jumpHeld, walk = fi.walk,

@@ -1,0 +1,145 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fba76dd5935fa7a43abf3cc03dde5205, type: 3}
+  m_Name: Area0_Tutorial
+  m_EditorClassIdentifier: Assembly-CSharp::Gloomdelve.AreaConfig
+  displayName: Tutorial
+  areaNumber: 4
+  tiles: {fileID: 11400000, guid: 9d29e1548aa774744973f97a029429cd, type: 2}
+  musicId: mossroot
+  cameraBackground: {r: 0.19, g: 0.27, b: 0.55, a: 1}
+  roomsX: 6
+  roomsY: 8
+  outdoor: 1
+  openAir: 0
+  skyRows: 7
+  treeChance: 0.3
+  pathUp: 2
+  pathSide: 3
+  pathDown: 0.3
+  pathStartBottom: 1
+  pathAcross: 0
+  skyTint: {r: 1, g: 1, b: 1, a: 1}
+  branchDensity: 0.24
+  layoutVersion: 4
+  groundGrip: 1
+  groundEnemies:
+  - id: goat
+    weight: 1
+  - id: marmot
+    weight: 1
+  ceilingEnemies:
+  - id: walllizard
+    weight: 1
+  groundEnemyChance: 0.45
+  ceilingEnemyChance: 0.4
+  extraEnemiesPerRoom: 0.25
+  airEnemies: []
+  airEnemiesPerLevel: 0
+  sideRoomRiskMultiplier: 1.4
+  items:
+  - id: rock
+    weight: 2
+  - id: pot
+    weight: 3
+  - id: crate
+    weight: 1
+  itemChance: 0.5
+  treasureChancePath: 0.35
+  treasureChanceSide: 0.7
+  goldVeinChance: 0.015
+  gemVeinChance: 0.002
+  idolRoomChance: 0.35
+  songRoom: 0
+  vaultRoomChance: 0.3
+  spikes: 1
+  arrowTraps: 1
+  stalactites: 0
+  crushers: 0
+  flameVents: 0
+  spikeDensity: 0.03
+  arrowTrapDensity: 0.012
+  ceilingHazardChance: 0.6
+  markedTrapChance: 0.75
+  bounceCapChance: 0
+  glowPlantChance: 0
+  glowPlantId: glowshroom
+  conveyorChance: 0
+  sawChance: 0
+  quicksandChance: 0
+  spearChance: 0
+  templeCatChance: 0
+  crystalChance: 0
+  lensChance: 0
+  floodRooms: 0
+  floodDryRows: 1
+  shopHigh: 0
+  maxDive: 30
+  poolChance: 0
+  pitChance: 0
+  tideRows: 0
+  tidePeriod: 0
+  piranhaChance: 0
+  jellyChance: 0
+  whirlpoolChance: 0
+  vineChance: 0
+  brambleChance: 0
+  snapjawChance: 0
+  honeyWallChance: 0
+  honeyPuddleChance: 0
+  dripcombChance: 0
+  hiveBeetleChance: 0
+  lavaPitChance: 0
+  lavaVentChance: 0
+  salamanderChance: 0
+  cartId: 
+  mirrorWorld: 0
+  mirrorTiles: {fileID: 0}
+  mirrorFace: []
+  mirrorPitChance: 0
+  koiChance: 0
+  moonLampChance: 0
+  tickBridgeChance: 0
+  pendulumChance: 0
+  echo: 0
+  starOrbChance: 0
+  inRuns: 0
+  gustVentChance: 0
+  snowdriftChance: 0
+  foxInDriftChance: 0
+  iceBlockChance: 0
+  arcCoilChance: 0
+  coilSwitchChance: 0
+  timberChance: 0
+  gasPocketChance: 0
+  oreCartChance: 0
+  tripwireChance: 0
+  ratPackChance: 0
+  flameVentShare: 1
+  perLevelDensityBonus: 0.15
+  requiredGear: 
+  gatesByLevel: 010000000100000002000000
+  grantGear: 
+  ambientColor: {r: 1, g: 0.95, b: 0.88, a: 1}
+  ambientIntensity: 0.92
+  playerLightIntensity: 0.25
+  playerLightRadius: 7.5
+  torchColor: {r: 1, g: 0.72, b: 0.4, a: 1}
+  torchChance: 0
+  ambientParticles: 3
+  ambientParticleCount: 30
+  backdropTint: {r: 0.1, g: 0.08, b: 0.12, a: 1}
+  shopChanceByLevel:
+  - 0
+  - 1
+  - 0.4
+  shopFeatured: []

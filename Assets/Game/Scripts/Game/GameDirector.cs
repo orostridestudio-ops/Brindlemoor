@@ -38,6 +38,10 @@ namespace Gloomdelve
         [Header("Tutorial")]
         [Tooltip("Glim, the snow spirit of the tutorial: floating 0-3, blink 4, talking 5 (TutorialSpirit).")] public Sprite[] spiritFrames;
         public Material spiritMaterial;
+        [Tooltip("The tutorial's picture boards (Sprites/Tutorial/board_*), found by name: board_<art> (TutorialBoard).")] public Sprite[] tutorialBoards;
+        [Tooltip("The block of ice a frozen snake lies in (Snake.Frozen: the tutorial's).")] public Sprite frozenIce;
+        /// <summary>The picture boards on the walls of this level (tests).</summary>
+        public readonly List<TutorialBoard> Boards = new List<TutorialBoard>();
         /// <summary>The tutorial's ground as it was built: what a bomb broke is put back when the player is brought back.</summary>
         TileGrid tutorialGround;
         /// <summary>The village's run, put aside while the first trip through its gate is the tutorial; taken up again after it.</summary>
@@ -194,9 +198,10 @@ namespace Gloomdelve
                 var spirit = TutorialSpirit.Spawn(spiritFrames, spiritMaterial, spawnAt);
                 var signs = new List<Sign>();
                 foreach (var e in world.EntitiesAndNew) if (e is Sign sg && !sg.Dead) signs.Add(sg);
-                foreach (var sg in signs) { spirit.AddLesson(sg.pos, sg.message); sg.Despawn(); }
+                foreach (var sg in signs) { spirit.AddLesson(sg.pos, sg.message, sg.number); sg.Despawn(); }
                 tutorialGround = world.Grid.Clone();
             }
+            HangBoards();
             if (chestGear != null && Chest.SpawnGearChest(world, chestGear, spawnAt) == null) { run.gear.Add(chestGear); grantedGear = true; chestGear = null; }      // (no room for a chest: handed over)
             world.Player = Player;
             Player.input = input;
@@ -915,9 +920,7 @@ namespace Gloomdelve
                 var spirit = TutorialSpirit.Instance;
                 var back = spirit != null && spirit.HasCheckpoint ? spirit.Checkpoint : new Vector2(Level.entrance.x + 0.5f, Level.entrance.y);
                 Player.Respawn(back);
-                RestoreTutorial();
-                Run.bombs = Mathf.Max(Run.bombs, 3);
-                Run.ropes = Mathf.Max(Run.ropes, 3);
+                RestoreTutorial();      // (bags used up: the sack and the rope are back where they lay; nothing is topped up)
                 TutorialRespawns++;
                 Fx.Sparks(Player.Center, new Color(0.8f, 0.92f, 1f), 20, 4f);
                 Sfx.Play("revive", Player.pos);
@@ -1043,15 +1046,33 @@ namespace Gloomdelve
             ReturnFromTutorial();
         }
 
+        /// <summary>The level's picture boards (its header's "boardN"), each on the wall by its lesson.</summary>
+        void HangBoards()
+        {
+            Boards.Clear();
+            if (Level == null || Level.boards.Count == 0) return;
+            var signPrefab = config.prefabs.Get("sign");
+            var signArt = signPrefab != null ? signPrefab.GetComponentInChildren<SpriteRenderer>(true) : null;
+            var mat = signArt != null ? signArt.sharedMaterial : null;
+            foreach (var spec in Level.boards)
+            {
+                Sprite art = null;
+                if (tutorialBoards != null) foreach (var s in tutorialBoards) if (s != null && s.name == "board_" + spec.art) { art = s; break; }
+                if (art == null) { Debug.LogWarning("[Tutorial] no picture for board '" + spec.art + "'"); continue; }
+                Boards.Add(TutorialBoard.Make(spec, art, mat, world.transform));
+            }
+        }
+
         /// <summary>Remembers the tutorial's ground as it is now (tests that build their own room).</summary>
         public void SnapshotTutorialGround() { if (world != null && world.Grid != null) tutorialGround = world.Grid.Clone(); }
 
         /// <summary>Things of the lessons that are put back after a fall when they are gone (thrown away, broken).</summary>
-        static readonly string[] LessonThings = { "rock", "pot", "crate" };
+        static readonly string[] LessonThings = { "rock", "pot", "crate", "bombbag", "ropepile" };
 
         /// <summary>
         /// The tutorial after a fall: the ground is as it was built again (a wall bombed open, a hole bombed in the
-        /// floor - the lesson can be done over in its order), and a rock, pot or crate that is gone is back in its place.
+        /// floor - the lesson can be done over in its order), and a rock, pot or crate that is gone is back in its place
+        /// (the bomb sack and the rope coil too, but only when the bag of them is empty).
         /// Every cell is put back but one the player stands in; what lies in a hole is lifted onto the ground.
         /// </summary>
         public void RestoreTutorial()
@@ -1083,6 +1104,9 @@ namespace Gloomdelve
             foreach (var sp in Level.spawns)
             {
                 if (System.Array.IndexOf(LessonThings, sp.id) < 0) continue;
+                // the bomb sack and the rope coil come back only to an empty bag: never a way to pick up more and more
+                if (sp.id == "bombbag" && (Run == null || Run.bombs > 0)) continue;
+                if (sp.id == "ropepile" && (Run == null || Run.ropes > 0)) continue;
                 var prefab = config.prefabs.Get(sp.id);
                 if (prefab == null) continue;
                 var at = new Vector2(sp.cell.x + 0.5f, sp.cell.y);

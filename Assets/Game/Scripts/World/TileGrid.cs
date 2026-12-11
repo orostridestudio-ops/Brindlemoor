@@ -36,6 +36,9 @@ namespace Gloomdelve
         /// <summary>The Mirrormere's two worlds (null in every other level): a body sinking through one band's lake comes
         /// up out of the other's (MirrorInfo).</summary>
         public MirrorInfo mirror;
+        /// <summary>A hall whose ground keeps its shape (the tutorial): only these cells can be broken - by a bomb or by
+        /// anything else. Null: every cell breaks as its kind allows. (Set from the hall's "breakable" mark.)</summary>
+        public System.Collections.Generic.HashSet<UnityEngine.Vector2Int> breakableOnly;
 
         public TileGrid(int width, int height)
         {
@@ -50,6 +53,7 @@ namespace Gloomdelve
             Array.Copy(tiles, g.tiles, tiles.Length);
             g.HasThinIce = HasThinIce;
             g.mirror = mirror;
+            g.breakableOnly = breakableOnly;
             Array.Copy(ropes, g.ropes, ropes.Length);
             g.vines.AddRange(vines);
             if (vineAt != null) g.vineAt = (byte[])vineAt.Clone();
@@ -391,6 +395,7 @@ namespace Gloomdelve
             // through the lake, and it must be a hole in the other too, or the way comes up inside its rock)
             if (mirror != null && (y == mirror.aLake || y == mirror.bLake)) return false;
             if (HoldsPool(x, y)) return false;
+            if (breakableOnly != null && !breakableOnly.Contains(new UnityEngine.Vector2Int(x, y))) return false;
             var t = Get(x, y);
             return t != TileType.Empty && t != TileType.Bedrock && t != TileType.PowerDoor && t != TileType.CartDeck;
         }

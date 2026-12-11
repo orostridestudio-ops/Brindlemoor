@@ -469,7 +469,7 @@ MonoBehaviour:
   tutorial:
     displayName: TUTORIAL
     kind: 2
-    area: {fileID: 11400000, guid: c834bbda6ecc2dc44aca7d00e47db205, type: 2}
+    area: {fileID: 11400000, guid: 01a4c743062501c47b6b4221ab9b8105, type: 2}
     levelNumber: 1
     handcrafted: {fileID: 4900000, guid: 68feba275eecaf84ebb44580255893e3, type: 3}
     lateBoss: 0
@@ -550,4 +550,4 @@ MonoBehaviour:
   cameraOrthoSize: 6.75
   collapseInterval: 0.9
   heartstoneBonusGold: 2000
-  dataVersion: 15
+  dataVersion: 16
