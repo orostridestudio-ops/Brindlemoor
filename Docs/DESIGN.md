@@ -13,12 +13,12 @@ Khu có **hai boss**: boss thường khi khu đó là khu thứ 1 hoặc 2 của
 
 | Chặng | Nội dung |
 |---|---|
-| Làng **Brindlemoor** | Mọi lượt bắt đầu ở làng (trừ NEW RUN sau khi chết: vào thẳng 1-1). Không đồng hồ, không vũ khí, không đồ dùng. Lần đầu, cổng núi khoá tới khi xong nhiệm vụ "A Word with the Elder" |
+| Làng **Brindlemoor** | Mọi lượt bắt đầu ở làng (trừ NEW RUN sau khi chết: vào thẳng 1-1). Không đồng hồ, không vũ khí, không đồ dùng. Lần đầu (sau màn hướng dẫn), cổng núi khoá tới khi xong nhiệm vụ "A Word with the Elder" |
 | 4 khu × (3 màn + boss) | Màn sinh theo seed, được chứng minh qua được; đấu trường boss làm tay (`Levels/Boss_*.txt`), cửa ra khoá tới khi hạ boss |
 | **The Last Camp** | Rương 3 món trang bị chưa có + shop 5 món |
 | **The Sunken Vault** | Đại sảnh trống, không bẫy, không quái khác; trùm cuối **Eclipse King** (`Levels/FinalVault.txt`). Hạ nó thì nó rơi Sunstone. Sảnh không có cửa ra: nhấc đá lên là thắng, vào thẳng cảnh kết (mang đá về làng); đập vỡ đá bằng búa là kết thúc thật |
 
-Tổng 18 chặng. **Hướng dẫn:** game mới luôn bắt đầu bằng màn hướng dẫn (menu chính không còn nút TUTORIAL; menu tạm dừng có SKIP TUTORIAL). Màn làm tay, 3 bom 3 dây, chết thì làm lại. Cuối màn có rương chứa **Field Guide**, và cổng chỉ mở sau khi đã đọc sách (bỏ qua hướng dẫn thì vẫn được tặng sách). Xong thì sang làng.
+Tổng 18 chặng. **Hướng dẫn:** save mới (chưa qua hướng dẫn, chưa có nhiệm vụ nào) luôn bắt đầu bằng màn hướng dẫn, trước khi vào làng (`GameDirector.StartsInTutorial`; menu chính không còn nút TUTORIAL; menu tạm dừng có SKIP TUTORIAL). Xong hoặc bỏ qua thì Brann thức dậy trên giường ở nhà, rồi mới có nhiệm vụ "A Word with the Elder"; nghe trưởng làng xong thì nhiệm vụ "Up the Mountain" chỉ ra cổng, cổng vào thẳng lượt đầu. Thức dậy lần đó, Glim hiện bên giường nói lời tạm biệt (nhắc tới trưởng làng ở hội trường, rồi cổng núi), nghe hết thì tan dần (`GameDirector.GlimByBed`, `BedFarewellWords`); thức dậy sau một lượt thì không có Glim. Save cũ đã ở làng mà chưa qua hướng dẫn thì ra cổng lần đầu vẫn vào hướng dẫn và về lại cổng làng (Glim tạm biệt ở đó). Màn làm tay, 3 bom 3 dây, chết thì làm lại. Cuối màn có rương chứa **Field Guide**, và cổng chỉ mở sau khi đã đọc sách (bỏ qua hướng dẫn thì vẫn được tặng sách). Xong thì sang làng.
 
 **Thắng thường:** mang Sunstone ra cổng thì được +2000 vàng (`heartstoneBonusGold`). Sau đó là cảnh kết (`EndingScene`): làng về đêm, Brann đặt viên đá trước trưởng làng nhưng tuyết không tan, viên đá xoay và hút cả khung cảnh vào nó. Tiếp theo là bảng số liệu của lượt (một nút CONFIRM, có dòng báo có gì đó không ổn), rồi Brann thức dậy trên giường.
 

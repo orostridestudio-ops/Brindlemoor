@@ -59,14 +59,14 @@ namespace Gloomdelve
         }
 
         /// <summary>
-        /// He has been heard out. The first time (a new save, before its tutorial) the pouch is handed over and the
-        /// way out is the next task: through the village gate (GameDirector.FirstRunQuest).
+        /// He has been heard out. The first time (a new save) the pouch is handed over and the way out is the next
+        /// task: through the village gate (GameDirector.FirstRunQuest).
         /// </summary>
         public static void HeardOut()
         {
+            bool firstWord = QuestLog.IsActive("elder_word");
             QuestLog.Notify(QuestTrigger.Talk, "elder");
-            if (QuestLog.IsDone("elder_word") && !SaveSystem.TutorialDone && !QuestLog.IsDone(GameDirector.FirstRunQuest))
-                QuestLog.Start(GameDirector.FirstRunQuest);
+            if (firstWord && QuestLog.IsDone("elder_word")) QuestLog.Start(GameDirector.FirstRunQuest);      // (the word just had)
         }
 
         /// <summary>A word with him, or his work on the bags - once there is a pouch to pay him from, and no quest has him speak first.</summary>

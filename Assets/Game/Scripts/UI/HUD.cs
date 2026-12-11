@@ -381,6 +381,8 @@ namespace Gloomdelve
         public bool TalkTyping => heldTalkT > 0f && heldSpeech != null && talkShown < heldSpeech.Length;
         public int TalkPage => talkPage;
         public int TalkPages => talkPages.Count;
+        /// <summary>Everything being said, all its pages (tests).</summary>
+        public string TalkText => string.Join(" ", talkPages);
 
         /// <summary>The button while somebody speaks: all of this sentence at once; or the next one; or, after the last, the end of it.</summary>
         public void AdvanceTalk()

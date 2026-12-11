@@ -247,6 +247,12 @@ namespace Gloomdelve
                 if (spiritFrames != null && spiritFrames.Length > 0)
                     TutorialSpirit.Spawn(spiritFrames, spiritMaterial, spawnAt).Farewell(FarewellWords);
             }
+            // a new save, awake at home after its tutorial: Glim is there by the bed to say goodbye
+            if (run.inVillage && GlimByBed)
+            {
+                GlimByBed = false;
+                GoodbyeByBed(spawnAt);
+            }
             // Oswin's lost letter: the level that holds a caged villager says so as it begins (the map marks the cage)
             { string note = LetterNote(); if (note != null) hud.ShowMessage(note, 7f); }
             if (mended) { hud.ShowMessage($"Your Mending Charm: +{run.stats.mend} health.", 3f); Sfx.PlayUI("heal"); }
@@ -1092,6 +1098,39 @@ namespace Gloomdelve
             "Here we are, home in Brindlemoor. You did well up there. The real mountain is bigger than that path, and colder, and it waits for nobody. " +
             "The gate leads up. I cannot follow you past it, but I will be watching. Off you go, Brann!";
 
+        /// <summary>
+        /// A save that has never been played starts with the tutorial, before the village: the controls come first,
+        /// then Brann wakes at home and the elder wants a word. (A save already in the village without its tutorial
+        /// - from before this - still gets it at the gate: OnPlayerEnterExit.)
+        /// </summary>
+        public static bool NewSaveStartsInTutorial => StartsInTutorial(SaveSystem.Records);
+        /// <summary>A save never played: not past the tutorial, and no task begun in the village yet.</summary>
+        public static bool StartsInTutorial(GameRecords r) => r != null && !r.tutorialDone && (r.quests == null || r.quests.Count == 0);
+
+        /// <summary>The tutorial of a new save, from the title menu (nothing in the village waits for it).</summary>
+        public static void StartTutorialOfNewSave(PlayerConfig player)
+        {
+            villageBeforeTutorial = null;
+            villageBeforeTutorialSlot = SaveSystem.Slot;
+            TutorialRespawns = 0;
+            RunSession.NewRun(1, true, player);
+        }
+
+        /// <summary>What Glim says by the bed, a new save awake at home after its tutorial, before it fades away.</summary>
+        public const string BedFarewellWords =
+            "Here we are, home in Brindlemoor. You did well up there. Elder Aldous wants a word with you first, at the Village Hall. Then the gate leads up. " +
+            "The real mountain is bigger than that path, and colder, and it waits for nobody. I cannot follow you past it, but I will be watching. Off you go, Brann!";
+
+        /// <summary>Glim says goodbye beside the bed at the start of the village level that follows a new save's tutorial.</summary>
+        public static bool GlimByBed;
+
+        /// <summary>Glim appears at 'at' (the bed), says its goodbye and fades.</summary>
+        public void GoodbyeByBed(Vector2 at)
+        {
+            if (spiritFrames == null || spiritFrames.Length == 0) return;
+            TutorialSpirit.Spawn(spiritFrames, spiritMaterial, at).Farewell(BedFarewellWords);
+        }
+
         /// <summary>Out of the village gate for the first time: the tutorial, while the village's run waits.</summary>
         void GoToTutorial(RunState village)
         {
@@ -1101,8 +1140,9 @@ namespace Gloomdelve
             SceneChange.To(GameConst.SceneGame, () => RunSession.NewRun(1, true, config.player));
         }
 
-        /// <summary>The tutorial is over (done or skipped): the save is past it, the Field Guide is in the bag, and the
-        /// player is home by the village gate - where Glim says goodbye and the first run becomes the task.</summary>
+        /// <summary>The tutorial is over (done or skipped): the save is past it and the Field Guide is in the bag. A new
+        /// save's player wakes in bed at home, where Glim says goodbye, and the elder's word is the first task; one sent from the village gate is home by that gate, where Glim says goodbye and the first run
+        /// becomes the task.</summary>
         void ReturnFromTutorial()
         {
             if (SceneChange.Busy) return;
@@ -1113,13 +1153,22 @@ namespace Gloomdelve
             // (the run is switched in the dark: until then the tutorial's own run is the one being played)
             SceneChange.To(GameConst.SceneGame, () =>
             {
-                if (home != null) RunSession.Resume(home);
-                else RunSession.NewRun(RunSession.RandomSeed(), false, config.player);
-                var run = RunSession.Current;
-                run.wakeInBed = false;
-                run.finished = false;
-                backFromTutorial = run.inVillage;
+                RunAfterTutorial(home, config.player, out backFromTutorial);
             });
+        }
+
+        /// <summary>The run after a tutorial: the village's run it was entered from (home by the gate), or - a new
+        /// save's tutorial - a new one, waking in bed.</summary>
+        public static RunState RunAfterTutorial(RunState home, PlayerConfig player, out bool byGate)
+        {
+            if (home != null) RunSession.Resume(home);
+            else RunSession.NewRun(RunSession.RandomSeed(), false, player);
+            var run = RunSession.Current;
+            run.wakeInBed = home == null && run.inVillage;
+            run.finished = false;
+            byGate = home != null && run.inVillage;
+            GlimByBed = home == null && run.inVillage;
+            return run;
         }
 
         /// <summary>Which way is into the village from its gate (+1 or -1).</summary>
