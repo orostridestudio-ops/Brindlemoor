@@ -34,7 +34,6 @@ namespace Gloomdelve
             // the shell turns the stomp: the player bounces off, the crab is not hurt
             Bounced++;
             p.Bounce(9f);
-            Fx.Text(new Vector2(Center.x, pos.y + size.y + 0.3f), "Clank", new Color(0.95f, 0.75f, 0.6f), 0.6f);
             Sfx.Play("metal_clank", pos, 0.7f, 1.6f);
             return true;
         }

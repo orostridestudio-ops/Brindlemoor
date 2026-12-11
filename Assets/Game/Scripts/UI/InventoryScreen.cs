@@ -56,7 +56,7 @@ namespace Gloomdelve
 
         public const int TabWear = 0, TabItems = 1, TabKeys = 2;
         /// <summary>The slots of the body, in the order they are shown; a charm fits twice.</summary>
-        public static readonly string[] BodySlots = { "feet", "body", "hand", "charm", "charm" };
+        public static readonly string[] BodySlots = { "feet", "body", "hand", "charm", "charm", "charm" };
 
         class Cell { public RectTransform rt; public Image frame; public Image icon; public TMPro.TMP_Text slot; public GameObject worn; }
         class Entry { public Sprite icon; public string under, name, desc, act; public bool marked; public Action run; public string slot; }

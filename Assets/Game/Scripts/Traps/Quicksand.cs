@@ -44,7 +44,6 @@ namespace Gloomdelve
                 if (e is Bomb b && !b.Dead && b.grounded && Overlaps(b)) { sunkBomb = b; break; }
             if (sunkBomb == null) return;
             Fx.Dust(sunkBomb.pos, 8);
-            Fx.Text(sunkBomb.Center + Vector2.up * 0.6f, "Swallowed", new Color(1f, 0.85f, 0.5f), 0.8f);
             Sfx.Play("sand_sink", pos, 0.8f, 0.6f);
             sunkBomb.Despawn();
         }

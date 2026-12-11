@@ -123,7 +123,7 @@ namespace Gloomdelve
         readonly Dictionary<string, ShopOffer> owned = new Dictionary<string, ShopOffer>();
 
         /// <summary>How many items of one slot can be worn at once.</summary>
-        public static int SlotCapacity(string slot) => slot == "charm" ? 2 : 1;
+        public static int SlotCapacity(string slot) => slot == "charm" ? 3 : 1;
 
         public ShopOffer Owned(string id) => id != null && owned.TryGetValue(id, out var o) ? o : null;
         public bool IsWorn(string id) => worn.Contains(id);

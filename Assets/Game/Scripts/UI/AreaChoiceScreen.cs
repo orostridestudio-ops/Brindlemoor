@@ -45,7 +45,7 @@ namespace Gloomdelve
             Time.timeScale = 0f;
             openedAt = Time.unscaledTime;
             root.SetActive(true);       // (it comes up the way every screen does: PopupMotion - the dark, then the cards)
-            if (title != null) title.text = slot == 0 ? "WHERE DOES THE NIGHT TAKE YOU?" : "WHICH WAY NOW?";
+            if (title != null) title.text = slot == 0 ? "Where Does the Night Take You?" : "Which Way Now?";
             if (hint != null) hint.text = "Choose with [move], go with [jump]";
             for (int i = 0; i < cards.Length; i++)
             {

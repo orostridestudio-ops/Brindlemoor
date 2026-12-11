@@ -34,7 +34,6 @@ namespace Gloomdelve
             // the helmet turns it
             Bounced++;
             p.Bounce(9f);
-            Fx.Text(new Vector2(Center.x, pos.y + size.y + 0.3f), "Clonk", new Color(1f, 0.85f, 0.45f), 0.6f);
             Sfx.Play("metal_clank", pos, 0.7f, 1.3f);
             return true;
         }
@@ -95,7 +94,7 @@ namespace Gloomdelve
                 }
             }
             dig = -1f;
-            vel.x = EdgeAhead(dir) || SpikesAhead(dir) || WallAhead(dir) ? 0f : dir * speed;
+            vel.x = EdgeAhead(dir) || WallAhead(dir) ? 0f : dir * speed;      // (spikes walked over do nothing)
         }
 
         bool Diggable(int x, int y)

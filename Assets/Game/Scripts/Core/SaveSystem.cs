@@ -141,6 +141,10 @@ namespace Gloomdelve
     public class ChallengeRecords
     {
         public System.Collections.Generic.List<BossRecord> bosses = new System.Collections.Generic.List<BossRecord>();
+        [Tooltip("The bosses met on the mountain (their display names): only these can be fought in Challenge.")]
+        public System.Collections.Generic.List<string> met = new System.Collections.Generic.List<string>();
+        [Tooltip("Version of this file: 1 = it keeps the bosses met (a file from before is brought up to date once).")]
+        public int version;
     }
 
     /// <summary>
@@ -290,6 +294,8 @@ namespace Gloomdelve
             slotRecords = LoadSave(RecordsPath);
             Challenge = Load<ChallengeRecords>(ChallengePath) ?? ChallengeFromSlots();
             if (Challenge.bosses == null) Challenge.bosses = new System.Collections.Generic.List<BossRecord>();
+            if (Challenge.met == null) Challenge.met = new System.Collections.Generic.List<string>();
+            if (Challenge.version < 1) MetFromBefore();
             Totals = Load<TotalRecords>(TotalsPath) ?? TotalsFromSlots();
             if (Totals.totalKills > 0) { Totals.kills += Totals.totalKills; Totals.totalKills = 0; Write(TotalsPath, Totals); }      // (a file from before bosses were counted apart)
         }
@@ -492,7 +498,7 @@ namespace Gloomdelve
             if (run.victory)
             {
                 t.wins++;
-                if (t.fastestWin < 0f || run.totalTime < t.fastestWin) { t.fastestWin = run.totalTime; news += "NEW FASTEST WIN!"; }
+                if (t.fastestWin < 0f || run.totalTime < t.fastestWin) { t.fastestWin = run.totalTime; news += "New Fastest Win!"; }
             }
             else if (!givenUp) t.deaths++;
             Write(TotalsPath, t);
@@ -500,6 +506,49 @@ namespace Gloomdelve
             r.run = new RunSave();          // the run is over: nothing to go on with
             SaveRecords();
             return news.Trim();
+        }
+
+        /// <summary>
+        /// Challenge from before it kept the bosses met (version 0): a boss counts as met if it has a Challenge record,
+        /// or if any save has it in its kill counts (the Field Guide's) - nobody is locked out of a boss already fought.
+        /// </summary>
+        static void MetFromBefore()
+        {
+            foreach (var b in Challenge.bosses) if (b != null && !string.IsNullOrEmpty(b.boss) && !Challenge.met.Contains(b.boss)) Challenge.met.Add(b.boss);
+            for (int i = 0; i < SlotCount; i++)
+            {
+                var s = SlotUsed(i) ? (i == Slot ? slotRecords : LoadSave(SlotPath(i))) : null;
+                if (s == null || s.killCounts == null) continue;
+                foreach (var k in s.killCounts) if (k != null && k.count > 0 && !string.IsNullOrEmpty(k.name) && !Challenge.met.Contains(k.name)) Challenge.met.Add(k.name);
+            }
+            Challenge.version = 1;
+            if (!ScenarioRunner.Active && !AutoTest.Active) Write(ChallengePath, Challenge);
+        }
+
+        /// <summary>Tests: the bosses met, kept in memory only (null: the file's).</summary>
+        public static System.Collections.Generic.HashSet<string> testMet;
+
+        /// <summary>Met on the mountain: open in Challenge.</summary>
+        public static bool BossMet(string boss)
+        {
+            if (string.IsNullOrEmpty(boss)) return false;
+            if (testMet != null) return testMet.Contains(boss);
+            if (ScenarioRunner.Active) return true;          // (the scenarios fight and switch bosses freely, unless one sets testMet)
+            EnsureLoaded();
+            return Challenge.met != null && Challenge.met.Contains(boss);
+        }
+
+        /// <summary>A boss met on the mountain (its hall entered on a climb): from now on it can be fought in Challenge.</summary>
+        public static void MeetBoss(string boss)
+        {
+            if (string.IsNullOrEmpty(boss)) return;
+            if (testMet != null) { testMet.Add(boss); return; }
+            if (ScenarioRunner.Active || AutoTest.Active) return;
+            EnsureLoaded();
+            if (Challenge.met == null) Challenge.met = new System.Collections.Generic.List<string>();
+            if (Challenge.met.Contains(boss)) return;
+            Challenge.met.Add(boss);
+            Write(ChallengePath, Challenge);
         }
 
         /// <summary>The Challenge record of a boss, or null when it was never beaten there.</summary>

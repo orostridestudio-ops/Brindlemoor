@@ -26,6 +26,7 @@ namespace Gloomdelve
         [Tooltip("One button per boss ...")] public Button[] bossButtons;
         [Tooltip("... and the stage of the catalogue (GameConfig.stages index) each one starts.")] public int[] bossStages;
         [Tooltip("Display name of each boss (the key of its Challenge record).")] public string[] bossNames;
+        [Tooltip("Shown in place of a boss's badge until that boss is met on the mountain (ChallengeLocks).")] public Sprite bossLockIcon;
         [Tooltip("Best time / no-damage badge shown on each boss button.")] public TMPro.TMP_Text[] bossBest;
         public Button bossBack;
         [Tooltip("\"Give up this run?\" - shown in place of the main panel.")] public GameObject confirmPanel;
@@ -53,7 +54,8 @@ namespace Gloomdelve
                 for (int i = 0; i < bossButtons.Length; i++)
                 {
                     int stage = bossStages != null && i < bossStages.Length ? bossStages[i] : -1;
-                    UIUtil.Wire(bossButtons[i], () => GameDirector.Instance.SwitchBoss(stage));
+                    var row = bossButtons[i];
+                    UIUtil.Wire(row, () => { if (!ChallengeLocks.Locked(row)) GameDirector.Instance.SwitchBoss(stage); });
                 }
             settingsPanel.onBack = ShowMain;
             settingsPanel.onKeys = OpenKeys;
@@ -122,6 +124,7 @@ namespace Gloomdelve
                     bool current = bossStages != null && i < bossStages.Length && bossStages[i] == now;
                     if (first == bossBack || current) first = bossButtons[i];
                 }
+            ChallengeLocks.Show(bossButtons, bossNames, bossLockIcon);
             Open(bossPanel, first);
         }
 

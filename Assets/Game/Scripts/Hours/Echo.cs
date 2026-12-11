@@ -6,14 +6,14 @@ namespace Gloomdelve
     /// <summary>
     /// The Stilled Hours: the echo - Brann as Brann was three seconds ago, faint and cold, walking the same way. Where the
     /// player swung three seconds ago, the echo swings now (a "!" over it first): do not stand where you struck. Touching it
-    /// does nothing; a blow scatters it, and it comes back ten seconds later.
+    /// does nothing; a blow scatters it, and it comes back eight seconds later (sixteen, in an Hourglass Charm).
     /// </summary>
     public class Echo : Entity
     {
         public float delay = 3f;
         public float tellAhead = 0.4f;
         public int damage = 1;
-        public float scatteredFor = 10f;
+        public float scatteredFor = 8f;
 
         struct Moment { public Vector2 pos; public bool flip; public Sprite pic; public bool swing; public int facing; public float time;
             public Sprite weapon; public bool weaponFlip; public Vector3 weaponAt, weaponScale; }
@@ -78,9 +78,8 @@ namespace Gloomdelve
         public override bool TakeDamage(in DamageInfo d)
         {
             if (!Shown) return false;
-            // (the Hourglass Charm: what is struck down stays down - scattered, it does not come back)
-            if (RunSession.Current != null && RunSession.Current.stats.sandBane > 0f) { Fx.Sparks(Center, new Color(0.7f, 0.85f, 1f), 16, 3.5f); Despawn(); return true; }
-            gone = scatteredFor;
+            // (the Hourglass Charm: scattered, it takes twice as long to come back)
+            gone = RunSession.Current != null && RunSession.Current.stats.sandBane > 0f ? scatteredFor * 2f : scatteredFor;
             Fx.Sparks(Center, new Color(0.7f, 0.85f, 1f), 10, 3f);
             return true;
         }

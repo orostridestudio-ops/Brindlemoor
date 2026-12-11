@@ -300,7 +300,6 @@ namespace Gloomdelve
                 p.TakeDamage(new DamageInfo(contactDamage, DamageType.Crush, this, new Vector2(facing * 7f, 7f), displayName + "'s hammer"));
             }
             if (raging) Shockwave(shockSpeed, FurnaceC);
-            Fx.Text(new Vector2(Center.x, pos.y + size.y + 0.4f), "Stuck", new Color(1f, 0.85f, 0.5f), stuckTime * 0.8f);
         }
 
         // ---- gears

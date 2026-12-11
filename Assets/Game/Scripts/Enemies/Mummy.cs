@@ -125,14 +125,12 @@ namespace Gloomdelve
                 run.gold -= take;
                 stolen += take;
                 p.Shove(away, 0.25f);
-                Fx.Text(p.Center + Vector2.up * 0.9f, "-$" + take, new Color(1f, 0.8f, 0.3f), 1.1f);
                 Fx.Debris(p.Center, new Color(1f, 0.85f, 0.35f), 8);
                 Sfx.Play("coin", pos, 1f, 0.6f);
             }
             else if (warded)
             {
                 p.Shove(away, 0.2f);
-                Fx.Text(p.Center + Vector2.up * 0.9f, "Warded", new Color(0.6f, 1f, 0.9f), 0.8f);
             }
             else p.TakeDamage(new DamageInfo(1, DamageType.Contact, this, away, "a mummy's grip"));
         }

@@ -105,6 +105,9 @@ namespace Gloomdelve
             if (facing == 0) facing = -1;
             if (AutoTest.Active) { Despawn(); return; }      // the test bot only walks the arena
             if (GameDirector.Instance != null) GameDirector.Instance.RegisterBoss(this);
+            // met on a climb (not in a Challenge fight): from now on it can be fought in Challenge
+            var run = RunSession.Current;
+            if (run != null && !run.bossPractice && !run.isTutorial) SaveSystem.MeetBoss(displayName);
         }
 
         public override void Tick(float dt)

@@ -548,6 +548,7 @@ namespace Gloomdelve
         /// </summary>
         public void ShowAreaIntro(string place, float seconds = 3.6f)
         {
+            place = UIUtil.TitleCase(place);         // (a name kept in capitals - "TUTORIAL" - is shown as a heading is written)
             if (introGroup == null) { ShowBanner(place, "", seconds); return; }
             introName.text = place ?? "";            // (as the place is named: capitals only where its name has them)
             introT = 0f;
@@ -609,7 +610,7 @@ namespace Gloomdelve
             {
                 equipIcon.enabled = gear != null && gear.icon != null;
                 if (gear != null) equipIcon.sprite = gear.icon;
-                if (equipName != null) equipName.text = gear != null ? gear.displayName.ToUpperInvariant() : "-";
+                if (equipName != null) equipName.text = gear != null ? gear.displayName : "-";
                 int ammo = gear != null ? run.Ammo(gear.id) : 0;
                 equipAmmo.text = gear != null && ammo >= 0 ? ammo.ToString() : "";
                 equipAmmo.color = ammo > 0 ? Color.white : new Color(1f, 0.4f, 0.4f);
@@ -652,13 +653,13 @@ namespace Gloomdelve
             }
 
             if (dir.Stage != null)
-                stageText.text = run.bossPractice ? "CHALLENGE"           // one word: the area name next to it did not fit the frame
-                    : dir.Stage.kind == LevelKind.Area || dir.Stage.kind == LevelKind.Boss ? $"{dir.Stage.displayName}  {dir.Stage.area.displayName}" : dir.Stage.displayName;
+                stageText.text = run.bossPractice ? "Challenge"           // one word: the area name next to it did not fit the frame
+                    : dir.Stage.kind == LevelKind.Area || dir.Stage.kind == LevelKind.Boss ? $"{UIUtil.TitleCase(dir.Stage.displayName)}  {dir.Stage.area.displayName}" : UIUtil.TitleCase(dir.Stage.displayName);
             timeText.text = UIUtil.FormatTime(run.levelTime);
             if (dir.WraithActive) timeText.color = Color.Lerp(new Color(1f, 0.2f, 0.2f), Color.white, Mathf.PingPong(Time.unscaledTime * 3f, 1f) * 0.4f);
             else if (dir.PressureWarned) timeText.color = new Color(1f, 0.6f, 0.2f);
             else timeText.color = Color.white;
-            totalTimeText.text = "TOTAL " + UIUtil.FormatTime(run.totalTime);
+            totalTimeText.text = "Total " + UIUtil.FormatTime(run.totalTime);
 
             // A screen over the game (pause, equipment, gear wheel, level summary, results): the passing texts of the
             // HUD - title card, banner, messages, the prompt - step aside so nothing shows through or under it.

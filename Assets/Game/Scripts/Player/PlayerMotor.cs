@@ -211,6 +211,14 @@ namespace Gloomdelve
             if (g.InLava(s.pos.x, s.pos.y + 0.15f)) s.hitLava = true;
         }
 
+        /// <summary>Where feet stand on the lava under this point (the Obsidian Boots): level with its banks - the top of the
+        /// cell its surface lies in; -infinity where there is no lava just under the feet.</summary>
+        static float LavaStand(TileGrid g, float x, float y)
+        {
+            float surf = g.LavaSurfaceAt(Mathf.FloorToInt(x), Mathf.FloorToInt(y - 0.5f));
+            return float.IsNegativeInfinity(surf) ? surf : Mathf.Ceil(surf - 0.01f);
+        }
+
         static float JumpMult(in MotorInput i) => i.jumpMult > 0f ? i.jumpMult : 1f;
 
         static void StepNormal(ref MotorState s, in MotorInput i, TileGrid g, MotorStats st, float dt)
@@ -285,7 +293,9 @@ namespace Gloomdelve
             if (s.crouching && ix != 0)
             {
                 float nx = s.pos.x + s.vel.x * dt;
-                if (!BodyPhysics.HasSupport(g, nx, s.pos.y, hw))
+                // (in Obsidian Boots the lava is floor to crawl on too)
+                bool onLava = i.lavaWalk && LavaStand(g, nx, s.pos.y) >= s.pos.y - 0.05f;
+                if (!BodyPhysics.HasSupport(g, nx, s.pos.y, hw) && !onLava)
                 {
                     if (TryEdgeHang(ref s, g, st, ix)) return;
                     s.vel.x = 0f;
@@ -331,14 +341,15 @@ namespace Gloomdelve
             BodyPhysics.Move(g, ref b, dt, s.dropThrough > 0f);
             s.pos = b.pos; s.vel = b.vel; s.grounded = b.grounded;
             s.hitWall = b.hitLeft || b.hitRight;
-            // the Obsidian Boots: the lava's surface holds the feet as ground does (a surface that rises lifts them with it)
-            if (i.lavaWalk && !s.grounded && s.vel.y <= 0f)
+            // the Obsidian Boots: the lava holds the feet as ground does, level with its banks - landed on, walked on
+            // (standing on it again each step), and lifting whoever it would close over
+            if (i.lavaWalk && s.vel.y <= 0f)
             {
-                float surf = g.LavaSurfaceAt(Mathf.FloorToInt(s.pos.x), Mathf.FloorToInt(s.pos.y));
-                if (s.pos.y < surf && yBefore >= surf - 0.5f)
+                float stand = LavaStand(g, s.pos.x, s.pos.y);
+                if (s.pos.y < stand && s.pos.y >= stand - 0.9f)
                 {
-                    s.pos.y = surf; s.vel.y = 0f; s.grounded = true;
-                    b.impactVelY = b.preVelY;          // (a landing, as on ground)
+                    if (!s.grounded) b.impactVelY = b.preVelY;          // (a landing, as on ground)
+                    s.pos.y = stand; s.vel.y = 0f; s.grounded = true;
                 }
             }
             if (BodyPhysics.SpikeHit(g, s.pos, hw, b.preVelY)) s.hitSpikes = true;

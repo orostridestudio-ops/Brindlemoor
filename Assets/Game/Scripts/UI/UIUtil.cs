@@ -24,6 +24,24 @@ namespace Gloomdelve
             return s;
         }
 
+        /// <summary>A name written all in capitals ("MOSSROOT CAVERNS") as a heading is written: each word with a capital
+        /// first ("Mossroot Caverns"), the little joining words small (of, the, a...) unless they come first. Words with a
+        /// small letter in them are left as they are.</summary>
+        public static string TitleCase(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return s;
+            var words = s.Split(' ');
+            for (int i = 0; i < words.Length; i++)
+            {
+                string w = words[i];
+                if (w.Length == 0 || w != w.ToUpperInvariant()) continue;
+                string low = w.ToLowerInvariant();
+                bool small = i > 0 && (low == "of" || low == "the" || low == "a" || low == "an" || low == "and" || low == "to" || low == "in" || low == "on");
+                words[i] = small ? low : char.ToUpperInvariant(low[0]) + low.Substring(1);
+            }
+            return string.Join(" ", words);
+        }
+
         public static string FormatTime(float t)
         {
             if (t < 0f) return "--:--";

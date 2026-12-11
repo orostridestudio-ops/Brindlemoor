@@ -195,7 +195,6 @@ namespace Gloomdelve
                     if (timer <= 0f)
                     {
                         state = State.Dazed; timer = dazedTime;
-                        Fx.Text(new Vector2(Center.x, pos.y + size.y + 0.5f), "Dazed", Wax, dazedTime * 0.8f);
                     }
                     break;
                 case State.Dazed:
@@ -356,7 +355,6 @@ namespace Gloomdelve
                 Fx.Shake(0.55f); Fx.Dust(pos, 14);
                 Fx.Debris(Center, DustC, 16);
                 Sfx.Play("thud", pos, 0.9f, 1.1f);
-                Fx.Text(new Vector2(Center.x, pos.y + size.y + 0.5f), "Spent", DustC, restTime * 0.8f);
             }
             if (state == State.Dust && (b.hitLeft || b.hitRight)) { dustLeft = 0; timer = 0f; }
         }

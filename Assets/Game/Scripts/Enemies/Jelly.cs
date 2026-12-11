@@ -68,7 +68,6 @@ namespace Gloomdelve
             {
                 Shocks++;
                 Fx.Sparks(p.Center, new Color(0.7f, 0.95f, 1f), 12, 5f);
-                Fx.Text(p.Center + Vector2.up * 0.9f, "Zap", new Color(0.7f, 0.95f, 1f), 0.8f);
                 Sfx.Play("zap", pos, 0.8f);
                 p.TakeDamage(new DamageInfo(shockDamage, DamageType.Contact, this, new Vector2(-dir * 3f, 3f), displayName));
             }

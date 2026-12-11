@@ -63,7 +63,7 @@ namespace Gloomdelve
                         vel.x = facing * chargeSpeed;
                         timer -= dt;
                         if (timer % 0.15f < dt) Fx.Dust(pos, 1);
-                        if (EdgeAhead(facing) || SpikesAhead(facing) || timer <= 0f) { state = State.Patrol; vel.x = 0f; }
+                        if (EdgeAhead(facing) || timer <= 0f) { state = State.Patrol; vel.x = 0f; }
                         break;
                 }
             }

@@ -25,6 +25,7 @@ namespace Gloomdelve
         [Tooltip("One button per boss ...")] public Button[] bossButtons;
         [Tooltip("... and the stage of the run (GameConfig.stages index) each one starts.")] public int[] bossStages;
         [Tooltip("Display name of each boss (the key of its Challenge record).")] public string[] bossNames;
+        [Tooltip("Shown in place of a boss's badge in Challenge until that boss is met on the mountain (ChallengeLocks).")] public Sprite bossLockIcon;
         [Tooltip("Best time / no-damage badge shown on each boss button.")] public TMPro.TMP_Text[] bossBest;
         [Tooltip("Records screen: the Challenge times of every boss (one column, in a window it scrolls in).")] public TMPro.TMP_Text bossRecordsText;
         /// <summary>Set when a boss test ends: the menu opens on the boss list instead of the main panel.</summary>
@@ -34,10 +35,9 @@ namespace Gloomdelve
         public GameObject slotPanel;
         [Tooltip("One button per save slot (Start Run asks which save to play).")] public Button[] slotButtons;
         public TMPro.TMP_Text[] slotTexts;
-        [Tooltip("Erase button beside each slot: the first press asks, the second erases.")] public Button[] slotErase;
+        [Tooltip("Erase button beside each slot: held down until the line round it closes, it erases (HoldToConfirm).")] public Button[] slotErase;
         public TMPro.TMP_Text[] slotEraseLabels;
         public Button slotBack;
-        int eraseArmed = -1;
 
         void Start()
         {
@@ -53,7 +53,13 @@ namespace Gloomdelve
                 {
                     int slot = i;
                     UIUtil.Wire(slotButtons[i], () => { SaveSystem.SelectSlot(slot); if (SaveSystem.SavedRun != null) ContinueRun(); else StartRun(); });
-                    if (slotErase != null && i < slotErase.Length) UIUtil.Wire(slotErase[i], () => EraseSlot(slot));
+                    // erasing a save: the button has to be held until the line round it closes (HoldToConfirm) - a click does nothing
+                    if (slotErase != null && i < slotErase.Length && slotErase[i] != null)
+                    {
+                        var hold = slotErase[i].GetComponent<HoldToConfirm>();
+                        if (hold == null) hold = slotErase[i].gameObject.AddComponent<HoldToConfirm>();
+                        hold.onDone = () => EraseSlot(slot);
+                    }
                 }
             UIUtil.Wire(tutorialButton, StartTutorial);
             UIUtil.Wire(settingsButton, () => Open(settingsPanel.gameObject, settingsPanel.First));
@@ -75,7 +81,8 @@ namespace Gloomdelve
                     // the stage list may have been edited since the menu was built: only real boss stages are offered
                     bool ok = stage >= 0 && stage < config.stages.Length && (config.stages[stage].kind == LevelKind.Boss || config.stages[stage].kind == LevelKind.Final);
                     bossButtons[i].gameObject.SetActive(ok);
-                    if (ok) UIUtil.Wire(bossButtons[i], () => StartBossPractice(stage));
+                    var row = bossButtons[i];
+                    if (ok) UIUtil.Wire(row, () => { if (!ChallengeLocks.Locked(row)) StartBossPractice(stage); });
                 }
             settingsPanel.onBack = ShowMain;
             settingsPanel.onKeys = OpenKeys;
@@ -403,11 +410,10 @@ namespace Gloomdelve
             if (versionText != null) versionText.text = $"v{GameConst.Version}   ·   save {SaveSystem.Slot + 1}";
         }
 
-        /// <summary>The save slots: what each one holds. Picking one plays it; Erase wipes it (asks once).</summary>
+        /// <summary>The save slots: what each one holds. Picking one plays it; Erase, held down, wipes it.</summary>
         public void OpenSlots()
         {
             if (slotPanel == null) { StartRun(); return; }
-            eraseArmed = -1;
             RefreshSlots();
             Selectable first = slotBack;
             if (slotButtons != null && slotButtons.Length > 0) first = slotButtons[Mathf.Clamp(SaveSystem.Slot, 0, slotButtons.Length - 1)];
@@ -420,7 +426,7 @@ namespace Gloomdelve
             {
                 var r = SaveSystem.PeekSlot(i);
                 bool used = SaveSystem.SlotUsed(i) && r != null;
-                string head = $"SAVE {i + 1}" + (i == SaveSystem.Slot && used ? "   (last played)" : "");
+                string head = $"Save {i + 1}" + (i == SaveSystem.Slot && used ? "   (last played)" : "");
                 if (!used) slotTexts[i].text = head + "\n<color=#FFFFFF99>empty  -  start a new game</color>";
                 else
                 {
@@ -430,14 +436,12 @@ namespace Gloomdelve
                     slotTexts[i].text = head + going + $"\n<color=#FFFFFFCC>{freed}/{Villagers.All.Length} villagers home   ·   {r.embers} embers, {r.sparks} sparks</color>";
                 }
                 if (slotErase != null && i < slotErase.Length) slotErase[i].gameObject.SetActive(used);
-                if (slotEraseLabels != null && i < slotEraseLabels.Length) slotEraseLabels[i].text = eraseArmed == i ? "SURE?" : "ERASE";
+                if (slotEraseLabels != null && i < slotEraseLabels.Length) slotEraseLabels[i].text = "Erase";
             }
         }
 
         void EraseSlot(int i)
         {
-            if (eraseArmed != i) { eraseArmed = i; RefreshSlots(); return; }       // first press: ask
-            eraseArmed = -1;
             SaveSystem.EraseSlot(i);
             RefreshSlots();
             RefreshVersion();
@@ -504,6 +508,7 @@ namespace Gloomdelve
             if (bossBest != null && bossNames != null)
                 for (int i = 0; i < bossBest.Length && i < bossNames.Length; i++)
                     if (bossBest[i] != null) ShowBest(bossBest[i], BossBest(bossNames[i], ""));
+            ChallengeLocks.Show(bossButtons, bossNames, bossLockIcon);
             Selectable first = bossBack;
             if (bossButtons != null) foreach (var b in bossButtons) if (b != null && b.gameObject.activeSelf) { first = b; break; }
             Open(bossPanel, first);

@@ -144,4 +144,4 @@ MonoBehaviour:
   delay: 3
   tellAhead: 0.4
   damage: 1
-  scatteredFor: 10
+  scatteredFor: 8

@@ -293,7 +293,6 @@ namespace Gloomdelve
             Fx.Smoke(RoomAt(200f, 34f), 3);
             var c = Brews[Random.Range(0, Brews.Length)];
             Fx.Motes(RoomAt(200f, 38f), c, 10, 0.35f, 0.35f);
-            if (Random.value < 0.2f) Fx.Text(RoomAt(200f, 46f), "blub!", c, 1.2f);
             KeeperSays(BrewLines);
         }
 
@@ -308,7 +307,6 @@ namespace Gloomdelve
 
         PlayerController sleeper;
         float hamT, hamRest, swing;
-        bool snored1, snored2;
         static readonly string[] HammockLines = { "Ha! Every time.", "It's for napping, not falling.", "Told you it bites." };
         /// <summary>The hammock hangs from the middle of its two hooks (floor-space pixels upstairs).</summary>
         const float HookX = 71.5f, HookY = 43.5f;
@@ -319,7 +317,7 @@ namespace Gloomdelve
             sleeper = p;
             p.restingIn = this;
             p.facing = 1;
-            hamT = 0f; snored1 = snored2 = false;
+            hamT = 0f;
             if (sr != null) sr.enabled = false;
             if (extra != null) extra.enabled = true;
             Sfx.Play("creak", pos, 0.6f, 0.85f);
@@ -350,8 +348,6 @@ namespace Gloomdelve
             // a gentle sway, a snore or two; then it swings wider and wider, and over it goes
             float amp = hamT < 2.3f ? 6f : Mathf.Lerp(6f, 34f, (hamT - 2.3f) / 0.9f);
             swing = amp * Mathf.Sin(hamT * 2.8f);
-            if (!snored1 && hamT > 0.9f) { snored1 = true; Fx.Text(Hooks + new Vector2(-0.3f, 0.2f), "z", new Color(0.85f, 0.9f, 1f), 1.2f); }
-            if (!snored2 && hamT > 1.7f) { snored2 = true; Fx.Text(Hooks + new Vector2(-0.1f, 0.4f), "Zz", new Color(0.85f, 0.9f, 1f), 1.2f); }
             if (hamT < 3.2f) { PlaceSleeper(false); return; }
             // tipped out
             var p = sleeper;
@@ -361,7 +357,6 @@ namespace Gloomdelve
             VillageInterior.Place(p, Hooks + new Vector2(0.35f, -0.75f));
             p.motor.vel = new Vector2(1.2f, 1.5f);
             Sfx.Play("thud", p.pos, 0.8f);
-            Fx.Say(p, "Oof!", new Color(1f, 0.92f, 0.8f), 1.4f);
             hamRest = 0.6f;
             KeeperSays(HammockLines, 0.85f);
         }

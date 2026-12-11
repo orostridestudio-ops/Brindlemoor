@@ -225,7 +225,6 @@ namespace Gloomdelve
                     }
                     break;
                 case State.Dazed:
-                    if (World.Frame % 14 == 0) Fx.Text(new Vector2(pos.x + Random.Range(-0.6f, 0.6f), pos.y + size.y + 0.3f), "*", new Color(1f, 0.95f, 0.5f), 0.4f);
                     if (timer <= 0f) { state = State.Idle; timer = Rest(idleTime); }
                     break;
                 case State.Land:

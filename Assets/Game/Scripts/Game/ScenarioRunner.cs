@@ -184,9 +184,21 @@ namespace Gloomdelve
                 realTutorial = true, map = m => { },
                 run = c => TutorialLevelCase(c) },
 
-            new Scenario { name = "pieces widened: the magnet charm pulls gold near (not far), the truth lens shows a leaflurk, the warding scarab keeps a leech and a mummy's wrapping off, the hourglass charm keeps an echo away, heavy boots take half a blow, the pocket watch doubles a spear trap's and a flame vent's warning, the beekeeper's veil takes silk's slowing, the moonsilk veil a lens's beam",
+            new Scenario { name = "pieces widened: the magnet charm pulls gold near (not far), the truth lens shows a leaflurk, the warding scarab keeps a leech and a mummy's wrapping off, the hourglass charm keeps an echo away twice as long (16 s, not 8), heavy boots take half a blow, the pocket watch doubles a spear trap's and a flame vent's warning, the beekeeper's veil takes silk's slowing, the moonsilk veil a lens's beam",
                 map = m => { Set(m, 2, 1, 'S'); Set(m, 34, 0, 'f'); }, width = 40,
                 run = c => WiderPiecesCase(c) },
+
+            new Scenario { name = "hold to confirm (erasing a save): a click does nothing, holding runs a line round the button and lets go back to nothing, only a full hold does the deed - once per hold",
+                map = m => { Set(m, 3, 1, 'S'); },
+                run = c => HoldToConfirmCase(c) },
+
+            new Scenario { name = "challenge locks: a boss is open in Challenge only once met on a climb - the rest are dark, a lock for a badge, ??? for a name, and pressed they do nothing; a boss's hall entered on a climb opens it",
+                map = m => { Set(m, 3, 1, 'S'); }, width = 30,
+                run = c => ChallengeLocksCase(c) },
+
+            new Scenario { name = "spikes are no wall: a snake on patrol walks over a strip of spikes unhurt (they hurt only what falls on them)",
+                map = m => { Set(m, 2, 1, 'S'); for (int y = 1; y <= 3; y++) Set(m, 6, y, '#'); Set(m, 10, 1, '^'); Set(m, 11, 1, '^'); Set(m, 17, 1, 's'); for (int y = 1; y <= 3; y++) Set(m, 21, y, '#'); },
+                run = c => SpikeWalkCase(c) },
 
             new Scenario { name = "talk reach: somebody can be spoken to from a step or two away, not only face to face - a thing still only when touched",
                 map = m => { Set(m, 2, 1, 'S'); },
@@ -1181,6 +1193,22 @@ namespace Gloomdelve
             bool latched = false;
             for (int i = 0; i < 220; i++) { yield return new WaitForFixedUpdate(); if (leech != null && leech.Now == Leech.State.Latched) latched = true; }
             c.Expect(leech != null && !latched && c.run.health == hp, $"with the warding scarab a leech dropping on the player cannot latch on (latched {latched}, health {hp} -> {c.run.health})");
+            {
+                // one springing up at the player from the floor is thrown off too, not let through
+                Clear(); yield return c.Frames(3);
+                var hopper = c.Spawn<Leech>("leech", 14, 1);
+                c.Teleport(12.5f, 1f);
+                bool through = false, bounced = false;
+                yield return c.Frames(2);
+                if (hopper != null) hopper.SpringNow(new Vector2(-5f, 5f));
+                for (int i = 0; i < 60 && hopper != null; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    if (hopper.Now == Leech.State.Latched) through = true;
+                    if (hopper.Now == Leech.State.Flop) { bounced = true; break; }
+                }
+                c.Expect(hopper != null && bounced && !through, $"a leech springing up at a warded player is thrown off at once (thrown {bounced}, latched {through})");
+            }
             Clear();
             yield return c.Frames(5);
             c.Teleport(12.5f, 1f);
@@ -1193,16 +1221,29 @@ namespace Gloomdelve
             c.Expect(made && (strip == null || strip.Dead) && Mathf.Abs(c.p.pos.x - x0) < 0.3f && !c.p.Slowed, $"a mummy's wrapping falls away from the wearer: no pull, no slowing (moved {c.p.pos.x - x0:0.00}, slowed {c.p.Slowed}; wrap {(strip != null ? strip.pos + " dead " + strip.Dead : "none")})");
             c.run.RemoveUpgrade("wardscarab"); Clear();
 
-            // ---- the hourglass charm: an echo struck down does not come back
-            Wear("hourglasscharm");
-            var echo = c.Spawn<Echo>(Hours.EchoId, 20, 1);
-            c.Teleport(20.5f, 1f);
-            c.Bot(Seq((40, F(x: 1)), (40, F(x: -1)), (6000, F())));
-            for (int i = 0; i < 400 && echo != null && !echo.Shown; i++) yield return new WaitForFixedUpdate();
-            bool shownEcho = echo != null && echo.Shown;
-            if (shownEcho) echo.TakeDamage(new DamageInfo(1, DamageType.Contact, c.p, Vector2.zero, "a test"));
-            yield return c.Frames(3);
-            c.Expect(shownEcho && echo.Dead, $"with the hourglass charm an echo struck down is gone for good (shown {shownEcho}, gone {(echo != null && echo.Dead)})");
+            // ---- the echo: struck down, it comes back after 8 s - after 16 s in the hourglass charm
+            float[] back = new float[2];
+            for (int pass = 0; pass < 2; pass++)
+            {
+                if (pass == 1) Wear("hourglasscharm");
+                var echo = c.Spawn<Echo>(Hours.EchoId, 20, 1);
+                c.Teleport(20.5f, 1f);
+                c.Bot(Seq((40, F(x: 1)), (40, F(x: -1)), (6000, F())));
+                for (int i = 0; i < 400 && echo != null && !echo.Shown; i++) yield return new WaitForFixedUpdate();
+                back[pass] = -1f;
+                if (echo != null && echo.Shown)
+                {
+                    echo.TakeDamage(new DamageInfo(1, DamageType.Contact, c.p, Vector2.zero, "a test"));
+                    for (int i = 0; i < 1250; i++)
+                    {
+                        yield return new WaitForFixedUpdate();
+                        if (echo.Dead) break;
+                        if (echo.Shown) { back[pass] = (i + 1) * GameConst.Dt; break; }
+                    }
+                }
+                if (echo != null) echo.Despawn();
+            }
+            c.Expect(Mathf.Abs(back[0] - 8f) < 0.3f && Mathf.Abs(back[1] - 16f) < 0.3f, $"an echo struck down comes back after 8 s, after 16 s in the hourglass charm ({back[0]:0.0} s, {back[1]:0.0} s)");
             c.run.RemoveUpgrade("hourglasscharm"); Clear();
 
             // ---- heavy boots: a blow throws the player half as far
@@ -1269,6 +1310,96 @@ namespace Gloomdelve
             c.run.RemoveUpgrade("moonsilkveil"); Clear();
             ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "pieces_widened.png"));
             yield return new WaitForSecondsRealtime(0.2f);
+        }
+
+        static IEnumerator ChallengeLocksCase(Ctx c)
+        {
+            var pm = c.dir.pauseMenu;
+            c.Expect(pm != null && pm.bossButtons != null && pm.bossButtons.Length > 2 && pm.bossLockIcon != null, "the pause screen has the boss list, and a lock picture for it");
+            if (pm == null || pm.bossButtons == null || pm.bossButtons.Length < 3) yield break;
+            string first = pm.bossNames[0], second = pm.bossNames[1];
+            SaveSystem.testMet = new HashSet<string> { first };
+            pm.Show(c.run);
+            pm.OpenBossList();
+            yield return new WaitForSecondsRealtime(0.4f);
+            TMPro.TMP_Text Label(int i) { var t = pm.bossButtons[i].transform.Find("Label"); return t != null ? t.GetComponent<TMPro.TMP_Text>() : null; }
+            UnityEngine.UI.Image Badge(int i) { var t = pm.bossButtons[i].transform.Find("Badge"); return t != null ? t.GetComponent<UnityEngine.UI.Image>() : null; }
+            bool openShows = Label(0) != null && Label(0).text == first && Badge(0) != null && Badge(0).sprite != pm.bossLockIcon;
+            bool lockedShows = Label(1) != null && Label(1).text == "???" && Badge(1) != null && Badge(1).sprite == pm.bossLockIcon;
+            c.Expect(openShows && lockedShows, $"a boss met shows as it is, one not met is dark with a lock and ??? ({Label(0)?.text} / {Label(1)?.text})");
+            ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "challenge_locks.png"));
+            yield return new WaitForSecondsRealtime(0.3f);
+            // pressed, a locked row does nothing
+            pm.bossButtons[1].onClick.Invoke();
+            yield return null;
+            c.Expect(!SceneChange.Busy, "a locked boss pressed does not start its fight");
+            // a boss's hall entered on a climb opens it: a boss spawned in an ordinary run is met
+            var boss = c.world.SpawnById(c.world.config.prefabs.Get("broodmother") != null ? "broodmother" : "mossfang", new Vector2(20.5f, 1f)) as Boss;
+            yield return c.Frames(3);
+            c.Expect(boss != null && SaveSystem.BossMet(boss.displayName), $"a boss come upon on a climb is met: open in Challenge from then on ({(boss != null ? boss.displayName : "none")})");
+            if (boss != null) boss.Despawn();
+            SaveSystem.testMet.Add(second);
+            pm.OpenBossList();
+            yield return null;
+            c.Expect(Label(1) != null && Label(1).text == second && Badge(1).sprite != pm.bossLockIcon, $"once met, its row shows it again ({Label(1)?.text})");
+            SaveSystem.testMet = null;
+            pm.Hide();
+            yield return new WaitForSecondsRealtime(0.3f);
+        }
+
+        static IEnumerator SpikeWalkCase(Ctx c)
+        {
+            c.Teleport(3.5f, 1f);
+            c.Bot(Seq((2000, F())));
+            Snake sn = null;
+            foreach (var e in c.world.Entities) if (e is Snake x && !x.Dead) sn = x;
+            c.Expect(sn != null, "a snake on patrol");
+            if (sn == null) yield break;
+            float least = sn.pos.x; bool overSpikes = false;
+            for (int i = 0; i < 900 && !sn.Dead; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                least = Mathf.Min(least, sn.pos.x);
+                if (sn.pos.x > 10f && sn.pos.x < 12f) overSpikes = true;
+            }
+            c.Expect(!sn.Dead && overSpikes && least < 9.5f, $"the snake walks over the spikes and on beyond them, unhurt (alive {!sn.Dead}, got as far as {least:0.0})");
+        }
+
+        static IEnumerator HoldToConfirmCase(Ctx c)
+        {
+            var canvas = c.dir.hud != null ? c.dir.hud.GetComponentInParent<Canvas>() : null;
+            c.Expect(canvas != null, "a canvas to put the button on");
+            if (canvas == null) yield break;
+            var go = new GameObject("TestHold", typeof(RectTransform), typeof(UnityEngine.UI.Image), typeof(UnityEngine.UI.Button));
+            go.transform.SetParent(canvas.transform, false);
+            var rt = (RectTransform)go.transform; rt.sizeDelta = new Vector2(170f, 92f); rt.anchoredPosition = Vector2.zero;
+            go.GetComponent<UnityEngine.UI.Image>().color = new Color(0.15f, 0.15f, 0.25f);
+            var hold = go.AddComponent<HoldToConfirm>();
+            int done = 0; hold.onDone = () => done++;
+            yield return null;
+            // a click (a moment held) does nothing
+            hold.testHeld = true; yield return new WaitForSecondsRealtime(0.1f); hold.testHeld = false;
+            yield return new WaitForSecondsRealtime(0.4f);
+            c.Expect(done == 0 && hold.Progress < 0.01f, $"a click does nothing (done {done}, line {hold.Progress:0.00})");
+            // held part way: the line runs round, then runs back when let go
+            hold.testHeld = true; yield return new WaitForSecondsRealtime(0.75f);
+            float half = hold.Progress;
+            var edges = go.GetComponentsInChildren<UnityEngine.UI.Image>();
+            float topFill = 0f, leftFill = 1f;
+            foreach (var e in edges) { if (e.name == "EdgeTop") topFill = e.fillAmount; if (e.name == "EdgeLeft") leftFill = e.fillAmount; }
+            ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "hold_to_confirm.png"));
+            hold.testHeld = false;
+            yield return new WaitForSecondsRealtime(0.5f);
+            c.Expect(done == 0 && half > 0.35f && half < 0.65f && topFill > 0.99f && leftFill < 0.01f && hold.Progress < 0.01f,
+                $"held half way the line has run along the top and on (not yet up the left), and let go it runs back (line {half:0.00}, top {topFill:0.00}, left {leftFill:0.00}, after {hold.Progress:0.00}, done {done})");
+            // held to the end: done, once - holding on does nothing more
+            hold.testHeld = true; yield return new WaitForSecondsRealtime(1.7f);
+            int afterFull = done;
+            yield return new WaitForSecondsRealtime(1.6f);
+            hold.testHeld = false;
+            c.Expect(afterFull == 1 && done == 1, $"held to the end it does the deed, once for the whole hold ({afterFull}, then {done})");
+            UnityEngine.Object.Destroy(go);
+            yield return null;
         }
 
         static IEnumerator TutorialLevelCase(Ctx c)
@@ -1865,12 +1996,12 @@ namespace Gloomdelve
             c.dir.hud.ShowHurt(c.p.DeathCause, 99);
             yield return new WaitForSecondsRealtime(0.3f);
             c.run.deathCause = c.p.DeathCause;
-            c.dir.results.ShowRunEnd(c.run, false, "NEW FASTEST WIN!", 1);
+            c.dir.results.ShowRunEnd(c.run, false, "New Fastest Win!", 1);
             for (int i = 0; i < 60 && c.dir.results.Appearing; i++) yield return new WaitForSecondsRealtime(0.05f);       // (the picture of it come up in full)
             c.Expect(c.dir.results.root.activeSelf && !c.dir.results.Appearing, "results visible");
             var rs = c.dir.results;
             var back = rs.menuButton != null ? rs.menuButton.GetComponentInChildren<TMPro.TMP_Text>() : null;
-            c.Expect(!rs.retrySeedButton.gameObject.activeSelf && rs.newRunLabel.text == "NEW RUN" && back != null && back.text == "BACK TO VILLAGE",
+            c.Expect(!rs.retrySeedButton.gameObject.activeSelf && rs.newRunLabel.text == "New Run" && back != null && back.text == "Back to Village",
                 "after a death there are two ways on: a new run, or back to the village");
             ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "results_death.png"));
             yield return c.Frames(3);
@@ -2369,6 +2500,20 @@ namespace Gloomdelve
             run.Wear("iceboots");
             c.Expect(run.IsWorn("iceboots") && !run.IsWorn("springboots") && run.stats.jumpBonus == 0f && run.stats.iceGrip > 0f,
                 "wearing the cleats takes the spring boots off (one pair of feet)");
+            // the Tempered Blade is the blade itself, not a piece in the hand: always on, and the hand stays free
+            foreach (var id in new[] { "ironwhip", "climbgloves" }) run.RemoveUpgrade(id);
+            run.AddUpgrade(shop.Find("ironwhip"));
+            run.AddUpgrade(shop.Find("climbgloves"));
+            c.Expect(run.IsWorn("ironwhip") && run.stats.whipDamageBonus > 0 && run.IsWorn("climbgloves") && run.stats.climbBonus > 0f && !run.TakeOff("ironwhip"),
+                $"the tempered blade and climbing gloves work together - the blade is no piece of the hand, and cannot be taken off (blade {run.stats.whipDamageBonus}, gloves {run.stats.climbBonus})");
+            foreach (var id in new[] { "ironwhip", "climbgloves" }) run.RemoveUpgrade(id);
+            // three charms are worn at once; a fourth goes in the bag
+            var charms = new[] { "compass", "lantern", "spyglass", "pebblepouch" };
+            foreach (var id in charms) run.RemoveUpgrade(id);
+            foreach (var id in charms) run.AddUpgrade(shop.Find(id));
+            int wornCharms = 0; foreach (var id in charms) if (run.IsWorn(id)) wornCharms++;
+            c.Expect(wornCharms == 3 && !run.IsWorn("pebblepouch") && RunState.SlotCapacity("charm") == 3, $"three charms are worn at once, a fourth waits in the bag ({wornCharms} worn)");
+            foreach (var id in charms) run.RemoveUpgrade(id);
 
             // on ice: cleats on -> stops quickly; cleats off -> slides
             float old = c.world.Level.grip;
@@ -2830,7 +2975,7 @@ namespace Gloomdelve
             c.Expect(!c.dir.results.Showing, "the result screen waits a moment so the fall can be seen");
             yield return new WaitForSecondsRealtime(2.8f);
             c.Expect(c.dir.results.Showing, "then the result screen is shown");
-            c.Expect(c.dir.results.cause.text.Contains("NO DAMAGE") || c.run.damageTaken > 0, "a win without losing health shows the no-damage badge");
+            c.Expect(c.dir.results.cause.text.Contains("No Damage") || c.run.damageTaken > 0, "a win without losing health shows the no-damage badge");
             {
                 // a boss beaten in Challenge leaves nothing behind: no heart vessel, no gold
                 int loot = 0;
@@ -7160,11 +7305,15 @@ namespace Gloomdelve
                 c.Bot(Seq((120, F())));
                 int h0 = c.run.health;
                 yield return c.Frames(120);
-                bool stands = c.p.motor.grounded && Mathf.Abs(c.p.pos.y - surf) < 0.05f && c.run.health == h0;
-                c.Bot(Seq((20, F(x: 1)), (1, F(x: 1, jp: true, jh: true)), (20, F(x: 1, jh: true)), (40, F(x: 1)), (20, F())));
-                yield return c.Frames(100);
-                c.Expect(stands && c.run.health == h0 && c.p.pos.x > 15f,
-                    $"with obsidian boots the player stands on the lava unhurt and walks over it to the bank (stood {stands} at {c.p.pos.y:0.00} on a surface at {surf:0.00}, health {h0} -> {c.run.health}, x {c.p.pos.x:0.00})");
+                float level = Mathf.Ceil(surf - 0.01f);
+                bool stands = c.p.motor.grounded && Mathf.Abs(c.p.pos.y - level) < 0.05f && c.run.health == h0;
+                float stoodAt = c.p.pos.y;
+                // crawled along it (down held), then walked off onto the bank - no hop needed, it is level with the banks
+                c.Bot(Seq((40, F(x: 1, down: true)), (60, F(x: 1)), (20, F())));
+                float crawlFrom = c.p.pos.x, crawled = 0f;
+                for (int i = 0; i < 120; i++) { yield return new WaitForFixedUpdate(); if (i == 38) crawled = c.p.pos.x - crawlFrom; }
+                c.Expect(stands && c.run.health == h0 && crawled > 0.5f && c.p.pos.x > 15f && Mathf.Abs(c.p.pos.y - 3f) < 0.05f,
+                    $"with obsidian boots the player stands on the lava level with its banks, unhurt, crawls along it and walks off onto the bank with no hop (stood {stands} at {stoodAt:0.00}, banks at 3, crawled {crawled:0.00}, health {h0} -> {c.run.health}, at {c.p.pos})");
                 if (stands) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "caldera_obsidian_walk.png"));
             }
             c.run.stats.lavaGuard = 0f;

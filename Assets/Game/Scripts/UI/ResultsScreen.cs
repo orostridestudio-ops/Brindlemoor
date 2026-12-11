@@ -57,11 +57,11 @@ namespace Gloomdelve
             tutorialMode = false;
             Open();
             ShowRule(true);
-            title.text = victory ? "VICTORY!" : "YOU DIED";
+            title.text = victory ? "Victory!" : "You Died";
             title.color = victory ? new Color(1f, 0.85f, 0.3f) : new Color(1f, 0.35f, 0.35f);
             cause.text = victory ? "You carried the Sunstone home." : run.deathCause;
             // (a run that is won is not the end of the story: the line under it says that something is off)
-            reached.text = victory ? "<color=#B4A6C6><i>...and yet something is not right.</i></color>" : "REACHED  " + run.reachedStageName;
+            reached.text = victory ? "<color=#B4A6C6><i>...and yet something is not right.</i></color>" : "Reached  " + UIUtil.TitleCase(run.reachedStageName);
             body.text = "";
             statsRoot.SetActive(true);
             statGold.text = "$" + run.gold;
@@ -77,9 +77,9 @@ namespace Gloomdelve
             retrySeedButton.gameObject.SetActive(false);
             SetX(newRunButton, -172f);
             SetX(menuButton, 172f);
-            if (newRunLabel) newRunLabel.text = "NEW RUN";
+            if (newRunLabel) newRunLabel.text = "New Run";
             var homeLabel = menuButton != null ? menuButton.GetComponentInChildren<TMPro.TMP_Text>() : null;
-            if (homeLabel != null) homeLabel.text = "BACK TO VILLAGE";
+            if (homeLabel != null) homeLabel.text = "Back to Village";
             UIUtil.Wire(menuButton, () => GameDirector.Instance.RestartRun(false, true));
             UIUtil.Select(newRunButton);
             // a run that was won has one way on: the stone has been carried home, and what follows is the bed
@@ -94,7 +94,7 @@ namespace Gloomdelve
             if (victory)
             {
                 SetX(menuButton, 0f);
-                if (homeLabel != null) homeLabel.text = "CONFIRM";
+                if (homeLabel != null) homeLabel.text = "Confirm";
                 UIUtil.Select(menuButton);
             }
         }
@@ -106,12 +106,12 @@ namespace Gloomdelve
         public void ShowTrueEnd(RunState run, string newsText)
         {
             ShowRunEnd(run, true, newsText, 0);
-            title.text = "THE WINTER IS OVER";
+            title.text = "The Winter Is Over";
             title.color = new Color(0.72f, 0.95f, 0.78f);
             cause.text = "You broke the Sunstone. The day moves on in Brindlemoor.";
             reached.text = "<color=#FFD98A><i>A sliver of it hangs at Brann's throat, still warm.</i></color>";
             var label = menuButton != null ? menuButton.GetComponentInChildren<TMPro.TMP_Text>() : null;
-            if (label != null) label.text = "CONFIRM";
+            if (label != null) label.text = "Confirm";
             UIUtil.Wire(menuButton, () => GameDirector.Instance.RollCredits());
             UIUtil.Select(menuButton);
         }
@@ -127,26 +127,26 @@ namespace Gloomdelve
             Open();
             bool flawless = run.damageTaken == 0;
             ShowRule(true);
-            title.text = "BOSS DEFEATED";
+            title.text = "Boss Defeated";
             title.color = new Color(1f, 0.85f, 0.3f);
-            cause.text = (string.IsNullOrEmpty(bossName) ? "" : bossName.ToUpperInvariant()) + (flawless ? "    [flawless]  NO DAMAGE" : "");
+            cause.text = (string.IsNullOrEmpty(bossName) ? "" : bossName) + (flawless ? "    [flawless]  No Damage" : "");
             reached.text = "";
             seedText.text = "";
             body.text = "";
             // only two numbers matter for a fight: how long it took and how much health it cost (the two middle tiles)
             statsRoot.SetActive(true);
-            Tile(statTime, "TIME", UIUtil.FormatTime(fightTime), true);
-            Tile(statKills, "HEALTH LOST", run.damageTaken.ToString(), false);
+            Tile(statTime, "Time", UIUtil.FormatTime(fightTime), true);
+            Tile(statKills, "Health Lost", run.damageTaken.ToString(), false);
             if (statGold != null) statGold.transform.parent.gameObject.SetActive(false);
             if (statLevels != null) statLevels.transform.parent.gameObject.SetActive(false);
-            news.text = newBest && firstFlawless ? "NEW BEST TIME!     FIRST WIN WITHOUT DAMAGE!"
-                      : newBest ? "NEW BEST TIME!"
-                      : firstFlawless ? "FIRST WIN WITHOUT DAMAGE!" : "";
+            news.text = newBest && firstFlawless ? "New Best Time!     First Win Without Damage!"
+                      : newBest ? "New Best Time!"
+                      : firstFlawless ? "First Win Without Damage!" : "";
             records.text = $"Best time   {UIUtil.FormatTime(bestTime)}" + (everFlawless ? "      [flawless]  beaten without damage" : "");
             retrySeedButton.gameObject.SetActive(false);
-            if (newRunLabel) newRunLabel.text = "FIGHT AGAIN";
+            if (newRunLabel) newRunLabel.text = "Fight Again";
             var menuLabel = menuButton != null ? menuButton.GetComponentInChildren<TMPro.TMP_Text>() : null;
-            if (menuLabel != null) menuLabel.text = "BOSS LIST";
+            if (menuLabel != null) menuLabel.text = "Boss List";
             UIUtil.Wire(menuButton, () => GameDirector.Instance.BackToBossList());
             // with the middle button gone the other two sit side by side in the middle
             SetX(newRunButton, -172f);
@@ -190,7 +190,7 @@ namespace Gloomdelve
             tutorialMode = true;
             Open();
             ShowRule(false);        // the text block of this screen sits where the rule is drawn
-            title.text = "TUTORIAL COMPLETE";
+            title.text = "Tutorial Complete";
             title.color = new Color(0.6f, 1f, 0.6f);
             cause.text = "";
             reached.text = "";
@@ -198,14 +198,14 @@ namespace Gloomdelve
             statsRoot.SetActive(false);
             body.text = "You know the way of it now: run, jump, hang, climb, slash, dash, throw, bomb and rope.\n\nThe Field Guide is in your bag, under Key items.  Brindlemoor is a short walk from here - and the mountain is behind it.";
             var go = newRunButton != null ? newRunButton.GetComponentInChildren<TMPro.TMP_Text>() : null;
-            if (go != null) { runLabel = runLabel ?? go.text; go.text = "TO THE VILLAGE"; }
+            if (go != null) { runLabel = runLabel ?? go.text; go.text = "To the Village"; }
             records.text = "";
             news.text = $"Time {UIUtil.FormatTime(run.totalTime)}";
             retrySeedButton.gameObject.SetActive(false);
             // with the middle button gone the other two sit side by side in the middle, not out at the corners
             SetX(newRunButton, -172f);
             SetX(menuButton, 172f);
-            if (newRunLabel) newRunLabel.text = "START A RUN";
+            if (newRunLabel) newRunLabel.text = "Start a Run";
             UIUtil.Select(newRunButton);
         }
 

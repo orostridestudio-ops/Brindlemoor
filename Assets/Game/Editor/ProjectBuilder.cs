@@ -685,7 +685,7 @@ namespace Gloomdelve.EditorTools
             Offer(new ShopOffer { id = "heart", displayName = "Heart Tonic", price = 150, resource = Res.Health, amount = 3, description = "+3 health" });
             Offer(new ShopOffer { id = "springboots", displayName = "Spring Boots", price = 900, isUpgrade = true, slot = "feet", description = "jump about 40% higher",
                 modifiers = new StatModifiers { jumpBonus = 0.17f } });
-            Offer(new ShopOffer { id = "ironwhip", displayName = "Tempered Blade", price = 750, isUpgrade = true, slot = "hand", description = "blade deals 2 damage and reaches further",
+            Offer(new ShopOffer { id = "ironwhip", displayName = "Tempered Blade", price = 750, isUpgrade = true, slot = "", description = "your blade itself is tempered: 2 damage, and it reaches further",
                 modifiers = new StatModifiers { whipDamageBonus = 1, whipRangeBonus = 0.45f } });
             Offer(new ShopOffer { id = "compass", displayName = "Compass", price = 450, isUpgrade = true, description = "marks the exit on screen" });
             Offer(new ShopOffer { id = "blastpowder", displayName = "Blast Powder", price = 800, isUpgrade = true, description = "bigger bomb blasts",
@@ -3326,7 +3326,7 @@ namespace Gloomdelve.EditorTools
             row.gameObject.AddComponent<SelectedMark>().mark = chev.gameObject;
         }
 
-        static BossListUI BossListPanel(Transform parent, GameConfig cfg, Vector2 pos, string hint)
+        static BossListUI BossListPanel(Transform parent, GameConfig cfg, Vector2 pos)
         {
             var ui = new BossListUI();
             var gold = new Color(1f, 0.84f, 0.38f);
@@ -3387,12 +3387,11 @@ namespace Gloomdelve.EditorTools
                 y += rowStep;
             }
             float contentHeight = y;
-            var bp = UIBuilder.Panel(parent, "BossPanel", new Vector2(0.5f, 0.5f), pos, new Vector2(820, 330 + listHeight));
-            UIBuilder.Label(bp.transform, "Title", "CHALLENGE", 46, gold, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -36), new Vector2(700, 64));
-            UIBuilder.Label(bp.transform, "Hint", hint, 22, new Color(1f, 1f, 1f, 0.75f),
-                TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -112), new Vector2(760, 64));
+            // (the heading and the list straight under it: no line of explanation between them)
+            var bp = UIBuilder.Panel(parent, "BossPanel", new Vector2(0.5f, 0.5f), pos, new Vector2(820, 260 + listHeight));
+            UIBuilder.Label(bp.transform, "Title", "Challenge", 46, gold, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -36), new Vector2(700, 64));
             // the window the rows are seen through
-            var view = UIBuilder.Img(bp.transform, "BossView", null, new Color(0f, 0f, 0f, 0f), new Vector2(0.5f, 1f), new Vector2(-8, -190), new Vector2(724, listHeight));       // (top anchor: the position is that of the top edge)
+            var view = UIBuilder.Img(bp.transform, "BossView", null, new Color(0f, 0f, 0f, 0f), new Vector2(0.5f, 1f), new Vector2(-8, -120), new Vector2(724, listHeight));       // (top anchor: the position is that of the top edge)
             view.raycastTarget = true;                                   // so the wheel works between the rows too
             view.gameObject.AddComponent<RectMask2D>();
             var content = UIBuilder.Node(view.transform, "Content");
@@ -3406,7 +3405,7 @@ namespace Gloomdelve.EditorTools
             view.gameObject.AddComponent<ScrollToSelected>();
             if (bossStages.Count > rowsShown)
             {
-                var track = UIBuilder.Img(bp.transform, "BossScrollbar", null, new Color(1f, 1f, 1f, 0.1f), new Vector2(0.5f, 1f), new Vector2(374, -195), new Vector2(10, listHeight - 10));
+                var track = UIBuilder.Img(bp.transform, "BossScrollbar", null, new Color(1f, 1f, 1f, 0.1f), new Vector2(0.5f, 1f), new Vector2(374, -125), new Vector2(10, listHeight - 10));
                 track.raycastTarget = true;
                 var handle = UIBuilder.Img(track.transform, "Handle", null, new Color(1f, 0.84f, 0.38f, 0.85f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
                 handle.rectTransform.anchorMin = Vector2.zero; handle.rectTransform.anchorMax = Vector2.one;
@@ -3436,7 +3435,7 @@ namespace Gloomdelve.EditorTools
                 ui.best[i] = UIBuilder.Label(plate.transform, "Best", "", 22, new Color(1f, 0.86f, 0.42f), TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(170, 40), false);
             }
             ui.stages = bossStages.ToArray();
-            ui.back = UIBuilder.Button(bp.transform, "Back", "BACK", new Vector2(0.5f, 0f), new Vector2(0, 36), new Vector2(320, 66));
+            ui.back = UIBuilder.Button(bp.transform, "Back", "Back", new Vector2(0.5f, 0f), new Vector2(0, 36), new Vector2(320, 66));
             ui.panel = bp.gameObject;
             PopupMotion.On(bp.gameObject, bp.rectTransform);
             return ui;
@@ -3523,14 +3522,14 @@ namespace Gloomdelve.EditorTools
             menu.keysPanel = UIBuilder.KeysPanel(t);
             // boss test: one button per boss stage of the run (area bosses and the final guardian)
             {
-                var ui = BossListPanel(t, cfg, new Vector2(0, -40), "Pick a boss and fight it straight away.\nDying starts the fight again. Your best time against each boss is kept.");
-                menu.bossButtons = ui.buttons; menu.bossBest = ui.best; menu.bossNames = ui.names; menu.bossStages = ui.stages;
+                var ui = BossListPanel(t, cfg, new Vector2(0, -40));
+                menu.bossButtons = ui.buttons; menu.bossBest = ui.best; menu.bossNames = ui.names; menu.bossStages = ui.stages; menu.bossLockIcon = ArtGenerator.S("UI/challenge_lock");
                 menu.bossBack = ui.back; menu.bossPanel = ui.panel;
             }
             // save slots: Start Run asks which of the three to play
             {
                 var sp = UIBuilder.Panel(t, "SlotPanel", new Vector2(0.5f, 0.5f), new Vector2(0, -40), new Vector2(1040, 600));
-                UIBuilder.Label(sp.transform, "Title", "CHOOSE A SAVE", 46, gold, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -36), new Vector2(800, 64));
+                UIBuilder.Label(sp.transform, "Title", "Choose a Save", 46, gold, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -36), new Vector2(800, 64));
                 UIBuilder.Label(sp.transform, "Hint", "Each save keeps its own village, embers and records.", 22, new Color(1f, 1f, 1f, 0.75f),
                     TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -104), new Vector2(900, 32));
                 int n = SaveSystem.SlotCount;
@@ -3541,10 +3540,10 @@ namespace Gloomdelve.EditorTools
                     float y = -160 - i * 104;
                     menu.slotButtons[i] = UIBuilder.Button(sp.transform, "Slot_" + i, "", new Vector2(0.5f, 1f), new Vector2(-90, y), new Vector2(760, 92), out menu.slotTexts[i]);
                     menu.slotTexts[i].fontSize = 26; menu.slotTexts[i].lineSpacing = 12f;
-                    menu.slotErase[i] = UIBuilder.Button(sp.transform, "Erase_" + i, "ERASE", new Vector2(0.5f, 1f), new Vector2(392, y), new Vector2(170, 92), out menu.slotEraseLabels[i]);
+                    menu.slotErase[i] = UIBuilder.Button(sp.transform, "Erase_" + i, "Erase", new Vector2(0.5f, 1f), new Vector2(392, y), new Vector2(170, 92), out menu.slotEraseLabels[i]);
                     menu.slotEraseLabels[i].fontSize = 26;
                 }
-                menu.slotBack = UIBuilder.Button(sp.transform, "Back", "BACK", new Vector2(0.5f, 0f), new Vector2(0, 36), new Vector2(320, 66));
+                menu.slotBack = UIBuilder.Button(sp.transform, "Back", "Back", new Vector2(0.5f, 0f), new Vector2(0, 36), new Vector2(320, 66));
                 menu.slotPanel = sp.gameObject;
                 PopupMotion.On(sp.gameObject, sp.rectTransform);
             }
@@ -3658,7 +3657,7 @@ namespace Gloomdelve.EditorTools
                 ach.frameEarned = ArtGenerator.S("UI/ach_frame_gold");
                 ach.frameLocked = ArtGenerator.S("UI/ach_frame");
                 ach.secretPicture = ArtGenerator.S("UI/ach_secret");
-                ach.back = UIBuilder.Button(ap.transform, "Back", "BACK", new Vector2(0.5f, 0f), new Vector2(0, 26), new Vector2(280, 58));
+                ach.back = UIBuilder.Button(ap.transform, "Back", "Back", new Vector2(0.5f, 0f), new Vector2(0, 26), new Vector2(280, 58));
                 {
                     // the box beside the tile pressed (anchored at the middle of the panel, its pivot at its top left)
                     var tip = UIBuilder.Panel(ap.transform, "Tip", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(380, 150));
@@ -4238,7 +4237,7 @@ namespace Gloomdelve.EditorTools
                 PopupMotion.On(cxRoot.gameObject, cxPanel.rectTransform);
                 // the head of the page, one line: CLOSE at the left, the title in the middle, the count at the right - all on
                 // one middle line 57 below the top, and the page under it from 120 down (the title clear of the picture)
-                cx.title = UIBuilder.Label(cxPanel.transform, "Title", "FIELD GUIDE", 50, gold, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -22), new Vector2(900, 70), true, FontStyle.Bold);
+                cx.title = UIBuilder.Label(cxPanel.transform, "Title", "Field Guide", 50, gold, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -22), new Vector2(900, 70), true, FontStyle.Bold);
                 var listBack = UIBuilder.Img(cxPanel.transform, "List", ArtGenerator.S("Center/pixel"), new Color(0f, 0f, 0f, 0.28f), new Vector2(0f, 1f), new Vector2(48, -120), new Vector2(470, 690));
                 listBack.rectTransform.pivot = new Vector2(0f, 1f);
                 var mark = UIBuilder.Img(listBack.transform, "Marker", ArtGenerator.S("UI/tag_fade"), new Color(0.72f, 0.5f, 0.16f, 0.75f), new Vector2(0f, 1f), new Vector2(0, -26), new Vector2(470, 44));
@@ -4294,7 +4293,7 @@ namespace Gloomdelve.EditorTools
                 cx.bodyText.rectTransform.pivot = new Vector2(0f, 1f);
                 cx.countText = UIBuilder.Label(cxPanel.transform, "Count", "", 22, new Color(1f, 1f, 1f, 0.6f), TextAnchor.MiddleRight, new Vector2(1f, 1f), new Vector2(-52, -42), new Vector2(360, 30));
                 UIBuilder.Label(cxPanel.transform, "Hint", "[up] [down] turn the pages   ·   [left] [right] next place   ·   [pause] close", 22, new Color(1f, 1f, 1f, 0.75f), TextAnchor.MiddleCenter, new Vector2(0.5f, 0f), new Vector2(0, 36), new Vector2(1400, 34));
-                cx.closeLabel = UIBuilder.Label(cxPanel.transform, "Close", "CLOSE", 24, new Color(1f, 1f, 1f, 0.8f), TextAnchor.MiddleLeft, new Vector2(0f, 1f), new Vector2(52, -57), new Vector2(140, 36), true, FontStyle.Bold);
+                cx.closeLabel = UIBuilder.Label(cxPanel.transform, "Close", "Close", 24, new Color(1f, 1f, 1f, 0.8f), TextAnchor.MiddleLeft, new Vector2(0f, 1f), new Vector2(52, -57), new Vector2(140, 36), true, FontStyle.Bold);
                 cx.closeLabel.rectTransform.pivot = new Vector2(0f, 0.5f);
                 cx.input = reader; cx.director = dir;
                 dir.codex = cx;
@@ -4483,7 +4482,7 @@ namespace Gloomdelve.EditorTools
                     vs.prices[i] = UIBuilder.Label(wareRow.transform, "Price", "", 28, ember, TextAnchor.MiddleRight, new Vector2(1f, 0.5f), new Vector2(-24, 0), new Vector2(200, 40), false);
                 }
                 vs.note = UIBuilder.Label(vp, "Note", "", 22, Color.white, TextAnchor.MiddleCenter, new Vector2(0.5f, 0f), new Vector2(0, 110), new Vector2(880, 34), false);
-                vs.closeButton = UIBuilder.Button(vp, "Close", "CLOSE", new Vector2(0.5f, 0f), new Vector2(0, 28), new Vector2(320, 66));
+                vs.closeButton = UIBuilder.Button(vp, "Close", "Close", new Vector2(0.5f, 0f), new Vector2(0, 28), new Vector2(320, 66));
                 dir.villageShop = vs;
             }
 
@@ -4495,29 +4494,29 @@ namespace Gloomdelve.EditorTools
             pm.root = proot.gameObject;
             PopupMotion.On(proot.gameObject);
             var pmain = UIBuilder.Panel(proot.transform, "MainPanel", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(760, 610));
-            UIBuilder.Label(pmain.transform, "Title", "PAUSED", 56, gold, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -60), new Vector2(700, 80), true, FontStyle.Bold);
+            UIBuilder.Label(pmain.transform, "Title", "Paused", 56, gold, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -60), new Vector2(700, 80), true, FontStyle.Bold);
             Vector2 pb = new Vector2(480, 64);
-            pm.resumeButton = UIBuilder.Button(pmain.transform, "Resume", "RESUME", new Vector2(0.5f, 1f), new Vector2(0, -172), pb);
-            pm.settingsButton = UIBuilder.Button(pmain.transform, "Settings", "SETTINGS", new Vector2(0.5f, 1f), new Vector2(0, -250), pb);
-            pm.menuButton = UIBuilder.Button(pmain.transform, "Menu", "MAIN MENU", new Vector2(0.5f, 1f), new Vector2(0, -328), pb);
+            pm.resumeButton = UIBuilder.Button(pmain.transform, "Resume", "Resume", new Vector2(0.5f, 1f), new Vector2(0, -172), pb);
+            pm.settingsButton = UIBuilder.Button(pmain.transform, "Settings", "Settings", new Vector2(0.5f, 1f), new Vector2(0, -250), pb);
+            pm.menuButton = UIBuilder.Button(pmain.transform, "Menu", "Main Menu", new Vector2(0.5f, 1f), new Vector2(0, -328), pb);
             // buttons that belong to one place only (PauseMenu.Layout shows them, puts every button in its row and fits the panel)
-            pm.giveUpButton = UIBuilder.Button(pmain.transform, "GiveUp", "GIVE UP", new Vector2(0.5f, 1f), new Vector2(0, -406), pb);
-            pm.skipTutorialButton = UIBuilder.Button(pmain.transform, "SkipTutorial", "SKIP TUTORIAL", new Vector2(0.5f, 1f), new Vector2(0, -406), pb);
-            pm.fightAgainButton = UIBuilder.Button(pmain.transform, "FightAgain", "FIGHT AGAIN", new Vector2(0.5f, 1f), new Vector2(0, -406), pb);
-            pm.bossListButton = UIBuilder.Button(pmain.transform, "BossList", "BOSS LIST", new Vector2(0.5f, 1f), new Vector2(0, -484), pb);
+            pm.giveUpButton = UIBuilder.Button(pmain.transform, "GiveUp", "Give Up", new Vector2(0.5f, 1f), new Vector2(0, -406), pb);
+            pm.skipTutorialButton = UIBuilder.Button(pmain.transform, "SkipTutorial", "Skip Tutorial", new Vector2(0.5f, 1f), new Vector2(0, -406), pb);
+            pm.fightAgainButton = UIBuilder.Button(pmain.transform, "FightAgain", "Fight Again", new Vector2(0.5f, 1f), new Vector2(0, -406), pb);
+            pm.bossListButton = UIBuilder.Button(pmain.transform, "BossList", "Boss List", new Vector2(0.5f, 1f), new Vector2(0, -484), pb);
             // "give up this run?"
             var pconfirm = UIBuilder.Panel(proot.transform, "ConfirmPanel", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(760, 470));
-            UIBuilder.Label(pconfirm.transform, "Title", "GIVE UP THIS RUN?", 48, gold, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -64), new Vector2(700, 70), true, FontStyle.Bold);
+            UIBuilder.Label(pconfirm.transform, "Title", "Give Up This Run?", 48, gold, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -64), new Vector2(700, 70), true, FontStyle.Bold);
             UIBuilder.Label(pconfirm.transform, "Body", "You go home to Brindlemoor and lose what you carry.\nEmbers and freed villagers are kept.", 26, new Color(1, 1, 1, 0.85f), TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -160), new Vector2(680, 100));
-            pm.confirmYesButton = UIBuilder.Button(pconfirm.transform, "Yes", "BACK TO VILLAGE", new Vector2(0.5f, 1f), new Vector2(0, -276), pb);
-            pm.confirmNoButton = UIBuilder.Button(pconfirm.transform, "No", "KEEP GOING", new Vector2(0.5f, 1f), new Vector2(0, -354), pb);
+            pm.confirmYesButton = UIBuilder.Button(pconfirm.transform, "Yes", "Back to Village", new Vector2(0.5f, 1f), new Vector2(0, -276), pb);
+            pm.confirmNoButton = UIBuilder.Button(pconfirm.transform, "No", "Keep Going", new Vector2(0.5f, 1f), new Vector2(0, -354), pb);
             pm.confirmPanel = pconfirm.gameObject;
             PopupMotion.On(pconfirm.gameObject, pconfirm.rectTransform);
             pconfirm.gameObject.SetActive(false);
             // the list of bosses, inside the game: another boss without going out to the title screen
             {
-                var ui = BossListPanel(proot.transform, cfg, Vector2.zero, "Pick another boss: the fight starts at once.\nBack returns to the fight you are in.");
-                pm.bossButtons = ui.buttons; pm.bossBest = ui.best; pm.bossNames = ui.names; pm.bossStages = ui.stages;
+                var ui = BossListPanel(proot.transform, cfg, Vector2.zero);
+                pm.bossButtons = ui.buttons; pm.bossBest = ui.best; pm.bossNames = ui.names; pm.bossStages = ui.stages; pm.bossLockIcon = ArtGenerator.S("UI/challenge_lock");
                 pm.bossBack = ui.back; pm.bossPanel = ui.panel;
                 ui.panel.SetActive(false);
             }
@@ -4538,7 +4537,7 @@ namespace Gloomdelve.EditorTools
             // then (bottom up) the buttons, the seed, lifetime records and any "new best" news.
             var rp = UIBuilder.Panel(rroot.transform, "Panel", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1060, 800));
             var top = new Vector2(0.5f, 1f); var bottom = new Vector2(0.5f, 0f);
-            rs.title = UIBuilder.Label(rp.transform, "Headline", "YOU DIED", 84, Color.red, TextAnchor.MiddleCenter, top, new Vector2(0, -52), new Vector2(1000, 100), true, FontStyle.Bold);
+            rs.title = UIBuilder.Label(rp.transform, "Headline", "You Died", 84, Color.red, TextAnchor.MiddleCenter, top, new Vector2(0, -52), new Vector2(1000, 100), true, FontStyle.Bold);
             // a long headline ("TUTORIAL COMPLETE") shrinks to stay on its one line instead of wrapping over the text below
             rs.title.enableAutoSizing = true; rs.title.fontSizeMax = rs.title.fontSize; rs.title.fontSizeMin = 40; rs.title.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
             rs.cause = UIBuilder.Label(rp.transform, "Cause", "", 30, new Color(1f, 1f, 1f, 0.9f), TextAnchor.MiddleCenter, top, new Vector2(0, -158), new Vector2(960, 40));
@@ -4559,17 +4558,17 @@ namespace Gloomdelve.EditorTools
                 UIBuilder.Label(tile.transform, "Label", label, 20, new Color(1f, 1f, 1f, 0.65f), TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(lx, -16), new Vector2(160, 30), false, FontStyle.Bold);
                 return UIBuilder.Label(tile.transform, "Value", "0", 46, valueColor, TextAnchor.MiddleCenter, new Vector2(0.5f, 0f), new Vector2(0, 22), new Vector2(210, 64), true, FontStyle.Bold);
             }
-            rs.statGold = Tile("GOLD", -357, gold, "UI/icon_gold");
-            rs.statTime = Tile("TIME", -119, Color.white, "UI/icon_clock");
-            rs.statKills = Tile("KILLS", 119, Color.white, null);
-            rs.statLevels = Tile("LEVELS", 357, Color.white, null);
+            rs.statGold = Tile("Gold", -357, gold, "UI/icon_gold");
+            rs.statTime = Tile("Time", -119, Color.white, "UI/icon_clock");
+            rs.statKills = Tile("Kills", 119, Color.white, null);
+            rs.statLevels = Tile("Levels", 357, Color.white, null);
             rs.body = UIBuilder.Label(rp.transform, "Body", "", 30, Color.white, TextAnchor.UpperCenter, top, new Vector2(0, -190), new Vector2(880, 240));
             rs.news = UIBuilder.Label(rp.transform, "News", "", 30, gold, TextAnchor.MiddleCenter, bottom, new Vector2(0, 286), new Vector2(1000, 44), true, FontStyle.Bold);
             rs.records = UIBuilder.Label(rp.transform, "Records", "", 22, new Color(1, 1, 1, 0.7f), TextAnchor.MiddleCenter, bottom, new Vector2(0, 204), new Vector2(1000, 66));
             rs.seedText = UIBuilder.Label(rp.transform, "Seed", "", 20, new Color(1, 1, 1, 0.5f), TextAnchor.MiddleCenter, bottom, new Vector2(0, 160), new Vector2(1000, 30), false);
-            rs.newRunButton = UIBuilder.Button(rp.transform, "NewRun", "NEW RUN", bottom, new Vector2(-340, 60), new Vector2(320, 76), out rs.newRunLabel);
-            rs.retrySeedButton = UIBuilder.Button(rp.transform, "RetrySeed", "SAME SEED", bottom, new Vector2(0, 60), new Vector2(320, 76));
-            rs.menuButton = UIBuilder.Button(rp.transform, "Menu", "MAIN MENU", bottom, new Vector2(340, 60), new Vector2(320, 76));
+            rs.newRunButton = UIBuilder.Button(rp.transform, "NewRun", "New Run", bottom, new Vector2(-340, 60), new Vector2(320, 76), out rs.newRunLabel);
+            rs.retrySeedButton = UIBuilder.Button(rp.transform, "RetrySeed", "Same Seed", bottom, new Vector2(0, 60), new Vector2(320, 76));
+            rs.menuButton = UIBuilder.Button(rp.transform, "Menu", "Main Menu", bottom, new Vector2(340, 60), new Vector2(320, 76));
             {
                 var motion = PopupMotion.On(rroot.gameObject, rp.rectTransform);
                 motion.fadeTime = 0.3f; motion.bodyTime = 0.42f; motion.bodyRise = 40f; motion.bodyStartScale = 0.9f; motion.holdInput = true;
@@ -4586,7 +4585,7 @@ namespace Gloomdelve.EditorTools
                 toast.root = board.rectTransform;
                 toast.icon = UIBuilder.Img(board.transform, "Icon", null, Color.white, new Vector2(0f, 0.5f), new Vector2(70, 0), new Vector2(72, 72));
                 toast.icon.rectTransform.pivot = new Vector2(0.5f, 0.5f); toast.icon.preserveAspect = true;
-                var head = UIBuilder.Label(board.transform, "Head", "ACHIEVEMENT UNLOCKED", 18, new Color(1f, 1f, 1f, 0.6f), TextAnchor.MiddleLeft, new Vector2(0f, 1f), new Vector2(136, -24), new Vector2(630, 26), true, FontStyle.Bold);
+                var head = UIBuilder.Label(board.transform, "Head", "Achievement Unlocked", 18, new Color(1f, 1f, 1f, 0.6f), TextAnchor.MiddleLeft, new Vector2(0f, 1f), new Vector2(136, -24), new Vector2(630, 26), true, FontStyle.Bold);
                 head.rectTransform.pivot = new Vector2(0f, 0.5f);
                 toast.head = head;
                 toast.title = UIBuilder.Label(board.transform, "Name", "", 30, gold, TextAnchor.MiddleLeft, new Vector2(0f, 1f), new Vector2(136, -52), new Vector2(630, 36), true, FontStyle.Bold);

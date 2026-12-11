@@ -60,6 +60,7 @@ namespace Gloomdelve.EditorTools
             CantorArt();
             KrakenArt();
             ChallengeBannerArt();
+            ChallengeLockArt();
         }
 
         /// <summary>

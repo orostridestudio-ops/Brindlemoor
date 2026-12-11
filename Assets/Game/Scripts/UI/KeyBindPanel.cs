@@ -70,7 +70,7 @@ namespace Gloomdelve
             state = State.WaitRelease;          // the Enter / click that chose the row must be let go first
             KeyBindings.Busy = true;
             Clicks(false);
-            Say("Press the new key or mouse button for  " + KeyBindings.Slots[index].title.ToUpperInvariant() + ".   Esc cancels.");
+            Say("Press the new key or mouse button for  " + KeyBindings.Slots[index].title + ".   Esc cancels.");
             Refresh();
         }
 

@@ -241,7 +241,6 @@ namespace Gloomdelve
             Fx.Debris(pos, Frost, 12);
             Shockwave(shockSpeed, Frost);
             Sfx.Play("shatter", pos, 1f, 0.6f);
-            Fx.Text(new Vector2(Center.x, pos.y + size.y + 0.5f), "Spent", new Color(0.8f, 0.95f, 1f), spentTime * 0.8f);
         }
 
         /// <summary>Stomped again and again: the player is frozen where they stand and thrown off.</summary>

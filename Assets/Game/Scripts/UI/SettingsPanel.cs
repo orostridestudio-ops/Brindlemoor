@@ -61,7 +61,7 @@ namespace Gloomdelve
             {
                 // full screen always runs at the screen's own size; the sizes to pick from are for the window
                 var size = s.fullscreen ? GameServices.NativeSize : GameServices.WindowSizes[GameServices.WindowSizeIndex];
-                windowSizeText.text = (s.fullscreen ? "SCREEN SIZE  " : "WINDOW SIZE  ") + size.x + " x " + size.y;
+                windowSizeText.text = (s.fullscreen ? "Screen Size  " : "Window Size  ") + size.x + " x " + size.y;
                 windowSize.interactable = !s.fullscreen && GameServices.MaxWindowSizeIndex > 0;
             }
         }
