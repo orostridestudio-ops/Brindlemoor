@@ -2730,7 +2730,8 @@ MonoBehaviour:
       sandBane: 1
     gear: 
     icon: {fileID: 21300000, guid: 7221015ad6f7a5e42bec4f83d9ae44fb, type: 3}
-    description: 'what is struck down stays down: a sand wraith, your echo'
+    description: a sand wraith struck down stays down, and a scattered echo takes
+      twice as long to come back
     blueprintPrice: 0
   shopkeeperHealth: 6
   warningsBeforeAngry: 2

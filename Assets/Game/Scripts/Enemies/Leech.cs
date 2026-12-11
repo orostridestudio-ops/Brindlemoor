@@ -25,6 +25,8 @@ namespace Gloomdelve
 
         public enum State { Hang, Shake, Fall, Latched, Full, Crawl, Coil, Spring, Flop }
         public State Now { get; private set; }
+        /// <summary>Springs off the floor now, this way (tests).</summary>
+        public void SpringNow(Vector2 v) { Now = State.Spring; t = 0.3f; vel = v; grounded = false; }
         public PlayerController Host { get; private set; }
         float t, rest, underFor;
         int jumps, hostHealth;
@@ -62,7 +64,10 @@ namespace Gloomdelve
                             // (the Warding Scarab: it cannot take hold of the wearer - it drops off, unfed)
                             if (RunSession.Current != null && RunSession.Current.stats.goldWard > 0f)
                             {
-                                if (Now == State.Fall || vel.y < 0f) { Now = State.Flop; t = flopTime; vel = new Vector2(-Mathf.Sign(p.pos.x - pos.x + 0.01f) * 2f, 3f); Fx.Text(p.Center + Vector2.up * 0.9f, "Warded", new Color(0.95f, 0.85f, 0.45f), 0.7f); }
+                                // (dropping on the wearer or springing at them: it is thrown off all the same)
+                                Now = State.Flop; t = flopTime; vel = new Vector2(-Mathf.Sign(p.pos.x - pos.x + 0.01f) * 2f, 3f);
+                                Fx.Text(p.Center + Vector2.up * 0.9f, "Warded", new Color(0.95f, 0.85f, 0.45f), 0.7f);
+                                CheckSpikes(b);
                                 return;
                             }
                             Latch(p); return;

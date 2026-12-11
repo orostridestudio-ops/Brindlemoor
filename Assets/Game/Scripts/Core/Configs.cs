@@ -103,7 +103,7 @@ namespace Gloomdelve
         [Tooltip("Above 0: a Tinker leaves alone what the wearer switched (the Spark Wrench).")] public float sparkWrench;
         [Tooltip("Added to the honey wall climbing speed (fraction), and a little to the leap off one (the Comb Hooks).")] public float honeyClimb;
         [Tooltip("Above 0: what goes by the clock warns twice as long: a tick block blinks, a spear trap's tips show, a flame vent sputters (the Pocket Watch).")] public float watchSense;
-        [Tooltip("Above 0: what is struck down stays down: a sand wraith's heap is gone at once, a scattered echo does not come back (the Hourglass Charm).")] public float sandBane;
+        [Tooltip("Above 0: what is struck down stays down: a sand wraith's heap is gone at once, a scattered echo takes twice as long to come back (the Hourglass Charm).")] public float sandBane;
 
         public void Add(StatModifiers o)
         {

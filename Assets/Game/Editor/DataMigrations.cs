@@ -36,6 +36,7 @@ namespace Gloomdelve.EditorTools
             (15, "the Stilled Hours finished: its own music, the Pocket Watch and the Hourglass Charm in the shop and featured in its shops, and drawn for runs", HoursDone15),
             (16, "the tutorial in the light: an area of its own (Area0_Tutorial) that looks like the Sunfall Cliffs - their rock, sky and sunlight - with the tutorial's old music, no gear handed out, never drawn for runs", TutorialLight16),
             (17, "pieces that did one thing in one place do more: the Magnet Charm pulls gold and gems to you (4 cells), the Truth Lens shows a leaflurk too, the Warding Scarab keeps off a mummy's wrappings and a leech, the Hourglass Charm keeps an echo away, the Heavy Boots stand in a gust and take half a blow, the Ice Pick holds on while hanging or climbing, the Pocket Watch warns of spear traps and flame vents, the Sand Striders cross snowdrifts, the Obsidian Boots walk on lava, the Beekeeper's Veil takes silk's slowing, the Moonsilk Veil keeps light off - their descriptions say so", WiderPieces17),
+            (18, "the echo comes back 8 s after it is scattered (not 10); in the Hourglass Charm 16 s (no longer gone for good) - the charm says so", EchoReturn18),
         };
 
         /// <summary>The number of the newest step.</summary>
@@ -262,6 +263,26 @@ namespace Gloomdelve.EditorTools
             new ShopOffer { id = "hourglasscharm", displayName = "Hourglass Charm", price = 550, isUpgrade = true, slot = "charm",
                 description = "a sand wraith struck down stays down", modifiers = new StatModifiers { sandBane = 1f } },
         };
+
+        // The echo (version 18): scattered, it comes back after 8 s (10 before); the Hourglass Charm doubles that rather
+        // than keeping it away for good, and says so. Each value moves only if it is still the old one.
+        static void EchoReturn18(GameConfig cfg)
+        {
+            const string path = "Assets/Game/Prefabs/Enemies/Echo.prefab";
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(path) != null)
+            {
+                var root = PrefabUtility.LoadPrefabContents(path);
+                var echo = root.GetComponent<Echo>();
+                if (echo != null && Mathf.Approximately(echo.scatteredFor, 10f)) { echo.scatteredFor = 8f; PrefabUtility.SaveAsPrefabAsset(root, path); }
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+            var shop = AssetDatabase.LoadAssetAtPath<ShopConfig>(Data + "ShopConfig.asset");
+            if (shop == null) return;
+            foreach (var o in shop.offers)
+                if (o != null && o.id == "hourglasscharm" && o.description == "what is struck down stays down: a sand wraith, your echo")
+                    o.description = "a sand wraith struck down stays down, and a scattered echo takes twice as long to come back";
+            EditorUtility.SetDirty(shop);
+        }
 
         // Narrow pieces made wider (version 17): each description moves only if it is still the old one; the Magnet
         // Charm gets its pull; the Waxmoth's silk is marked silk (the Beekeeper's Veil takes its slowing away).

@@ -184,7 +184,7 @@ namespace Gloomdelve
                 realTutorial = true, map = m => { },
                 run = c => TutorialLevelCase(c) },
 
-            new Scenario { name = "pieces widened: the magnet charm pulls gold near (not far), the truth lens shows a leaflurk, the warding scarab keeps a leech and a mummy's wrapping off, the hourglass charm keeps an echo away, heavy boots take half a blow, the pocket watch doubles a spear trap's and a flame vent's warning, the beekeeper's veil takes silk's slowing, the moonsilk veil a lens's beam",
+            new Scenario { name = "pieces widened: the magnet charm pulls gold near (not far), the truth lens shows a leaflurk, the warding scarab keeps a leech and a mummy's wrapping off, the hourglass charm keeps an echo away twice as long (16 s, not 8), heavy boots take half a blow, the pocket watch doubles a spear trap's and a flame vent's warning, the beekeeper's veil takes silk's slowing, the moonsilk veil a lens's beam",
                 map = m => { Set(m, 2, 1, 'S'); Set(m, 34, 0, 'f'); }, width = 40,
                 run = c => WiderPiecesCase(c) },
 
@@ -1181,6 +1181,22 @@ namespace Gloomdelve
             bool latched = false;
             for (int i = 0; i < 220; i++) { yield return new WaitForFixedUpdate(); if (leech != null && leech.Now == Leech.State.Latched) latched = true; }
             c.Expect(leech != null && !latched && c.run.health == hp, $"with the warding scarab a leech dropping on the player cannot latch on (latched {latched}, health {hp} -> {c.run.health})");
+            {
+                // one springing up at the player from the floor is thrown off too, not let through
+                Clear(); yield return c.Frames(3);
+                var hopper = c.Spawn<Leech>("leech", 14, 1);
+                c.Teleport(12.5f, 1f);
+                bool through = false, bounced = false;
+                yield return c.Frames(2);
+                if (hopper != null) hopper.SpringNow(new Vector2(-5f, 5f));
+                for (int i = 0; i < 60 && hopper != null; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    if (hopper.Now == Leech.State.Latched) through = true;
+                    if (hopper.Now == Leech.State.Flop) { bounced = true; break; }
+                }
+                c.Expect(hopper != null && bounced && !through, $"a leech springing up at a warded player is thrown off at once (thrown {bounced}, latched {through})");
+            }
             Clear();
             yield return c.Frames(5);
             c.Teleport(12.5f, 1f);
@@ -1193,16 +1209,29 @@ namespace Gloomdelve
             c.Expect(made && (strip == null || strip.Dead) && Mathf.Abs(c.p.pos.x - x0) < 0.3f && !c.p.Slowed, $"a mummy's wrapping falls away from the wearer: no pull, no slowing (moved {c.p.pos.x - x0:0.00}, slowed {c.p.Slowed}; wrap {(strip != null ? strip.pos + " dead " + strip.Dead : "none")})");
             c.run.RemoveUpgrade("wardscarab"); Clear();
 
-            // ---- the hourglass charm: an echo struck down does not come back
-            Wear("hourglasscharm");
-            var echo = c.Spawn<Echo>(Hours.EchoId, 20, 1);
-            c.Teleport(20.5f, 1f);
-            c.Bot(Seq((40, F(x: 1)), (40, F(x: -1)), (6000, F())));
-            for (int i = 0; i < 400 && echo != null && !echo.Shown; i++) yield return new WaitForFixedUpdate();
-            bool shownEcho = echo != null && echo.Shown;
-            if (shownEcho) echo.TakeDamage(new DamageInfo(1, DamageType.Contact, c.p, Vector2.zero, "a test"));
-            yield return c.Frames(3);
-            c.Expect(shownEcho && echo.Dead, $"with the hourglass charm an echo struck down is gone for good (shown {shownEcho}, gone {(echo != null && echo.Dead)})");
+            // ---- the echo: struck down, it comes back after 8 s - after 16 s in the hourglass charm
+            float[] back = new float[2];
+            for (int pass = 0; pass < 2; pass++)
+            {
+                if (pass == 1) Wear("hourglasscharm");
+                var echo = c.Spawn<Echo>(Hours.EchoId, 20, 1);
+                c.Teleport(20.5f, 1f);
+                c.Bot(Seq((40, F(x: 1)), (40, F(x: -1)), (6000, F())));
+                for (int i = 0; i < 400 && echo != null && !echo.Shown; i++) yield return new WaitForFixedUpdate();
+                back[pass] = -1f;
+                if (echo != null && echo.Shown)
+                {
+                    echo.TakeDamage(new DamageInfo(1, DamageType.Contact, c.p, Vector2.zero, "a test"));
+                    for (int i = 0; i < 1250; i++)
+                    {
+                        yield return new WaitForFixedUpdate();
+                        if (echo.Dead) break;
+                        if (echo.Shown) { back[pass] = (i + 1) * GameConst.Dt; break; }
+                    }
+                }
+                if (echo != null) echo.Despawn();
+            }
+            c.Expect(Mathf.Abs(back[0] - 8f) < 0.3f && Mathf.Abs(back[1] - 16f) < 0.3f, $"an echo struck down comes back after 8 s, after 16 s in the hourglass charm ({back[0]:0.0} s, {back[1]:0.0} s)");
             c.run.RemoveUpgrade("hourglasscharm"); Clear();
 
             // ---- heavy boots: a blow throws the player half as far
@@ -7158,11 +7187,15 @@ namespace Gloomdelve
                 c.Bot(Seq((120, F())));
                 int h0 = c.run.health;
                 yield return c.Frames(120);
-                bool stands = c.p.motor.grounded && Mathf.Abs(c.p.pos.y - surf) < 0.05f && c.run.health == h0;
-                c.Bot(Seq((20, F(x: 1)), (1, F(x: 1, jp: true, jh: true)), (20, F(x: 1, jh: true)), (40, F(x: 1)), (20, F())));
-                yield return c.Frames(100);
-                c.Expect(stands && c.run.health == h0 && c.p.pos.x > 15f,
-                    $"with obsidian boots the player stands on the lava unhurt and walks over it to the bank (stood {stands} at {c.p.pos.y:0.00} on a surface at {surf:0.00}, health {h0} -> {c.run.health}, x {c.p.pos.x:0.00})");
+                float level = Mathf.Ceil(surf - 0.01f);
+                bool stands = c.p.motor.grounded && Mathf.Abs(c.p.pos.y - level) < 0.05f && c.run.health == h0;
+                float stoodAt = c.p.pos.y;
+                // crawled along it (down held), then walked off onto the bank - no hop needed, it is level with the banks
+                c.Bot(Seq((40, F(x: 1, down: true)), (60, F(x: 1)), (20, F())));
+                float crawlFrom = c.p.pos.x, crawled = 0f;
+                for (int i = 0; i < 120; i++) { yield return new WaitForFixedUpdate(); if (i == 38) crawled = c.p.pos.x - crawlFrom; }
+                c.Expect(stands && c.run.health == h0 && crawled > 0.5f && c.p.pos.x > 15f && Mathf.Abs(c.p.pos.y - 3f) < 0.05f,
+                    $"with obsidian boots the player stands on the lava level with its banks, unhurt, crawls along it and walks off onto the bank with no hop (stood {stands} at {stoodAt:0.00}, banks at 3, crawled {crawled:0.00}, health {h0} -> {c.run.health}, at {c.p.pos})");
                 if (stands) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "caldera_obsidian_walk.png"));
             }
             c.run.stats.lavaGuard = 0f;
