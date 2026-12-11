@@ -266,7 +266,7 @@ namespace Gloomdelve
             if (grantedGear)
             {
                 var g = config.FindGear(Stage.area.grantGear);
-                hud.ShowMessage($"New gear: {g.displayName.ToUpperInvariant()}!  Hold [gear] to equip it.  {g.description}", 7f);
+                hud.ShowMessage($"New gear: {g.displayName}!  Hold [gear] to equip it.  {g.description}", 7f);
                 Sfx.PlayUI("item_get");
             }
             string line = $"seed {run.seed} stage {Stage.displayName} levelSeed {Level.seed} attempts {Level.attempts} ok={Level.validation?.ok}";

@@ -25,6 +25,7 @@ namespace Gloomdelve
         [Tooltip("One button per boss ...")] public Button[] bossButtons;
         [Tooltip("... and the stage of the run (GameConfig.stages index) each one starts.")] public int[] bossStages;
         [Tooltip("Display name of each boss (the key of its Challenge record).")] public string[] bossNames;
+        [Tooltip("Shown in place of a boss's badge in Challenge until that boss is met on the mountain (ChallengeLocks).")] public Sprite bossLockIcon;
         [Tooltip("Best time / no-damage badge shown on each boss button.")] public TMPro.TMP_Text[] bossBest;
         [Tooltip("Records screen: the Challenge times of every boss (one column, in a window it scrolls in).")] public TMPro.TMP_Text bossRecordsText;
         /// <summary>Set when a boss test ends: the menu opens on the boss list instead of the main panel.</summary>
@@ -77,7 +78,8 @@ namespace Gloomdelve
                     // the stage list may have been edited since the menu was built: only real boss stages are offered
                     bool ok = stage >= 0 && stage < config.stages.Length && (config.stages[stage].kind == LevelKind.Boss || config.stages[stage].kind == LevelKind.Final);
                     bossButtons[i].gameObject.SetActive(ok);
-                    if (ok) UIUtil.Wire(bossButtons[i], () => StartBossPractice(stage));
+                    var row = bossButtons[i];
+                    if (ok) UIUtil.Wire(row, () => { if (!ChallengeLocks.Locked(row)) StartBossPractice(stage); });
                 }
             settingsPanel.onBack = ShowMain;
             settingsPanel.onKeys = OpenKeys;
@@ -421,7 +423,7 @@ namespace Gloomdelve
             {
                 var r = SaveSystem.PeekSlot(i);
                 bool used = SaveSystem.SlotUsed(i) && r != null;
-                string head = $"SAVE {i + 1}" + (i == SaveSystem.Slot && used ? "   (last played)" : "");
+                string head = $"Save {i + 1}" + (i == SaveSystem.Slot && used ? "   (last played)" : "");
                 if (!used) slotTexts[i].text = head + "\n<color=#FFFFFF99>empty  -  start a new game</color>";
                 else
                 {
@@ -431,7 +433,7 @@ namespace Gloomdelve
                     slotTexts[i].text = head + going + $"\n<color=#FFFFFFCC>{freed}/{Villagers.All.Length} villagers home   ·   {r.embers} embers, {r.sparks} sparks</color>";
                 }
                 if (slotErase != null && i < slotErase.Length) slotErase[i].gameObject.SetActive(used);
-                if (slotEraseLabels != null && i < slotEraseLabels.Length) slotEraseLabels[i].text = "Hold to\nErase";
+                if (slotEraseLabels != null && i < slotEraseLabels.Length) slotEraseLabels[i].text = "Erase";
             }
         }
 
@@ -503,6 +505,7 @@ namespace Gloomdelve
             if (bossBest != null && bossNames != null)
                 for (int i = 0; i < bossBest.Length && i < bossNames.Length; i++)
                     if (bossBest[i] != null) ShowBest(bossBest[i], BossBest(bossNames[i], ""));
+            ChallengeLocks.Show(bossButtons, bossNames, bossLockIcon);
             Selectable first = bossBack;
             if (bossButtons != null) foreach (var b in bossButtons) if (b != null && b.gameObject.activeSelf) { first = b; break; }
             Open(bossPanel, first);

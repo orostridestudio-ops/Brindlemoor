@@ -192,6 +192,10 @@ namespace Gloomdelve
                 map = m => { Set(m, 3, 1, 'S'); },
                 run = c => HoldToConfirmCase(c) },
 
+            new Scenario { name = "challenge locks: a boss is open in Challenge only once met on a climb - the rest are dark, a lock for a badge, ??? for a name, and pressed they do nothing; a boss's hall entered on a climb opens it",
+                map = m => { Set(m, 3, 1, 'S'); }, width = 30,
+                run = c => ChallengeLocksCase(c) },
+
             new Scenario { name = "talk reach: somebody can be spoken to from a step or two away, not only face to face - a thing still only when touched",
                 map = m => { Set(m, 2, 1, 'S'); },
                 run = c => TalkReachCase(c) },
@@ -1304,6 +1308,41 @@ namespace Gloomdelve
             yield return new WaitForSecondsRealtime(0.2f);
         }
 
+        static IEnumerator ChallengeLocksCase(Ctx c)
+        {
+            var pm = c.dir.pauseMenu;
+            c.Expect(pm != null && pm.bossButtons != null && pm.bossButtons.Length > 2 && pm.bossLockIcon != null, "the pause screen has the boss list, and a lock picture for it");
+            if (pm == null || pm.bossButtons == null || pm.bossButtons.Length < 3) yield break;
+            string first = pm.bossNames[0], second = pm.bossNames[1];
+            SaveSystem.testMet = new HashSet<string> { first };
+            pm.Show(c.run);
+            pm.OpenBossList();
+            yield return new WaitForSecondsRealtime(0.4f);
+            TMPro.TMP_Text Label(int i) { var t = pm.bossButtons[i].transform.Find("Label"); return t != null ? t.GetComponent<TMPro.TMP_Text>() : null; }
+            UnityEngine.UI.Image Badge(int i) { var t = pm.bossButtons[i].transform.Find("Badge"); return t != null ? t.GetComponent<UnityEngine.UI.Image>() : null; }
+            bool openShows = Label(0) != null && Label(0).text == first && Badge(0) != null && Badge(0).sprite != pm.bossLockIcon;
+            bool lockedShows = Label(1) != null && Label(1).text == "???" && Badge(1) != null && Badge(1).sprite == pm.bossLockIcon;
+            c.Expect(openShows && lockedShows, $"a boss met shows as it is, one not met is dark with a lock and ??? ({Label(0)?.text} / {Label(1)?.text})");
+            ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "challenge_locks.png"));
+            yield return new WaitForSecondsRealtime(0.3f);
+            // pressed, a locked row does nothing
+            pm.bossButtons[1].onClick.Invoke();
+            yield return null;
+            c.Expect(!SceneChange.Busy, "a locked boss pressed does not start its fight");
+            // a boss's hall entered on a climb opens it: a boss spawned in an ordinary run is met
+            var boss = c.world.SpawnById(c.world.config.prefabs.Get("broodmother") != null ? "broodmother" : "mossfang", new Vector2(20.5f, 1f)) as Boss;
+            yield return c.Frames(3);
+            c.Expect(boss != null && SaveSystem.BossMet(boss.displayName), $"a boss come upon on a climb is met: open in Challenge from then on ({(boss != null ? boss.displayName : "none")})");
+            if (boss != null) boss.Despawn();
+            SaveSystem.testMet.Add(second);
+            pm.OpenBossList();
+            yield return null;
+            c.Expect(Label(1) != null && Label(1).text == second && Badge(1).sprite != pm.bossLockIcon, $"once met, its row shows it again ({Label(1)?.text})");
+            SaveSystem.testMet = null;
+            pm.Hide();
+            yield return new WaitForSecondsRealtime(0.3f);
+        }
+
         static IEnumerator HoldToConfirmCase(Ctx c)
         {
             var canvas = c.dir.hud != null ? c.dir.hud.GetComponentInParent<Canvas>() : null;
@@ -1933,7 +1972,7 @@ namespace Gloomdelve
             c.dir.hud.ShowHurt(c.p.DeathCause, 99);
             yield return new WaitForSecondsRealtime(0.3f);
             c.run.deathCause = c.p.DeathCause;
-            c.dir.results.ShowRunEnd(c.run, false, "NEW FASTEST WIN!", 1);
+            c.dir.results.ShowRunEnd(c.run, false, "New Fastest Win!", 1);
             for (int i = 0; i < 60 && c.dir.results.Appearing; i++) yield return new WaitForSecondsRealtime(0.05f);       // (the picture of it come up in full)
             c.Expect(c.dir.results.root.activeSelf && !c.dir.results.Appearing, "results visible");
             var rs = c.dir.results;
@@ -2898,7 +2937,7 @@ namespace Gloomdelve
             c.Expect(!c.dir.results.Showing, "the result screen waits a moment so the fall can be seen");
             yield return new WaitForSecondsRealtime(2.8f);
             c.Expect(c.dir.results.Showing, "then the result screen is shown");
-            c.Expect(c.dir.results.cause.text.Contains("NO DAMAGE") || c.run.damageTaken > 0, "a win without losing health shows the no-damage badge");
+            c.Expect(c.dir.results.cause.text.Contains("No Damage") || c.run.damageTaken > 0, "a win without losing health shows the no-damage badge");
             {
                 // a boss beaten in Challenge leaves nothing behind: no heart vessel, no gold
                 int loot = 0;

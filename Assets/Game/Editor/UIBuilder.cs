@@ -296,8 +296,8 @@ namespace Gloomdelve.EditorTools
             var head = Node(p.transform, "Head");
             Place(Rect(head), new Vector2(0.5f, 1f), new Vector2(0, -top + 34f), new Vector2(700, 30));
             Color dim = new Color(1f, 1f, 1f, 0.6f);
-            Label(head.transform, "Keyboard", "KEYBOARD", 18, dim, TextAnchor.MiddleCenter, new Vector2(1f, 0.5f), new Vector2(keyX + 80f, 0), new Vector2(160, 30), false);
-            Label(head.transform, "Gamepad", "GAMEPAD", 18, dim, TextAnchor.MiddleCenter, new Vector2(1f, 0.5f), new Vector2(padX + 70f, 0), new Vector2(140, 30), false);
+            Label(head.transform, "Keyboard", "Keyboard", 18, dim, TextAnchor.MiddleCenter, new Vector2(1f, 0.5f), new Vector2(keyX + 80f, 0), new Vector2(160, 30), false);
+            Label(head.transform, "Gamepad", "Gamepad", 18, dim, TextAnchor.MiddleCenter, new Vector2(1f, 0.5f), new Vector2(padX + 70f, 0), new Vector2(140, 30), false);
             var kp = p.gameObject.AddComponent<KeyBindPanel>();
             PopupMotion.On(p.gameObject, p.rectTransform);
             kp.rows = new Button[slots.Length];

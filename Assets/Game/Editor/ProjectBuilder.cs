@@ -3523,7 +3523,7 @@ namespace Gloomdelve.EditorTools
             // boss test: one button per boss stage of the run (area bosses and the final guardian)
             {
                 var ui = BossListPanel(t, cfg, new Vector2(0, -40));
-                menu.bossButtons = ui.buttons; menu.bossBest = ui.best; menu.bossNames = ui.names; menu.bossStages = ui.stages;
+                menu.bossButtons = ui.buttons; menu.bossBest = ui.best; menu.bossNames = ui.names; menu.bossStages = ui.stages; menu.bossLockIcon = ArtGenerator.S("UI/ach_lock");
                 menu.bossBack = ui.back; menu.bossPanel = ui.panel;
             }
             // save slots: Start Run asks which of the three to play
@@ -4293,7 +4293,7 @@ namespace Gloomdelve.EditorTools
                 cx.bodyText.rectTransform.pivot = new Vector2(0f, 1f);
                 cx.countText = UIBuilder.Label(cxPanel.transform, "Count", "", 22, new Color(1f, 1f, 1f, 0.6f), TextAnchor.MiddleRight, new Vector2(1f, 1f), new Vector2(-52, -42), new Vector2(360, 30));
                 UIBuilder.Label(cxPanel.transform, "Hint", "[up] [down] turn the pages   ·   [left] [right] next place   ·   [pause] close", 22, new Color(1f, 1f, 1f, 0.75f), TextAnchor.MiddleCenter, new Vector2(0.5f, 0f), new Vector2(0, 36), new Vector2(1400, 34));
-                cx.closeLabel = UIBuilder.Label(cxPanel.transform, "Close", "CLOSE", 24, new Color(1f, 1f, 1f, 0.8f), TextAnchor.MiddleLeft, new Vector2(0f, 1f), new Vector2(52, -57), new Vector2(140, 36), true, FontStyle.Bold);
+                cx.closeLabel = UIBuilder.Label(cxPanel.transform, "Close", "Close", 24, new Color(1f, 1f, 1f, 0.8f), TextAnchor.MiddleLeft, new Vector2(0f, 1f), new Vector2(52, -57), new Vector2(140, 36), true, FontStyle.Bold);
                 cx.closeLabel.rectTransform.pivot = new Vector2(0f, 0.5f);
                 cx.input = reader; cx.director = dir;
                 dir.codex = cx;
@@ -4516,7 +4516,7 @@ namespace Gloomdelve.EditorTools
             // the list of bosses, inside the game: another boss without going out to the title screen
             {
                 var ui = BossListPanel(proot.transform, cfg, Vector2.zero);
-                pm.bossButtons = ui.buttons; pm.bossBest = ui.best; pm.bossNames = ui.names; pm.bossStages = ui.stages;
+                pm.bossButtons = ui.buttons; pm.bossBest = ui.best; pm.bossNames = ui.names; pm.bossStages = ui.stages; pm.bossLockIcon = ArtGenerator.S("UI/ach_lock");
                 pm.bossBack = ui.back; pm.bossPanel = ui.panel;
                 ui.panel.SetActive(false);
             }
@@ -4558,10 +4558,10 @@ namespace Gloomdelve.EditorTools
                 UIBuilder.Label(tile.transform, "Label", label, 20, new Color(1f, 1f, 1f, 0.65f), TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(lx, -16), new Vector2(160, 30), false, FontStyle.Bold);
                 return UIBuilder.Label(tile.transform, "Value", "0", 46, valueColor, TextAnchor.MiddleCenter, new Vector2(0.5f, 0f), new Vector2(0, 22), new Vector2(210, 64), true, FontStyle.Bold);
             }
-            rs.statGold = Tile("GOLD", -357, gold, "UI/icon_gold");
-            rs.statTime = Tile("TIME", -119, Color.white, "UI/icon_clock");
-            rs.statKills = Tile("KILLS", 119, Color.white, null);
-            rs.statLevels = Tile("LEVELS", 357, Color.white, null);
+            rs.statGold = Tile("Gold", -357, gold, "UI/icon_gold");
+            rs.statTime = Tile("Time", -119, Color.white, "UI/icon_clock");
+            rs.statKills = Tile("Kills", 119, Color.white, null);
+            rs.statLevels = Tile("Levels", 357, Color.white, null);
             rs.body = UIBuilder.Label(rp.transform, "Body", "", 30, Color.white, TextAnchor.UpperCenter, top, new Vector2(0, -190), new Vector2(880, 240));
             rs.news = UIBuilder.Label(rp.transform, "News", "", 30, gold, TextAnchor.MiddleCenter, bottom, new Vector2(0, 286), new Vector2(1000, 44), true, FontStyle.Bold);
             rs.records = UIBuilder.Label(rp.transform, "Records", "", 22, new Color(1, 1, 1, 0.7f), TextAnchor.MiddleCenter, bottom, new Vector2(0, 204), new Vector2(1000, 66));
@@ -4585,7 +4585,7 @@ namespace Gloomdelve.EditorTools
                 toast.root = board.rectTransform;
                 toast.icon = UIBuilder.Img(board.transform, "Icon", null, Color.white, new Vector2(0f, 0.5f), new Vector2(70, 0), new Vector2(72, 72));
                 toast.icon.rectTransform.pivot = new Vector2(0.5f, 0.5f); toast.icon.preserveAspect = true;
-                var head = UIBuilder.Label(board.transform, "Head", "ACHIEVEMENT UNLOCKED", 18, new Color(1f, 1f, 1f, 0.6f), TextAnchor.MiddleLeft, new Vector2(0f, 1f), new Vector2(136, -24), new Vector2(630, 26), true, FontStyle.Bold);
+                var head = UIBuilder.Label(board.transform, "Head", "Achievement Unlocked", 18, new Color(1f, 1f, 1f, 0.6f), TextAnchor.MiddleLeft, new Vector2(0f, 1f), new Vector2(136, -24), new Vector2(630, 26), true, FontStyle.Bold);
                 head.rectTransform.pivot = new Vector2(0f, 0.5f);
                 toast.head = head;
                 toast.title = UIBuilder.Label(board.transform, "Name", "", 30, gold, TextAnchor.MiddleLeft, new Vector2(0f, 1f), new Vector2(136, -52), new Vector2(630, 36), true, FontStyle.Bold);

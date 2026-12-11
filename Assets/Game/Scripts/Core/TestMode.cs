@@ -175,7 +175,7 @@ namespace Gloomdelve
             for (int k = 0; k < order.Count; k++)
             {
                 var st = cfg.stages[order[k]];
-                run.stageNames[k] = st.kind == LevelKind.Boss ? (st.lateBoss ? "BOSS KHÓ" : "BOSS") : $"1-{st.levelNumber}";
+                run.stageNames[k] = st.kind == LevelKind.Boss ? (st.lateBoss ? "Hard Boss" : "Boss") : $"1-{st.levelNumber}";
             }
             run.stageIndex = 0;
             run.inVillage = false;

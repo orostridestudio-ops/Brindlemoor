@@ -61,7 +61,7 @@ namespace Gloomdelve
             title.color = victory ? new Color(1f, 0.85f, 0.3f) : new Color(1f, 0.35f, 0.35f);
             cause.text = victory ? "You carried the Sunstone home." : run.deathCause;
             // (a run that is won is not the end of the story: the line under it says that something is off)
-            reached.text = victory ? "<color=#B4A6C6><i>...and yet something is not right.</i></color>" : "REACHED  " + run.reachedStageName;
+            reached.text = victory ? "<color=#B4A6C6><i>...and yet something is not right.</i></color>" : "Reached  " + UIUtil.TitleCase(run.reachedStageName);
             body.text = "";
             statsRoot.SetActive(true);
             statGold.text = "$" + run.gold;
@@ -129,19 +129,19 @@ namespace Gloomdelve
             ShowRule(true);
             title.text = "Boss Defeated";
             title.color = new Color(1f, 0.85f, 0.3f);
-            cause.text = (string.IsNullOrEmpty(bossName) ? "" : bossName.ToUpperInvariant()) + (flawless ? "    [flawless]  NO DAMAGE" : "");
+            cause.text = (string.IsNullOrEmpty(bossName) ? "" : bossName) + (flawless ? "    [flawless]  No Damage" : "");
             reached.text = "";
             seedText.text = "";
             body.text = "";
             // only two numbers matter for a fight: how long it took and how much health it cost (the two middle tiles)
             statsRoot.SetActive(true);
-            Tile(statTime, "TIME", UIUtil.FormatTime(fightTime), true);
-            Tile(statKills, "HEALTH LOST", run.damageTaken.ToString(), false);
+            Tile(statTime, "Time", UIUtil.FormatTime(fightTime), true);
+            Tile(statKills, "Health Lost", run.damageTaken.ToString(), false);
             if (statGold != null) statGold.transform.parent.gameObject.SetActive(false);
             if (statLevels != null) statLevels.transform.parent.gameObject.SetActive(false);
-            news.text = newBest && firstFlawless ? "NEW BEST TIME!     FIRST WIN WITHOUT DAMAGE!"
-                      : newBest ? "NEW BEST TIME!"
-                      : firstFlawless ? "FIRST WIN WITHOUT DAMAGE!" : "";
+            news.text = newBest && firstFlawless ? "New Best Time!     First Win Without Damage!"
+                      : newBest ? "New Best Time!"
+                      : firstFlawless ? "First Win Without Damage!" : "";
             records.text = $"Best time   {UIUtil.FormatTime(bestTime)}" + (everFlawless ? "      [flawless]  beaten without damage" : "");
             retrySeedButton.gameObject.SetActive(false);
             if (newRunLabel) newRunLabel.text = "Fight Again";

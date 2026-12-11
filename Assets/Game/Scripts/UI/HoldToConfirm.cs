@@ -9,7 +9,7 @@ namespace Gloomdelve
     /// A button that does what it does only when held down to the end (erasing a save): a line runs round its edge
     /// while it is held - along the top, down the right, back along the bottom, up the left - and when it has gone all
     /// the way round the deed is done. Let go before that and the line runs back to nothing. Held with the mouse, or,
-    /// while the button is the one chosen, with Enter / Space or the pad's "yes" button.
+    /// while the button is the one chosen, with Enter / Space or the pad's "yes" button pressed down on it.
     /// </summary>
     public class HoldToConfirm : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
     {
@@ -29,20 +29,31 @@ namespace Gloomdelve
 
         void Awake() => MakeEdges();
 
-        void OnDisable() { pointerHeld = false; testHeld = false; Progress = 0f; doneThisHold = false; Show(); }
+        void OnDisable() { pointerHeld = false; testHeld = false; keyHold = false; Progress = 0f; doneThisHold = false; Show(); }
 
         public void OnPointerDown(PointerEventData e) { if (e.button == PointerEventData.InputButton.Left) pointerHeld = true; }
         public void OnPointerUp(PointerEventData e) => pointerHeld = false;
         public void OnPointerExit(PointerEventData e) => pointerHeld = false;
 
+        bool keyHold;
+
+        /// <summary>A key (Enter / Space) or the pad's "yes" button held on this button: it counts only if it went down
+        /// while this button was the one chosen - a key already held from before never starts the line. Automated runs
+        /// never hold it by keys (only by testHeld).</summary>
         bool KeysHeld()
         {
+            if (ScenarioRunner.Active || AutoTest.Active) return false;
             var es = EventSystem.current;
-            if (es == null || es.currentSelectedGameObject != gameObject) return false;
+            if (es == null || es.currentSelectedGameObject != gameObject) { keyHold = false; return false; }
             var kb = UnityEngine.InputSystem.Keyboard.current;
-            if (kb != null && (kb.enterKey.isPressed || kb.numpadEnterKey.isPressed || kb.spaceKey.isPressed)) return true;
             var pad = UnityEngine.InputSystem.Gamepad.current;
-            return pad != null && pad.buttonEast.isPressed;      // (the pad's "yes", as everywhere in the menus: InputDeviceTracker)
+            bool down = (kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame))
+                        || (pad != null && pad.buttonEast.wasPressedThisFrame);      // (the pad's "yes", as everywhere in the menus: InputDeviceTracker)
+            bool held = (kb != null && (kb.enterKey.isPressed || kb.numpadEnterKey.isPressed || kb.spaceKey.isPressed))
+                        || (pad != null && pad.buttonEast.isPressed);
+            if (down) keyHold = true;
+            if (!held) keyHold = false;
+            return keyHold;
         }
 
         void Update()
