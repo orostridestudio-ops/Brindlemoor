@@ -882,6 +882,15 @@ namespace Gloomdelve
             float a = sr != null ? sr.color.a : 0f;
             for (int i = 0; i < 600 && !gone; i++) yield return c.Frames(1);
             c.Expect(a < 0.95f && gone && TutorialSpirit.Instance == null, $"read out, it fades away and is gone (alpha while going {a:0.00})");
+            // by the bed: the same goodbye, in the words for home
+            c.dir.GoodbyeByBed(c.p.pos);
+            yield return c.Frames(4);
+            c.Expect(TutorialSpirit.Instance != null && hud.TalkUp && c.p.Listening && hud.TalkText != null && hud.TalkText.Contains("Village Hall"),
+                "awake at home after the tutorial, Glim appears by the bed and says goodbye, pointing at the Village Hall");
+            int bedPresses = 0;
+            for (int i = 0; i < 40 && hud.TalkUp; i++) { c.Bot(Seq((1, F(act: true)), (6, F()))); bedPresses++; yield return c.Frames(8); }
+            for (int i = 0; i < 600 && TutorialSpirit.Instance != null; i++) yield return c.Frames(1);
+            c.Expect(!hud.TalkUp && TutorialSpirit.Instance == null, $"heard out, it fades away by the bed too ({bedPresses} presses)");
             // the first run's task: out of the village gate, which its marker points at
             QuestLog.ResetForTests();
             c.run.inVillage = true;
@@ -891,9 +900,38 @@ namespace Gloomdelve
             QuestLog.Start("elder_word");
             QuestLog.Notify(QuestTrigger.Enter, "hall");
             Elder.HeardOut();
-            bool started = QuestLog.IsDone("elder_word") && (SaveSystem.TutorialDone || (QuestLog.IsActive(GameDirector.FirstRunQuest) && QuestLog.Tracked != null && QuestLog.Tracked.id == GameDirector.FirstRunQuest));
-            c.Expect(SaveSystem.TutorialDone || QuestLog.IsActive(GameDirector.FirstRunQuest), $"heard out, the elder sends a new climber to the gate (tutorial done {SaveSystem.TutorialDone})");
-            QuestLog.Start(GameDirector.FirstRunQuest);        // (back from the tutorial: open already, nothing changes)
+            bool started = QuestLog.IsDone("elder_word") && QuestLog.IsActive(GameDirector.FirstRunQuest) && QuestLog.Tracked != null && QuestLog.Tracked.id == GameDirector.FirstRunQuest;
+            c.Expect(QuestLog.IsActive(GameDirector.FirstRunQuest), "heard out, the elder sends a new climber to the gate");
+            QuestLog.Start(GameDirector.FirstRunQuest);        // (an old save back from the gate's tutorial: open already, nothing changes)
+            {
+                // a new save begins with the tutorial, and wakes in bed after it; one already in the village without
+                // its tutorial (from before) still gets it at the gate, and comes home by that gate
+                var blank = new GameRecords();
+                var begun = new GameRecords { quests = new List<QuestState> { new QuestState { id = "elder_word" } } };
+                var past = new GameRecords { tutorialDone = true };
+                c.Expect(GameDirector.StartsInTutorial(blank) && !GameDirector.StartsInTutorial(begun) && !GameDirector.StartsInTutorial(past),
+                    "a save never played starts in the tutorial; one with a task begun in the village, or past the tutorial, does not");
+                var keep = RunSession.Current;
+                var keepRescued = Villagers.testRescued;
+                if (Villagers.testRescued == null) Villagers.testRescued = new HashSet<string>();      // (a game with its village)
+                GameDirector.StartTutorialOfNewSave(c.dir.config.player);
+                bool inTutorial = RunSession.Current != null && RunSession.Current.isTutorial;
+                var woke = GameDirector.RunAfterTutorial(null, c.dir.config.player, out bool byGate1);
+                bool wokeOk = woke.inVillage && woke.wakeInBed && !woke.isTutorial && !byGate1;
+                bool glimAfterTutorial = GameDirector.GlimByBed;
+                var village = RunSession.NewRun(5, false, c.dir.config.player);
+                var back = GameDirector.RunAfterTutorial(village, c.dir.config.player, out bool byGate2);
+                bool glimAfterGate = GameDirector.GlimByBed;
+                c.Expect(inTutorial && wokeOk && back == village && !back.wakeInBed && byGate2,
+                    $"a new save's tutorial ends waking in bed at home; one from the gate ends by the gate (tutorial {inTutorial}, woke {wokeOk}, by gate {byGate2})");
+                // Glim waits by the bed only after a new save's tutorial: not after the gate's, nor after a night on the mountain
+                GameDirector.GlimByBed = false;
+                var night = RunSession.NewRun(6, false, c.dir.config.player); night.wakeInBed = true;
+                c.Expect(glimAfterTutorial && !glimAfterGate && !GameDirector.GlimByBed,
+                    $"Glim says goodbye by the bed after a new save's tutorial only (after it {glimAfterTutorial}, after the gate's {glimAfterGate}, after a night {GameDirector.GlimByBed})");
+                RunSession.Resume(keep);
+                Villagers.testRescued = keepRescued;
+            }
             {
                 // whether a save is past the tutorial is only what it says; an old save file is brought up to date once:
                 // one that has been up the mountain is past it, one of the gate's tutorial (its task begun) is not
@@ -11714,11 +11752,11 @@ namespace Gloomdelve
             for (int i = 0; i < 40 && hud.TalkUp; i++) { hud.AdvanceTalk(); yield return c.Frames(2); }
             yield return c.Frames(6);
             c.Expect(!hud.TalkUp && Villagers.HasKey(Villagers.KeyPouch) && QuestLog.IsDone("elder_word") && hud.CardUp, "heard out, he hands over the Ember Pouch - on an item card - and the quest is done");
-            c.Expect(!QuestLog.GateHeld(out _) && (SaveSystem.TutorialDone ? QuestLog.Tracked == null : QuestLog.Tracked != null && QuestLog.Tracked.id == GameDirector.FirstRunQuest),
-                "the gate is free again, and the one thing asked (of a save before its tutorial) is to go out through it");
+            c.Expect(!QuestLog.GateHeld(out _) && QuestLog.Tracked != null && QuestLog.Tracked.id == GameDirector.FirstRunQuest,
+                "the gate is free again, and the one thing asked is to go out through it");
             yield return c.Frames(36);
             c.Expect(hud.QuestShown == null || (QuestLog.Tracked != null && QuestLog.Tracked.id == GameDirector.FirstRunQuest && hud.QuestShown == QuestLog.Tracked.title),
-                $"the elder's quest leaves the screen (a save before its tutorial: the gate's takes its place) - shown: {hud.QuestShown}");
+                $"the elder's quest leaves the screen (the gate's takes its place) - shown: {hud.QuestShown}");
             // after that he has his usual word, and nothing to give
             for (int i = 0; i < 600 && hud.CardUp; i++) yield return new WaitForFixedUpdate();
             elder.Interact(c.p);

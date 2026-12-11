@@ -35,7 +35,7 @@ PASS  challenge: the Field Guide is in the bag with every page open, and nothing
 PASS  challenge: a win is put down in the Challenge list and nowhere else  
 PASS  challenge: out of the fight the save is as it was  
 PASS  challenge: the list is the same whichever save is played  
-PASS  story: a pillar and a part of the hammer find a place to stand in every level  24/24 places, 0 bad, slowest search 78 ms
+PASS  story: a pillar and a part of the hammer find a place to stand in every level  24/24 places, 0 bad, slowest search 128 ms
 PASS  story: what leads to the hammer stands in a side room, off the main path  12/12 levels: 10 walked into, 1 behind a wall (bomb or rope), 1 on the path for want of a side room
 PASS  map: the Mapmaker sells a spyglass and his lost letter (the compass is open from the start, and every save has the map); a description is shown with a capital letter  
 PASS  money: a boss leaves one ember and five sparks; the blueprints are paid in embers, paper in sparks  
@@ -75,7 +75,7 @@ PASS  mirrormere: the moon koi's leap never goes through rock (either world, eit
 PASS  halls: moon lamps only in the Mirrormere's hall, none in any other  lamps elsewhere 0; in the mere's hall 5
 PASS  mirrormere: Mirth and Mourn's hall has its way out above, the Reflection's below  mirth and mourn above, reflection below
 PASS  mirrormere: the Reflection's feet are where the player's are, standing and running  player's lowest row 1 px into the floor
-PASS  spawns: nothing an area puts down is cleared for standing inside a wall  117 levels
-PASS  same seed -> same level whatever blueprints are known  0 of 78 levels came out different
+PASS  spawns: nothing an area puts down is cleared for standing inside a wall  126 levels
+PASS  same seed -> same level whatever blueprints are known  0 of 84 levels came out different
 
 79 passed, 0 failed
