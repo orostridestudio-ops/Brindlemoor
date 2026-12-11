@@ -36,7 +36,6 @@ namespace Gloomdelve
             {
                 // (the Warding Scarab: the wrap falls away from the wearer - no pull, no slowing)
                 bool warded = RunSession.Current != null && RunSession.Current.stats.goldWard > 0f;
-                if (warded) Fx.Text(p.Center + Vector2.up * 0.9f, "Warded", new Color(0.95f, 0.85f, 0.45f), 0.7f);
                 if (!p.godMode && !warded)
                 {
                     float toward = owner != null && !owner.Dead ? Mathf.Sign(owner.pos.x - p.pos.x) : -Mathf.Sign(vel.x);
@@ -45,7 +44,6 @@ namespace Gloomdelve
                     float speed = Mathf.Clamp((dist - stopShort) / 0.28f, 0f, pull);
                     p.Shove(new Vector2(toward * speed, 5f), 0.3f);
                     p.Slow(slow, slowTime);
-                    Fx.Text(p.Center + Vector2.up * 0.9f, "Caught", new Color(0.95f, 0.9f, 0.7f), 0.7f);
                     Sfx.Play("cloth_wrap", pos, 1f, 0.7f);
                 }
                 Burst();

@@ -57,7 +57,7 @@ namespace Gloomdelve
             tutorialMode = false;
             Open();
             ShowRule(true);
-            title.text = victory ? "VICTORY!" : "YOU DIED";
+            title.text = victory ? "Victory!" : "You Died";
             title.color = victory ? new Color(1f, 0.85f, 0.3f) : new Color(1f, 0.35f, 0.35f);
             cause.text = victory ? "You carried the Sunstone home." : run.deathCause;
             // (a run that is won is not the end of the story: the line under it says that something is off)
@@ -106,7 +106,7 @@ namespace Gloomdelve
         public void ShowTrueEnd(RunState run, string newsText)
         {
             ShowRunEnd(run, true, newsText, 0);
-            title.text = "THE WINTER IS OVER";
+            title.text = "The Winter Is Over";
             title.color = new Color(0.72f, 0.95f, 0.78f);
             cause.text = "You broke the Sunstone. The day moves on in Brindlemoor.";
             reached.text = "<color=#FFD98A><i>A sliver of it hangs at Brann's throat, still warm.</i></color>";
@@ -127,7 +127,7 @@ namespace Gloomdelve
             Open();
             bool flawless = run.damageTaken == 0;
             ShowRule(true);
-            title.text = "BOSS DEFEATED";
+            title.text = "Boss Defeated";
             title.color = new Color(1f, 0.85f, 0.3f);
             cause.text = (string.IsNullOrEmpty(bossName) ? "" : bossName.ToUpperInvariant()) + (flawless ? "    [flawless]  NO DAMAGE" : "");
             reached.text = "";
@@ -190,7 +190,7 @@ namespace Gloomdelve
             tutorialMode = true;
             Open();
             ShowRule(false);        // the text block of this screen sits where the rule is drawn
-            title.text = "TUTORIAL COMPLETE";
+            title.text = "Tutorial Complete";
             title.color = new Color(0.6f, 1f, 0.6f);
             cause.text = "";
             reached.text = "";

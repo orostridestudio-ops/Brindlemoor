@@ -3326,7 +3326,7 @@ namespace Gloomdelve.EditorTools
             row.gameObject.AddComponent<SelectedMark>().mark = chev.gameObject;
         }
 
-        static BossListUI BossListPanel(Transform parent, GameConfig cfg, Vector2 pos, string hint)
+        static BossListUI BossListPanel(Transform parent, GameConfig cfg, Vector2 pos)
         {
             var ui = new BossListUI();
             var gold = new Color(1f, 0.84f, 0.38f);
@@ -3387,12 +3387,11 @@ namespace Gloomdelve.EditorTools
                 y += rowStep;
             }
             float contentHeight = y;
-            var bp = UIBuilder.Panel(parent, "BossPanel", new Vector2(0.5f, 0.5f), pos, new Vector2(820, 330 + listHeight));
-            UIBuilder.Label(bp.transform, "Title", "CHALLENGE", 46, gold, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -36), new Vector2(700, 64));
-            UIBuilder.Label(bp.transform, "Hint", hint, 22, new Color(1f, 1f, 1f, 0.75f),
-                TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -112), new Vector2(760, 64));
+            // (the heading and the list straight under it: no line of explanation between them)
+            var bp = UIBuilder.Panel(parent, "BossPanel", new Vector2(0.5f, 0.5f), pos, new Vector2(820, 260 + listHeight));
+            UIBuilder.Label(bp.transform, "Title", "Challenge", 46, gold, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -36), new Vector2(700, 64));
             // the window the rows are seen through
-            var view = UIBuilder.Img(bp.transform, "BossView", null, new Color(0f, 0f, 0f, 0f), new Vector2(0.5f, 1f), new Vector2(-8, -190), new Vector2(724, listHeight));       // (top anchor: the position is that of the top edge)
+            var view = UIBuilder.Img(bp.transform, "BossView", null, new Color(0f, 0f, 0f, 0f), new Vector2(0.5f, 1f), new Vector2(-8, -120), new Vector2(724, listHeight));       // (top anchor: the position is that of the top edge)
             view.raycastTarget = true;                                   // so the wheel works between the rows too
             view.gameObject.AddComponent<RectMask2D>();
             var content = UIBuilder.Node(view.transform, "Content");
@@ -3406,7 +3405,7 @@ namespace Gloomdelve.EditorTools
             view.gameObject.AddComponent<ScrollToSelected>();
             if (bossStages.Count > rowsShown)
             {
-                var track = UIBuilder.Img(bp.transform, "BossScrollbar", null, new Color(1f, 1f, 1f, 0.1f), new Vector2(0.5f, 1f), new Vector2(374, -195), new Vector2(10, listHeight - 10));
+                var track = UIBuilder.Img(bp.transform, "BossScrollbar", null, new Color(1f, 1f, 1f, 0.1f), new Vector2(0.5f, 1f), new Vector2(374, -125), new Vector2(10, listHeight - 10));
                 track.raycastTarget = true;
                 var handle = UIBuilder.Img(track.transform, "Handle", null, new Color(1f, 0.84f, 0.38f, 0.85f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
                 handle.rectTransform.anchorMin = Vector2.zero; handle.rectTransform.anchorMax = Vector2.one;
@@ -3523,14 +3522,14 @@ namespace Gloomdelve.EditorTools
             menu.keysPanel = UIBuilder.KeysPanel(t);
             // boss test: one button per boss stage of the run (area bosses and the final guardian)
             {
-                var ui = BossListPanel(t, cfg, new Vector2(0, -40), "Pick a boss and fight it straight away.\nDying starts the fight again. Your best time against each boss is kept.");
+                var ui = BossListPanel(t, cfg, new Vector2(0, -40));
                 menu.bossButtons = ui.buttons; menu.bossBest = ui.best; menu.bossNames = ui.names; menu.bossStages = ui.stages;
                 menu.bossBack = ui.back; menu.bossPanel = ui.panel;
             }
             // save slots: Start Run asks which of the three to play
             {
                 var sp = UIBuilder.Panel(t, "SlotPanel", new Vector2(0.5f, 0.5f), new Vector2(0, -40), new Vector2(1040, 600));
-                UIBuilder.Label(sp.transform, "Title", "CHOOSE A SAVE", 46, gold, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -36), new Vector2(800, 64));
+                UIBuilder.Label(sp.transform, "Title", "Choose a Save", 46, gold, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -36), new Vector2(800, 64));
                 UIBuilder.Label(sp.transform, "Hint", "Each save keeps its own village, embers and records.", 22, new Color(1f, 1f, 1f, 0.75f),
                     TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -104), new Vector2(900, 32));
                 int n = SaveSystem.SlotCount;
@@ -4238,7 +4237,7 @@ namespace Gloomdelve.EditorTools
                 PopupMotion.On(cxRoot.gameObject, cxPanel.rectTransform);
                 // the head of the page, one line: CLOSE at the left, the title in the middle, the count at the right - all on
                 // one middle line 57 below the top, and the page under it from 120 down (the title clear of the picture)
-                cx.title = UIBuilder.Label(cxPanel.transform, "Title", "FIELD GUIDE", 50, gold, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -22), new Vector2(900, 70), true, FontStyle.Bold);
+                cx.title = UIBuilder.Label(cxPanel.transform, "Title", "Field Guide", 50, gold, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -22), new Vector2(900, 70), true, FontStyle.Bold);
                 var listBack = UIBuilder.Img(cxPanel.transform, "List", ArtGenerator.S("Center/pixel"), new Color(0f, 0f, 0f, 0.28f), new Vector2(0f, 1f), new Vector2(48, -120), new Vector2(470, 690));
                 listBack.rectTransform.pivot = new Vector2(0f, 1f);
                 var mark = UIBuilder.Img(listBack.transform, "Marker", ArtGenerator.S("UI/tag_fade"), new Color(0.72f, 0.5f, 0.16f, 0.75f), new Vector2(0f, 1f), new Vector2(0, -26), new Vector2(470, 44));
@@ -4495,7 +4494,7 @@ namespace Gloomdelve.EditorTools
             pm.root = proot.gameObject;
             PopupMotion.On(proot.gameObject);
             var pmain = UIBuilder.Panel(proot.transform, "MainPanel", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(760, 610));
-            UIBuilder.Label(pmain.transform, "Title", "PAUSED", 56, gold, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -60), new Vector2(700, 80), true, FontStyle.Bold);
+            UIBuilder.Label(pmain.transform, "Title", "Paused", 56, gold, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -60), new Vector2(700, 80), true, FontStyle.Bold);
             Vector2 pb = new Vector2(480, 64);
             pm.resumeButton = UIBuilder.Button(pmain.transform, "Resume", "RESUME", new Vector2(0.5f, 1f), new Vector2(0, -172), pb);
             pm.settingsButton = UIBuilder.Button(pmain.transform, "Settings", "SETTINGS", new Vector2(0.5f, 1f), new Vector2(0, -250), pb);
@@ -4507,7 +4506,7 @@ namespace Gloomdelve.EditorTools
             pm.bossListButton = UIBuilder.Button(pmain.transform, "BossList", "BOSS LIST", new Vector2(0.5f, 1f), new Vector2(0, -484), pb);
             // "give up this run?"
             var pconfirm = UIBuilder.Panel(proot.transform, "ConfirmPanel", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(760, 470));
-            UIBuilder.Label(pconfirm.transform, "Title", "GIVE UP THIS RUN?", 48, gold, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -64), new Vector2(700, 70), true, FontStyle.Bold);
+            UIBuilder.Label(pconfirm.transform, "Title", "Give Up This Run?", 48, gold, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -64), new Vector2(700, 70), true, FontStyle.Bold);
             UIBuilder.Label(pconfirm.transform, "Body", "You go home to Brindlemoor and lose what you carry.\nEmbers and freed villagers are kept.", 26, new Color(1, 1, 1, 0.85f), TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -160), new Vector2(680, 100));
             pm.confirmYesButton = UIBuilder.Button(pconfirm.transform, "Yes", "BACK TO VILLAGE", new Vector2(0.5f, 1f), new Vector2(0, -276), pb);
             pm.confirmNoButton = UIBuilder.Button(pconfirm.transform, "No", "KEEP GOING", new Vector2(0.5f, 1f), new Vector2(0, -354), pb);
@@ -4516,7 +4515,7 @@ namespace Gloomdelve.EditorTools
             pconfirm.gameObject.SetActive(false);
             // the list of bosses, inside the game: another boss without going out to the title screen
             {
-                var ui = BossListPanel(proot.transform, cfg, Vector2.zero, "Pick another boss: the fight starts at once.\nBack returns to the fight you are in.");
+                var ui = BossListPanel(proot.transform, cfg, Vector2.zero);
                 pm.bossButtons = ui.buttons; pm.bossBest = ui.best; pm.bossNames = ui.names; pm.bossStages = ui.stages;
                 pm.bossBack = ui.back; pm.bossPanel = ui.panel;
                 ui.panel.SetActive(false);
@@ -4538,7 +4537,7 @@ namespace Gloomdelve.EditorTools
             // then (bottom up) the buttons, the seed, lifetime records and any "new best" news.
             var rp = UIBuilder.Panel(rroot.transform, "Panel", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1060, 800));
             var top = new Vector2(0.5f, 1f); var bottom = new Vector2(0.5f, 0f);
-            rs.title = UIBuilder.Label(rp.transform, "Headline", "YOU DIED", 84, Color.red, TextAnchor.MiddleCenter, top, new Vector2(0, -52), new Vector2(1000, 100), true, FontStyle.Bold);
+            rs.title = UIBuilder.Label(rp.transform, "Headline", "You Died", 84, Color.red, TextAnchor.MiddleCenter, top, new Vector2(0, -52), new Vector2(1000, 100), true, FontStyle.Bold);
             // a long headline ("TUTORIAL COMPLETE") shrinks to stay on its one line instead of wrapping over the text below
             rs.title.enableAutoSizing = true; rs.title.fontSizeMax = rs.title.fontSize; rs.title.fontSizeMin = 40; rs.title.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
             rs.cause = UIBuilder.Label(rp.transform, "Cause", "", 30, new Color(1f, 1f, 1f, 0.9f), TextAnchor.MiddleCenter, top, new Vector2(0, -158), new Vector2(960, 40));

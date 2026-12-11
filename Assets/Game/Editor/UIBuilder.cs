@@ -266,7 +266,7 @@ namespace Gloomdelve.EditorTools
         public static SettingsPanel Settings(Transform parent)
         {
             var p = Panel(parent, "SettingsPanel", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(760, 700));
-            Label(p.transform, "Title", "SETTINGS", 46, Gold, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -50), new Vector2(700, 70));
+            Label(p.transform, "Title", "Settings", 46, Gold, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -50), new Vector2(700, 70));
             var sp = p.gameObject.AddComponent<SettingsPanel>();
             PopupMotion.On(p.gameObject, p.rectTransform);
             sp.master = Slider(p.transform, "Master", "Master", new Vector2(0, -120), out sp.masterValue);
@@ -291,7 +291,7 @@ namespace Gloomdelve.EditorTools
             int shown = Mathf.Min(8, slots.Length);
             float listH = shown * step;
             var p = Panel(parent, "KeysPanel", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(820, top + listH + 205f));
-            Label(p.transform, "Title", "CONTROLS", 46, Gold, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -42), new Vector2(700, 70));
+            Label(p.transform, "Title", "Controls", 46, Gold, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -42), new Vector2(700, 70));
             var head = Node(p.transform, "Head");
             Place(Rect(head), new Vector2(0.5f, 1f), new Vector2(0, -top + 34f), new Vector2(700, 30));
             Color dim = new Color(1f, 1f, 1f, 0.6f);

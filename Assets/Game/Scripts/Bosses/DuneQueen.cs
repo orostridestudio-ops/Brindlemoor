@@ -139,7 +139,6 @@ namespace Gloomdelve
             foreach (var sp in hit) if (sp.Shatter()) rammed = true;
             if (!rammed || headbuttDamage <= 0) return;
             Headbutts++;
-            Fx.Text(new Vector2(pos.x, floorY + size.y + 0.6f), "Crack!", new Color(1f, 0.9f, 0.5f), 0.9f);
             Fx.Shake(0.6f);
             // (a blow of its own kind: not a trap's point, and it lands even though she has only just surfaced)
             hurtTimer = 0f;
@@ -238,7 +237,6 @@ namespace Gloomdelve
                         Shockwave(shockSpeed, Sand);            // her body comes down on the sand: a wave to each side
                         Fx.Shake(0.4f);
                         Sfx.Play("thud", pos, 1f, 0.7f);
-                        Fx.Text(new Vector2(Center.x, pos.y + size.y + 0.5f), "Spent", new Color(1f, 0.9f, 0.5f), exposedTime * 0.8f);
                     }
                     break;
                 case State.Exposed:

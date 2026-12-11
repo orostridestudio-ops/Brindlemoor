@@ -364,7 +364,6 @@ namespace Gloomdelve
             {
                 owlPokes = 0; Hooed = true;
                 Sfx.Play("hoo", pos, 0.8f);
-                Fx.Text(RoomAt(183.5f, 52f), "Hoo.", new Color(0.88f, 0.9f, 1f), 1.8f);
                 KeeperLine("It's stuffed! I swear it's stuffed.");
             }
             else KeeperSays(OwlLines, 0.4f);
@@ -534,7 +533,6 @@ namespace Gloomdelve
             Sfx.Play("sleep", p.pos);
             p.restingIn = this; p.restAngle = 0f;
             napT = 2.2f;
-            Fx.Say(p, "Zzz...", new Color(0.85f, 0.9f, 1f), 1.4f);
             ScreenFade.Through(null, 0.6f, 1f, 0.6f);
         }
 

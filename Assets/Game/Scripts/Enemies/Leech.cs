@@ -66,7 +66,6 @@ namespace Gloomdelve
                             {
                                 // (dropping on the wearer or springing at them: it is thrown off all the same)
                                 Now = State.Flop; t = flopTime; vel = new Vector2(-Mathf.Sign(p.pos.x - pos.x + 0.01f) * 2f, 3f);
-                                Fx.Text(p.Center + Vector2.up * 0.9f, "Warded", new Color(0.95f, 0.85f, 0.45f), 0.7f);
                                 CheckSpikes(b);
                                 return;
                             }

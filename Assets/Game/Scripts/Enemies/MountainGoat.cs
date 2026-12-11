@@ -81,7 +81,6 @@ namespace Gloomdelve
                 Now = State.Rest; t = dazeTime;
                 Fx.Debris(new Vector2(pos.x + facing * 0.45f, pos.y + 0.5f), new Color(0.75f, 0.68f, 0.55f), 6);
                 Sfx.Play("thud", pos, 0.9f, 0.8f);
-                Fx.Text(new Vector2(pos.x, pos.y + size.y + 0.35f), "*", Color.white, 0.6f);
             }
             CheckSpikes(b);
         }
