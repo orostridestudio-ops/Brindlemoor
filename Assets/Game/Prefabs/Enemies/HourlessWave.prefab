@@ -64,6 +64,7 @@ MonoBehaviour:
   chill: 0
   slowOnHit: 0
   honey: 0
+  silk: 0
   floorTrail: 1
   frames:
   - {fileID: -854574198, guid: 0ebb2f08a84d7dd4489f015711bdbf97, type: 3}

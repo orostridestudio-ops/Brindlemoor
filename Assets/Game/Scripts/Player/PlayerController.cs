@@ -302,6 +302,7 @@ namespace Gloomdelve
             {
                 x = fi.x, up = fi.up, down = fi.down, jumpPressed = fi.jumpPressed, jumpHeld = fi.jumpHeld, walk = fi.walk,
                 stunned = stunned,
+                lavaWalk = Run != null && Run.stats.lavaGuard > 0f,       // (the Obsidian Boots)
                 dash = dashTimer > 0f ? dashDir : 0, dashSpeed = cfg.dashSpeed,
                 speedMult = (held != null && held.heavy ? cfg.heavyCarrySpeed : 1f) * (1f - Mathf.Max(slowTimer > 0f ? slowAmount : 0f, zoneSlowTimer > 0f ? zoneSlowAmount : 0f)),
                 jumpMult = Run != null ? 1f + Run.stats.jumpBonus : 1f,
@@ -984,7 +985,7 @@ namespace Gloomdelve
             if (d.knockback != Vector2.zero)
             {
                 motor.mode = MotorMode.Normal;
-                motor.vel = d.knockback;
+                motor.vel = new Vector2(d.knockback.x * HeavyFooted, d.knockback.y);
                 motor.grounded = false;
                 motor.jumping = false;
                 vel = motor.vel;
@@ -992,10 +993,14 @@ namespace Gloomdelve
             return true;
         }
 
+        /// <summary>How far a blow throws the player sideways: half as far in the Heavy Boots (StatModifiers.beltGrip).</summary>
+        float HeavyFooted => Run != null && Run.stats.beltGrip > 0f ? 0.5f : 1f;
+
         /// <summary>Pushed without being hurt (snowballs): a short stagger and a knockback, no damage, no invulnerability.</summary>
         public void Shove(Vector2 knockback, float stun)
         {
             if (IsDead || godMode || DashSafe) return;
+            knockback.x *= HeavyFooted;
             stunTimer = Mathf.Max(stunTimer, stun);
             motor.mode = MotorMode.Normal;
             motor.vel = knockback;

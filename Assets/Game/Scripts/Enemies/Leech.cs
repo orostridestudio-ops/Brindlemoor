@@ -57,7 +57,16 @@ namespace Gloomdelve
                 case State.Spring:
                     {
                         var b = StepPhysics(dt, gravity);
-                        if (p != null && !p.IsDead && Overlaps(p)) { Latch(p); return; }
+                        if (p != null && !p.IsDead && Overlaps(p))
+                        {
+                            // (the Warding Scarab: it cannot take hold of the wearer - it drops off, unfed)
+                            if (RunSession.Current != null && RunSession.Current.stats.goldWard > 0f)
+                            {
+                                if (Now == State.Fall || vel.y < 0f) { Now = State.Flop; t = flopTime; vel = new Vector2(-Mathf.Sign(p.pos.x - pos.x + 0.01f) * 2f, 3f); Fx.Text(p.Center + Vector2.up * 0.9f, "Warded", new Color(0.95f, 0.85f, 0.45f), 0.7f); }
+                                return;
+                            }
+                            Latch(p); return;
+                        }
                         if (grounded && (Now == State.Fall || t <= 0f)) { Now = State.Flop; t = flopTime; vel = Vector2.zero; Fx.Dust(pos, 3); }
                         else if (b.hitLeft || b.hitRight) vel.x = 0f;
                         CheckSpikes(b);

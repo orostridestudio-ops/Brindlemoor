@@ -23,6 +23,11 @@ namespace Gloomdelve
 
         float Period => idleTime + warnTime + burnTime;
         public bool Burning => t >= idleTime + warnTime;
+        /// <summary>It sputters: the flame is coming.</summary>
+        public bool Sputtering => t >= WarnFrom && !Burning;
+        /// <summary>When the sputtering begins: twice as long before the flame with the Pocket Watch (taken off the idle time,
+        /// so the beat keeps its step).</summary>
+        float WarnFrom => RunSession.Current != null && RunSession.Current.stats.watchSense > 0f ? Mathf.Max(0f, idleTime - warnTime) : idleTime;
 
         public override void Configure(SpawnPoint sp)
         {
@@ -46,7 +51,7 @@ namespace Gloomdelve
             bool wasBurning = Burning;
             t += dt;
             if (t >= Period) t -= Period;
-            bool warning = t >= idleTime && !Burning;
+            bool warning = Sputtering;
             if (warning)
             {
                 sparkTimer -= dt;

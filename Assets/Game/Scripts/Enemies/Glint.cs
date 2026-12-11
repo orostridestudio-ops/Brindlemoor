@@ -123,7 +123,9 @@ namespace Gloomdelve
                     if (alive && !hitPlayer && BeamVisual.DistanceTo(p.Center, Center, beamEnd) < beamWidth * 0.5f + 0.3f)
                     {
                         hitPlayer = true;
-                        p.TakeDamage(new DamageInfo(beamDamage, DamageType.Fire, this, new Vector2(Mathf.Sign(aimDir.x) * 5f, 5f), "a glint's beam"));
+                        // (the Moonsilk Veil: light does not hurt the wearer)
+                        if (RunSession.Current == null || RunSession.Current.stats.beamWard <= 0f)
+                            p.TakeDamage(new DamageInfo(beamDamage, DamageType.Fire, this, new Vector2(Mathf.Sign(aimDir.x) * 5f, 5f), "a glint's beam"));
                     }
                     if (timer <= 0f) { state = State.Fly; cool = beamCooldown; }
                     break;

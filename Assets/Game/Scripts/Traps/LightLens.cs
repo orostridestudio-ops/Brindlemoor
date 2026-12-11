@@ -74,7 +74,9 @@ namespace Gloomdelve
             if (!hitPlayer && p != null && !p.IsDead && column.Overlaps(p.Bounds))
             {
                 hitPlayer = true;
-                p.TakeDamage(new DamageInfo(damage, DamageType.Fire, this, new Vector2((p.pos.x >= pos.x ? 1 : -1) * 5f, 5f), "a beam of light"));
+                // (the Moonsilk Veil: light does not hurt the wearer)
+                if (RunSession.Current == null || RunSession.Current.stats.beamWard <= 0f)
+                    p.TakeDamage(new DamageInfo(damage, DamageType.Fire, this, new Vector2((p.pos.x >= pos.x ? 1 : -1) * 5f, 5f), "a beam of light"));
             }
             Enemy burnt = null;
             foreach (var e in World.Entities)

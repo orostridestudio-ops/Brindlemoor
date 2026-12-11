@@ -73,13 +73,14 @@ namespace Gloomdelve
         [Tooltip("Above 0: snowballs and other cold attacks cannot freeze the wearer.")] public float coldResist;
         [Tooltip("Above 0: spore clouds cannot make the wearer dizzy.")] public float sporeResist;
         [Tooltip("Added to the reach of the light the player carries (0.6 = 60% further). Helps in dark areas.")] public float lightBonus;
-        [Tooltip("Above 0: conveyor belts do not carry the wearer.")] public float beltGrip;
-        [Tooltip("Above 0: the wearer's blade goes through a sentry's shield.")] public float shieldPierce;
-        [Tooltip("Above 0: quicksand neither slows nor swallows the wearer.")] public float sandGrip;
-        [Tooltip("Above 0: a mummy's grab cannot take the wearer's gold.")] public float goldWard;
+        [Tooltip("Above 0: conveyor belts do not carry the wearer, a gust does not push them on their feet, and a blow throws them half as far (the Heavy Boots).")] public float beltGrip;
+        [Tooltip("Above 0: the wearer's blade goes through a sentry's shield (an iron shield is pulled aside: the Magnet Charm).")] public float shieldPierce;
+        [Tooltip("Gold and gems this near (tiles) fly to the wearer, if no rock is between (the Magnet Charm).")] public float goldPull;
+        [Tooltip("Above 0: quicksand neither slows nor swallows the wearer, and they walk over a snowdrift without sinking in (the Sand Striders).")] public float sandGrip;
+        [Tooltip("Above 0: nothing can take hold of the wearer: a mummy's grab cannot take their gold, its wrappings cannot pull them, a leech cannot latch on (the Warding Scarab).")] public float goldWard;
         [Tooltip("Above 0: the shards of a bursting crystal pass through the wearer.")] public float shardWard;
-        [Tooltip("Above 0: a mimic lying still is shown with a red cast.")] public float mimicSight;
-        [Tooltip("Above 0: the waves of the moon lamps under the Mirrormere's lake do not hurt the wearer (the Moonsilk Veil).")] public float beamWard;
+        [Tooltip("Above 0: a mimic lying still is shown with a red cast, and a leaflurk hidden in the leaves is seen plainly (the Truth Lens).")] public float mimicSight;
+        [Tooltip("Above 0: light does not hurt the wearer: the waves of the moon lamps under the Mirrormere's lake, a glint's beam, a lens's beam - not a boss's (the Moonsilk Veil).")] public float beamWard;
         [Tooltip("Above 0: the world on the other side of the Mirrormere's lake shows faintly over this one (the Quicksilver Lens).")] public float mirrorSight;
         [Tooltip("More pebbles can be carried: added to PlayerConfig.pebbleCapacity.")] public int pebbleBonus;
         [Tooltip("Added to the damage a stomp does (1 = a stomp hits for 2).")] public int stompBonus;
@@ -92,24 +93,24 @@ namespace Gloomdelve
         [Tooltip("Added to how high a rope is thrown and how long it hangs, in tiles (the Grappling Hook).")] public int ropeBonus;
         [Tooltip("Added to the climbing speed on ladders and ropes (0.5 = half as fast again: the Climbing Gloves).")] public float climbBonus;
         [Tooltip("Above 0: flame vents and burning ground do not hurt the wearer (the Fire Cloak).")] public float fireGuard;
-        [Tooltip("Health a fall into lava costs less (the Obsidian Boots: 1, so lava costs 1 instead of 2). Never below 1.")] public float lavaGuard;
+        [Tooltip("Above 0: the wearer walks on the lava as on ground (the Obsidian Boots); should they be in it all the same, it costs this much less (never below 1).")] public float lavaGuard;
         [Tooltip("Added to the swimming speed (0.6 = 60% faster: the Flippers).")] public float swimBonus;
         [Tooltip("Added to how long the breath lasts under water (2 = three times as long: the Diving Helm).")] public float breathBonus;
         [Tooltip("Above 0: brambles do not hurt the wearer and a snapjaw bites 1 less (the Briar Gloves).")] public float thornGuard;
         [Tooltip("Added to how far to either side a vine is caught (tiles), and the swing is pushed this much harder (the Vine Grip).")] public float vineReach;
         [Tooltip("Above 0: honey puddles and silk do not slow the wearer, and a glob of honey does no harm (the Beekeeper's Veil).")] public float honeyGuard;
-        [Tooltip("Above 0: a gust cannot push the wearer while on their feet (the Ice Pick).")] public float icePick;
+        [Tooltip("Above 0: a gust cannot push the wearer on their feet, or hanging from an edge or climbing (the Ice Pick).")] public float icePick;
         [Tooltip("Above 0: a Tinker leaves alone what the wearer switched (the Spark Wrench).")] public float sparkWrench;
         [Tooltip("Added to the honey wall climbing speed (fraction), and a little to the leap off one (the Comb Hooks).")] public float honeyClimb;
-        [Tooltip("Above 0: a tick block of the Stilled Hours blinks twice as long before it goes (the Pocket Watch).")] public float watchSense;
-        [Tooltip("Above 0: a sand wraith struck down cannot rise again - its heap is gone at once (the Hourglass Charm).")] public float sandBane;
+        [Tooltip("Above 0: what goes by the clock warns twice as long: a tick block blinks, a spear trap's tips show, a flame vent sputters (the Pocket Watch).")] public float watchSense;
+        [Tooltip("Above 0: what is struck down stays down: a sand wraith's heap is gone at once, a scattered echo does not come back (the Hourglass Charm).")] public float sandBane;
 
         public void Add(StatModifiers o)
         {
             if (o == null) return;
             jumpBonus += o.jumpBonus; whipDamageBonus += o.whipDamageBonus;
             whipRangeBonus += o.whipRangeBonus; blastRadiusBonus += o.blastRadiusBonus;
-            iceGrip = Mathf.Max(iceGrip, o.iceGrip); coldResist += o.coldResist; sporeResist += o.sporeResist; lightBonus += o.lightBonus; beltGrip += o.beltGrip; shieldPierce += o.shieldPierce; sandGrip += o.sandGrip; goldWard += o.goldWard; shardWard += o.shardWard; mimicSight += o.mimicSight; beamWard += o.beamWard; mirrorSight += o.mirrorSight; pebbleBonus += o.pebbleBonus;
+            iceGrip = Mathf.Max(iceGrip, o.iceGrip); coldResist += o.coldResist; sporeResist += o.sporeResist; lightBonus += o.lightBonus; beltGrip += o.beltGrip; shieldPierce += o.shieldPierce; goldPull = Mathf.Max(goldPull, o.goldPull); sandGrip += o.sandGrip; goldWard += o.goldWard; shardWard += o.shardWard; mimicSight += o.mimicSight; beamWard += o.beamWard; mirrorSight += o.mirrorSight; pebbleBonus += o.pebbleBonus;
             stompBonus += o.stompBonus; headGuard += o.headGuard; fallBonus += o.fallBonus; lookBonus += o.lookBonus; revive = Mathf.Max(revive, o.revive);
             mend += o.mend; venomGuard += o.venomGuard; ropeBonus += o.ropeBonus; climbBonus += o.climbBonus; fireGuard += o.fireGuard; lavaGuard += o.lavaGuard;
             swimBonus += o.swimBonus; breathBonus += o.breathBonus;
@@ -119,10 +120,10 @@ namespace Gloomdelve
 
         public void Clear()
         {
-            jumpBonus = 0f; whipDamageBonus = 0; whipRangeBonus = 0f; blastRadiusBonus = 0f; iceGrip = 0f; coldResist = 0f; sporeResist = 0f; lightBonus = 0f; beltGrip = 0f; shieldPierce = 0f; sandGrip = 0f; goldWard = 0f; shardWard = 0f; mimicSight = 0f; beamWard = 0f; mirrorSight = 0f; pebbleBonus = 0; stompBonus = 0; headGuard = 0f; fallBonus = 0f; lookBonus = 0f; revive = 0; mend = 0; venomGuard = 0f; ropeBonus = 0; climbBonus = 0f; fireGuard = 0f; lavaGuard = 0f; swimBonus = 0f; breathBonus = 0f; thornGuard = 0f; vineReach = 0f; honeyGuard = 0f; honeyClimb = 0f; icePick = 0f; sparkWrench = 0f; watchSense = 0f; sandBane = 0f;
+            jumpBonus = 0f; whipDamageBonus = 0; whipRangeBonus = 0f; blastRadiusBonus = 0f; iceGrip = 0f; coldResist = 0f; sporeResist = 0f; lightBonus = 0f; beltGrip = 0f; shieldPierce = 0f; goldPull = 0f; sandGrip = 0f; goldWard = 0f; shardWard = 0f; mimicSight = 0f; beamWard = 0f; mirrorSight = 0f; pebbleBonus = 0; stompBonus = 0; headGuard = 0f; fallBonus = 0f; lookBonus = 0f; revive = 0; mend = 0; venomGuard = 0f; ropeBonus = 0; climbBonus = 0f; fireGuard = 0f; lavaGuard = 0f; swimBonus = 0f; breathBonus = 0f; thornGuard = 0f; vineReach = 0f; honeyGuard = 0f; honeyClimb = 0f; icePick = 0f; sparkWrench = 0f; watchSense = 0f; sandBane = 0f;
         }
 
-        public bool IsZero => jumpBonus == 0f && whipDamageBonus == 0 && whipRangeBonus == 0f && blastRadiusBonus == 0f && iceGrip == 0f && coldResist == 0f && sporeResist == 0f && lightBonus == 0f && beltGrip == 0f && shieldPierce == 0f && sandGrip == 0f && goldWard == 0f && shardWard == 0f && mimicSight == 0f && beamWard == 0f && mirrorSight == 0f && pebbleBonus == 0 && stompBonus == 0 && headGuard == 0f && fallBonus == 0f && lookBonus == 0f && revive == 0 && mend == 0 && venomGuard == 0f && ropeBonus == 0 && climbBonus == 0f && fireGuard == 0f && lavaGuard == 0f && swimBonus == 0f && breathBonus == 0f && thornGuard == 0f && vineReach == 0f && honeyGuard == 0f && honeyClimb == 0f && icePick == 0f && sparkWrench == 0f && watchSense == 0f && sandBane == 0f;
+        public bool IsZero => jumpBonus == 0f && whipDamageBonus == 0 && whipRangeBonus == 0f && blastRadiusBonus == 0f && iceGrip == 0f && coldResist == 0f && sporeResist == 0f && lightBonus == 0f && beltGrip == 0f && shieldPierce == 0f && goldPull == 0f && sandGrip == 0f && goldWard == 0f && shardWard == 0f && mimicSight == 0f && beamWard == 0f && mirrorSight == 0f && pebbleBonus == 0 && stompBonus == 0 && headGuard == 0f && fallBonus == 0f && lookBonus == 0f && revive == 0 && mend == 0 && venomGuard == 0f && ropeBonus == 0 && climbBonus == 0f && fireGuard == 0f && lavaGuard == 0f && swimBonus == 0f && breathBonus == 0f && thornGuard == 0f && vineReach == 0f && honeyGuard == 0f && honeyClimb == 0f && icePick == 0f && sparkWrench == 0f && watchSense == 0f && sandBane == 0f;
     }
 
     /// <summary>

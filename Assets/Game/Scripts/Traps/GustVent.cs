@@ -95,7 +95,11 @@ namespace Gloomdelve
                 if (e is PlayerController p)
                 {
                     if (p.IsDead) continue;
-                    if (p.grounded && RunSession.Current != null && RunSession.Current.stats.icePick > 0f) continue;      // (the Ice Pick digs in)
+                    var st = RunSession.Current != null ? RunSession.Current.stats : null;
+                    var mode = p.motor.mode;
+                    bool holding = mode == MotorMode.Hang || mode == MotorMode.PullUp || mode == MotorMode.Climb || mode == MotorMode.Cling || mode == MotorMode.Vine;
+                    if (st != null && st.icePick > 0f && (p.grounded || holding)) continue;      // (the Ice Pick digs in: on the feet, or holding on)
+                    if (st != null && st.beltGrip > 0f && p.grounded) continue;                  // (the Heavy Boots: too heavy to blow along)
                     p.Push(dir * push * dt);
                 }
                 else if (e.IsItem && (World.Player == null || World.Player.held != e))

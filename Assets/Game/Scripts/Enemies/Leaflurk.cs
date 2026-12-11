@@ -95,11 +95,16 @@ namespace Gloomdelve
             Sfx.Play("leaflurk_hiss", pos, 0.6f);
         }
 
-        protected override Color RestColor => new Color(1f, 1f, 1f, alpha);
+        static bool Lensed => RunSession.Current != null && RunSession.Current.stats.mimicSight > 0f;
+        /// <summary>How much of it shows (tests).</summary>
+        public float Visibility => alpha;
+        protected override Color RestColor => !shown && Lensed ? new Color(1f, 0.55f + 0.2f * Mathf.Sin(Time.time * 6f), 0.55f, alpha) : new Color(1f, 1f, 1f, alpha);
 
         protected override void LateUpdate()
         {
-            alpha = Mathf.MoveTowards(alpha, shown ? 1f : hiddenAlpha, Time.deltaTime * (shown ? 6f : 1.2f));
+            // (the Truth Lens: the wearer sees it plainly, with the red cast of a thing that is not what it seems)
+            bool seen = shown || Lensed;
+            alpha = Mathf.MoveTowards(alpha, seen ? 1f : hiddenAlpha, Time.deltaTime * (seen ? 6f : 1.2f));
             base.LateUpdate();
             // (its see-through-ness every frame - but not over the red of a hit flash)
             if (sr != null && !(sr.color.r > 0.99f && sr.color.g < 0.4f)) sr.color = RestColor;
