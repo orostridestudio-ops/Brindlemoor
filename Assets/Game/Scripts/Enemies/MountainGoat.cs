@@ -61,7 +61,7 @@ namespace Gloomdelve
                     if (t <= 0f) { Now = State.Charge; ran = 0f; Charges++; Sfx.Play("thud", pos, 0.5f, 1.4f); }
                     break;
                 case State.Charge:
-                    if (EdgeAhead(facing, 0.05f) || SpikesAhead(facing)) { vel.x = 0f; Now = State.Rest; t = restTime; Fx.Dust(pos, 4); break; }   // sure-footed: it pulls up at the edge
+                    if (EdgeAhead(facing, 0.05f)) { vel.x = 0f; Now = State.Rest; t = restTime; Fx.Dust(pos, 4); break; }   // sure-footed: it pulls up at the edge
                     vel.x = facing * chargeSpeed;
                     ran += chargeSpeed * dt;
                     if (World.Frame % 4 == 0) Fx.Dust(pos, 1);

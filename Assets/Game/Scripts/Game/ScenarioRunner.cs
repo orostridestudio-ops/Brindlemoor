@@ -196,6 +196,10 @@ namespace Gloomdelve
                 map = m => { Set(m, 3, 1, 'S'); }, width = 30,
                 run = c => ChallengeLocksCase(c) },
 
+            new Scenario { name = "spikes are no wall: a snake on patrol walks over a strip of spikes unhurt (they hurt only what falls on them)",
+                map = m => { Set(m, 2, 1, 'S'); for (int y = 1; y <= 3; y++) Set(m, 6, y, '#'); Set(m, 10, 1, '^'); Set(m, 11, 1, '^'); Set(m, 17, 1, 's'); for (int y = 1; y <= 3; y++) Set(m, 21, y, '#'); },
+                run = c => SpikeWalkCase(c) },
+
             new Scenario { name = "talk reach: somebody can be spoken to from a step or two away, not only face to face - a thing still only when touched",
                 map = m => { Set(m, 2, 1, 'S'); },
                 run = c => TalkReachCase(c) },
@@ -1341,6 +1345,24 @@ namespace Gloomdelve
             SaveSystem.testMet = null;
             pm.Hide();
             yield return new WaitForSecondsRealtime(0.3f);
+        }
+
+        static IEnumerator SpikeWalkCase(Ctx c)
+        {
+            c.Teleport(3.5f, 1f);
+            c.Bot(Seq((2000, F())));
+            Snake sn = null;
+            foreach (var e in c.world.Entities) if (e is Snake x && !x.Dead) sn = x;
+            c.Expect(sn != null, "a snake on patrol");
+            if (sn == null) yield break;
+            float least = sn.pos.x; bool overSpikes = false;
+            for (int i = 0; i < 900 && !sn.Dead; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                least = Mathf.Min(least, sn.pos.x);
+                if (sn.pos.x > 10f && sn.pos.x < 12f) overSpikes = true;
+            }
+            c.Expect(!sn.Dead && overSpikes && least < 9.5f, $"the snake walks over the spikes and on beyond them, unhurt (alive {!sn.Dead}, got as far as {least:0.0})");
         }
 
         static IEnumerator HoldToConfirmCase(Ctx c)

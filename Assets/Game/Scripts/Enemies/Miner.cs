@@ -94,7 +94,7 @@ namespace Gloomdelve
                 }
             }
             dig = -1f;
-            vel.x = EdgeAhead(dir) || SpikesAhead(dir) || WallAhead(dir) ? 0f : dir * speed;
+            vel.x = EdgeAhead(dir) || WallAhead(dir) ? 0f : dir * speed;      // (spikes walked over do nothing)
         }
 
         bool Diggable(int x, int y)

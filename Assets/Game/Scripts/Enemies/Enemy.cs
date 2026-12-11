@@ -171,8 +171,10 @@ namespace Gloomdelve
             return World.Grid.IsSpike(Mathf.FloorToInt(fx), Mathf.FloorToInt(pos.y + 0.1f));
         }
 
-        /// <summary>A wall, a ledge or spikes right in front: a patroller should not walk this way.</summary>
-        protected bool BlockedAhead(int dir, float extra = 0f) => WallAhead(dir, extra) || EdgeAhead(dir, extra) || SpikesAhead(dir, extra);
+        /// <summary>A wall or a ledge right in front: a patroller should not walk this way. Spikes are no reason to turn:
+        /// they hurt only what falls on them - walked over they do nothing, to creatures as to the player. (Those that
+        /// hop - toad, spider, mimic, rabbit - still keep off them: their hops come down on them: SpikesAhead.)</summary>
+        protected bool BlockedAhead(int dir, float extra = 0f) => WallAhead(dir, extra) || EdgeAhead(dir, extra);
 
         /// <summary>A patroller only turns around when it can walk at least this far (tiles) the other way.</summary>
         protected const float MinPatrolRoom = 0.75f;
