@@ -184,6 +184,10 @@ namespace Gloomdelve
                 realTutorial = true, map = m => { },
                 run = c => TutorialLevelCase(c) },
 
+            new Scenario { name = "pieces widened: the magnet charm pulls gold near (not far), the truth lens shows a leaflurk, the warding scarab keeps a leech and a mummy's wrapping off, the hourglass charm keeps an echo away, heavy boots take half a blow, the pocket watch doubles a spear trap's and a flame vent's warning, the beekeeper's veil takes silk's slowing, the moonsilk veil a lens's beam",
+                map = m => { Set(m, 2, 1, 'S'); Set(m, 34, 0, 'f'); }, width = 40,
+                run = c => WiderPiecesCase(c) },
+
             new Scenario { name = "talk reach: somebody can be spoken to from a step or two away, not only face to face - a thing still only when touched",
                 map = m => { Set(m, 2, 1, 'S'); },
                 run = c => TalkReachCase(c) },
@@ -300,7 +304,7 @@ namespace Gloomdelve
                 run = c => ThinIceCase(c) },
             new Scenario { name = "frostdeep: a block of ice struck with the blade slides until it meets a wall, fills a hole it drops into (walked over after), and runs a creature down", map = IceBlockMap, width = 32,
                 run = c => IceBlockCase(c) },
-            new Scenario { name = "frostdeep: a gust vent warns with snow, then pushes the player along the floor; the ice pick holds them; a snowdrift breaks any fall and slows", map = m => { Set(m, 3, 1, 'S'); for (int y = 1; y <= 4; y++) Set(m, 5, y, '#'); }, width = 32,
+            new Scenario { name = "frostdeep: a gust vent warns with snow, then pushes the player along the floor; the ice pick holds them (on their feet and on a ladder), so do heavy boots on their feet; a snowdrift breaks any fall and slows (not in sand striders)", map = m => { Set(m, 3, 1, 'S'); for (int y = 1; y <= 4; y++) Set(m, 5, y, '#'); for (int y = 1; y <= 4; y++) Set(m, 9, y, 'H'); }, width = 32,
                 run = c => GustCase(c) },
             new Scenario { name = "frostdeep: a snow fox hides in a drift until the player comes near, crouches, springs and bites for 1; jumped over, it runs into the wall dazed and two blows kill it", map = m => { Set(m, 3, 1, 'S'); for (int y = 1; y <= 4; y++) Set(m, 19, y, '#'); }, width = 32,
                 run = c => SnowFoxCase(c) },
@@ -654,7 +658,7 @@ namespace Gloomdelve
             new Scenario { name = "bosses: the waxmoth can be beaten on an open floor - getting off the crack clears its burst (twice when wounded) and it lies dazed to be struck, a step into a gap clears its silk; its first bar out, a cocoon nothing hurts and a moth with a full bar whose swoop is run off and who sits spent to be struck, its wing dust sinks and swaps left and right", map = ThunderhornMap, width = 32,
                 run = c => WaxmothCase(c) },
 
-            new Scenario { name = "caldera: lava costs 2 and throws the player up out of it (obsidian boots: 1), and the route check's way over a lava pit, replayed by key input, never touches it", map = LavaPitMap, width = 26,
+            new Scenario { name = "caldera: lava costs 2 and throws the player up out of it (in obsidian boots it is walked on), and the route check's way over a lava pit, replayed by key input, never touches it", map = LavaPitMap, width = 26,
                 run = c => LavaCase(c) },
             new Scenario { name = "caldera: thrown in lava a rock leaves a crust to stand on that sinks after 5 s, a frost flask a bridge three cells wide for 8 s, a bomb goes off at the surface, a snake burns and a magma scorpion does not", map = LavaLakeMap, width = 26,
                 run = c => LavaThrowCase(c) },
@@ -1136,6 +1140,135 @@ namespace Gloomdelve
             yield return new WaitForSecondsRealtime(0.2f);
             for (int i = 0; i < 8 && hud.TalkUp; i++) { c.Bot(Seq((1, F(act: true)), (6, F()))); yield return c.Frames(8); }
             yield return new WaitForSecondsRealtime(0.8f);
+        }
+
+        static IEnumerator WiderPiecesCase(Ctx c)
+        {
+            c.run.health = c.run.maxHealth = 20;
+            var shop = c.world.config.shop;
+            void Wear(string id) => c.run.AddUpgrade(shop.Find(id));
+            void Clear() { foreach (var e in c.world.Entities) if (!e.Dead && (e is Pickup || e is Leaflurk || e is Leech || e is MummyWrap || e is Echo || e is SpearTrap || e is BossShot || e is LightLens)) e.Despawn(); }
+            c.Bot(Seq((6000, F())));
+
+            // ---- the magnet charm: gold near flies to the player, gold far stays
+            c.run.gold = 0;
+            c.Teleport(4.5f, 1f);
+            var near = c.Spawn<Pickup>("gold_small", 7, 1);
+            var far = c.Spawn<Pickup>("gold_small", 28, 1);
+            yield return c.Frames(60);
+            int without = c.run.gold;
+            Wear("magnetcharm");
+            yield return c.Frames(90);
+            c.Expect(c.run.stats.goldPull > 0f && without == 0 && c.run.gold > 0 && far != null && !far.Dead,
+                $"the magnet charm pulls gold two or three cells off to the player, not gold far away (gold {without} -> {c.run.gold}, the far piece still there {(far != null && !far.Dead)}; near piece {(near != null ? near.GetType().Name + " " + near.pos + " dead " + near.Dead + " res " + near.resource : "none")}, player {c.p.pos}, pull {c.run.stats.goldPull}, god {c.p.godMode})");
+            c.run.RemoveUpgrade("magnetcharm"); Clear();
+
+            // ---- the truth lens: a leaflurk hidden in the leaves is seen plainly
+            var lurk = c.Spawn<Leaflurk>("leaflurk", 30, 1);
+            yield return c.Frames(60);
+            float hidden = lurk != null ? lurk.Visibility : -1f;
+            Wear("truthlens");
+            yield return c.Frames(60);
+            float seen = lurk != null ? lurk.Visibility : -1f;
+            c.Expect(hidden < 0.4f && seen > 0.9f, $"the truth lens shows a hidden leaflurk plainly (seen {hidden:0.00} -> {seen:0.00})");
+            c.run.RemoveUpgrade("truthlens"); Clear();
+
+            // ---- the warding scarab: a leech cannot latch on, a mummy's wrapping cannot pull
+            Wear("wardscarab");
+            int hp = c.run.health;
+            var leech = c.Spawn<Leech>("leech", 12, 8);
+            c.Teleport(12.5f, 1f);
+            bool latched = false;
+            for (int i = 0; i < 220; i++) { yield return new WaitForFixedUpdate(); if (leech != null && leech.Now == Leech.State.Latched) latched = true; }
+            c.Expect(leech != null && !latched && c.run.health == hp, $"with the warding scarab a leech dropping on the player cannot latch on (latched {latched}, health {hp} -> {c.run.health})");
+            Clear();
+            yield return c.Frames(5);
+            c.Teleport(12.5f, 1f);
+            yield return c.Frames(20);
+            float x0 = c.p.pos.x;
+            var strip = c.world.SpawnById("mummywrap", new Vector2(16.5f, 1.5f)) as MummyWrap;
+            bool made = strip != null;
+            if (strip != null) strip.vel = new Vector2(-8f, 0f);
+            yield return c.Frames(40);
+            c.Expect(made && (strip == null || strip.Dead) && Mathf.Abs(c.p.pos.x - x0) < 0.3f && !c.p.Slowed, $"a mummy's wrapping falls away from the wearer: no pull, no slowing (moved {c.p.pos.x - x0:0.00}, slowed {c.p.Slowed}; wrap {(strip != null ? strip.pos + " dead " + strip.Dead : "none")})");
+            c.run.RemoveUpgrade("wardscarab"); Clear();
+
+            // ---- the hourglass charm: an echo struck down does not come back
+            Wear("hourglasscharm");
+            var echo = c.Spawn<Echo>(Hours.EchoId, 20, 1);
+            c.Teleport(20.5f, 1f);
+            c.Bot(Seq((40, F(x: 1)), (40, F(x: -1)), (6000, F())));
+            for (int i = 0; i < 400 && echo != null && !echo.Shown; i++) yield return new WaitForFixedUpdate();
+            bool shownEcho = echo != null && echo.Shown;
+            if (shownEcho) echo.TakeDamage(new DamageInfo(1, DamageType.Contact, c.p, Vector2.zero, "a test"));
+            yield return c.Frames(3);
+            c.Expect(shownEcho && echo.Dead, $"with the hourglass charm an echo struck down is gone for good (shown {shownEcho}, gone {(echo != null && echo.Dead)})");
+            c.run.RemoveUpgrade("hourglasscharm"); Clear();
+
+            // ---- heavy boots: a blow throws the player half as far
+            float[] thrown = new float[2];
+            for (int pass = 0; pass < 2; pass++)
+            {
+                if (pass == 1) Wear("heavyboots");
+                c.Teleport(10.5f, 1f);
+                yield return c.Frames(30);
+                float xa = c.p.pos.x;
+                c.p.Shove(new Vector2(8f, 4f), 0.2f);
+                yield return c.Frames(50);
+                thrown[pass] = c.p.pos.x - xa;
+            }
+            c.Expect(thrown[1] > 0.1f && thrown[1] < thrown[0] * 0.7f, $"in heavy boots a blow throws the player about half as far ({thrown[0]:0.0} -> {thrown[1]:0.0} cells)");
+            c.run.RemoveUpgrade("heavyboots"); Clear();
+
+            // ---- the pocket watch: a spear trap's tips and a flame vent's sputter show twice as long, the beat unchanged
+            c.Teleport(4.5f, 1f);
+            var plate = c.Spawn<SpearTrap>("speartrap", 20, 1);
+            FlameVent vent = null;
+            foreach (var e in c.world.Entities) if (e is FlameVent fv && !fv.Dead) vent = fv;
+            int[] tips = new int[2], sputter = new int[2], ups = new int[2];
+            for (int pass = 0; pass < 2; pass++)
+            {
+                if (pass == 1) Wear("pocketwatch");
+                for (int i = 0; i < 500; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    if (plate != null && plate.Phase == 1) tips[pass]++;
+                    if (plate != null && plate.Phase == 2) ups[pass]++;
+                    if (vent != null && vent.Sputtering) sputter[pass]++;
+                }
+            }
+            c.Expect(plate != null && tips[1] > tips[0] * 1.6f && Mathf.Abs(ups[1] - ups[0]) <= 40, $"with the pocket watch a spear trap's tips show about twice as long, the spears stand as long (tips {tips[0]} -> {tips[1]} steps, up {ups[0]} -> {ups[1]})");
+            c.Expect(vent != null && sputter[1] > sputter[0] * 1.6f, $"with the pocket watch a flame vent sputters about twice as long before it burns ({sputter[0]} -> {sputter[1]} steps)");
+            c.run.RemoveUpgrade("pocketwatch"); Clear();
+
+            // ---- the beekeeper's veil: the waxmoth's silk does not slow
+            for (int pass = 0; pass < 2; pass++)
+            {
+                if (pass == 1) Wear("beekeeperveil");
+                c.Teleport(12.5f, 1f);
+                yield return c.Frames(80);
+                c.run.health = 20;
+                var silk = c.world.SpawnById("silkshot", new Vector2(15.5f, 1.5f)) as BossShot;
+                if (silk != null) silk.vel = new Vector2(-8f, 0f);
+                string silkMade = silk != null ? $"slowOnHit {silk.slowOnHit} silk {silk.silk} dmg {silk.damage}" : "no";
+                bool slowed = false;
+                for (int i = 0; i < 40; i++) { yield return new WaitForFixedUpdate(); if (c.p.Slowed) slowed = true; }
+                if (pass == 0) c.Expect(slowed, $"the waxmoth's silk slows the player (silk made {silkMade}, player {c.p.pos}, health {c.run.health})");
+                else c.Expect(!slowed, $"in the beekeeper's veil the silk does not slow (silk made {silkMade})");
+            }
+            c.run.RemoveUpgrade("beekeeperveil"); Clear();
+
+            // ---- the moonsilk veil: a light lens's beam does not hurt
+            Wear("moonsilkveil");
+            c.Teleport(24.5f, 1f);
+            var lens = c.Spawn<LightLens>("lightlens", 24, 5);
+            c.run.health = 20; hp = c.run.health;
+            bool burnt = false;
+            for (int i = 0; i < 300; i++) { yield return new WaitForFixedUpdate(); if (lens != null && lens.Burning) burnt = true; }
+            c.Expect(lens != null && burnt && c.run.health == hp, $"in the moonsilk veil a light lens's beam does not hurt (it burned {burnt}, health {hp} -> {c.run.health})");
+            c.run.RemoveUpgrade("moonsilkveil"); Clear();
+            ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "pieces_widened.png"));
+            yield return new WaitForSecondsRealtime(0.2f);
         }
 
         static IEnumerator TutorialLevelCase(Ctx c)
@@ -7017,8 +7150,21 @@ namespace Gloomdelve
             }
             yield return Dip(2, "lava");
             yield return c.Frames(120);
+            // ---- in Obsidian Boots the lava is ground: dropped onto it, the player stands on it unhurt and walks over
             c.run.stats.lavaGuard = 1f;
-            yield return Dip(1, "with obsidian boots");
+            {
+                float surf = g.LavaSurfaceAt(12, 2);
+                c.Teleport(12.5f, 4.5f);
+                c.Bot(Seq((120, F())));
+                int h0 = c.run.health;
+                yield return c.Frames(120);
+                bool stands = c.p.motor.grounded && Mathf.Abs(c.p.pos.y - surf) < 0.05f && c.run.health == h0;
+                c.Bot(Seq((20, F(x: 1)), (1, F(x: 1, jp: true, jh: true)), (20, F(x: 1, jh: true)), (40, F(x: 1)), (20, F())));
+                yield return c.Frames(100);
+                c.Expect(stands && c.run.health == h0 && c.p.pos.x > 15f,
+                    $"with obsidian boots the player stands on the lava unhurt and walks over it to the bank (stood {stands} at {c.p.pos.y:0.00} on a surface at {surf:0.00}, health {h0} -> {c.run.health}, x {c.p.pos.x:0.00})");
+                if (stands) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "caldera_obsidian_walk.png"));
+            }
             c.run.stats.lavaGuard = 0f;
             yield return c.Frames(120);
 
@@ -8892,10 +9038,13 @@ namespace Gloomdelve
             c.Expect(vent != null, "a gust vent in the wall");
             if (vent == null) yield break;
             vent.Hold();
-            for (int pass = 0; pass < 2; pass++)
+            for (int pass = 0; pass < 4; pass++)
             {
                 if (pass == 1) c.run.AddUpgrade(c.world.config.shop.Find("icepick"));
-                c.Teleport(7.5f, 1f);
+                if (pass == 2) { c.run.RemoveUpgrade("icepick"); c.run.AddUpgrade(c.world.config.shop.Find("heavyboots")); }
+                if (pass == 3) { c.run.RemoveUpgrade("heavyboots"); c.run.AddUpgrade(c.world.config.shop.Find("icepick")); }
+                if (pass < 3) c.Teleport(7.5f, 1f);
+                else { c.Teleport(9.5f, 1.6f); c.Bot(Seq((4, F(up: true)), (400, F()))); }      // (on the ladder, in the wind's way)
                 yield return c.Frames(30);
                 float x0 = c.p.pos.x;
                 vent.BlowNow();
@@ -8912,9 +9061,12 @@ namespace Gloomdelve
                 vent.Hold();
                 float moved = c.p.pos.x - x0;
                 if (pass == 0) c.Expect(told && blew && stillInTell && moved > 3f, $"snow whirls first (nothing moves), then the gust pushes the player {moved:0.0} cells along the floor");
-                else c.Expect(blew && Mathf.Abs(moved) < 0.2f, $"with the ice pick the player digs in and is not moved ({moved:0.00})");
+                else if (pass == 1) c.Expect(blew && Mathf.Abs(moved) < 0.2f, $"with the ice pick the player digs in and is not moved ({moved:0.00})");
+                else if (pass == 2) c.Expect(blew && Mathf.Abs(moved) < 0.2f, $"in heavy boots the player stands in the gust and is not moved ({moved:0.00})");
+                else c.Expect(blew && Mathf.Abs(moved) < 0.2f && c.p.motor.mode == MotorMode.Climb, $"with the ice pick, holding on to a ladder, the gust does not take the player off it ({moved:0.00}, {c.p.motor.mode})");
             }
             c.run.RemoveUpgrade("icepick");
+            c.Bot(Seq((10, F())));
 
             // ---- a snowdrift: a fall from high up into it does not hurt, and it slows
             var drift = c.Spawn<Snowdrift>("snowdrift", 14, 1);
@@ -8939,6 +9091,16 @@ namespace Gloomdelve
             yield return c.Frames(20);
             float bare = c.p.pos.x - xa;
             c.Expect(inDrift < bare * 0.8f, $"in the drift the player goes slowly ({inDrift:0.0} cells against {bare:0.0} on bare floor)");
+            // in sand striders the drift does not slow
+            c.run.AddUpgrade(c.world.config.shop.Find("sandstriders"));
+            c.Teleport(14.5f, 1f);
+            yield return c.Frames(10);
+            xa = c.p.pos.x;
+            c.Bot(Seq((20, F(x: 1)), (5, F())));
+            yield return c.Frames(20);
+            float strode = c.p.pos.x - xa;
+            c.run.RemoveUpgrade("sandstriders");
+            c.Expect(strode > bare * 0.9f, $"in sand striders the drift does not slow ({strode:0.0} cells against {bare:0.0} on bare floor)");
             // a fox lies hidden only while its drift covers it: blown away, it stands up (no ears left floating)
             c.Teleport(25.5f, 1f);
             var drift2 = c.Spawn<Snowdrift>("snowdrift", 10, 1);

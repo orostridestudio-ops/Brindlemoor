@@ -35,6 +35,7 @@ namespace Gloomdelve.EditorTools
             (14, "the Stilled Hours' bosses: the Hourless's hall after its third level, Aeon's (its late boss) at the end of the catalogue", HoursHalls14),
             (15, "the Stilled Hours finished: its own music, the Pocket Watch and the Hourglass Charm in the shop and featured in its shops, and drawn for runs", HoursDone15),
             (16, "the tutorial in the light: an area of its own (Area0_Tutorial) that looks like the Sunfall Cliffs - their rock, sky and sunlight - with the tutorial's old music, no gear handed out, never drawn for runs", TutorialLight16),
+            (17, "pieces that did one thing in one place do more: the Magnet Charm pulls gold and gems to you (4 cells), the Truth Lens shows a leaflurk too, the Warding Scarab keeps off a mummy's wrappings and a leech, the Hourglass Charm keeps an echo away, the Heavy Boots stand in a gust and take half a blow, the Ice Pick holds on while hanging or climbing, the Pocket Watch warns of spear traps and flame vents, the Sand Striders cross snowdrifts, the Obsidian Boots walk on lava, the Beekeeper's Veil takes silk's slowing, the Moonsilk Veil keeps light off - their descriptions say so", WiderPieces17),
         };
 
         /// <summary>The number of the newest step.</summary>
@@ -261,6 +262,45 @@ namespace Gloomdelve.EditorTools
             new ShopOffer { id = "hourglasscharm", displayName = "Hourglass Charm", price = 550, isUpgrade = true, slot = "charm",
                 description = "a sand wraith struck down stays down", modifiers = new StatModifiers { sandBane = 1f } },
         };
+
+        // Narrow pieces made wider (version 17): each description moves only if it is still the old one; the Magnet
+        // Charm gets its pull; the Waxmoth's silk is marked silk (the Beekeeper's Veil takes its slowing away).
+        static void WiderPieces17(GameConfig cfg)
+        {
+            var shop = AssetDatabase.LoadAssetAtPath<ShopConfig>(Data + "ShopConfig.asset");
+            if (shop != null)
+            {
+                var texts = new (string id, string was, string now)[]
+                {
+                ("magnetcharm", "pulls shields aside: your blade cuts through a sentry's guard", "pulls gold and gems to you, and an iron shield aside: your blade cuts through a sentry's guard"),
+                ("truthlens", "a mimic in disguise shows red", "a mimic in disguise shows red, and a leaflurk hidden in the leaves shows plainly"),
+                ("wardscarab", "a mummy's grab cannot take your gold", "nothing takes hold of you: a mummy cannot take your gold or pull you in, a leech cannot latch on"),
+                ("hourglasscharm", "a sand wraith struck down stays down", "what is struck down stays down: a sand wraith, your echo"),
+                ("heavyboots", "iron soles: conveyor belts cannot carry you", "iron soles: conveyor belts cannot carry you, a gust cannot push you on your feet, a blow throws you half as far"),
+                ("icepick", "no gust moves you while on your feet", "no gust moves you - on your feet, hanging from an edge or climbing"),
+                ("pocketwatch", "the tick blocks of the Stilled Hours blink twice as long before they go", "what goes by the clock warns twice as long: tick blocks blink, spear tips show, flame vents sputter"),
+                ("sandstriders", "wide woven soles: quicksand holds like stone", "wide woven soles: quicksand holds like stone, and a snowdrift does not slow you"),
+                ("obsidianboots", "soles of volcanic glass: lava does 1 less damage", "soles of volcanic glass: you walk on lava as on stone"),
+                ("beekeeperveil", "honey cannot slow you, and a glob of honey does you no harm", "honey and silk cannot slow you, and a glob of honey does you no harm"),
+                ("moonsilkveil", "the waves of the moon lamps under the Mirrormere's lake do not hurt you", "light cannot hurt you: the waves of the moon lamps, a glint's beam, a lens's beam"),
+                };
+                foreach (var o in shop.offers)
+                {
+                    if (o == null) continue;
+                    foreach (var t in texts) if (o.id == t.id && o.description == t.was) o.description = t.now;
+                    if (o.id == "magnetcharm" && o.modifiers != null && o.modifiers.goldPull <= 0f) o.modifiers.goldPull = 4f;
+                }
+                EditorUtility.SetDirty(shop);
+            }
+            const string silkPath = "Assets/Game/Prefabs/Enemies/SilkShot.prefab";
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(silkPath) != null)
+            {
+                var root = PrefabUtility.LoadPrefabContents(silkPath);
+                var shot = root.GetComponent<BossShot>();
+                if (shot != null && !shot.silk) { shot.silk = true; PrefabUtility.SaveAsPrefabAsset(root, silkPath); }
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
 
         // The tutorial (version 16): out of the dark Mossroot into the light - an area of its own, made from the Sunfall
         // Cliffs as they are (rock, sky, light, motes), that keeps the tutorial's music and hands out no gear (the

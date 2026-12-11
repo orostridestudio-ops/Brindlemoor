@@ -39,6 +39,19 @@ namespace Gloomdelve
         {
             if (!string.IsNullOrEmpty(lastingKey) && Random.value < dt * 3f) Fx.Sparks(Center + Random.insideUnitCircle * 0.3f, new Color(0.7f, 0.95f, 1f), 1, 1.2f);      // (it glints: not an ordinary heart)
             age += dt;
+            // the Magnet Charm (StatModifiers.goldPull): gold and gems this near fly to the wearer - not through rock
+            var run = RunSession.Current;
+            var pl = World.Player;
+            if (run != null && run.stats.goldPull > 0f && pl != null && !pl.IsDead && age > 0.3f && (string.IsNullOrEmpty(resource) || resource == Res.Gold))
+            {
+                var to = pl.Center - Center;
+                if (to.sqrMagnitude < run.stats.goldPull * run.stats.goldPull && World.LineClear(Center, pl.Center))
+                {
+                    vel = to.normalized * Mathf.Max(6f, vel.magnitude);
+                    StepPhysics(dt, 0f);
+                    return;
+                }
+            }
             var b = StepPhysics(dt, gravity);
             if (b.landed && -b.impactVelY > 3f) { vel.y = -b.impactVelY * 0.3f; grounded = false; }
             if (b.hitLeft || b.hitRight) vel.x = -b.impactVelX * 0.4f;

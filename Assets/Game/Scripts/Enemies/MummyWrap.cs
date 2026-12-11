@@ -34,7 +34,10 @@ namespace Gloomdelve
             var p = World.Player;
             if (p != null && !p.IsDead && !p.DashSafe && Overlaps(p))          // a dashing player is not touched: it flies on
             {
-                if (!p.godMode)
+                // (the Warding Scarab: the wrap falls away from the wearer - no pull, no slowing)
+                bool warded = RunSession.Current != null && RunSession.Current.stats.goldWard > 0f;
+                if (warded) Fx.Text(p.Center + Vector2.up * 0.9f, "Warded", new Color(0.95f, 0.85f, 0.45f), 0.7f);
+                if (!p.godMode && !warded)
                 {
                     float toward = owner != null && !owner.Dead ? Mathf.Sign(owner.pos.x - p.pos.x) : -Mathf.Sign(vel.x);
                     // (a shove at speed v carries the player about 0.28 v tiles: just enough to end up in front of the mummy)

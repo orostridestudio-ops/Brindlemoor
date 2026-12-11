@@ -67,6 +67,8 @@ namespace Gloomdelve
         public int x;
         public bool up, down, jumpPressed, jumpHeld, walk;
         public bool stunned, noGrab;
+        /// <summary>The Obsidian Boots: the surface of lava is ground to stand and walk on.</summary>
+        public bool lavaWalk;
         /// <summary>Glider equipped: holding jump while falling glides.</summary>
         public bool glide;
         /// <summary>Dashing: -1 / +1 the direction, 0 not dashing. Straight along at dashSpeed, no gravity, no steering.</summary>
@@ -325,9 +327,20 @@ namespace Gloomdelve
             }
 
             var b = new Body { pos = s.pos, vel = s.vel, hw = hw, h = h, grounded = s.grounded };
+            float yBefore = s.pos.y;
             BodyPhysics.Move(g, ref b, dt, s.dropThrough > 0f);
             s.pos = b.pos; s.vel = b.vel; s.grounded = b.grounded;
             s.hitWall = b.hitLeft || b.hitRight;
+            // the Obsidian Boots: the lava's surface holds the feet as ground does (a surface that rises lifts them with it)
+            if (i.lavaWalk && !s.grounded && s.vel.y <= 0f)
+            {
+                float surf = g.LavaSurfaceAt(Mathf.FloorToInt(s.pos.x), Mathf.FloorToInt(s.pos.y));
+                if (s.pos.y < surf && yBefore >= surf - 0.5f)
+                {
+                    s.pos.y = surf; s.vel.y = 0f; s.grounded = true;
+                    b.impactVelY = b.preVelY;          // (a landing, as on ground)
+                }
+            }
             if (BodyPhysics.SpikeHit(g, s.pos, hw, b.preVelY)) s.hitSpikes = true;
 
             if (s.grounded)

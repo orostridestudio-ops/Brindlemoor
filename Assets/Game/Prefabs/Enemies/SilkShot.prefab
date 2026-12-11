@@ -155,6 +155,7 @@ MonoBehaviour:
   chill: 0
   slowOnHit: 1.5
   honey: 0
+  silk: 1
   floorTrail: 0
   frames: []
   framesPerSecond: 10

@@ -31,6 +31,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -81,6 +82,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -131,6 +133,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -181,6 +184,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -231,6 +235,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -281,6 +286,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -331,6 +337,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -381,6 +388,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -431,6 +439,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -481,6 +490,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -531,6 +541,7 @@ MonoBehaviour:
       lightBonus: 0.6
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -581,6 +592,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 1
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -611,7 +623,8 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: 5da6b8788c5e8724cb64142550351deb, type: 3}
-    description: 'iron soles: conveyor belts cannot carry you'
+    description: 'iron soles: conveyor belts cannot carry you, a gust cannot push
+      you on your feet, a blow throws you half as far'
     blueprintPrice: 0
   - id: magnetcharm
     displayName: Magnet Charm
@@ -631,6 +644,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 1
+      goldPull: 4
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -661,7 +675,8 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: b550b21fb08ea5244b4becf24b7dc124, type: 3}
-    description: 'pulls shields aside: your blade cuts through a sentry''s guard'
+    description: 'pulls gold and gems to you, and an iron shield aside: your blade
+      cuts through a sentry''s guard'
     blueprintPrice: 2
   - id: vigor
     displayName: Heart Draught
@@ -681,6 +696,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -731,6 +747,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -781,6 +798,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -831,6 +849,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -881,6 +900,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 1
       goldWard: 0
       shardWard: 0
@@ -911,7 +931,8 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: 74335e29e4b4d6743bf29ee379bac5b3, type: 3}
-    description: 'wide woven soles: quicksand holds like stone'
+    description: 'wide woven soles: quicksand holds like stone, and a snowdrift does
+      not slow you'
     blueprintPrice: 2
   - id: wardscarab
     displayName: Warding Scarab
@@ -931,6 +952,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 1
       shardWard: 0
@@ -961,7 +983,8 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: 53d54b952e5c6864d915244c5345eb02, type: 3}
-    description: a mummy's grab cannot take your gold
+    description: 'nothing takes hold of you: a mummy cannot take your gold or pull
+      you in, a leech cannot latch on'
     blueprintPrice: 0
   - id: dampener
     displayName: Dampener
@@ -981,6 +1004,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 1
@@ -1031,6 +1055,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -1061,7 +1086,8 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: ca5369188bbe9d34d880822575775227, type: 3}
-    description: a mimic in disguise shows red
+    description: a mimic in disguise shows red, and a leaflurk hidden in the leaves
+      shows plainly
     blueprintPrice: 0
   - id: pebblepouch
     displayName: Pebble Pouch
@@ -1081,6 +1107,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -1131,6 +1158,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -1182,6 +1210,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -1233,6 +1262,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -1283,6 +1313,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -1333,6 +1364,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -1383,6 +1415,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -1433,6 +1466,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -1484,6 +1518,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -1535,6 +1570,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -1585,6 +1621,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -1635,6 +1672,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -1685,6 +1723,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -1735,6 +1774,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -1785,6 +1825,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -1835,6 +1876,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -1885,6 +1927,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -1935,6 +1978,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -1985,6 +2029,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -2035,6 +2080,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -2085,6 +2131,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -2115,7 +2162,8 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: 942698a318969bd4484472058ad0ea02, type: 3}
-    description: honey cannot slow you, and a glob of honey does you no harm
+    description: honey and silk cannot slow you, and a glob of honey does you no
+      harm
     blueprintPrice: 0
   - id: combhooks
     displayName: Comb Hooks
@@ -2135,6 +2183,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -2185,6 +2234,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -2215,7 +2265,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: f44107eb645aa1f4b84bacba48792dcf, type: 3}
-    description: no gust moves you while on your feet
+    description: no gust moves you - on your feet, hanging from an edge or climbing
     blueprintPrice: 2
   - id: sparkwrench
     displayName: Spark Wrench
@@ -2235,6 +2285,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -2285,6 +2336,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -2336,6 +2388,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -2366,7 +2419,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: 407abae927f8cbd4eadcdd42304e695b, type: 3}
-    description: 'soles of volcanic glass: lava does 1 less damage'
+    description: 'soles of volcanic glass: you walk on lava as on stone'
     blueprintPrice: 0
   - id: frostflask
     displayName: Frost Flasks
@@ -2386,6 +2439,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -2437,6 +2491,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -2467,8 +2522,8 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: 4f514a70938f5244aa785908f862926f, type: 3}
-    description: the waves of the moon lamps under the Mirrormere's lake do not hurt
-      you
+    description: 'light cannot hurt you: the waves of the moon lamps, a glint''s
+      beam, a lens''s beam'
     blueprintPrice: 0
   - id: quicksilverlens
     displayName: Quicksilver Lens
@@ -2488,6 +2543,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -2539,6 +2595,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -2590,6 +2647,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -2620,8 +2678,8 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: ef1efd857e6f505448c72e8100b2ae85, type: 3}
-    description: the tick blocks of the Stilled Hours blink twice as long before
-      they go
+    description: 'what goes by the clock warns twice as long: tick blocks blink,
+      spear tips show, flame vents sputter'
     blueprintPrice: 0
   - id: hourglasscharm
     displayName: Hourglass Charm
@@ -2641,6 +2699,7 @@ MonoBehaviour:
       lightBonus: 0
       beltGrip: 0
       shieldPierce: 0
+      goldPull: 0
       sandGrip: 0
       goldWard: 0
       shardWard: 0
@@ -2671,7 +2730,7 @@ MonoBehaviour:
       sandBane: 1
     gear: 
     icon: {fileID: 21300000, guid: 7221015ad6f7a5e42bec4f83d9ae44fb, type: 3}
-    description: a sand wraith struck down stays down
+    description: 'what is struck down stays down: a sand wraith, your echo'
     blueprintPrice: 0
   shopkeeperHealth: 6
   warningsBeforeAngry: 2

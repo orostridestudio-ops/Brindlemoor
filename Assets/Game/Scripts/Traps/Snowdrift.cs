@@ -6,7 +6,7 @@ namespace Gloomdelve
     /// <summary>
     /// Frostdeep: a drift of soft snow on the floor. A fall into it does not hurt (however far), but whoever lands in
     /// it or walks through it sinks in and goes slowly a moment; in it the footing does not slide. A snow fox may lie
-    /// hidden in it (SnowFox). A bomb blows it away. Placed by the level generator (AreaConfig.snowdriftChance).
+    /// hidden in it (SnowFox). The Sand Striders walk over it without sinking in. A bomb blows it away. Placed by the level generator (AreaConfig.snowdriftChance).
     /// </summary>
     public class Snowdrift : Entity
     {
@@ -45,7 +45,9 @@ namespace Gloomdelve
             if (!g.IsSolid(Mathf.FloorToInt(pos.x), Mathf.FloorToInt(pos.y) - 1)) { Puff(); Despawn(); return; }       // its floor is gone
             var p = World.Player;
             bool inIt = p != null && !p.IsDead && p.grounded && Overlaps(p);
-            if (inIt)
+            // (the Sand Striders' wide soles go over it as over firm ground: no sinking in, no slowing - a fall is still caught)
+            bool striders = RunSession.Current != null && RunSession.Current.stats.sandGrip > 0f;
+            if (inIt && !striders)
             {
                 p.SlowWhileIn(slow, wasIn ? 0.15f : sinkTime);
                 if (!wasIn || (Mathf.Abs(p.vel.x) > 0.5f && World.Frame % 10 == 0)) Puff(wasIn ? 1 : 4);

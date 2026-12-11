@@ -28,6 +28,7 @@ namespace Gloomdelve
         [Tooltip("Above 0: whoever it hits is frozen this long (a fur coat only slows them).")] public float chill;
         [Tooltip("Above 0: whoever it hits is slowed to half speed this long (silk, honey).")] public float slowOnHit;
         [Tooltip("Honey (Waxhive): the Beekeeper's Veil takes its harm and its slowing away.")] public bool honey;
+        [Tooltip("Silk (the Waxmoth's): the Beekeeper's Veil takes its slowing away (not its harm).")] public bool silk;
         [Tooltip("A wave along the floor that throws up dust and grit (in its own colour) as it runs: the shockwave.")] public bool floorTrail;
         [Tooltip("Pictures it runs through as it flies (the Hourless's wall of sand rolling); empty = its one picture.")] public Sprite[] frames;
         public float framesPerSecond = 10f;
@@ -107,7 +108,7 @@ namespace Gloomdelve
                 if (displayName == "venom" && run != null && run.stats.venomGuard > 0f) dmg--;
                 bool veiled = honey && Hive.HoneyProof;
                 if (veiled) dmg = 0;
-                if (slowOnHit > 0f && !veiled) p.Slow(0.5f, slowOnHit);
+                if (slowOnHit > 0f && !veiled && !(silk && Hive.HoneyProof)) p.Slow(0.5f, slowOnHit);
                 if (dmg <= 0) { Fx.Sparks(p.Center, new Color(0.6f, 1f, 0.5f), 6, 3f); Burst(); return; }
                 bool hit = p.TakeDamage(new DamageInfo(dmg, DamageType.Contact, owner, new Vector2(Mathf.Sign(v.x) * 5f, 4f),
                     owner != null ? owner.displayName : displayName));

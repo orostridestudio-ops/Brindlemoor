@@ -21,14 +21,17 @@ namespace Gloomdelve
         int shown = -1;
 
         public override bool IsHazard => true;
+        static bool Watch => RunSession.Current != null && RunSession.Current.stats.watchSense > 0f;
         public bool Up => Phase == 2;
         /// <summary>0 down, 1 warning, 2 up.</summary>
         public int Phase
         {
             get
             {
+                // (the Pocket Watch: the tips show twice as long - taken off the rest, so the beat keeps its step)
+                float warn = Mathf.Min(restTime + warnTime, Watch ? warnTime * 2f : warnTime), rest = restTime + warnTime - warn;
                 float c = t % (restTime + warnTime + upTime);
-                return c < restTime ? 0 : c < restTime + warnTime ? 1 : 2;
+                return c < rest ? 0 : c < rest + warn ? 1 : 2;
             }
         }
 

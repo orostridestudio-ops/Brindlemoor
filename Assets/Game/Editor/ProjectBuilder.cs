@@ -711,21 +711,21 @@ namespace Gloomdelve.EditorTools
             Offer(new ShopOffer { id = "sporemask", displayName = "Spore Mask", price = 550, isUpgrade = true, slot = "charm",
                 description = "spore clouds cannot make you dizzy", modifiers = new StatModifiers { sporeResist = 1f } });
             Offer(new ShopOffer { id = "heavyboots", displayName = "Heavy Boots", price = 600, isUpgrade = true, slot = "feet",
-                description = "iron soles: conveyor belts cannot carry you", modifiers = new StatModifiers { beltGrip = 1f } });
+                description = "iron soles: conveyor belts cannot carry you, a gust cannot push you on your feet, a blow throws you half as far", modifiers = new StatModifiers { beltGrip = 1f } });
             Offer(new ShopOffer { id = "magnetcharm", displayName = "Magnet Charm", price = 650, isUpgrade = true, slot = "charm",
-                description = "pulls shields aside: your blade cuts through a sentry's guard", modifiers = new StatModifiers { shieldPierce = 1f } });
+                description = "pulls gold and gems to you, and an iron shield aside: your blade cuts through a sentry's guard", modifiers = new StatModifiers { shieldPierce = 1f, goldPull = 4f } });
             Offer(new ShopOffer { id = "lantern", displayName = "Lantern", price = 600, isUpgrade = true, slot = "charm",
                 description = "your light reaches much further in the dark", modifiers = new StatModifiers { lightBonus = 0.6f } });
             // Shardlight Geode: the two things worth having there
             Offer(new ShopOffer { id = "dampener", displayName = "Dampener", price = 600, isUpgrade = true, slot = "charm",
                 description = "the shards of a bursting crystal pass through you", modifiers = new StatModifiers { shardWard = 1f } });
             Offer(new ShopOffer { id = "truthlens", displayName = "Truth Lens", price = 500, isUpgrade = true, slot = "charm",
-                description = "a mimic in disguise shows red", modifiers = new StatModifiers { mimicSight = 1f } });
+                description = "a mimic in disguise shows red, and a leaflurk hidden in the leaves shows plainly", modifiers = new StatModifiers { mimicSight = 1f } });
             // Sandsunk Tombs: the two things worth having there
             Offer(new ShopOffer { id = "sandstriders", displayName = "Sand Striders", price = 600, isUpgrade = true, slot = "feet",
-                description = "wide woven soles: quicksand holds like stone", modifiers = new StatModifiers { sandGrip = 1f } });
+                description = "wide woven soles: quicksand holds like stone, and a snowdrift does not slow you", modifiers = new StatModifiers { sandGrip = 1f } });
             Offer(new ShopOffer { id = "wardscarab", displayName = "Warding Scarab", price = 550, isUpgrade = true, slot = "charm",
-                description = "a mummy's grab cannot take your gold", modifiers = new StatModifiers { goldWard = 1f } });
+                description = "nothing takes hold of you: a mummy cannot take your gold or pull you in, a leech cannot latch on", modifiers = new StatModifiers { goldWard = 1f } });
             // Drowned Grotto: the two things worth having there
             Offer(new ShopOffer { id = "flippers", displayName = "Flippers", price = 500, isUpgrade = true, slot = "feet",
                 description = "webbed fins: you swim much faster", modifiers = new StatModifiers { swimBonus = 0.6f } });
@@ -738,12 +738,12 @@ namespace Gloomdelve.EditorTools
                 description = "vines are caught from further below and crossed faster", modifiers = new StatModifiers { vineReach = 0.8f } });
             // Waxhive: honey kept off, and a better grip on the honey walls
             Offer(new ShopOffer { id = "beekeeperveil", displayName = "Beekeeper's Veil", price = 500, isUpgrade = true, slot = "body",
-                description = "honey cannot slow you, and a glob of honey does you no harm", modifiers = new StatModifiers { honeyGuard = 1f } });
+                description = "honey and silk cannot slow you, and a glob of honey does you no harm", modifiers = new StatModifiers { honeyGuard = 1f } });
             Offer(new ShopOffer { id = "combhooks", displayName = "Comb Hooks", price = 600, isUpgrade = true, slot = "hand",
                 description = "climb the honey walls faster and leap further off them", modifiers = new StatModifiers { honeyClimb = 0.6f } });
             // Frostdeep Hollows: the third piece, for the thin ice, the blocks and the gusts
             Offer(new ShopOffer { id = "icepick", displayName = "Ice Pick", price = 550, isUpgrade = true, slot = "hand",
-                description = "no gust moves you while on your feet", modifiers = new StatModifiers { icePick = 1f } });
+                description = "no gust moves you - on your feet, hanging from an edge or climbing", modifiers = new StatModifiers { icePick = 1f } });
             // Gearworks: the third piece, for its machines
             Offer(new ShopOffer { id = "sparkwrench", displayName = "Spark Wrench", price = 600, isUpgrade = true, slot = "hand",
                 description = "Tinkers leave your switches alone", modifiers = new StatModifiers { sparkWrench = 1f } });
@@ -777,12 +777,12 @@ namespace Gloomdelve.EditorTools
                 description = "flame vents, lava vents and burning ground do not hurt you", modifiers = new StatModifiers { fireGuard = 1f } });
             // Cinderfall Caldera: lava costs 1 less, and a bridge to throw
             Offer(new ShopOffer { id = "obsidianboots", displayName = "Obsidian Boots", price = 650, isUpgrade = true, slot = "feet",
-                description = "soles of volcanic glass: lava does 1 less damage", modifiers = new StatModifiers { lavaGuard = 1f } });
+                description = "soles of volcanic glass: you walk on lava as on stone", modifiers = new StatModifiers { lavaGuard = 1f } });
             Offer(new ShopOffer { id = FrostFlaskGear.OfferId, displayName = "Frost Flasks", price = 450, resource = FrostFlaskGear.AmmoId, amount = 2,
                 description = "two flasks to throw: into lava, each freezes a bridge three cells wide for 8 seconds" });
             // The Mirrormere: the beams under the lake, and a look at the other world
             Offer(new ShopOffer { id = "moonsilkveil", displayName = "Moonsilk Veil", price = 600, isUpgrade = true, slot = "body",
-                description = "the waves of the moon lamps under the Mirrormere's lake do not hurt you", modifiers = new StatModifiers { beamWard = 1f } });
+                description = "light cannot hurt you: the waves of the moon lamps, a glint's beam, a lens's beam", modifiers = new StatModifiers { beamWard = 1f } });
             foreach (var o in DataMigrations.HoursOffers()) Offer(o);
             Offer(new ShopOffer { id = "quicksilverlens", displayName = "Quicksilver Lens", price = 550, isUpgrade = true, slot = "charm",
                 description = "the world on the other side of the Mirrormere's lake shows faintly over this one", modifiers = new StatModifiers { mirrorSight = 1f } });
@@ -2542,7 +2542,7 @@ namespace Gloomdelve.EditorTools
             Reg("stinger", Make<BossShot>("Stinger", "Enemies", "a stinger", new Vector2(0.4f, 0.25f), ArtGenerator.S("Sprites/Bosses/stinger"), null, 32,
                 (e, go, sr) => { e.flipWithFacing = false; e.faceVelocity = true; e.lifetime = 3f; e.burstColor = new Color(0.3f, 0.2f, 0.1f); }));
             Reg("silkshot", Make<BossShot>("SilkShot", "Enemies", "silk", new Vector2(0.4f, 0.4f), ArtGenerator.S("Sprites/Bosses/silkshot"), null, 32,
-                (e, go, sr) => { e.flipWithFacing = false; e.faceVelocity = true; e.lifetime = 3f; e.slowOnHit = 1.5f; e.burstColor = new Color(0.95f, 0.93f, 0.85f); }));
+                (e, go, sr) => { e.flipWithFacing = false; e.faceVelocity = true; e.lifetime = 3f; e.slowOnHit = 1.5f; e.silk = true; e.burstColor = new Color(0.95f, 0.93f, 0.85f); }));
             Reg("mothdust", Make<SporeCloud>("MothDust", "Enemies", "wing dust", new Vector2(2.2f, 1.8f), ArtGenerator.S("Center/mothdust"), null, 25,
                 (e, go, sr) => { e.flipWithFacing = false; e.riseSpeed = -0.45f; e.lifetime = 4f; e.dizzyTime = 1.6f; e.color = new Color(0.92f, 0.88f, 0.76f); e.spriteScale = 1.2f; sr.transform.localPosition = new Vector3(0f, 0.9f, 0f); }));
             Reg("bee", Make<Shrike>("Bee", "Enemies", "worker bee", new Vector2(0.5f, 0.45f), ArtGenerator.S("Sprites/Enemies/bee_0"), anims["bee_fly"], 14,

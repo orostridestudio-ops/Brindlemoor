@@ -78,6 +78,8 @@ namespace Gloomdelve
         public override bool TakeDamage(in DamageInfo d)
         {
             if (!Shown) return false;
+            // (the Hourglass Charm: what is struck down stays down - scattered, it does not come back)
+            if (RunSession.Current != null && RunSession.Current.stats.sandBane > 0f) { Fx.Sparks(Center, new Color(0.7f, 0.85f, 1f), 16, 3.5f); Despawn(); return true; }
             gone = scatteredFor;
             Fx.Sparks(Center, new Color(0.7f, 0.85f, 1f), 10, 3f);
             return true;
