@@ -18,7 +18,7 @@ namespace Gloomdelve
         Rubble = 11,     // cracked rubble: blocks the way, cleared by bombs (bomb puzzle gates)
         ThinIce = 12,    // a sheet of ice over a drop (Frostdeep): solid, but whatever stands on it too long breaks it (ThinIce)
         IceBlock = 13,   // a block of ice at rest (Frostdeep): solid; a blow sends it sliding (IceBlock)
-        PowerDoor = 14,  // a shut iron door (Gearworks): solid, unbreakable; a switch opens it a few seconds (PowerDoor)
+        PowerDoor = 14,  // a shut door: solid, unbreakable - an iron door (Gearworks) a switch opens a few seconds (PowerDoor), a breathing wall (Wyrmgut) that opens on its breath (BreathWall)
         CartDeck = 15,   // the deck of a rail cart (Gearworks): solid, unbreakable; moves along its rail (RailCart)
         LooseRock = 16,  // loose roof rock held up by a timber prop (Emberdeep): solid; falls when its prop goes (TimberProp)
         GasPocket = 17,  // a pocket of mine gas in the rock (Emberdeep): solid; fire sets it off, the blast breaks rubble (GasPocket)

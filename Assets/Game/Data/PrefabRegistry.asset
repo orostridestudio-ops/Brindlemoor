@@ -44,6 +44,24 @@ MonoBehaviour:
     prefab: {fileID: 8429204282008795623, guid: 4d9114582352fca4598f4768e2dfd305, type: 3}
   - id: gustvent
     prefab: {fileID: 7867638612845924308, guid: c1a6ff77b2e44b44a9fb0da2130ad2e3, type: 3}
+  - id: breathwall
+    prefab: {fileID: 2239483153884010339, guid: 901320101fef5b54b8d4e3fefc4f2391, type: 3}
+  - id: villi
+    prefab: {fileID: 3064992610364106269, guid: 579f0d3fcaf34934fa9c671600831628, type: 3}
+  - id: tapeworm
+    prefab: {fileID: 2625590507360842025, guid: 83e1987e849ca9d4baf1d93b6692d79c, type: 3}
+  - id: eggfly
+    prefab: {fileID: 1416004107418507670, guid: fe116783e69a90845848efbbb164f9cd, type: 3}
+  - id: flyegg
+    prefab: {fileID: 6344506710802075801, guid: 283523ca0cf64ce4ab158276b65592d7, type: 3}
+  - id: maggot
+    prefab: {fileID: 5951221446206333349, guid: 10d385f34232836419e83a8b686afe12, type: 3}
+  - id: bloodcell
+    prefab: {fileID: 7427367126078473800, guid: 3b38007c5317a724a9b8268a090ab3f0, type: 3}
+  - id: macrophage
+    prefab: {fileID: 7808559365024776799, guid: 7f2ac7ea90d4fdd4c887195dae93e733, type: 3}
+  - id: spurtvein
+    prefab: {fileID: 6307528071106851900, guid: 661785500747f9b40aa42d5d578db529, type: 3}
   - id: powerdoor
     prefab: {fileID: 5575652669589599444, guid: 02feea238f3dd7c48b49dfbb1129db05, type: 3}
   - id: powerswitch

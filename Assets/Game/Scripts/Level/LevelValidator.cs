@@ -181,7 +181,7 @@ namespace Gloomdelve
             var g = d.grid.Clone();
             Works.TakeCarts(g);                     // (the carts are ridden: K.Ride)
             if (d.gateCount <= 0) return g;
-            if (d.gateGear == Works.PowerGate) Works.OpenDoors(g);        // (strike the switch, the door opens)
+            if (Works.DoorGate(d.gateGear)) Works.OpenDoors(g);        // (strike the switch, the door opens; a breathing wall opens by itself)
             for (int y = 0; y < g.Height; y++)
                 for (int x = 0; x < g.Width; x++)
                     if (g.Get(x, y) == TileType.Rubble) g.SetRaw(x, y, TileType.Empty);

@@ -450,6 +450,7 @@ namespace Gloomdelve.EditorTools
         static void AllTiles()
         {
             TileSetArt("Hours", Sand, 239);            // (The Stilled Hours: its files are hand-kept, nothing is drawn over them)
+            TileSetArt("Wyrmgut", Flesh, 251);         // (Wyrmgut: its files are hand-kept, nothing is drawn over them)
             TileSetArt("Mirrormere", MirrorSilver, 211);
             TileSetArt("MirrormereBelow", MirrorGlass, 223);
             MirrorFaceArt();
@@ -552,7 +553,7 @@ namespace Gloomdelve.EditorTools
         /// <summary>The tile sets that never have an arrow trap (their areas' arrowTraps is off, and no hall of theirs
         /// sets one): they get no trap block. ProjectBuilder leaves their TileSet.trapBlock empty and says so loudly
         /// if such an area is ever given arrow traps.</summary>
-        public static readonly string[] NoArrowTraps = { "Sporegloom", "Geode" };
+        public static readonly string[] NoArrowTraps = { "Sporegloom", "Geode", "Wyrmgut" };
 
         /// <summary>The tiles that look the same in every area (drawn without its colours): one picture each, in
         /// Tiles/Common, that every tile set uses - the back wall of a shop, the flame vent, the gold and gem veins.</summary>
@@ -1324,6 +1325,7 @@ namespace Gloomdelve.EditorTools
             CalderaArt();
             MirrormereArt();
             HoursArt();
+            WyrmgutArt();
             FrostdeepArt();
             LateBossArt();
             SpiritArt();

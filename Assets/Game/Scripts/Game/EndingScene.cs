@@ -26,8 +26,11 @@ namespace Gloomdelve
         public static bool Pending { get; private set; }
         /// <summary>... and that win was the real one: the stone was broken, and the scene is the morning after (PlayTrue).</summary>
         public static bool PendingTrue { get; private set; }
-        /// <summary>A scene is running: the game's own buttons (pause, bag) are not listened to.</summary>
-        public static bool Playing { get; private set; }
+        /// <summary>A scene is running: the game's own buttons (pause, bag) are not listened to. Held by the director that
+        /// plays it: a scene cut short with its level (the test window's jump to another level, a quit) is over with it -
+        /// the director is gone, so nothing is playing any more.</summary>
+        public static bool Playing => runner != null;
+        static GameDirector runner;
         /// <summary>How the night before this waking ended (told once, by the next waking in bed).</summary>
         public enum Night { None, Won, Died }
         public static Night Last;
@@ -132,7 +135,7 @@ namespace Gloomdelve
 
         static IEnumerator Break(GameDirector d, Entity stone)
         {
-            Playing = true;
+            runner = d;
             HideHud(d);
             var ui = new Overlay(d.hud.healthText != null ? d.hud.healthText.font : null);
             ui.Bars(false);
@@ -230,7 +233,7 @@ namespace Gloomdelve
         {
             Pending = false;
             PendingTrue = false;
-            Playing = true;
+            runner = d;
             var p = d.Player;
             var w = d.world;
             var g = w.Grid;
@@ -339,7 +342,7 @@ namespace Gloomdelve
             // the run's numbers, with nothing behind them but the dark the picture went into
             Object.Destroy(stone);
             p.bot = null;
-            Playing = false;
+            runner = null;
             Last = Night.Won;
             // (the game's own screen comes back only if the numbers are part of it)
             if (d.results != null && d.results.transform.IsChildOf(d.hud.transform)) hudGroup.alpha = 1f;
@@ -394,7 +397,7 @@ namespace Gloomdelve
         {
             Pending = false;
             PendingTrue = false;
-            Playing = true;
+            runner = d;
             var p = d.Player;
             var w = d.world;
             var g = w.Grid;
@@ -520,7 +523,7 @@ namespace Gloomdelve
             if (cam != null) cam.orthographicSize = wide;
             yield return new WaitForSecondsRealtime(b.skip ? 0.2f : 0.8f);
             p.bot = null;
-            Playing = false;
+            runner = null;
             Last = Night.None;
             if (d.results != null && d.results.transform.IsChildOf(d.hud.transform)) hudGroup.alpha = 1f;
             ui.Under(d.results != null ? d.results.GetComponentInParent<Canvas>() : null);
@@ -532,7 +535,7 @@ namespace Gloomdelve
         /// <summary>The credits: the names go up over the dark; then the title screen. The "yes" button hurries them, "back" ends them.</summary>
         public static IEnumerator Credits(GameDirector d)
         {
-            Playing = true;
+            runner = d;
             // the numbers go out first; the names only begin once the screen is empty
             var panel = d.results != null ? d.results.root : null;
             if (panel != null)
@@ -567,7 +570,7 @@ namespace Gloomdelve
             }
             for (float t = 0f; t < 0.8f; t += Time.unscaledDeltaTime) { roll.alpha = 1f - t / 0.8f; yield return null; }
             roll.alpha = 0f;
-            Playing = false;
+            runner = null;
             // the title screen comes up out of the same dark the names went into: it does not cut in
             d.QuitToMenu(0.5f, 0.35f, 1.6f);
         }
@@ -577,7 +580,7 @@ namespace Gloomdelve
         /// <summary>The first time a save wakes in bed after a death: the dark, then the room, and what it means.</summary>
         public static IEnumerator PlayWaking(GameDirector d)
         {
-            Playing = true;
+            runner = d;
             if (!SaveSystem.Records.loopSeen) { SaveSystem.Records.loopSeen = true; SaveSystem.SaveRecords(); }
             var p = d.Player;
             var steps = new Steps();
@@ -599,7 +602,7 @@ namespace Gloomdelve
             hudGroup.alpha = 1f;
             p.bot = null;
             if (d.input != null) d.input.ClearLatches();
-            Playing = false;
+            runner = null;
         }
 
         // ================================================================== the scenes' own layer

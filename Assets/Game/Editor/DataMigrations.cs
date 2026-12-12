@@ -38,6 +38,13 @@ namespace Gloomdelve.EditorTools
             (17, "pieces that did one thing in one place do more: the Magnet Charm pulls gold and gems to you (4 cells), the Truth Lens shows a leaflurk too, the Warding Scarab keeps off a mummy's wrappings and a leech, the Hourglass Charm keeps an echo away, the Heavy Boots stand in a gust and take half a blow, the Ice Pick holds on while hanging or climbing, the Pocket Watch warns of spear traps and flame vents, the Sand Striders cross snowdrifts, the Obsidian Boots walk on lava, the Beekeeper's Veil takes silk's slowing, the Moonsilk Veil keeps light off - their descriptions say so", WiderPieces17),
             (18, "the echo comes back 8 s after it is scattered (not 10); in the Hourglass Charm 16 s (no longer gone for good) - the charm says so", EchoReturn18),
             (19, "the Tempered Blade tempers the blade itself: no longer a piece worn in the hand (it took the hand from every other piece), always on once bought - its description says so", BladeTempered19),
+            (20, "Wyrmgut: its three levels in the catalogue (not drawn for runs while its creatures and bosses are being made)", WyrmgutLevels20),
+            (21, "Wyrmgut's creatures: tapeworms on its floors, egg flies and white blood cells under its roofs", WyrmgutCreatures21),
+            (22, "Wyrmgut's two more creatures: macrophages on its floors beside the tapeworms, spurting veins on its walls", WyrmgutMore22),
+            (23, "a spurting vein's jet is a burst (0.4 s), short enough to be jumped - it was out longer than a jump stays up", VeinBurst23),
+            (24, "a spurting vein's jet a quicker squirt still (0.25 s): 0.4 s was still longer than a jump keeps the feet over it", VeinSquirt24),
+            (25, "Wyrmgut in balance: fewer creatures on its floors (0.28; the macrophage 0.5 to the tapeworm's 1), more of its own traps (villi 0.5, spurting veins 0.25)", WyrmgutBalance25),
+            (26, "Wyrmgut's creatures spread evenly: at least one in every room on the way, never more than two in a room, and fewer from the rooms' own markers (0.2) to keep the count", WyrmgutSpread26),
         };
 
         /// <summary>The number of the newest step.</summary>
@@ -252,6 +259,108 @@ namespace Gloomdelve.EditorTools
             if (late != null && !list.Exists(st => st != null && st.area == hours && st.kind == LevelKind.Boss && st.lateBoss))
                 list.Add(new StageDef { displayName = "", kind = LevelKind.Boss, area = hours, levelNumber = 4, lateBoss = true, handcrafted = late });
             if (list.Count == cfg.stages.Length) return;
+            cfg.stages = list.ToArray();
+            EditorUtility.SetDirty(cfg);
+        }
+
+        // Wyrmgut (version 20): its three levels, written at the end of the catalogue (the stages of saved runs keep their
+        // numbers). The area is not drawn for runs until its creatures and bosses are there (AreaConfig.inRuns).
+        static void WyrmgutLevels20(GameConfig cfg)
+        {
+            var gut = AssetDatabase.LoadAssetAtPath<AreaConfig>(Data + "Area16_Wyrmgut.asset");
+            if (gut != null) AddWyrmgutLevels(cfg, gut);
+        }
+
+        // Wyrmgut (version 21): its creatures, in the numbers of the other areas - the tapeworm where a snake would be, the
+        // egg fly and the white blood cell where a spider and a bat would be. Only into a table still empty.
+        static void WyrmgutCreatures21(GameConfig cfg)
+        {
+            var a = AssetDatabase.LoadAssetAtPath<AreaConfig>(Data + "Area16_Wyrmgut.asset");
+            if (a == null) return;
+            if (a.groundEnemies == null || a.groundEnemies.Length == 0)
+            {
+                a.groundEnemies = new[] { new WeightedId(Gut.TapewormId, 1f) };
+                a.groundEnemyChance = 0.45f;
+            }
+            if (a.ceilingEnemies == null || a.ceilingEnemies.Length == 0)
+            {
+                a.ceilingEnemies = new[] { new WeightedId(Gut.FlyId, 1f), new WeightedId(Gut.CellId, 1f) };
+                a.ceilingEnemyChance = 0.4f;
+            }
+            if (a.extraEnemiesPerRoom <= 0f) a.extraEnemiesPerRoom = 0.25f;
+            EditorUtility.SetDirty(a);
+        }
+
+        // Wyrmgut (version 22): the macrophage joins the tapeworm on the floors (half its weight: fewer, tougher), and spurting
+        // veins grow on the walls. Each only if not there yet.
+        static void WyrmgutMore22(GameConfig cfg)
+        {
+            var a = AssetDatabase.LoadAssetAtPath<AreaConfig>(Data + "Area16_Wyrmgut.asset");
+            if (a == null) return;
+            if (a.groundEnemies != null && !a.groundEnemies.Any(w => w.id == Gut.MacrophageId))
+                a.groundEnemies = a.groundEnemies.Concat(new[] { new WeightedId(Gut.MacrophageId, 0.6f) }).ToArray();
+            if (a.veinChance <= 0f) a.veinChance = 0.08f;
+            EditorUtility.SetDirty(a);
+        }
+
+        // The spurting vein (version 23): its jet was out 0.7 s, longer than a jump keeps the player off the floor - no
+        // dodging it. Now a burst. Only if it is still the old value.
+        static void VeinBurst23(GameConfig cfg)
+        {
+            const string path = "Assets/Game/Prefabs/Enemies/SpurtVein.prefab";
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(path) == null) return;
+            var root = PrefabUtility.LoadPrefabContents(path);
+            var v = root.GetComponent<SpurtVein>();
+            if (v != null && Mathf.Approximately(v.spurtTime, 0.7f)) { v.spurtTime = 0.4f; PrefabUtility.SaveAsPrefabAsset(root, path); }
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+
+        // The spurting vein (version 24): a jump keeps the feet over the jet only a part of its rise and fall; 0.25 s it can
+        // be jumped. Only if it is still the old value.
+        static void VeinSquirt24(GameConfig cfg)
+        {
+            const string path = "Assets/Game/Prefabs/Enemies/SpurtVein.prefab";
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(path) == null) return;
+            var root = PrefabUtility.LoadPrefabContents(path);
+            var v = root.GetComponent<SpurtVein>();
+            if (v != null && Mathf.Approximately(v.spurtTime, 0.4f)) { v.spurtTime = 0.25f; PrefabUtility.SaveAsPrefabAsset(root, path); }
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+
+        // Wyrmgut (version 25): a level was some fourteen tapeworms and eight macrophages on its floors, and hardly a trap of
+        // its own (under one villi carpet, under one vein). Fewer on the floors, more traps. Each value only if still the old one.
+        static void WyrmgutBalance25(GameConfig cfg)
+        {
+            var a = AssetDatabase.LoadAssetAtPath<AreaConfig>(Data + "Area16_Wyrmgut.asset");
+            if (a == null) return;
+            if (Mathf.Approximately(a.groundEnemyChance, 0.45f)) a.groundEnemyChance = 0.28f;
+            if (a.groundEnemies != null)
+                foreach (var w in a.groundEnemies) if (w.id == Gut.MacrophageId && Mathf.Approximately(w.weight, 0.6f)) w.weight = 0.5f;
+            if (Mathf.Approximately(a.villiChance, 0.18f)) a.villiChance = 0.5f;
+            if (Mathf.Approximately(a.veinChance, 0.08f)) a.veinChance = 0.25f;
+            EditorUtility.SetDirty(a);
+        }
+
+        // Wyrmgut (version 26): half the rooms on the way were empty and a few held three or four. Each value only if not set yet.
+        static void WyrmgutSpread26(GameConfig cfg)
+        {
+            var a = AssetDatabase.LoadAssetAtPath<AreaConfig>(Data + "Area16_Wyrmgut.asset");
+            if (a == null) return;
+            if (a.minCreaturesPerPathRoom == 0) a.minCreaturesPerPathRoom = 1;
+            if (a.maxCreaturesPerRoom == 0) a.maxCreaturesPerRoom = 2;
+            if (Mathf.Approximately(a.groundEnemyChance, 0.28f)) a.groundEnemyChance = 0.2f;
+            EditorUtility.SetDirty(a);
+        }
+
+        /// <summary>Wyrmgut in the catalogue, if it is not there yet: its three levels, at the end.</summary>
+        public static void AddWyrmgutLevels(GameConfig cfg, AreaConfig gut)
+        {
+            if (cfg.stages == null || gut == null) return;
+            var list = new System.Collections.Generic.List<StageDef>(cfg.stages);
+            if (list.Exists(st => st != null && st.area == gut && st.kind == LevelKind.Area)) return;
+            int blocks = 1; AreaConfig prev = null;
+            foreach (var st in list) if ((st.kind == LevelKind.Area || st.kind == LevelKind.Boss) && !st.lateBoss && st.area != prev) { blocks++; prev = st.area; }
+            for (int lv = 1; lv <= 3; lv++) list.Add(new StageDef { displayName = $"{blocks}-{lv}", kind = LevelKind.Area, area = gut, levelNumber = lv });
             cfg.stages = list.ToArray();
             EditorUtility.SetDirty(cfg);
         }

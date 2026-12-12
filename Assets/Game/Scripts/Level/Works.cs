@@ -20,6 +20,10 @@ namespace Gloomdelve
         /// no gear - strike the switch and run.</summary>
         public const string PowerGate = "power";
 
+        /// <summary>Gates whose cells are shut doors (TileType.PowerDoor) that open by themselves or at a switch: the
+        /// iron doors (Gearworks), the breathing walls (Wyrmgut). The route check plans with them open.</summary>
+        public static bool DoorGate(string gear) => gear == PowerGate || gear == Gut.BreathGate;
+
         public static void Fill(LevelData d, AreaConfig area, Rng rng, System.Func<int, int, bool> inShop, float scale,
                                 List<Vector2Int> doorCells, List<Vector2Int> railCells, List<Vector2Int> switchMarks)
         {
@@ -156,7 +160,8 @@ namespace Gloomdelve
 
         // ------------------------------------------------------------------ the grid the route check plans on
 
-        /// <summary>The grid with its iron doors open (their switches are on the near side: strike and go).</summary>
+        /// <summary>The grid with its doors open: iron doors (their switches are on the near side: strike and go) and
+        /// breathing walls (they open by themselves).</summary>
         public static void OpenDoors(TileGrid g)
         {
             for (int y = 0; y < g.Height; y++)

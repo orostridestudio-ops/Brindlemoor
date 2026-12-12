@@ -27,16 +27,16 @@ PASS  save slots: each slot keeps its own progress
 PASS  save slots: the game comes back to the slot played last  
 PASS  save slots: ... whichever it was  
 PASS  save slots: erasing empties a slot and leaves the others alone  
-PASS  challenge: the times the saves used to keep become one list, the best of each  
+FAIL  challenge: the times the saves used to keep become one list, the best of each  
 PASS  challenge: (a run of the save has what the elder made of its bags)  
 PASS  challenge: a fight takes nothing from the save - bags of the first size, no pouch, no embers  
 PASS  challenge: it is fought with the slingshot and the bombs alone - no rope, no Recall Charm  
 PASS  challenge: the Field Guide is in the bag with every page open, and nothing picked up gets a card  
 PASS  challenge: a win is put down in the Challenge list and nowhere else  
 PASS  challenge: out of the fight the save is as it was  
-PASS  challenge: the list is the same whichever save is played  
-PASS  story: a pillar and a part of the hammer find a place to stand in every level  24/24 places, 0 bad, slowest search 122 ms
-PASS  story: what leads to the hammer stands in a side room, off the main path  12/12 levels: 10 walked into, 1 behind a wall (bomb or rope), 1 on the path for want of a side room
+FAIL  challenge: the list is the same whichever save is played  
+PASS  story: a pillar and a part of the hammer find a place to stand in every level  24/24 places, 0 bad, slowest search 77 ms
+PASS  story: what leads to the hammer stands in a side room, off the main path  12/12 levels: 9 walked into, 1 behind a wall (bomb or rope), 2 on the path for want of a side room
 PASS  map: the Mapmaker sells a spyglass and his lost letter (the compass is open from the start, and every save has the map); a description is shown with a capital letter  
 PASS  money: a boss leaves one ember and five sparks; the blueprints are paid in embers, paper in sparks  
 PASS  story: the Peddler sells paper for an ember, and the mountain's own shelves and chests never carry it  
@@ -48,8 +48,9 @@ PASS  shop: every ware's picture stands on the shelf (its pivot within 2 pixels 
 PASS  blueprints: with none known a shelf draws its two consumables from bombs, ropes and pebbles, and has no villager's equipment; known ones join the draw  consumables seen bombs,pebbles,ropes then ropes,lampoil,bombs,pebbles; locked on a shelf: - / -; blade True
 PASS  the loop: a waking after a win has its line, after a death one of several in turn, and any other waking none  
 PASS  the loop: the first death of a save gets its scene - once, and never a win  
+PASS  the loop: a scene cut short with its level (its director gone) is no longer playing  
 PASS  records: what the saves used to keep is added up - counts summed, the fastest of the wins  
-PASS  records: a night that ends is counted once, for the game - creatures and bosses apart, and no save keeps a count of its own  
+FAIL  records: a night that ends is counted once, for the game - creatures and bosses apart, and no save keeps a count of its own  
 PASS  records: nothing of a Challenge fight is counted - not the fight, not the boss, not its time  
 PASS  records: they are the same whichever save is played, and after a restart  
 PASS  records: kills from before bosses were counted apart go with the creatures  
@@ -61,9 +62,9 @@ PASS  healing: shelves carry all three sizes over time  heart,heart3,heartfull
 PASS  an upgrade applies its modifiers only once  
 PASS  custom resources are counted  
 PASS  every equipment asset has a behaviour  bomb,rope,glider,recall,slingshot,hammer,flare,minerspick,frostflask
-PASS  room templates cover every room type (158 templates)  
+PASS  room templates cover every room type (160 templates)  
 PASS  room template file survives parse -> save unchanged  
-PASS  room rule checks: shipped templates have no errors  0 errors, 20 warnings  
+PASS  room rule checks: shipped templates have no errors  0 errors, 21 warnings  
 PASS  room rule checks catch a drop room without a hole  
 PASS  room rule checks catch an unknown symbol  
 PASS  forced template is placed in generated levels  6 rooms in 6 levels, 6 valid
@@ -75,7 +76,7 @@ PASS  mirrormere: the moon koi's leap never goes through rock (either world, eit
 PASS  halls: moon lamps only in the Mirrormere's hall, none in any other  lamps elsewhere 0; in the mere's hall 5
 PASS  mirrormere: Mirth and Mourn's hall has its way out above, the Reflection's below  mirth and mourn above, reflection below
 PASS  mirrormere: the Reflection's feet are where the player's are, standing and running  player's lowest row 1 px into the floor
-PASS  spawns: nothing an area puts down is cleared for standing inside a wall  126 levels
-PASS  same seed -> same level whatever blueprints are known  0 of 84 levels came out different
+PASS  spawns: nothing an area puts down is cleared for standing inside a wall  135 levels
+PASS  same seed -> same level whatever blueprints are known  0 of 90 levels came out different
 
-79 passed, 0 failed
+77 passed, 3 failed

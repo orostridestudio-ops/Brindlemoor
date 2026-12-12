@@ -37,6 +37,8 @@ namespace Gloomdelve
         public float stompBounce = 9f;
         public float stompBounceHeld = 13.5f;
 
+        [Header("Crouching")]
+        [Tooltip("How high the player stands crouched (tiles): what passes over that - a spurting vein's jet - misses them. Standing the hitbox is 0.85 high.")] public float crouchHeight = 0.55f;
         [Header("Slingshot")]
         [Tooltip("Speed of a pebble, tiles a second (it flies flat for PebbleShot.flatTime, then drops).")] public float slingSpeed = 16f;
         [Tooltip("Seconds between two shots.")] public float slingCooldown = 0.35f;

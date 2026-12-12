@@ -50,6 +50,10 @@ namespace Gloomdelve
         [Range(0, 1)] public float groundEnemyChance = 0.45f;
         [Range(0, 1)] public float ceilingEnemyChance = 0.4f;
         [Tooltip("Extra random ground enemies per room (path rooms).")] public float extraEnemiesPerRoom = 0.25f;
+        [Tooltip("Every room the way goes through (not the first, the last, a shop or a gate) has at least this many creatures of the area's tables: an empty one gets a ground creature on a floor of it. 0 = as the rooms lay them.")]
+        public int minCreaturesPerPathRoom = 0;
+        [Tooltip("No room holds more than this many creatures of the area's tables (ground, ceiling, air together): the rest are left out. 0 = no limit.")]
+        public int maxCreaturesPerRoom = 0;
         [Tooltip("Flying enemies placed in open air (e.g. hawks).")]
         public WeightedId[] airEnemies = new WeightedId[0];
         public float airEnemiesPerLevel = 0f;
@@ -210,6 +214,12 @@ namespace Gloomdelve
         [Range(0, 1f)] public float ratPackChance = 0f;
         [Tooltip("Share of the flame-vent slots ('f') that do get a vent (the rest: rock, sometimes spikes).")]
         [Range(0, 1f)] public float flameVentShare = 1f;
+
+        [Header("Wyrmgut")]
+        [Tooltip("Chance that a plain floor five cells or longer holds a carpet of villi (three to five cells; stand on it and it wraps the feet, then squeezes). 0 = none.")]
+        [Range(0, 0.5f)] public float villiChance = 0f;
+        [Tooltip("Chance of a spurting vein on each spot of wall beside a plain floor with four cells or more of open floor in front of it (they keep apart; its jet runs along that floor). 0 = none.")]
+        [Range(0, 0.3f)] public float veinChance = 0f;
 
         [Header("Difficulty scaling per level (added per level beyond the first)")]
         public float perLevelDensityBonus = 0.15f;

@@ -121,7 +121,8 @@ namespace Gloomdelve
                     return;
                 }
             // "-areaTest <area> <level>": straight into that level of the area named (level 4: its boss, 5: its late boss; the area by its asset name or shown name, any
-            // case), as generated in a run - for looking at an area's real levels (use with -saveDir)
+            // case), as generated in a run - for looking at an area's real levels (use with -saveDir). "-areaTest <area> <level> alone": a run of that
+            // area alone, from that level on, named 1-1, 1-2... - as the test build's window starts one
             for (int i = 0; i + 2 < args.Length; i++)
                 if (args[i] == "-areaTest" && !areaArgUsed && int.TryParse(args[i + 2], out int lvl))
                 {
@@ -139,8 +140,17 @@ namespace Gloomdelve
                     }
                     if (at < 0) break;
                     var run = RunSession.NewRun(RunSession.RandomSeed(), false, config.player);
-                    RunPlan.UseWholeCatalogue(run, config);
-                    run.stageIndex = at;
+                    if (i + 3 < args.Length && args[i + 3] == "alone")
+                    {
+                        var order = new System.Collections.Generic.List<int>();
+                        for (int s = at; s < config.stages.Length; s++)
+                            if (config.stages[s] != null && config.stages[s].area == config.stages[at].area && config.stages[s].kind == LevelKind.Area) order.Add(s);
+                        run.stageOrder = order.ToArray();
+                        run.stageNames = new string[order.Count];
+                        for (int k = 0; k < order.Count; k++) run.stageNames[k] = $"1-{config.stages[order[k]].levelNumber}";
+                        run.stageIndex = 0;
+                    }
+                    else { RunPlan.UseWholeCatalogue(run, config); run.stageIndex = at; }
                     run.inVillage = false;
                     SceneChange.To(GameConst.SceneGame);
                     return;

@@ -502,7 +502,7 @@ namespace Gloomdelve.EditorTools
         {
             var result = new Dictionary<string, TileSet>();
             // "Village" is the Frost art used in the open: the snow of Brindlemoor under the night sky
-            foreach (var setName in new[] { "Mossroot", "Emberdeep", "Vault", "Sunfall", "Frost", "Sporegloom", "Gearworks", "Sandsunk", "Geode", "Grotto", "Briarwood", "Waxhive", "Caldera", "Mirrormere", "MirrormereBelow", "Hours", "Village" })
+            foreach (var setName in new[] { "Mossroot", "Emberdeep", "Vault", "Sunfall", "Frost", "Sporegloom", "Gearworks", "Sandsunk", "Geode", "Grotto", "Briarwood", "Waxhive", "Caldera", "Mirrormere", "MirrormereBelow", "Hours", "Wyrmgut", "Village" })
             {
                 string area = setName == "Village" ? "Frost" : setName;
                 string d = "Tiles/" + area + "/";
@@ -1280,6 +1280,38 @@ namespace Gloomdelve.EditorTools
                 EditorUtility.SetDirty(hours);
             }
 
+            // Wyrmgut: the belly of a great sleeping worm, gone down into. Walls of muscle that open and shut on its breath
+            // (the gates), carpets of villi that wrap the feet. Not drawn for runs while its creatures and bosses are being
+            // made (inRuns): its three levels are tried from the test window.
+            var gut = LoadOrCreate<AreaConfig>(G + "Data/Area16_Wyrmgut.asset", out bool newGut);
+            if (newGut)
+            {
+                gut.displayName = "Wyrmgut"; gut.areaNumber = 16; gut.musicId = "sporegloom";
+                gut.cameraBackground = new Color(0.08f, 0.02f, 0.04f);
+                gut.items = new[] { new WeightedId("rock", 3f), new WeightedId("pot", 2f), new WeightedId("crate", 1f) };
+                gut.spikes = true; gut.arrowTraps = false; gut.stalactites = false; gut.crushers = false; gut.flameVents = false;
+                gut.spikeDensity = 0.025f; gut.arrowTrapDensity = 0f; gut.ceilingHazardChance = 0f;
+                gut.goldVeinChance = 0.02f; gut.gemVeinChance = 0.006f; gut.treasureChancePath = 0.35f; gut.treasureChanceSide = 0.7f;
+                gut.requiredGear = Gut.BreathGate; gut.gatesByLevel = new[] { 1, 1, 2 };
+                gut.villiChance = 0.18f;
+                gut.shopChanceByLevel = new[] { 1f, 0.6f, 0.5f };
+                // a descent (layout version 4), like the caverns and the tombs
+                gut.roomsX = 6; gut.roomsY = 9;
+                gut.pathAcross = false; gut.pathUp = 0f; gut.pathSide = 3f; gut.pathDown = 1f; gut.pathStartBottom = false;
+                gut.branchDensity = 0.24f; gut.layoutVersion = 4;
+                // its own creatures come later: none yet
+                gut.groundEnemies = new WeightedId[0]; gut.ceilingEnemies = new WeightedId[0];
+                gut.groundEnemyChance = 0f; gut.ceilingEnemyChance = 0f; gut.extraEnemiesPerRoom = 0f;
+                gut.inRuns = false;
+                // no torches in a belly: a warm red dark, the player's own light
+                gut.ambientColor = new Color(1f, 0.62f, 0.62f); gut.ambientIntensity = 0.6f;
+                gut.torchColor = new Color(1f, 0.55f, 0.75f); gut.torchChance = 0f;
+                gut.ambientParticles = AmbientParticles.Spirits; gut.ambientParticleCount = 18;
+                gut.backdropTint = new Color(0.42f, 0.16f, 0.2f);
+                gut.tiles = ts["Wyrmgut"];
+                EditorUtility.SetDirty(gut);
+            }
+
             var vault = LoadOrCreate<AreaConfig>(G + "Data/Area3_Vault.asset", out bool newVault);
             if (newVault)
             {
@@ -1594,6 +1626,8 @@ namespace Gloomdelve.EditorTools
                 }
                 // ... and the Stilled Hours: its three levels, the Hourless's hall, Aeon's hall at the end (not drawn for runs until it is finished)
                 DataMigrations.AddHoursLevels(cfg, hours);
+                // ... and Wyrmgut's three levels (its bosses are not there yet)
+                DataMigrations.AddWyrmgutLevels(cfg, gut);
                 // The areas' second, harder bosses: fought when the area comes third or fourth in a run (RunPlan.Fight).
                 // Written at the end of the catalogue, so the stages of runs saved before them keep their numbers.
                 foreach (var (area, arena) in new[] { (moss, "Boss_Mossfang"), (ember, "Boss_Cindermaw"), (frost, "Boss_Frost"), (sunfall, "Boss_Thunderhorn"), (spore, "Boss_Sporegloom"), (gear, "Boss_Foreman"), (sand, "Boss_TombKing"), (geode, "Boss_Cantor"), (grotto, "Boss_Kraken"), (briar, "Boss_Elderbark"), (hive, "Boss_Waxmoth"), (caldera, "Boss_Ashwing"), (mirror, "Boss_Reflection") })
@@ -2031,6 +2065,30 @@ namespace Gloomdelve.EditorTools
                 (e, go, sr) => { e.frames = new[] { ArtGenerator.S("Sprites/Traps/gustvent_0"), ArtGenerator.S("Sprites/Traps/gustvent_1") }; }));
             // Gearworks' machines: the iron door (drawn behind the rock: it rises into it), its switch, the rail cart, the
             // arc coil, and the Tinker that sets them back
+            // Wyrmgut: the breathing wall (drawn over the gap it fills, in front of the back wall) and the villi carpet
+            Reg(Gut.WallId, Make<BreathWall>("BreathWall", "Traps", "a breathing wall", new Vector2(1f, 3f), ArtGenerator.S("Sprites/Traps/breathwall_0"), null, 2,
+                (e, go, sr) => { e.flipWithFacing = false; e.frames = new Sprite[4]; for (int i = 0; i < 4; i++) e.frames[i] = ArtGenerator.S("Sprites/Traps/breathwall_" + i); }));
+            Reg(Gut.VilliId, Make<Villi>("Villi", "Traps", "villi", new Vector2(1f, 0.8f), ArtGenerator.S("Sprites/Traps/villi_0"), null, 6,
+                (e, go, sr) => { e.flipWithFacing = false; e.frames = new Sprite[4]; for (int i = 0; i < 4; i++) e.frames[i] = ArtGenerator.S("Sprites/Traps/villi_" + i); }));
+            // Wyrmgut's creatures: the tapeworm in its hole, the egg fly, its egg and the maggot out of it, the white blood cell
+            {
+                Sprite[] WF(string n, int count) { var a = new Sprite[count]; for (int i = 0; i < count; i++) a[i] = ArtGenerator.S($"Sprites/Enemies/{n}_{i}"); return a; }
+                Reg(Gut.TapewormId, Make<Tapeworm>("Tapeworm", "Enemies", "tapeworm", new Vector2(0.8f, 0.8f), ArtGenerator.S("Sprites/Enemies/tapeworm_0"), null, 14,
+                    (e, go, sr) => { e.maxHealth = 1; e.goldDrop = 60; e.bloodColor = new Color(0.9f, 0.85f, 0.65f); e.frames = WF("tapeworm", 4); }));
+                Reg(Gut.FlyId, Make<EggFly>("EggFly", "Enemies", "egg fly", new Vector2(0.7f, 0.5f), ArtGenerator.S("Sprites/Enemies/eggfly_0"), null, 14,
+                    (e, go, sr) => { e.maxHealth = 1; e.goldDrop = 60; e.gravity = 0f; e.contactDamage = 0; e.bloodColor = new Color(0.45f, 0.6f, 0.35f); e.frames = WF("eggfly", 3); }));
+                Reg(Gut.EggId, Make<FlyEgg>("FlyEgg", "Enemies", "fly egg", new Vector2(0.4f, 0.5f), ArtGenerator.S("Sprites/Enemies/flyegg_0"), null, 13,
+                    (e, go, sr) => { e.maxHealth = 1; e.goldDrop = 0; e.heartDropChance = 0f; e.contactDamage = 0; e.flipWithFacing = false; e.bloodColor = new Color(0.95f, 0.9f, 0.6f); e.frames = WF("flyegg", 2); }));
+                Reg(Gut.MaggotId, Make<Maggot>("Maggot", "Enemies", "maggot", new Vector2(0.7f, 0.4f), ArtGenerator.S("Sprites/Enemies/maggot_0"), null, 14,
+                    (e, go, sr) => { e.maxHealth = 1; e.goldDrop = 0; e.heartDropChance = 0f; e.bloodColor = new Color(0.9f, 0.85f, 0.65f); e.frames = WF("maggot", 3); }));
+                Reg(Gut.CellId, Make<BloodCell>("BloodCell", "Enemies", "white blood cell", new Vector2(0.9f, 0.9f), ArtGenerator.S("Sprites/Enemies/bloodcell_0"), null, 14,
+                    (e, go, sr) => { e.maxHealth = 2; e.goldDrop = 80; e.gravity = 0f; e.flipWithFacing = false; e.bloodColor = new Color(0.85f, 0.82f, 0.95f); e.frames = WF("bloodcell", 4); e.swellSprite = ArtGenerator.S("Sprites/Enemies/bloodcellswell"); }));
+                Reg(Gut.MacrophageId, Make<Macrophage>("Macrophage", "Enemies", "macrophage", new Vector2(1.2f, 0.75f), ArtGenerator.S("Sprites/Enemies/macrophage_0"), null, 14,
+                    (e, go, sr) => { e.maxHealth = 3; e.goldDrop = 100; e.bloodColor = new Color(0.9f, 0.82f, 0.55f); e.frames = WF("macrophage", 6); }));
+                Reg(Gut.VeinId, Make<SpurtVein>("SpurtVein", "Enemies", "spurting vein", new Vector2(0.75f, 1.6f), ArtGenerator.S("Sprites/Enemies/vein_0"), null, 13,
+                    (e, go, sr) => { e.maxHealth = 1; e.goldDrop = 60; e.gravity = 0f; e.bloodColor = new Color(0.75f, 0.1f, 0.15f); e.frames = WF("vein", 5);
+                        e.jetFrames = WF("veinjet", 2); e.splashSprite = ArtGenerator.S("Sprites/Enemies/veinsplash"); }));
+            }
             Reg("powerdoor", Make<PowerDoor>("PowerDoor", "Traps", "an iron door", new Vector2(1f, 3f), ArtGenerator.S("Sprites/Traps/powerdoor"), null, -5,
                 (e, go, sr) => { e.flipWithFacing = false; }));
             Reg("powerswitch", Make<PowerSwitch>("PowerSwitch", "Traps", "a switch", new Vector2(0.7f, 0.9f), ArtGenerator.S("Sprites/Traps/switch_0"), null, 6,
@@ -3289,6 +3347,7 @@ namespace Gloomdelve.EditorTools
                 case "Cinderfall Caldera": return ("Caldera", new Color(1f, 0.45f, 0.18f), "Caldera");
                 case "The Mirrormere": return ("Mirrormere", new Color(0.7f, 0.8f, 1f), "Mirrormere");
                 case "The Stilled Hours": return ("Stilled Hours", new Color(0.95f, 0.8f, 0.45f), "Hours");
+                case "Wyrmgut": return ("Wyrmgut", new Color(0.95f, 0.5f, 0.55f), "Wyrmgut");
                 default: return (n, new Color(0.85f, 0.85f, 0.85f), null);
             }
         }

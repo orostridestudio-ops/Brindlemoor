@@ -18,7 +18,7 @@ namespace Gloomdelve.EditorTools
         public const int CardBackW = 48, CardBackH = 60, CardBackBorder = 12;
 
         /// <summary>The tile sets of the areas that have an emblem.</summary>
-        public static readonly string[] EmblemSets = { "Mossroot", "Briarwood", "Emberdeep", "Caldera", "Frost", "Geode", "Grotto", "Gearworks", "Sandsunk", "Sporegloom", "Sunfall", "Waxhive", "Mirrormere", "Hours" };
+        public static readonly string[] EmblemSets = { "Mossroot", "Briarwood", "Emberdeep", "Caldera", "Frost", "Geode", "Grotto", "Gearworks", "Sandsunk", "Sporegloom", "Sunfall", "Waxhive", "Mirrormere", "Hours", "Wyrmgut" };
 
         /// <summary>Draws the emblems and the card that are missing.</summary>
         static void AreaCards()

@@ -1,30 +1,119 @@
-Brindlemoor seed sweep  2026-12-07 12:31:26
-seeds 1..0, stages per seed: 39 procedural + final
+Brindlemoor seed sweep  2026-12-12 04:25:44
+seeds 1..20, stages per seed: 45 procedural + final
 
 
-Procedural levels generated : 0
+Procedural levels generated : 60
 Levels without a valid route: 0
 Entrance/spawn safety issues: 0
-Total re-rolls (attempts-1) : 0   max attempts for one level: 0
-Generation time             : avg 0.0 ms, max 0 ms (incl. validation)
-Shops placed                : 0 (levels with guaranteed shop: 0)
-Idol rooms                  : 0
+Total re-rolls (attempts-1) : 13   max attempts for one level: 3
+Generation time             : avg 223.0 ms, max 370 ms (incl. validation)
+Shops placed                : 40 (levels with guaranteed shop: 20)
+Idol rooms                  : 27
 Gust vents placed           : 0
 Mine works placed           : 0 timber props, 0 gas pockets, 0 ore carts, 0 tripwires, 0 winch lifts
 Vines checked (catchable)   : 0, flagged 0 (rock right over it, or no spot near it catches it)
 Levels with a caged villager: 0
-Runs without a caged villager: 0 of 0
-Holes in the path's floors  : 0.0 lead on per level, 0.0 are dead ends
-Gold per level (estimate)   : 0 lying about + 0 from enemies + 0 in veins at the surface + 0 idols = 0   (and 0 buried in rock, bombs only)
-Rooms in the grid           : 0 of 0 cells (0% - the rest is solid rock)
-Levels with mandatory gear  : 0 / 0   gates total 0  ()
+Runs without a caged villager: 0 of 20
+Holes in the path's floors  : 8.0 lead on per level, 2.4 are dead ends
+Gold per level (estimate)   : 523 lying about + 495 from enemies + 923 in veins at the surface + 180 idols = 2121   (and 3141 buried in rock, bombs only)
+Rooms in the grid           : 1928 of 3240 cells (60% - the rest is solid rock)
+Levels with mandatory gear  : 60 / 60   gates total 74  (breath 74)
   (each gated level: exit reachable WITH the gear, NOT reachable without it - checked by the validator)
 Final level validator       : OK; bot plan 416 frames
-Tutorial parse              : OK (9 signs)
+Tutorial parse              : FAIL
 
 Re-roll causes (rejected attempts):
+      9  exit unreachable; shop unreachable;
+      4  exit unreachable;
 
 Levels that needed re-rolls (seed/stage:attempts):
-  
+  1/15-3:2  3/15-1:2  3/15-3:2  6/15-2:2  6/15-3:2  8/15-3:2  10/15-1:2  12/15-3:3  14/15-1:2  16/15-1:2  18/15-1:2  19/15-1:2
 
 Template usage in accepted levels:
+  gate_breath_a      42
+  gate_breath_b      32
+  idol_pedestal      17
+  idol_spikes        10
+  p1_arch            28
+  p1_arrowhall       1
+  p1_block           3
+  p1_bridge          2
+  p1_cavern          18
+  p1_columns         39
+  p1_decks           30
+  p1_gallery         30
+  p1_gap             5
+  p1_goldstairs      29
+  p1_hall            38
+  p1_hollow          29
+  p1_ladderhump      20
+  p1_ledges          12
+  p1_lowceiling      17
+  p1_mound           24
+  p1_pillars         16
+  p1_platforms       26
+  p1_rise            22
+  p1_shelf           19
+  p1_steps           28
+  p1_teeth           2
+  p1_trench          4
+  p2_bridges         32
+  p2_cage            25
+  p2_funnel          33
+  p2_halfshelf       21
+  p2_ledge           30
+  p2_overhang        19
+  p2_pit             35
+  p2_slope           28
+  p2_spikes          21
+  p2_tunnel          46
+  p3_bowl            27
+  p3_cups            22
+  p3_fangs           28
+  p3_hill            22
+  p3_ladder          13
+  p3_open            36
+  p3_raft            24
+  p3_shelves         25
+  p3_steps           29
+  p3_twinladder      25
+  p4_basin           40
+  p4_cross           53
+  p4_ledge           67
+  p4_platform        51
+  p4_split           53
+  p4_well            63
+  p4_zig             59
+  s1_camp            7
+  s1_high            13
+  s1_ledge           10
+  s1_plain           8
+  s2_ledge           13
+  s2_step            9
+  shop_a             40
+  side_arrows        11
+  side_cache         23
+  side_cave          29
+  side_crypt         17
+  side_goldpit       23
+  side_ladder        13
+  side_lode          16
+  side_maze          16
+  side_nest          25
+  side_roost         23
+  side_solid         18
+  side_stack         15
+  side_towers        32
+  side_treasure      22
+  solid_a            573
+  solid_b            353
+  solid_c            386
+  vault_a            9
+  vault_b            6
+  x1_alcove          5
+  x1_gate            5
+  x1_perch           6
+  x1_plain           11
+  x3_ledge           12
+  x3_plain           9
+  x3_steps           12

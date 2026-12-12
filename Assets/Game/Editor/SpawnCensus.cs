@@ -31,11 +31,27 @@ namespace Gloomdelve.EditorTools
                     (s.area.name.ToLowerInvariant().Contains(want) || s.area.displayName.ToLowerInvariant().Contains(want))).ToList();
                 if (stages.Count == 0) { sb.AppendLine($"{want}: no levels"); continue; }
                 var count = new Dictionary<string, int>(); int levels = 0, rooms = 0;
+                // how the creatures are spread: creatures per open room (rooms that are not solid rock), and the rooms on the path apart
+                var perRoom = new Dictionary<int, int>(); var perPathRoom = new Dictionary<int, int>(); int openRooms = 0;
                 foreach (var st in stages)
                     for (int seed = 1; seed <= seeds; seed++)
                     {
                         var d = LevelGenerator.Generate(new GenRequest { seed = seed * 7919 + st.levelNumber, area = st.area, levelNumber = st.levelNumber, name = st.displayName, config = cfg, templates = templates });
                         levels++; rooms += st.area.roomsX * st.area.roomsY;
+                        if (d.roomRects != null)
+                            for (int ry = 0; ry < d.roomRects.GetLength(1); ry++)
+                                for (int rx = 0; rx < d.roomRects.GetLength(0); rx++)
+                                {
+                                    if (d.roomSolid != null && d.roomSolid[rx, ry]) continue;
+                                    var rr = d.roomRects[rx, ry];
+                                    int n = 0;
+                                    foreach (var sp in d.spawns) if (rr.Contains(sp.cell) && cfg.prefabs.Get(sp.id) is Enemy && !(cfg.prefabs.Get(sp.id) is Shopkeeper)) n++;
+                                    openRooms++;
+                                    int b = Mathf.Min(n, 5);
+                                    perRoom.TryGetValue(b, out int c0); perRoom[b] = c0 + 1;
+                                    bool onPath = d.roomTypes != null && d.roomTypes[rx, ry] > 0;
+                                    if (onPath) { perPathRoom.TryGetValue(b, out int c1); perPathRoom[b] = c1 + 1; }
+                                }
                         foreach (var sp in d.spawns)
                         {
                             count.TryGetValue(sp.id, out int n); count[sp.id] = n + 1;
@@ -54,6 +70,9 @@ namespace Gloomdelve.EditorTools
                     }
                 sb.AppendLine($"{stages[0].area.displayName}: {levels} levels ({rooms / levels} rooms each) - per level:");
                 foreach (var kv in count.OrderByDescending(k => k.Value)) sb.AppendLine($"   {kv.Key,-18} {kv.Value / (float)levels,6:0.0}");
+                int pathRooms = perPathRoom.Values.Sum();
+                sb.AppendLine($"   creatures in a room (of {openRooms / levels} open rooms a level): " + string.Join("  ", Enumerable.Range(0, 6).Select(k => $"{(k == 5 ? "5+" : k.ToString())}: {100f * (perRoom.TryGetValue(k, out int v) ? v : 0) / Mathf.Max(1, openRooms):0}%")));
+                sb.AppendLine($"   ... in a room the way goes through ({pathRooms / levels} a level): " + string.Join("  ", Enumerable.Range(0, 6).Select(k => $"{(k == 5 ? "5+" : k.ToString())}: {100f * (perPathRoom.TryGetValue(k, out int v) ? v : 0) / Mathf.Max(1, pathRooms):0}%")));
                 sb.AppendLine();
             }
             System.IO.Directory.CreateDirectory("TestResults");

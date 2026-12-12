@@ -407,6 +407,20 @@ namespace Gloomdelve
                 "It lets go two small black holes either side and shoots stars at them, each slung round its hole, up over where you stood when it was shot and straight down on it (1): keep moving. " +
                 "It never rests: a moment, and the next move. It bobs on a beat, from high over the hall down to a jump over your head and back, every seven seconds. Its body takes no blows - only its core, while it is open in a move: jump and strike it at the low of its bob (1); whip back one of its stars as it comes and it flies into the core (2) - but not the great stars of its orbits; a bomb or a thrown thing (1). At half its strength it leaves what it was doing, rises and roars - nothing hurts it then - and draws its stars back; its well becomes an eclipse, and from then on everything it throws goes faster.");
 
+            Place("Wyrmgut",
+                "The belly of a great worm, asleep under the mountain: walls of wet flesh, floors of it, bone for its hardest rock, and no torch anywhere - only your own light. The way goes down.\n\n" +
+                "Its gates are walls of muscle that breathe: open a while, a twitch, then shut tight. Go through while one is open; shutting, it only pushes you back out. " +
+                "Carpets of soft villi lie on its floors - stand on one and the hairs stand up stiff, then wrap your feet and squeeze.");
+            Info("Breathing Wall", Gut.WallId, "A wall of muscle between a roof and a floor of bone; no bomb breaks it. It breathes on its own beat: open for two seconds, a twitch (still open - the warning), then shut for a second and a half. Go through while it is open. Shutting, it pushes whoever is in the gap back out to their side - it never crushes, never hurts. Two side by side are never shut at once.");
+            Info("Villi", Gut.VilliId, "Trap. A carpet of soft hairs on the floor. Step on it and the hairs stand up stiff, a \"!\" over them: jump or walk off now and nothing happens. Stay, and they wrap your feet, hold you a moment and squeeze (1). A stroke of the blade cuts them down for a while; a bomb tears them out.");
+            One("Tapeworm", Gut.TapewormId, "A pale worm of flat segments, in a hole in the floor - only the pucker of the hole shows. Come near along its floor and it peeks out, rears back in a hook with a \"!\" over it, and lashes out flat along the floor two cells your way (1). It lies out a moment after: one blow then. Down its hole only a bomb reaches it.");
+            One("Egg Fly", Gut.FlyId, "A big green-black fly that hangs about under the roof. It never bites: it goes down to a floor below it, lays an egg and flies back up. One blow.");
+            One("Fly Egg", Gut.EggId, "An egg fly's egg on the floor. It cracks, and a few seconds after it was laid a maggot comes out - unless you break it first (a blow, a stomp, anything thrown).");
+            One("Maggot", Gut.MaggotId, "Out of a fly egg: it crawls after you along its floor and, close by, rears its head with a \"!\" and bites (1). One blow, or a stomp.");
+            One("Macrophage", Gut.MacrophageId, "A pale heap of a cell crawling the floors, two small eyes, the leavings of its meals in it. It eats what is thrown at it - a rock goes into it, and a moment later comes straight back at you. A bomb it swallows goes off inside it, and that is the end of it. Close by it draws itself up with a \"!\" and flings an arm of itself out along the floor (1). Three blows.");
+            One("Spurting Vein", Gut.VeinId, "A living vein grown out of a wall just over the floor, beating. Stand on its floor in front of it and it swells with a \"!\" and spurts a jet of blood straight along the floor to the first rock (1, and a shove): crouch under it, or jump it. One stroke cuts it open.");
+            One("White Blood Cell", Gut.CellId, "A pale cell with a purple heart, drifting slowly after you once it has seen you. Close by it stops, squashes stiff with a \"!\" over it, then swells to twice its size for a moment - the swollen body hurts (1). Then it slumps, tired: strike it then. Two blows.");
+
             Place("The Sunken Vault",
                 "The last hall, under all the others: bare stone, no traps, nothing alive but its keeper. The Sunstone is here - in his chest.");
             One("Eclipse King", "eclipseking",
@@ -442,6 +456,7 @@ namespace Gloomdelve
             { "Honey Wall", "Sprites/Traps/honeycoat_2" }, { "Honey Puddle", "Sprites/Traps/honeypuddle" }, { "Full Comb", "Sprites/Traps/dripcomb_0" },
             { "Lava", "Sprites/Traps/lavatop_0" }, { "Lava Vent", "Sprites/Traps/lavavent_1" }, { "Pumice Raft", "Sprites/Traps/raft" },
             { "Tick Block", "Sprites/Traps/tickblock_0" }, { "Pendulum", "Sprites/Traps/pendulumblade" },
+            { "Breathing Wall", "Sprites/Traps/breathwall_3" }, { "Villi", "Sprites/Traps/villi_0" },
         };
 
         /// <summary>Which tiles each place is built of (the name of its tile set).</summary>
@@ -449,7 +464,7 @@ namespace Gloomdelve
         {
             { "The Mountain", "Sunfall" }, { "Mossroot Caverns", "Mossroot" }, { "Emberdeep Mines", "Emberdeep" }, { "Sunfall Cliffs", "Sunfall" },
             { "Frostdeep Hollows", "Frost" }, { "Sporegloom", "Sporegloom" }, { "Gearworks", "Gearworks" }, { "Sandsunk Tombs", "Sandsunk" },
-            { "Shardlight Geode", "Geode" }, { "Drowned Grotto", "Grotto" }, { "Briarwood Canopy", "Briarwood" }, { "Waxhive", "Waxhive" }, { "Cinderfall Caldera", "Caldera" }, { "The Mirrormere", "Mirrormere" }, { "The Stilled Hours", "Hours" }, { "The Sunken Vault", "Vault" },
+            { "Shardlight Geode", "Geode" }, { "Drowned Grotto", "Grotto" }, { "Briarwood Canopy", "Briarwood" }, { "Waxhive", "Waxhive" }, { "Cinderfall Caldera", "Caldera" }, { "The Mirrormere", "Mirrormere" }, { "The Stilled Hours", "Hours" }, { "Wyrmgut", "Wyrmgut" }, { "The Sunken Vault", "Vault" },
         };
     }
 }

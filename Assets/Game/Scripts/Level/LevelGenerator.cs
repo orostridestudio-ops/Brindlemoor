@@ -109,6 +109,49 @@ namespace Gloomdelve
             }
         }
 
+        /// <summary>
+        /// AreaConfig.minCreaturesPerPathRoom / maxCreaturesPerRoom: the creatures of the area's tables (ground, ceiling, air)
+        /// spread more evenly than the rooms' markers lay them - an empty room on the way gets one on a floor of it, a crowded
+        /// room loses its extras. (By the tables' ids, not the prefabs: the next level is built off the main thread.)
+        /// </summary>
+        static void SpreadCreatures(LevelData data, AreaConfig area, Rng rng, RoomKind[,] kinds, Dictionary<Vector2Int, RectInt> roomRects, int rx, int ry)
+        {
+            var g = data.grid;
+            var ids = new HashSet<string>();
+            foreach (var t in new[] { area.groundEnemies, area.ceilingEnemies, area.airEnemies })
+                if (t != null) foreach (var w in t) if (w != null && !string.IsNullOrEmpty(w.id)) ids.Add(w.id);
+            if (ids.Count == 0) return;
+            var taken = new HashSet<Vector2Int>();
+            foreach (var sp in data.spawns) taken.Add(sp.cell);
+            for (int ryi = 0; ryi < ry; ryi++)
+                for (int rxi = 0; rxi < rx; rxi++)
+                {
+                    var rr = roomRects[new Vector2Int(rxi, ryi)];
+                    var k = kinds[rxi, ryi];
+                    var inRoom = new List<int>();
+                    for (int i = 0; i < data.spawns.Count; i++) if (ids.Contains(data.spawns[i].id) && rr.Contains(data.spawns[i].cell)) inRoom.Add(i);
+                    // too many: the extras are left out (picked at random)
+                    if (area.maxCreaturesPerRoom > 0 && inRoom.Count > area.maxCreaturesPerRoom)
+                    {
+                        var drop = new List<int>();
+                        while (inRoom.Count > area.maxCreaturesPerRoom) { int j = rng.Range(0, inRoom.Count); drop.Add(inRoom[j]); inRoom.RemoveAt(j); }
+                        drop.Sort(); for (int j = drop.Count - 1; j >= 0; j--) data.spawns.RemoveAt(drop[j]);
+                        continue;
+                    }
+                    // too few, on the way: ground creatures on plain floor of the room
+                    if (k != RoomKind.Path || area.minCreaturesPerPathRoom <= 0 || area.groundEnemies == null || area.groundEnemies.Length == 0) continue;
+                    for (int need = area.minCreaturesPerPathRoom - inRoom.Count, tries = 0; need > 0 && tries < 24; tries++)
+                    {
+                        int x = rng.Range(rr.xMin, rr.xMax), y = rng.Range(rr.yMin, rr.yMax);
+                        var c = new Vector2Int(x, y);
+                        if (!g.IsEmpty(x, y) || !g.IsSolid(x, y - 1) || !g.IsEmpty(x, y + 1) || g.IsSpike(x, y) || g.Get(x, y - 1) == TileType.PowerDoor || taken.Contains(c)) continue;
+                        data.spawns.Add(new SpawnPoint(WeightedId.Pick(area.groundEnemies, rng), c, rng.Chance(0.5f) ? -1 : 1));
+                        taken.Add(c);
+                        need--;
+                    }
+                }
+        }
+
         public static LevelData Build(GenRequest req, Rng rng)
         {
             var area = req.area;
@@ -518,6 +561,7 @@ namespace Gloomdelve
             var liftMarks = new List<Vector2Int>();         // 'L': the deck of a winch lift at the foot of its shaft (Emberdeep)
             var liftTops = new List<Vector2Int>();          // 'l': the row a winch lift stops at on top (Emberdeep)
             var lavaMarks = new List<Vector2Int>();         // 'u': a cell of lava (Cinderfall Caldera)
+            var breathCells = new List<Vector2Int>();       // 'b': a cell of a breathing wall (Wyrmgut)
             var data = new LevelData
             {
                 name = req.name, kind = LevelKind.Area, seed = req.seed, grid = g, grip = area.groundGrip,
@@ -566,6 +610,7 @@ namespace Gloomdelve
                                 case 'L': tt = TileType.CartDeck; liftMarks.Add(new Vector2Int(gx, gy)); break;       // winch lift deck (Emberdeep)
                                 case 'l': tt = TileType.Empty; liftTops.Add(new Vector2Int(gx, gy)); break;           // winch lift top (Emberdeep)
                                 case 'u': tt = TileType.Empty; lavaMarks.Add(new Vector2Int(gx, gy)); break;          // lava (Cinderfall Caldera)
+                                case 'b': tt = TileType.PowerDoor; breathCells.Add(new Vector2Int(gx, gy)); break;    // breathing wall (Wyrmgut)
                                 default: if (custom.TryGetValue(ch, out var cmTile)) tt = cmTile.tile; break;
                             }
                             g.SetRaw(gx, gy, tt);
@@ -1106,6 +1151,11 @@ namespace Gloomdelve
             Caldera.Fill(data, area, rng, InShop, scale, lavaMarks);
             // ---------------------------------------------------------------- 9p. The Stilled Hours: still zones, pendulums, star orbs, the echo
             Hours.Fill(data, area, rng, InShop, scale);
+            // ---------------------------------------------------------------- 9q. Wyrmgut: breathing walls, villi carpets
+            Gut.Fill(data, area, rng, InShop, scale, breathCells);
+            // ---------------------------------------------------------------- 9r. creatures spread over the rooms (areas that ask)
+            if (area.minCreaturesPerPathRoom > 0 || area.maxCreaturesPerRoom > 0)
+                SpreadCreatures(data, area, rng, kinds, roomRects, rx, ry);
 
             // ---------------------------------------------------------------- 10. safety + cleanup
             SafetyPass(data, cfg, area);

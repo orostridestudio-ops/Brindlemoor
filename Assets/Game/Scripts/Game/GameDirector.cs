@@ -326,9 +326,14 @@ namespace Gloomdelve
             foreach (var e in world.EntitiesAndNew) if (e is GasPocket gp) gp.Vent();
             // tripwires (Emberdeep): the plan jumps no wire - cut, as a player would cut one, or the blast would change the ground under it
             foreach (var e in world.EntitiesAndNew) if (e is TripCharge tc) tc.Disarm();
-            // iron doors (Gearworks): the plan strikes no switch - the doors stand open for it
-            if (Level.gateGear == Works.PowerGate)
-                foreach (var e in world.EntitiesAndNew) if (e is PowerDoor pd) pd.HoldOpen();
+            // iron doors (Gearworks): the plan strikes no switch - the doors stand open for it; breathing walls (Wyrmgut)
+            // likewise: the plan does not wait for a breath
+            if (Works.DoorGate(Level.gateGear))
+                foreach (var e in world.EntitiesAndNew)
+                {
+                    if (e is PowerDoor pd) pd.HoldOpen();
+                    else if (e is BreathWall bw) bw.HoldOpen();
+                }
             var prefab = config.prefabs.Get("rope") as RopeProjectile;
             foreach (var s in Level.ropeSpots)
             {

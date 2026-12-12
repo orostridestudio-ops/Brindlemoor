@@ -233,6 +233,9 @@ namespace Gloomdelve
         public float HalfWidth => HalfW;
         /// <summary>Down on the ground: crouched or crawling.</summary>
         public bool Crouching => motor.crouching;
+        /// <summary>What can be struck of the player at a height: crouched, only the low part (PlayerConfig.crouchHeight) - a jet
+        /// of blood along the floor at a crouching player's head passes over it.</summary>
+        public Rect StandingBounds => Crouching ? new Rect(Bounds.x, Bounds.y, Bounds.width, Mathf.Min(Bounds.height, cfg.crouchHeight)) : Bounds;
         public void PlayThrowAnim(float seconds) => throwAnimTimer = seconds;
 
         public Vector2 HoldPos => new Vector2(pos.x + facing * 0.35f, pos.y + 0.22f);

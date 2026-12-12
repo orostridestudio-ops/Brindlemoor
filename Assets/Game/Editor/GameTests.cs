@@ -22,6 +22,13 @@ namespace Gloomdelve.EditorTools
 
         static GameConfig Cfg => AssetDatabase.LoadAssetAtPath<GameConfig>("Assets/Game/Data/GameConfig.asset");
 
+        static string ArgStr(string name)
+        {
+            var a = Environment.GetCommandLineArgs();
+            for (int i = 0; i < a.Length - 1; i++) if (a[i] == name) return a[i + 1];
+            return null;
+        }
+
         static int ArgInt(string name, int def)
         {
             var a = Environment.GetCommandLineArgs();
@@ -52,6 +59,7 @@ namespace Gloomdelve.EditorTools
         public static bool SeedSweep(int seeds, int firstSeed)
         {
             var cfg = Cfg;
+            string sweepArea = ArgStr("-area");
             Directory.CreateDirectory(ResultsDir);
             var sb = new StringBuilder();
             var maps = new StringBuilder();
@@ -76,6 +84,8 @@ namespace Gloomdelve.EditorTools
                 {
                     var st = cfg.stages[si];
                     if (st.kind != LevelKind.Area) continue;
+                    // (-area <name>: only the levels of the areas whose name holds it - a new area swept on its own)
+                    if (sweepArea != null && (st.area == null || st.area.displayName.IndexOf(sweepArea, StringComparison.OrdinalIgnoreCase) < 0)) continue;
                     var t0 = DateTime.Now;
                     var d = LevelFactory.Create(cfg, st, seed, si);
                     double el = (DateTime.Now - t0).TotalMilliseconds;
@@ -98,7 +108,7 @@ namespace Gloomdelve.EditorTools
                         // (an iron door keeps the column of cells over its spawn, a cart the deck to the right of its spawn)
                         foreach (var sp in d.spawns)
                         {
-                            if (sp.id == "powerdoor") for (int k = 0; k < Mathf.Max(1, sp.param); k++) kept.Add(new Vector2Int(sp.cell.x, sp.cell.y + k));
+                            if (sp.id == "powerdoor" || sp.id == Gut.WallId) for (int k = 0; k < Mathf.Max(1, sp.param); k++) kept.Add(new Vector2Int(sp.cell.x, sp.cell.y + k));
                             if (sp.id == "railcart" || sp.id == "raft") for (int k = 0; k < TileGrid.CartWidth; k++) kept.Add(new Vector2Int(sp.cell.x + k, sp.cell.y));
                             // (a winch lift its deck at the foot of its shaft, a gas pocket its cell, a timber prop the loose roof over its span)
                             if (sp.id == "winchlift") { for (int k = 0; k < WinchLift.Width; k++) kept.Add(new Vector2Int(sp.cell.x + k, sp.cell.y)); lifts++; }
@@ -796,6 +806,18 @@ namespace Gloomdelve.EditorTools
                     bool dueNew = EndingScene.FirstDeathDue(EndingScene.Night.Died), notAfterWin = !EndingScene.FirstDeathDue(EndingScene.Night.Won);
                     SaveSystem.Records.loopSeen = true;
                     Check("the loop: the first death of a save gets its scene - once, and never a win", dueNew && notAfterWin && !EndingScene.FirstDeathDue(EndingScene.Night.Died));
+                    // a scene cut short with its level (the test window's jump while the waking scene plays): over with it, or the
+                    // next level's director would wait for it for ever - no card put away, no clock, the shop never linked
+                    {
+                        var go = new GameObject("ending scene test");
+                        var gd = go.AddComponent<GameDirector>();
+                        var runner = typeof(EndingScene).GetField("runner", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+                        runner.SetValue(null, gd);
+                        bool during = EndingScene.Playing;
+                        UnityEngine.Object.DestroyImmediate(go);
+                        Check("the loop: a scene cut short with its level (its director gone) is no longer playing", during && !EndingScene.Playing);
+                        runner.SetValue(null, null);
+                    }
                     SaveSystem.Records.loopSeen = false;
 
                     // the Records screen: everything since the game was first played, all saves together

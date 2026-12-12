@@ -625,6 +625,29 @@ X......X.X
 k..<<<<d.k
 XXXXXXXXXX
 
+# Breath gate (Wyrmgut): a breathing wall ('b', three cells) of muscle between a bedrock roof and floor. It opens by
+# itself, twitches (the warning) and shuts on a beat: go through while it is open - shutting, it pushes you back out.
+[gate_breath_a] types=1 tags=gate_breath weight=2
+XXXXXXXXXX
+X...X....X
+X...X..B.X
+X...X....X
+....b.....
+....b.....
+.E..b.....
+XXXXXXXXXX
+
+# ... two walls in a row, breathing half a breath apart: through the first, wait, through the second.
+[gate_breath_b] types=1 tags=gate_breath weight=2
+XXXXXXXXXX
+X..X...X.X
+X..X...X.X
+X..X...X.X
+...b...b..
+...b...b..
+...b...b..
+XXXXXXXXXX
+
 # Gearworks: a rail cart ('_', the rail; the cart waits at the end nearer you) over a pit of spikes too wide to jump.
 [g7_railpit] types=1 areas=7 weight=2
 ##########
