@@ -62,6 +62,20 @@ MonoBehaviour:
     prefab: {fileID: 7808559365024776799, guid: 7f2ac7ea90d4fdd4c887195dae93e733, type: 3}
   - id: spurtvein
     prefab: {fileID: 6307528071106851900, guid: 661785500747f9b40aa42d5d578db529, type: 3}
+  - id: scolextail
+    prefab: {fileID: 6408031614983190411, guid: 2584299755a3d03438f4e72e15ab21b0, type: 3}
+  - id: proglottid
+    prefab: {fileID: 7315969614076769863, guid: 574af8e050ace274eac09f1aa335fde7, type: 3}
+  - id: heartvalve
+    prefab: {fileID: 304204343398921908, guid: 259985531d3db6d49ba5246dff018336, type: 3}
+  - id: clot
+    prefab: {fileID: 747539108238372021, guid: 925537f91eae5d24eb6623f63ad1806c, type: 3}
+  - id: fleshwave
+    prefab: {fileID: 8498693875782341100, guid: 7bd47c0effcede24ab69b338f3545e22, type: 3}
+  - id: wyrmheart
+    prefab: {fileID: 3276068600490196637, guid: eb783cc94f98eb94ab0800ebd99b09f0, type: 3}
+  - id: scolex
+    prefab: {fileID: 5028566589269102812, guid: f80c5e1e6d52b4944abe858df3875a1c, type: 3}
   - id: powerdoor
     prefab: {fileID: 5575652669589599444, guid: 02feea238f3dd7c48b49dfbb1129db05, type: 3}
   - id: powerswitch

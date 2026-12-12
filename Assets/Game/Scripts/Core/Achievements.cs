@@ -84,6 +84,8 @@ namespace Gloomdelve
             ("Ashwing", "boss_ashwing", "ashwing", "Ashes to Ashes"),
             ("Mirth and Mourn", "boss_mirth_mourn", "moonspirit", "Two Moons"),
             ("Nnarb", "boss_nnarb", "reflection", "Mirror, Mirror"),
+            ("The Scolex", "boss_scolex", "scolex", "Unhooked"),
+            ("The Wyrmheart", "boss_wyrmheart", "wyrmheart", "Heartstopper"),
             ("Eclipse King", "boss_eclipse_king", "eclipseking", "Totality"),
             ("The Hourless", "boss_hourless", "hourless", "Out of Time"),
             ("Aeon", "boss_aeon", "aeon", "Full Circle"),

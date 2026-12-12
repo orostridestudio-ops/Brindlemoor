@@ -45,6 +45,25 @@ namespace Gloomdelve.EditorTools
             for (int i = 0; i < 5; i++) KeepFile(e + "vein_" + i, new Vector2(6f / 20f, 0f));
             for (int i = 0; i < 2; i++) KeepFile(e + "veinjet_" + i, mid);
             KeepFile(e + "veinsplash", mid);
+            // the Scolex (112 x 72, her hole 24 px in, its middle on the floor 3 px up), her tail (56 x 72, its hole 17 px
+            // in), an empty hole (32 x 10) and her shed segment (16 x 9, standing a pixel into the floor); her badge
+            string b = "Sprites/Bosses/";
+            for (int i = 0; i < 5; i++) KeepFile(b + "scolex_" + i, new Vector2(24f / 112f, 3f / 72f));
+            for (int i = 0; i < 3; i++) KeepFile(b + "scolextail_" + i, new Vector2(17f / 56f, 3f / 72f));
+            KeepFile(b + "scolexhole", new Vector2(0.5f, 3f / 10f));
+            for (int i = 0; i < 2; i++) KeepFile(b + "proglottid_" + i, new Vector2(0.5f, 1f / 9f));
+            Save(BadgeFit(LoadPx(b + "scolex_2"), C(40, 10, 20)), "UI/ach_boss_scolex", PCenter);
+            // the Wyrmheart (112 x 146, hung by the top of its picture from the roof), its valves (shut 16 x 16, open 20 x 60 and
+            // broken 16 x 22, each about the valve itself), its flesh wave (32 x 24, on the floor), its clot and the clot's
+            // burst (on the floor); its badge
+            for (int i = 0; i < 4; i++) KeepFile(b + "wyrmheart_" + i, new Vector2(0.5f, 1f));
+            KeepFile(b + "heartvalve_0", mid);
+            KeepFile(b + "heartvalve_1", new Vector2(0.5f, 52f / 60f));
+            KeepFile(b + "heartvalve_2", new Vector2(0.5f, 14f / 22f));
+            for (int i = 0; i < 2; i++) KeepFile(b + "fleshwave_" + i, new Vector2(0.5f, 1f / 24f));
+            for (int i = 0; i < 2; i++) KeepFile(b + "clot_" + i, mid);
+            for (int i = 0; i < 3; i++) KeepFile(b + "clotburst_" + i, new Vector2(0.5f, 2f / 14f));
+            Save(BadgeFit(LoadPx(b + "wyrmheart_0"), C(40, 10, 20)), "UI/ach_boss_wyrmheart", PCenter);
         }
     }
 }

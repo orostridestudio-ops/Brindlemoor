@@ -445,6 +445,7 @@ namespace Gloomdelve.EditorTools
             Anim("venom_fly", F(bo + "venom_0", bo + "venom_1"), 10f);
             Anim("shock_run", F(bo + "shock_0", bo + "shock_1"), 12f);
             Anim("magmawave_run", F(bo + "magmawave_0", bo + "magmawave_1", bo + "magmawave_2"), 14f);
+            Anim("clotburst", F(bo + "clotburst_0", bo + "clotburst_1", bo + "clotburst_2"), 14f, false);
             Anim("broodmother_idle", F(bo + "broodmother_0"), 1); Anim("broodmother_walk", F(bo + "broodmother_3", bo + "broodmother_4", bo + "broodmother_5", bo + "broodmother_6"), 10f); Anim("broodmother_jump", F(bo + "broodmother_1"), 1); Anim("broodmother_fall", F(bo + "broodmother_2"), 1);
             Anim("forgebrute_walk", F(bo + "forgebrute_0", bo + "forgebrute_1"), 4f); Anim("forgebrute_charge", F(bo + "forgebrute_2"), 1); Anim("forgebrute_dazed", F(bo + "forgebrute_3"), 1);
             Anim("yetiking_idle", F(bo + "yetiking_0"), 1); Anim("yetiking_throw", F(bo + "yetiking_1"), 1); Anim("yetiking_crouch", F(bo + "yetiking_2"), 1); Anim("yetiking_slide", F(bo + "yetiking_3"), 1);
@@ -1626,7 +1627,7 @@ namespace Gloomdelve.EditorTools
                 }
                 // ... and the Stilled Hours: its three levels, the Hourless's hall, Aeon's hall at the end (not drawn for runs until it is finished)
                 DataMigrations.AddHoursLevels(cfg, hours);
-                // ... and Wyrmgut's three levels (its bosses are not there yet)
+                // ... and Wyrmgut's three levels and the Scolex's hall (its late boss is not there yet)
                 DataMigrations.AddWyrmgutLevels(cfg, gut);
                 // The areas' second, harder bosses: fought when the area comes third or fourth in a run (RunPlan.Fight).
                 // Written at the end of the catalogue, so the stages of runs saved before them keep their numbers.
@@ -2088,6 +2089,35 @@ namespace Gloomdelve.EditorTools
                 Reg(Gut.VeinId, Make<SpurtVein>("SpurtVein", "Enemies", "spurting vein", new Vector2(0.75f, 1.6f), ArtGenerator.S("Sprites/Enemies/vein_0"), null, 13,
                     (e, go, sr) => { e.maxHealth = 1; e.goldDrop = 60; e.gravity = 0f; e.bloodColor = new Color(0.75f, 0.1f, 0.15f); e.frames = WF("vein", 5);
                         e.jetFrames = WF("veinjet", 2); e.splashSprite = ArtGenerator.S("Sprites/Enemies/veinsplash"); }));
+                // its boss: the Scolex under the floor of her hall, her tail and the segments she sheds
+                Sprite[] BF(string n, int count) { var a = new Sprite[count]; for (int i = 0; i < count; i++) a[i] = ArtGenerator.S($"Sprites/Bosses/{n}_{i}"); return a; }
+                Reg("scolextail", Make<ScolexTail>("ScolexTail", "Enemies", "the Scolex's tail", new Vector2(1.2f, 2.6f), ArtGenerator.S("Sprites/Bosses/scolextail_0"), null, 14,
+                    (e, go, sr) => { e.frames = BF("scolextail", 3); }));
+                Reg("proglottid", Make<Proglottid>("Proglottid", "Enemies", "a shed segment", new Vector2(0.8f, 0.4f), ArtGenerator.S("Sprites/Bosses/proglottid_0"), null, 16,
+                    (e, go, sr) => { e.maxHealth = 2; e.contactDamage = 1; e.goldDrop = 0; e.heartDropChance = 0f; e.bloodColor = new Color(0.9f, 0.85f, 0.65f); e.frames = BF("proglottid", 2); }));
+                // its late boss: the Wyrmheart, its valves, its clots and the flesh wave of its beat
+                Reg("heartvalve", Make<HeartValve>("HeartValve", "Enemies", "a valve", new Vector2(0.8f, 0.8f), ArtGenerator.S("Sprites/Bosses/heartvalve_0"), null, 16,
+                    (e, go, sr) => { e.flipWithFacing = false; e.frames = BF("heartvalve", 3); }));
+                Reg("clot", Make<Clot>("Clot", "Enemies", "a clot", new Vector2(0.6f, 0.6f), ArtGenerator.S("Sprites/Bosses/clot_0"), null, 32,
+                    (e, go, sr) => { e.flipWithFacing = false; e.fall = 30f; e.damage = 1; e.lifetime = 4f; e.burstColor = new Color(0.5f, 0.05f, 0.1f); e.frames = BF("clot", 2); e.framesPerSecond = 8f; e.burstAnim = anims["clotburst"]; }));
+                Reg("fleshwave", Make<BossShot>("FleshWave", "Enemies", "shockwave", new Vector2(0.7f, 1.2f), ArtGenerator.S("Sprites/Bosses/fleshwave_0"), null, 32,
+                    (e, go, sr) => { e.flipWithFacing = false; e.flipByVelocity = true; e.damage = 2; e.lifetime = 4f; e.burstColor = new Color(0.8f, 0.3f, 0.35f); e.floorTrail = true; e.frames = BF("fleshwave", 2); e.framesPerSecond = 10f; }));
+                Reg("wyrmheart", Make<Wyrmheart>("Wyrmheart", "Enemies", "The Wyrmheart", new Vector2(4f, 1f), ArtGenerator.S("Sprites/Bosses/wyrmheart_0"), null, 12,
+                    (e, go, sr) =>
+                    {
+                        e.maxHealth = 20; e.contactDamage = 0; e.goldDrop = 0; e.heartDropChance = 0f; e.rewardId = "heartvessel"; e.stompable = false; e.shockId = "fleshwave";
+                        e.frames = BF("wyrmheart", 4); e.veinFrames = WF("vein", 4); e.jetFrames = WF("veinjet", 2);
+                        e.animCounter = null; e.counterFx = anims["cfx_buck"]; e.counterMotion = Boss.CounterMotion.Burst;
+                        e.bloodColor = new Color(0.6f, 0.05f, 0.1f);
+                    }));
+                Reg("scolex", Make<Scolex>("Scolex", "Enemies", "The Scolex", new Vector2(1.6f, 3.4f), ArtGenerator.S("Sprites/Bosses/scolex_0"), null, 15,
+                    (e, go, sr) =>
+                    {
+                        e.maxHealth = 20; e.contactDamage = 0; e.goldDrop = 0; e.heartDropChance = 0f; e.rewardId = "heartvessel"; e.stompable = true;
+                        e.frames = BF("scolex", 5); e.holeSprite = ArtGenerator.S("Sprites/Bosses/scolexhole");
+                        e.animCounter = null; e.counterFx = anims["cfx_buck"]; e.counterMotion = Boss.CounterMotion.Buck; e.counterFxScale = 2f;
+                        e.bloodColor = new Color(0.9f, 0.85f, 0.65f);
+                    }));
             }
             Reg("powerdoor", Make<PowerDoor>("PowerDoor", "Traps", "an iron door", new Vector2(1f, 3f), ArtGenerator.S("Sprites/Traps/powerdoor"), null, -5,
                 (e, go, sr) => { e.flipWithFacing = false; }));
@@ -4737,7 +4767,9 @@ namespace Gloomdelve.EditorTools
                             if (st.handcrafted == null) wrong.Add($"{a.displayName}: a boss stage with no hall");
                             else if (st.lateBoss) late++; else early++;
                         }
-                    if (early != 1 || late != 1) wrong.Add($"{a.displayName}: {early} hall(s) for its boss and {late} for its late boss (one of each)");
+                    // (an area still being made - not drawn for runs - may not have both bosses yet; never more than one of each)
+                    bool ok = a.inRuns ? early == 1 && late == 1 : early <= 1 && late <= 1;
+                    if (!ok) wrong.Add($"{a.displayName}: {early} hall(s) for its boss and {late} for its late boss (one of each)");
                 }
             }
             foreach (var path in Directory.GetFiles(G + "Data/Levels", "*.txt"))

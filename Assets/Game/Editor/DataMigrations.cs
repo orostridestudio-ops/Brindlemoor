@@ -45,6 +45,11 @@ namespace Gloomdelve.EditorTools
             (24, "a spurting vein's jet a quicker squirt still (0.25 s): 0.4 s was still longer than a jump keeps the feet over it", VeinSquirt24),
             (25, "Wyrmgut in balance: fewer creatures on its floors (0.28; the macrophage 0.5 to the tapeworm's 1), more of its own traps (villi 0.5, spurting veins 0.25)", WyrmgutBalance25),
             (26, "Wyrmgut's creatures spread evenly: at least one in every room on the way, never more than two in a room, and fewer from the rooms' own markers (0.2) to keep the count", WyrmgutSpread26),
+            (27, "Wyrmgut's boss: the Scolex's hall after its third level (still not drawn for runs)", WyrmgutBoss27),
+            (28, "The Scolex's shed segments bite: a \"!\", then a lunge for 1", SegmentBite28),
+            (29, "The Scolex: shed segments flung clear and drawn in front of her, up to 8 at once; she lies out 1.1 s after a lash (was 1.6)", ScolexTune29),
+            (30, "The Scolex: shed segments flung higher (about 3.7 cells up, was 2); she lies out 0.8 s after a lash (was 1.1)", ScolexTune30),
+            (31, "Wyrmgut's late boss: the Wyrmheart's chamber, at the end of the catalogue (still not drawn for runs)", WyrmgutLateBoss31),
         };
 
         /// <summary>The number of the newest step.</summary>
@@ -352,15 +357,93 @@ namespace Gloomdelve.EditorTools
             EditorUtility.SetDirty(a);
         }
 
-        /// <summary>Wyrmgut in the catalogue, if it is not there yet: its three levels, at the end.</summary>
+        // Wyrmgut (version 31): its late boss, the Wyrmheart, in its chamber at the end of the catalogue.
+        static void WyrmgutLateBoss31(GameConfig cfg)
+        {
+            var gut = AssetDatabase.LoadAssetAtPath<AreaConfig>(Data + "Area16_Wyrmgut.asset");
+            if (gut != null) AddWyrmgutLevels(cfg, gut);
+        }
+
+        // Wyrmgut (version 27): its boss, the Scolex, in her hall after the third level.
+        static void WyrmgutBoss27(GameConfig cfg)
+        {
+            var gut = AssetDatabase.LoadAssetAtPath<AreaConfig>(Data + "Area16_Wyrmgut.asset");
+            if (gut != null) AddWyrmgutLevels(cfg, gut);
+        }
+
+        // The Scolex's shed segments (version 28): harmless at first, now they bite (1) after their tell. Only if still 0.
+        static void SegmentBite28(GameConfig cfg)
+        {
+            const string path = "Assets/Game/Prefabs/Enemies/Proglottid.prefab";
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(path) == null) return;
+            var root = PrefabUtility.LoadPrefabContents(path);
+            var s = root.GetComponent<Proglottid>();
+            if (s != null && s.contactDamage == 0) { s.contactDamage = 1; PrefabUtility.SaveAsPrefabAsset(root, path); }
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+
+        // The Scolex (version 29): her shed segments are drawn in front of her (they were hidden under her body), up to 8 of
+        // them at once (4); she lies out after a lash 1.1 s (1.6). Each only if still the old value.
+        static void ScolexTune29(GameConfig cfg)
+        {
+            const string seg = "Assets/Game/Prefabs/Enemies/Proglottid.prefab", boss = "Assets/Game/Prefabs/Enemies/Scolex.prefab";
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(seg) != null)
+            {
+                var root = PrefabUtility.LoadPrefabContents(seg);
+                var r = root.GetComponentInChildren<SpriteRenderer>();
+                if (r != null && r.sortingOrder == 14) { r.sortingOrder = 16; PrefabUtility.SaveAsPrefabAsset(root, seg); }
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(boss) != null)
+            {
+                var root = PrefabUtility.LoadPrefabContents(boss);
+                var s = root.GetComponent<Scolex>();
+                bool changed = false;
+                if (s != null && Mathf.Approximately(s.spentTime, 1.6f)) { s.spentTime = 1.1f; changed = true; }
+                if (s != null && s.maxSegments == 4) { s.maxSegments = 8; changed = true; }
+                if (changed) PrefabUtility.SaveAsPrefabAsset(root, boss);
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
+        // The Scolex (version 30): her shed segments flung higher, so they are seen against the hall; she lies out after a
+        // lash 0.8 s. Each only if still the old value.
+        static void ScolexTune30(GameConfig cfg)
+        {
+            const string boss = "Assets/Game/Prefabs/Enemies/Scolex.prefab";
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(boss) == null) return;
+            var root = PrefabUtility.LoadPrefabContents(boss);
+            var s = root.GetComponent<Scolex>();
+            bool changed = false;
+            if (s != null && Mathf.Approximately(s.spentTime, 1.1f)) { s.spentTime = 0.8f; changed = true; }
+            if (s != null && Mathf.Approximately(s.shedFling.y, 10f)) { s.shedFling.y = 15f; changed = true; }
+            if (changed) PrefabUtility.SaveAsPrefabAsset(root, boss);
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+
+        /// <summary>Wyrmgut in the catalogue, whatever of it is not there yet: its three levels (at the end), the
+        /// Scolex's hall after the third, and the Wyrmheart's chamber (its late boss) at the end.</summary>
         public static void AddWyrmgutLevels(GameConfig cfg, AreaConfig gut)
         {
             if (cfg.stages == null || gut == null) return;
             var list = new System.Collections.Generic.List<StageDef>(cfg.stages);
-            if (list.Exists(st => st != null && st.area == gut && st.kind == LevelKind.Area)) return;
-            int blocks = 1; AreaConfig prev = null;
-            foreach (var st in list) if ((st.kind == LevelKind.Area || st.kind == LevelKind.Boss) && !st.lateBoss && st.area != prev) { blocks++; prev = st.area; }
-            for (int lv = 1; lv <= 3; lv++) list.Add(new StageDef { displayName = $"{blocks}-{lv}", kind = LevelKind.Area, area = gut, levelNumber = lv });
+            if (!list.Exists(st => st != null && st.area == gut && st.kind == LevelKind.Area))
+            {
+                int blocks = 1; AreaConfig prev = null;
+                foreach (var st in list) if ((st.kind == LevelKind.Area || st.kind == LevelKind.Boss) && !st.lateBoss && st.area != prev) { blocks++; prev = st.area; }
+                for (int lv = 1; lv <= 3; lv++) list.Add(new StageDef { displayName = $"{blocks}-{lv}", kind = LevelKind.Area, area = gut, levelNumber = lv });
+            }
+            var hall = AssetDatabase.LoadAssetAtPath<TextAsset>(Data + "Levels/Boss_Wyrmgut.txt");
+            if (hall != null && !list.Exists(st => st != null && st.area == gut && st.kind == LevelKind.Boss && !st.lateBoss))
+            {
+                int last = list.FindLastIndex(st => st != null && st.area == gut && st.kind == LevelKind.Area);
+                string block = last >= 0 ? list[last].displayName.Split('-')[0] : "?";
+                list.Insert(last + 1, new StageDef { displayName = $"{block}-4", kind = LevelKind.Boss, area = gut, levelNumber = 4, handcrafted = hall });
+            }
+            var late = AssetDatabase.LoadAssetAtPath<TextAsset>(Data + "Levels/Boss_Wyrmheart.txt");
+            if (late != null && !list.Exists(st => st != null && st.area == gut && st.kind == LevelKind.Boss && st.lateBoss))
+                list.Add(new StageDef { displayName = "", kind = LevelKind.Boss, area = gut, levelNumber = 4, lateBoss = true, handcrafted = late });
+            if (list.Count == cfg.stages.Length) return;
             cfg.stages = list.ToArray();
             EditorUtility.SetDirty(cfg);
         }

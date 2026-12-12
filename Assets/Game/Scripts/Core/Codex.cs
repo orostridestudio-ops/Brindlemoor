@@ -419,6 +419,15 @@ namespace Gloomdelve
             One("Maggot", Gut.MaggotId, "Out of a fly egg: it crawls after you along its floor and, close by, rears its head with a \"!\" and bites (1). One blow, or a stomp.");
             One("Macrophage", Gut.MacrophageId, "A pale heap of a cell crawling the floors, two small eyes, the leavings of its meals in it. It eats what is thrown at it - a rock goes into it, and a moment later comes straight back at you. A bomb it swallows goes off inside it, and that is the end of it. Close by it draws itself up with a \"!\" and flings an arm of itself out along the floor (1). Three blows.");
             One("Spurting Vein", Gut.VeinId, "A living vein grown out of a wall just over the floor, beating. Stand on its floor in front of it and it swells with a \"!\" and spurts a jet of blood straight along the floor to the first rock (1, and a shove): crouch under it, or jump it. One stroke cuts it open.");
+            One("The Scolex", "scolex",
+                "A great tapeworm queen under the floor of her hall, a crown of hooks on her head; only her three holes show. A \"!\" over a hole and it quivers: she bursts up out of it - get off it. " +
+                "She rears back with a \"!\" over her head and lashes out low along the floor towards you: jump it, or be out of her reach. After the lash she lies out along the floor, hooks slack - strike her then; your blows count only then, a bomb whenever she is out of her holes. " +
+                "Each blow sheds a segment of her that inches after you; close by it humps up with a \"!\" and bites (1) - step back - then lies flat a moment. Two blows break it. Wounded, now and then her tail comes up out of another hole first and lashes (1) - then her head, a beat later.");
+            One("The Wyrmheart", "wyrmheart",
+                "The great heart of the sleeping worm, hung from the roof of its chamber by its vessels; met by those who reach Wyrmgut late in a climb. Its body takes no harm. Every move comes with a \"!\". " +
+                "It draws in and beats: a wave of flesh runs along the floor both ways - jump it. A vein on one of the walls swells with a \"!\" and shoots a stream of blood that flies across the chamber: crouch under it or jump it. It lets white blood cells loose. It flings clots onto where you stand and either side: step into a gap. " +
+                "It draws blood back into itself and you with it - then beats at once. " +
+                "After every three moves it hangs spent and one of its four valves opens, a flap hanging down to the floor: strike the flap. Break all four valves. Wounded, it beats twice, jets low then high, and twice at most it stops - the chamber goes dark - then beats three times running; after that it hangs spent longer, two valves open.");
             One("White Blood Cell", Gut.CellId, "A pale cell with a purple heart, drifting slowly after you once it has seen you. Close by it stops, squashes stiff with a \"!\" over it, then swells to twice its size for a moment - the swollen body hurts (1). Then it slumps, tired: strike it then. Two blows.");
 
             Place("The Sunken Vault",

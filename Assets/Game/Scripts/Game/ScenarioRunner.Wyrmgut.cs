@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
@@ -374,6 +375,442 @@ namespace Gloomdelve
             for (int i = 0; i < 60 && !ateBomb; i++) { yield return new WaitForFixedUpdate(); if (m2.Swallowed == bomb) ateBomb = true; }
             for (int i = 0; i < 200 && !m2.Dead; i++) yield return new WaitForFixedUpdate();
             c.Expect(ateBomb && m2.Dead, "a bomb it swallows goes off inside it and kills it");
+        }
+
+        // ------------------------------------------------------------------ Wyrmgut's boss
+
+        static IEnumerator ScolexCase(Ctx c)
+        {
+            c.run.health = c.run.maxHealth = 10;
+            c.Bot(Seq((10, F())));
+            c.Teleport(11.5f, 1f);
+            var b = c.Spawn<Scolex>("scolex", 15, 1);
+            c.Expect(b != null && b.Holes.Count == 3, $"the scolex spawned with three holes ({(b != null ? b.Holes.Count : 0)})");
+            if (b == null || b.Holes.Count < 3) yield break;
+            b.holdMoves = true;
+            float dt = Time.fixedDeltaTime;
+            yield return c.Frames(30);
+            ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_scolex_holes.png"));
+
+            IEnumerator Settle(float px)
+            {
+                for (int i = 0; i < 600 && b.Now != Scolex.State.Under; i++) yield return new WaitForFixedUpdate();
+                foreach (var e in c.world.Entities) if (!e.Dead && e != b && (e is Enemy || e is ScolexTail)) e.Despawn();
+                c.Bot(Seq((10, F())));
+                c.run.health = Mathf.Max(c.run.health, 8);
+                c.Teleport(px, 1f);
+                yield return c.Frames(60);
+            }
+            // a jump timed on her tell: a little before the lash comes
+            int jumpIn = -1;
+            void JumpOnTell(bool telling, float tell = -1f)
+            {
+                if (telling && jumpIn == -1) jumpIn = Mathf.Max(1, Mathf.RoundToInt(((tell > 0f ? tell : b.tellTime) - 0.1f) / dt));
+                if (jumpIn > 0 && --jumpIn == 0) { c.Bot(Seq((1, F(jp: true, jh: true)), (24, F(jh: true)), (10, F()))); jumpIn = -2; }
+            }
+            int cd = 0;
+            bool Strike(Entity target)
+            {
+                if (--cd > 0) return false;
+                var r = target.Bounds;
+                float tx = Mathf.Clamp(c.p.pos.x, r.xMin, r.xMax);
+                float d = tx - c.p.pos.x;
+                if (Mathf.Abs(d) < 0.9f) { cd = 18; c.Bot(Seq((1, F(x: d >= 0 ? 1 : -1, atk: true)), (16, F()))); return true; }
+                c.Bot(Seq((1, F(x: d > 0 ? 1 : -1))));
+                return false;
+            }
+
+            // ---- a jump clears her lash; spent after it, a blow counts and sheds a segment
+            {
+                yield return Settle(11.5f);
+                int h0 = c.run.health, bh = b.health;
+                jumpIn = -1;
+                b.RiseAt(1);
+                bool warned = false, told = false, lashed = false, spent = false, struck = false;
+                float segHigh = 0f;
+                for (int i = 0; i < 400; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    foreach (var e in c.world.Entities)
+                        if (e is Proglottid pg && !pg.Dead)
+                        {
+                            if (segHigh < 3f && pg.pos.y - b.FloorY >= 3f) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_scolex_shed.png"));
+                            segHigh = Mathf.Max(segHigh, pg.pos.y - b.FloorY);
+                        }
+                    if (b.Warning) warned = true;
+                    if (b.Telling && !told) { told = true; ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_scolex_tell.png")); }
+                    if (!spent) JumpOnTell(b.Telling);
+                    if (b.Lashing) { if (!lashed) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_scolex_lash.png")); lashed = true; }
+                    if (b.Spent)
+                    {
+                        if (!spent) { c.Expect(c.run.health == h0, $"a jump timed on her tell clears her lash (health {h0} -> {c.run.health})"); ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_scolex_spent.png")); }
+                        spent = true;
+                        if (Strike(b) && b.health < bh) struck = true;
+                        if (b.health < bh) struck = true;
+                    }
+                    if (spent && b.Now == Scolex.State.Under) break;
+                }
+                c.Expect(warned && told && lashed, $"a \"!\" over her hole, she rises, rears with her tell and lashes (warned {warned}, told {told}, lashed {lashed})");
+                c.Expect(spent && struck && b.ShedCount > 0, $"lying spent after the lash she is struck, and sheds a segment (health {bh} -> {b.health}, shed {b.ShedCount})");
+                c.Expect(segHigh > 3f, $"the segment is flung up into the air, where it is seen, not left under her body (up to {segHigh:0.0})");
+            }
+
+            // ---- her shed segment is harmless and two blows break it
+            {
+                Proglottid seg = null;
+                foreach (var e in c.world.Entities) if (e is Proglottid pg && !pg.Dead) seg = pg;
+                c.Expect(seg != null, "a shed segment crawls on the floor");
+                // (the one shed may have caught a stroke meant for her: a whole one for the count)
+                if (seg != null) { float sx = seg.pos.x; seg.Despawn(); seg = c.Spawn<Proglottid>("proglottid", Mathf.FloorToInt(sx), 1); yield return c.Frames(5); }
+                if (seg != null)
+                {
+                    // backing off on its "!" is safe; standing still it bites for 1
+                    for (int pass = 0; pass < 2; pass++)
+                    {
+                        c.run.health = 8;
+                        int h0 = c.run.health;
+                        c.Bot(Seq((10, F())));
+                        c.Teleport(seg.pos.x + 0.6f, 1f);
+                        bool told = false, bit = false;
+                        for (int i = 0; i < 150; i++)
+                        {
+                            yield return new WaitForFixedUpdate();
+                            if (seg.Telling && !told) { told = true; if (pass == 0) c.Bot(Seq((25, F(x: 1)), (1, F()))); }
+                            if (seg.Biting) bit = true;
+                            if (bit && !seg.Biting) break;
+                        }
+                        if (pass == 0) c.Expect(told && bit && c.run.health == h0, $"close by it humps up with its \"!\" and bites - backing off on the \"!\" is safe (health {h0} -> {c.run.health})");
+                        else c.Expect(bit && h0 - c.run.health == 1, $"standing still by it, its bite costs 1 (health {h0} -> {c.run.health})");
+                        yield return c.Frames(90);         // (the player's grace after the bite)
+                    }
+                    c.p.godMode = true;                     // (two blows to count: its bites would knock the player about between them)
+                    seg.health = seg.maxHealth;             // (whole again: the player thrown by its bite may have come down on it)
+                    int blows = 0;
+                    for (int k = 0; k < 4 && !seg.Dead; k++)
+                    {
+                        int face = seg.pos.x >= c.p.pos.x ? 1 : -1;
+                        c.Teleport(seg.pos.x - face * 0.7f, 1f);
+                        int hp = seg.health;
+                        c.Bot(Seq((1, F(x: face, atk: true)), (24, F())));
+                        yield return c.Frames(25);
+                        if (seg.Dead || seg.health < hp) blows++;
+                    }
+                    c.p.godMode = false;
+                    c.Expect(seg.Dead && blows == 2, $"two blows break it ({blows}, dead {seg.Dead}, health {seg.health}, at {seg.pos.x:0.0}, player {c.p.pos.x:0.0})");
+                }
+            }
+
+            // ---- out of her reach is safe; standing still in reach, her lash hurts (2); her blows do not count before she is spent
+            for (int pass = 0; pass < 2; pass++)
+            {
+                yield return Settle(pass == 0 ? b.Holes[1] - b.lashReach - 0.8f : b.Holes[1] - 1.5f);
+                int h0 = c.run.health, bh = b.health;
+                b.RiseAt(1);
+                bool swung = false;
+                for (int i = 0; i < 300 && b.Now != Scolex.State.Spent; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    if (pass == 1 && b.Telling && !swung) { swung = true; c.Bot(Seq((1, F(x: 1, atk: true)), (16, F()))); }
+                }
+                if (pass == 0) c.Expect(c.run.health == h0, $"out of her reach her lash is safe (health {h0} -> {c.run.health})");
+                else
+                {
+                    c.Expect(h0 - c.run.health == 2, $"standing in her reach, her lash hurts for 2 (health {h0} -> {c.run.health})");
+                    c.Expect(b.health == bh, $"a blow while she rears does not count (health {bh} -> {b.health})");
+                }
+            }
+
+            // ---- her rise: stepping off the hole on its "!" is safe (and the lash after is jumped); standing on it hurts for 2
+            for (int pass = 0; pass < 2; pass++)
+            {
+                yield return Settle(b.Holes[1]);
+                int h0 = c.run.health;
+                jumpIn = -1;
+                b.RiseAt(1);
+                bool stepped = false, rose = false;
+                for (int i = 0; i < 300 && b.Now != Scolex.State.Spent; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    if (pass == 0 && b.Warning && !stepped) { stepped = true; c.Bot(Seq((14, F(x: -1)), (1, F()))); }
+                    if (b.Rising) { if (!rose && pass == 0) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_scolex_rise.png")); rose = true; }
+                    if (pass == 0) JumpOnTell(b.Telling);
+                    if (pass == 1 && b.Telling) break;
+                }
+                if (pass == 0) c.Expect(rose && c.run.health == h0, $"stepping off her hole on its \"!\" clears her rise, and a jump the lash after (health {h0} -> {c.run.health})");
+                else c.Expect(rose && h0 - c.run.health == 2, $"standing on her hole, her rise hurts for 2 (health {h0} -> {c.run.health})");
+            }
+
+            // ---- a bomb: nothing down her holes, a point when she is out
+            {
+                yield return Settle(3.5f);
+                int bh = b.health;
+                b.OnExplosion(new Vector2(b.Holes[1], b.FloorY), 2f, null, 0, 3);
+                c.Expect(b.health == bh, $"down her holes a blast does not reach her (health {bh} -> {b.health})");
+                b.RiseAt(1);
+                for (int i = 0; i < 200 && !b.Telling; i++) yield return new WaitForFixedUpdate();
+                b.OnExplosion(new Vector2(b.Holes[1], b.FloorY + 1f), 2f, null, 0, 3);
+                c.Expect(b.health == bh - 1, $"out of her hole a blast costs her a point (health {bh} -> {b.health})");
+            }
+
+            // ---- wounded: her tail comes up first at another hole and lashes (jumped, then struck lying out), then her head
+            {
+                yield return Settle(b.Holes[0] + 1.6f);
+                b.health = b.maxHealth / 2 - 1;
+                int h0 = c.run.health, bh = b.health;
+                jumpIn = -1;
+                b.RiseAt(1, true);
+                var t = b.Tail;
+                c.Expect(t != null && t.HoleIndex == 0, $"her tail comes up at the hole by the player ({(t != null ? t.HoleIndex : -1)})");
+                bool tailTold = false, tailLashed = false, headToldAfter = false, struckTail = false;
+                for (int i = 0; i < 400 && b.Now != Scolex.State.Spent; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    if (t != null && !t.Dead)
+                    {
+                        if (t.Telling && !tailTold) { tailTold = true; ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_scolex_tail.png")); }
+                        if (!tailLashed) JumpOnTell(t.Telling, t.tellTime);
+                        if (t.Lashing) tailLashed = true;
+                        if (t.Lying && Strike(t) && b.health < bh) struckTail = true;
+                        if (b.health < bh) struckTail = true;
+                    }
+                    if (b.Telling && tailLashed) headToldAfter = true;
+                }
+                c.Expect(tailTold && tailLashed && c.run.health == h0, $"her tail rears with its own \"!\" and lashes; a jump clears it (health {h0} -> {c.run.health})");
+                c.Expect(struckTail, $"her tail lying out is struck, and that is a blow on her (health {bh} -> {b.health})");
+                c.Expect(headToldAfter, "her head rears and lashes after her tail, a beat later");
+            }
+
+            // ---- left to her own rounds she is beaten: jump every lash, strike her spent
+            {
+                yield return Settle(11.5f);
+                b.health = 3;
+                b.holdMoves = false;
+                int h0 = c.run.health;
+                jumpIn = -1;
+                for (int i = 0; i < 3000 && !b.Dead; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    if (b.Warning && Mathf.Abs(c.p.pos.x - b.Holes[b.Hole]) < 1.6f) c.Bot(Seq((10, F(x: c.p.pos.x < 15.5f ? -1 : 1)), (1, F())));
+                    if (b.Telling) JumpOnTell(true); else if (jumpIn == -2 && !b.Lashing) jumpIn = -1;
+                    if (b.Spent) Strike(b);
+                }
+                c.Expect(b.Dead, $"left to her own rounds, she is beaten (health lost {h0 - c.run.health})");
+            }
+            ClearFight(c);
+        }
+
+        static IEnumerator WyrmheartCase(Ctx c)
+        {
+            c.run.health = c.run.maxHealth = 10;
+            c.Bot(Seq((10, F())));
+            c.Teleport(10.5f, 1f);
+            var b = c.Spawn<Wyrmheart>("wyrmheart", 15, 1);
+            c.Expect(b != null && b.Valves.Count == 4 && b.health == 20, $"the wyrmheart hangs over the floor with four valves ({(b != null ? b.Valves.Count : 0)}, health {(b != null ? b.health : 0)})");
+            if (b == null || b.Valves.Count < 4) yield break;
+            b.holdMoves = true;
+            float dt = Time.fixedDeltaTime;
+            yield return c.Frames(30);
+            ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_wyrmheart_idle.png"));
+
+            IEnumerator Settle(float px)
+            {
+                for (int i = 0; i < 600 && b.Now != Wyrmheart.State.Idle; i++) yield return new WaitForFixedUpdate();
+                foreach (var e in c.world.Entities) if (!e.Dead && (e is BossShot || e is BloodCell)) e.Despawn();
+                c.Bot(Seq((10, F())));
+                c.run.health = 10;
+                c.Teleport(px, 1f);
+                yield return c.Frames(70);
+            }
+            // jump a wave of its beat coming at the player
+            var jumped = new HashSet<BossShot>();
+            int waves = 0;
+            void JumpWaves()
+            {
+                foreach (var e in c.world.Entities)
+                {
+                    if (!(e is BossShot s) || s.Dead || s.displayName != "shockwave" || jumped.Contains(s)) continue;
+                    if (Mathf.Sign(c.p.pos.x - s.pos.x) != Mathf.Sign(s.vel.x)) { jumped.Add(s); continue; }
+                    // (a faster wave is jumped a little sooner, as a player would)
+                    if (Mathf.Abs(s.pos.x - c.p.pos.x) < Mathf.Max(1.5f, Mathf.Abs(s.vel.x) * 0.19f)) { jumped.Add(s); waves++; c.Bot(Seq((1, F(jp: true, jh: true)), (24, F(jh: true)), (5, F()))); }
+                }
+            }
+            bool Live<T>() where T : Entity { foreach (var e in c.world.Entities) if (e is T && !e.Dead) return true; return false; }
+
+            // ---- its beat: a jump clears the wave; standing still it hurts for 2
+            for (int pass = 0; pass < 2; pass++)
+            {
+                yield return Settle(10.5f);
+                int h0 = c.run.health; waves = 0;
+                b.Do(Wyrmheart.Move.Beat);
+                bool told = false, sawWave = false;
+                for (int i = 0; i < 200; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    if (b.Telling && !told) { told = true; if (pass == 0) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_wyrmheart_tell.png")); }
+                    if (Live<BossShot>()) { if (!sawWave && pass == 0) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_wyrmheart_wave.png")); sawWave = true; }
+                    if (pass == 0) JumpWaves();
+                    if (sawWave && !Live<BossShot>() && b.Now == Wyrmheart.State.Idle) break;
+                }
+                if (pass == 0) c.Expect(told && waves == 1 && c.run.health == h0, $"it draws in with a \"!\" and beats: a jump clears the wave (waves {waves}, health {h0} -> {c.run.health})");
+                else c.Expect(h0 - c.run.health == 2, $"standing still, its wave hurts for 2 (health {h0} -> {c.run.health})");
+            }
+
+            // ---- its streams of blood: "!" on the vein that will shoot (either side), then a stream flies across the hall - seen
+            // coming, it is crouched under or jumped; standing in its way costs 1
+            for (int pass = 0; pass < 3; pass++)
+            {
+                yield return Settle(10.5f);
+                int h0 = c.run.health;
+                b.jetPick = pass == 1 ? 1 : 0;
+                b.Do(Wyrmheart.Move.Spurt);
+                bool shot = false, told = false, acted = false;
+                for (int i = 0; i < 300; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    if (b.SpurtTelling) told = true;
+                    if (b.JetOut) shot = true;
+                    if (!acted && pass < 2 && b.StreamComing(c.p.pos.x, pass == 0 ? 3f : 1.8f, out bool _))
+                    {
+                        acted = true;
+                        if (pass == 0) { c.Bot(Seq((Mathf.RoundToInt(0.8f / dt), F(down: true)), (5, F()))); ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_wyrmheart_stream_left.png")); }
+                        else { c.Bot(Seq((1, F(jp: true, jh: true)), (24, F(jh: true)), (5, F()))); ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_wyrmheart_stream_right.png")); }
+                    }
+                    if (shot && b.Now == Wyrmheart.State.Idle && !b.JetOut) break;
+                }
+                c.Expect(told && shot, $"a vein swells with a \"!\", then shoots a stream of blood across the hall (told {told}, shot {shot})");
+                if (pass == 0) c.Expect(acted && c.run.health == h0, $"seen coming from the left, the stream is crouched under (health {h0} -> {c.run.health})");
+                else if (pass == 1) c.Expect(acted && c.run.health == h0, $"seen coming from the right, the stream is jumped (health {h0} -> {c.run.health})");
+                else c.Expect(h0 - c.run.health == 1, $"standing in its way costs 1 (health {h0} -> {c.run.health})");
+            }
+            b.jetPick = -1;
+
+            // ---- its clots: a step into a gap clears them; standing still one lands
+            for (int pass = 0; pass < 2; pass++)
+            {
+                yield return Settle(10.5f);
+                int h0 = c.run.health;
+                b.Do(Wyrmheart.Move.Clots);
+                bool thrown = false;
+                for (int i = 0; i < 200; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    if (!thrown && b.Now == Wyrmheart.State.Clots)
+                    {
+                        thrown = true;
+                        if (pass == 0) c.Bot(Seq((14, F(x: 1)), (60, F())));
+                    }
+                    if (i == 60 && pass == 0) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_wyrmheart_clots.png"));
+                    if (thrown && !Live<Clot>() && b.Now == Wyrmheart.State.Idle) break;
+                }
+                if (pass == 0) c.Expect(thrown && c.run.health == h0, $"a step into a gap between its clots clears them (health {h0} -> {c.run.health})");
+                else c.Expect(thrown && h0 - c.run.health == 1, $"standing still, a clot lands for 1 (health {h0} -> {c.run.health})");
+            }
+
+            // ---- its draw: it pulls the player in (running against it holds them off), then beats - jumped
+            {
+                float[] end = new float[2];
+                for (int pass = 0; pass < 2; pass++)
+                {
+                    yield return Settle(6.5f);
+                    int h0 = c.run.health; waves = 0;
+                    float x0 = c.p.pos.x;
+                    b.Do(Wyrmheart.Move.Draw);
+                    bool drew = false;
+                    for (int i = 0; i < 300; i++)
+                    {
+                        yield return new WaitForFixedUpdate();
+                        if (b.Drawing)
+                        {
+                            if (!drew && pass == 0) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_wyrmheart_draw.png"));
+                            drew = true;
+                            if (pass == 1) c.Bot(Seq((2, F(x: -1))));
+                            end[pass] = c.p.pos.x;
+                        }
+                        else if (drew) JumpWaves();
+                        if (drew && !b.Drawing && !Live<BossShot>() && b.Now == Wyrmheart.State.Idle) break;
+                    }
+                    if (pass == 0) c.Expect(drew && end[0] - x0 > 2.5f, $"it draws the player towards it (from {x0:0.0} to {end[0]:0.0})");
+                    else c.Expect(end[1] < end[0] - 2f && waves >= 1 && c.run.health == h0, $"running against its draw holds the player off ({end[1]:0.0}, still {end[0]:0.0}), and the beat after it is jumped (health {h0} -> {c.run.health})");
+                }
+            }
+
+            // ---- its pump: two white blood cells
+            {
+                yield return Settle(4.5f);
+                b.Do(Wyrmheart.Move.Pump);
+                for (int i = 0; i < 60; i++) yield return new WaitForFixedUpdate();
+                int n = c.Count<BloodCell>();
+                c.Expect(n == 2, $"it lets two white blood cells loose ({n})");
+            }
+
+            // ---- spent: a valve opens and five points on its flap break it
+            {
+                yield return Settle(10.5f);
+                c.p.godMode = true;
+                                b.SpendNow(1);
+                HeartValve v = null;
+                foreach (var x in b.Valves) if (x.Open) v = x;
+                c.Expect(v != null, "spent, one of its valves opens");
+                yield return c.Frames(10);
+                ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_wyrmheart_spent.png"));
+                int bh = b.health, blows = 0;
+                for (int k = 0; k < 10 && v != null && !v.Broken && b.Spent; k++)
+                {
+                    int face = v.pos.x >= c.p.pos.x ? 1 : -1;
+                    c.Teleport(v.pos.x - face * 0.8f, 1f);
+                    int hp = b.health;
+                    c.Bot(Seq((1, F(x: face, atk: true)), (12, F())));
+                    yield return c.Frames(13);
+                    if (b.health < hp) blows++;
+                }
+                c.p.godMode = false;
+                c.Expect(v != null && v.Broken && bh - b.health == 5 && blows == 5, $"five blows on its open flap break the valve (blows {blows}, health {bh} -> {b.health}, broken {v != null && v.Broken})");
+                if (v != null) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_wyrmheart_broken.png"));
+            }
+
+            // ---- below a third: it stops in the dark, then three beats running (three jumps), and hangs spent with two valves open
+            {
+                yield return Settle(10.5f);
+                b.health = 6;
+                int h0 = c.run.health; waves = 0; jumped.Clear();
+                b.Do(Wyrmheart.Move.Flatline);
+                bool dark = false, flat = false; int open = 0;
+                for (int i = 0; i < 400; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    if (b.Flatlining) { flat = true; if (LevelLighting.Instance == null || LevelLighting.Instance.AmbientNow < 0.5f) dark = true; if (i == 20) ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "boss_wyrmheart_flatline.png")); }
+                    JumpWaves();
+                    if (b.Spent) { open = 0; foreach (var x in b.Valves) if (x.Open) open++; break; }
+                }
+                c.Expect(flat && waves == 3 && c.run.health == h0, $"it stops (dark {dark}), then beats three times running - three jumps clear them (waves {waves}, health {h0} -> {c.run.health})");
+                c.Expect(open == 2, $"after it, it hangs spent with two valves open ({open})");
+            }
+
+            // ---- left to its own moves: striking its open valves beats it
+            {
+                yield return Settle(10.5f);
+                c.p.godMode = true;
+                foreach (var x in b.Valves) if (!x.Broken) x.Left = 1;
+                b.health = 0; foreach (var x in b.Valves) if (!x.Broken) b.health += x.Left;
+                b.holdMoves = false;
+                int cd = 0;
+                for (int i = 0; i < 6000 && !b.Dead; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    HeartValve v = null;
+                    foreach (var x in b.Valves) if (x != null && x.Open) v = x;
+                    if (v != null && --cd <= 0)
+                    {
+                        float d = v.pos.x - c.p.pos.x;
+                        if (Mathf.Abs(d) < 0.9f) { cd = 14; c.Bot(Seq((1, F(x: d >= 0 ? 1 : -1, atk: true)), (12, F()))); }
+                        else c.Bot(Seq((1, F(x: d > 0 ? 1 : -1))));
+                    }
+                }
+                c.p.godMode = false;
+                c.Expect(b.Dead, "left to its own moves, striking its open valves beats it");
+            }
+            LevelLighting.SetAmbientScale(1f);
+            ClearFight(c);
         }
 
         /// <summary>A wall at column 3 (rows 1-4) for a vein to grow out of; a pillar of rock at column 12 its jet stops at.</summary>

@@ -482,6 +482,18 @@ MonoBehaviour:
     levelNumber: 3
     handcrafted: {fileID: 0}
     lateBoss: 0
+  - displayName: 15-4
+    kind: 3
+    area: {fileID: 11400000, guid: 795b40c7a297cb34b99262fb41ad5c40, type: 2}
+    levelNumber: 4
+    handcrafted: {fileID: 4900000, guid: 85bbc0f7a090d3c488f22cc31d6c2b6a, type: 3}
+    lateBoss: 0
+  - displayName: 
+    kind: 3
+    area: {fileID: 11400000, guid: 795b40c7a297cb34b99262fb41ad5c40, type: 2}
+    levelNumber: 4
+    handcrafted: {fileID: 4900000, guid: 10d6ee9b32d22ae449203999bb39b96d, type: 3}
+    lateBoss: 1
   areasPerRun: 4
   firstAreaFixed: 0
   tutorial:
@@ -568,4 +580,4 @@ MonoBehaviour:
   cameraOrthoSize: 6.75
   collapseInterval: 0.9
   heartstoneBonusGold: 2000
-  dataVersion: 26
+  dataVersion: 31
