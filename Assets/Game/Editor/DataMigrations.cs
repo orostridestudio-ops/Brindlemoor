@@ -53,6 +53,7 @@ namespace Gloomdelve.EditorTools
             (32, "Wyrmgut's own music (it borrowed Sporegloom's)", WyrmgutMusic32),
             (33, "Wyrmgut's walls lit by glowing veins in place of torches (now and then; its boss halls along their floors)", WyrmgutLamps33),
             (34, "Wyrmgut is drawn for runs: its creatures, both bosses, its music and its Challenge banner are there", WyrmgutInRuns34),
+            (35, "Every shop piece described in a few words: what it does, nothing more", ShortDescriptions35),
         };
 
         /// <summary>The number of the newest step.</summary>
@@ -358,6 +359,79 @@ namespace Gloomdelve.EditorTools
             if (a.maxCreaturesPerRoom == 0) a.maxCreaturesPerRoom = 2;
             if (Mathf.Approximately(a.groundEnemyChance, 0.28f)) a.groundEnemyChance = 0.2f;
             EditorUtility.SetDirty(a);
+        }
+
+        /// <summary>Every shop piece's words (version 35): its id, what it said before, and the few words it says now. A shop
+        /// made afresh is written with the new words (ProjectBuilder's Offer).</summary>
+        public static readonly (string id, string was, string now)[] ShopTexts =
+        {
+            ("bombs", "+3 bombs", "+3 bombs"),
+            ("ropes", "+3 ropes", "+3 ropes"),
+            ("heart", "+3 health", "+3 health"),
+            ("springboots", "jump about 40% higher", "jump higher"),
+            ("ironwhip", "your blade itself is tempered: 2 damage, and it reaches further", "blade: 2 damage, longer reach"),
+            ("compass", "points to the exit", "points to the exit"),
+            ("blastpowder", "bigger bomb blasts", "bigger bomb blasts"),
+            ("iceboots", "spiked soles: no sliding on ice", "no sliding on ice"),
+            ("warmcoat", "snowballs only slow you instead of freezing you", "snowballs can't freeze you"),
+            ("sporemask", "spore clouds cannot make you dizzy", "spores can't daze you"),
+            ("lantern", "your light reaches much further in the dark", "light reaches further"),
+            ("heavyboots", "iron soles: conveyor belts cannot carry you, a gust cannot push you on your feet, a blow throws you half as far", "belts, gusts and blows barely move you"),
+            ("magnetcharm", "pulls gold and gems to you, and an iron shield aside: your blade cuts through a sentry's guard", "pulls in gold; cuts through shields"),
+            ("vigor", "+1 heart for this climb", "+1 max health this climb"),
+            ("lampoil", "the Reaper comes 2 minutes later", "reaper comes 2 min later"),
+            ("heart3", "+5 health", "+5 health"),
+            ("heartfull", "back to full health", "full health"),
+            ("sandstriders", "wide woven soles: quicksand holds like stone, and a snowdrift does not slow you", "walk on quicksand and snow"),
+            ("wardscarab", "nothing takes hold of you: a mummy cannot take your gold or pull you in, a leech cannot latch on", "nothing can grab you"),
+            ("dampener", "the shards of a bursting crystal pass through you", "crystal shards pass through you"),
+            ("truthlens", "a mimic in disguise shows red, and a leaflurk hidden in the leaves shows plainly", "reveals mimics and leaflurks"),
+            ("pebblepouch", "carry 10 more pebbles for the slingshot", "carry 10 more pebbles"),
+            ("paper", "a clean sheet and a stick of charcoal: for copying down what cannot be carried away", "copy down signs and murals"),
+            ("map", "yours for good. Hold the map button to unfold it: it draws each level as you walk it", "kept for good. Maps each level"),
+            ("hobnailboots", "iron-studded soles: a stomp does 2 damage", "stomps deal 2 damage"),
+            ("ironcap", "what falls on your head does 1 less damage", "falling things hurt 1 less"),
+            ("softsoles", "a fall must be 12 tiles to hurt you, not 9", "safe falls up to 12 tiles"),
+            ("spyglass", "look up or down twice as far", "look twice as far"),
+            ("lostletter", "yours for good. A level that holds a caged villager tells you so, and your map marks the cage", "kept for good. Finds caged villagers"),
+            ("flares", "three flares to throw: each burns red for half a minute and lights the dark", "3 flares to light the dark"),
+            ("pebbles", "+5 pebbles for the slingshot", "+5 pebbles"),
+            ("wisp", "once, a death is turned away: you rise with 5 health", "survive one death with 5 health"),
+            ("mendingcharm", "1 health back at the start of every level", "+1 health each level"),
+            ("antidote", "webs do not hold you, and venom does 1 less damage", "webs don't hold; venom hurts 1 less"),
+            ("grapplinghook", "ropes fly 3 tiles higher and hang 3 tiles longer", "ropes fly 3 tiles higher"),
+            ("climbgloves", "climb ladders and ropes half as fast again", "climb faster"),
+            ("firecloak", "flame vents, lava vents and burning ground do not hurt you", "vents and fire don't hurt"),
+            ("flippers", "webbed fins: you swim much faster", "swim faster"),
+            ("divinghelm", "a brass helm: your breath lasts three times as long under water", "breath lasts 3x longer"),
+            ("briargloves", "thick hide: brambles do nothing, a snapjaw bites 1 less", "thorns don't hurt; bites hurt less"),
+            ("vinegrip", "vines are caught from further off and swing higher", "catch vines further, swing higher"),
+            ("beekeeperveil", "honey and silk cannot slow you, and a glob of honey does you no harm", "honey and silk can't slow you"),
+            ("combhooks", "climb the honey walls faster and leap further off them", "climb honey walls faster"),
+            ("icepick", "no gust moves you - on your feet, hanging from an edge or climbing", "wind can't push you"),
+            ("sparkwrench", "Tinkers leave your switches alone", "tinkers leave your switches alone"),
+            ("minerspick", "used, not worn: one blow breaks a cell of any rock in front, above or below; 1 damage", "use it: break any rock"),
+            ("obsidianboots", "soles of volcanic glass: you walk on lava as on stone", "walk on lava"),
+            ("frostflask", "two flasks to throw: into lava, each freezes a bridge three cells wide for 8 seconds", "2 flasks: freeze lava into a bridge"),
+            ("moonsilkveil", "light cannot hurt you: the waves of the moon lamps, a glint's beam, a lens's beam", "light beams can't hurt you"),
+            ("quicksilverlens", "the world on the other side of the Mirrormere's lake shows faintly over this one", "see the other side of the lake"),
+            ("willowflute", "yours for good. Play it from the bag; the singing crystals answer it", "kept for good. Crystals answer it"),
+            ("pocketwatch", "what goes by the clock warns twice as long: tick blocks blink, spear tips show, flame vents sputter", "timed traps warn twice as long"),
+            ("hourglasscharm", "a sand wraith struck down stays down, and a scattered echo takes twice as long to come back", "wraiths and echoes stay down longer"),
+        };
+
+        // The shop's pieces (version 35): long descriptions nobody reads, cut to what each does. Each only if it still says
+        // what it said.
+        static void ShortDescriptions35(GameConfig cfg)
+        {
+            var shop = AssetDatabase.LoadAssetAtPath<ShopConfig>(Data + "ShopConfig.asset");
+            if (shop == null) return;
+            foreach (var o in shop.offers)
+            {
+                if (o == null) continue;
+                foreach (var t in ShopTexts) if (o.id == t.id && o.description == t.was) o.description = t.now;
+            }
+            EditorUtility.SetDirty(shop);
         }
 
         // Wyrmgut (version 33): glowing veins on its walls where another area hangs a torch (it had none). Each only if not set.

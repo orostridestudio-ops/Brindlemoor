@@ -674,6 +674,7 @@ namespace Gloomdelve.EditorTools
             void Offer(ShopOffer o)
             {
                 if (!newShop) return;       // (an offer for a shop asset that exists: a DataMigrations step)
+                foreach (var t in DataMigrations.ShopTexts) if (t.id == o.id) o.description = t.now;      // (its few words)
                 if (o.modifiers == null) o.modifiers = new StatModifiers();
                 if (o.isUpgrade && o.slot == null) o.slot = "charm";
                 if (icons.TryGetValue(o.id, out var ic)) o.icon = ArtGenerator.S(ic);

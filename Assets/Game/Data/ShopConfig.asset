@@ -215,7 +215,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: fbfb0a5b4cca04347be78c091c9351b0, type: 3}
-    description: jump about 40% higher
+    description: jump higher
     blueprintPrice: 4
   - id: ironwhip
     displayName: Tempered Blade
@@ -266,7 +266,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: 9573d34ca403fd644976448e13e6c829, type: 3}
-    description: 'your blade itself is tempered: 2 damage, and it reaches further'
+    description: 'blade: 2 damage, longer reach'
     blueprintPrice: 4
   - id: compass
     displayName: Compass
@@ -419,7 +419,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: ca46dee40c33a8d45b4551af47ab9e06, type: 3}
-    description: 'spiked soles: no sliding on ice'
+    description: no sliding on ice
     blueprintPrice: 2
   - id: warmcoat
     displayName: Fur Coat
@@ -470,7 +470,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: 4654bf18d521cf74b8ce7b23a5c922b3, type: 3}
-    description: snowballs only slow you instead of freezing you
+    description: snowballs can't freeze you
     blueprintPrice: 0
   - id: sporemask
     displayName: Spore Mask
@@ -521,7 +521,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: 9340f5070bb37f6478a92d082c8369b0, type: 3}
-    description: spore clouds cannot make you dizzy
+    description: spores can't daze you
     blueprintPrice: 0
   - id: lantern
     displayName: Lantern
@@ -572,7 +572,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: e5e874b40a3fadb4bbbdd1bfefb5cd1a, type: 3}
-    description: your light reaches much further in the dark
+    description: light reaches further
     blueprintPrice: 2
   - id: heavyboots
     displayName: Heavy Boots
@@ -623,8 +623,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: 5da6b8788c5e8724cb64142550351deb, type: 3}
-    description: 'iron soles: conveyor belts cannot carry you, a gust cannot push
-      you on your feet, a blow throws you half as far'
+    description: belts, gusts and blows barely move you
     blueprintPrice: 0
   - id: magnetcharm
     displayName: Magnet Charm
@@ -675,8 +674,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: b550b21fb08ea5244b4becf24b7dc124, type: 3}
-    description: 'pulls gold and gems to you, and an iron shield aside: your blade
-      cuts through a sentry''s guard'
+    description: pulls in gold; cuts through shields
     blueprintPrice: 2
   - id: vigor
     displayName: Heart Draught
@@ -727,7 +725,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: 224db3d531f0f1349a712722ab21b76e, type: 3}
-    description: +1 heart for this climb
+    description: +1 max health this climb
     blueprintPrice: 2
   - id: lampoil
     displayName: Lamp Oil
@@ -778,7 +776,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: ad0e3be8950c79540b1308dbbb2486e7, type: 3}
-    description: the Reaper comes 2 minutes later
+    description: reaper comes 2 min later
     blueprintPrice: 1
   - id: heart3
     displayName: Healing Flask
@@ -880,7 +878,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: 282641eb9f93d6b46a91db7069a21564, type: 3}
-    description: back to full health
+    description: full health
     blueprintPrice: 0
   - id: sandstriders
     displayName: Sand Striders
@@ -931,8 +929,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: 74335e29e4b4d6743bf29ee379bac5b3, type: 3}
-    description: 'wide woven soles: quicksand holds like stone, and a snowdrift does
-      not slow you'
+    description: walk on quicksand and snow
     blueprintPrice: 2
   - id: wardscarab
     displayName: Warding Scarab
@@ -983,8 +980,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: 53d54b952e5c6864d915244c5345eb02, type: 3}
-    description: 'nothing takes hold of you: a mummy cannot take your gold or pull
-      you in, a leech cannot latch on'
+    description: nothing can grab you
     blueprintPrice: 0
   - id: dampener
     displayName: Dampener
@@ -1035,7 +1031,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: e826c5242a69a8343b89f012a624c816, type: 3}
-    description: the shards of a bursting crystal pass through you
+    description: crystal shards pass through you
     blueprintPrice: 2
   - id: truthlens
     displayName: Truth Lens
@@ -1086,8 +1082,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: ca5369188bbe9d34d880822575775227, type: 3}
-    description: a mimic in disguise shows red, and a leaflurk hidden in the leaves
-      shows plainly
+    description: reveals mimics and leaflurks
     blueprintPrice: 0
   - id: pebblepouch
     displayName: Pebble Pouch
@@ -1138,7 +1133,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: e634fa265c63b934e8b38308a750912d, type: 3}
-    description: carry 10 more pebbles for the slingshot
+    description: carry 10 more pebbles
     blueprintPrice: 0
   - id: paper
     displayName: Sheet of Paper
@@ -1189,8 +1184,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: cb5b7c75254e0f343a487d85cb48ca5e, type: 3}
-    description: 'a clean sheet and a stick of charcoal: for copying down what cannot
-      be carried away'
+    description: copy down signs and murals
     blueprintPrice: 0
   - id: map
     displayName: Map
@@ -1241,8 +1235,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: 46abf169ea2c1b747bfaa48e0fef9309, type: 3}
-    description: 'yours for good. Hold the map button to unfold it: it draws each
-      level as you walk it'
+    description: kept for good. Maps each level
     blueprintPrice: 0
   - id: hobnailboots
     displayName: Hobnail Boots
@@ -1293,7 +1286,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: c3f9e2e7cd462a04190b09456e134828, type: 3}
-    description: 'iron-studded soles: a stomp does 2 damage'
+    description: stomps deal 2 damage
     blueprintPrice: 3
   - id: ironcap
     displayName: Iron Cap
@@ -1344,7 +1337,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: 1064ef038430002469e1c8aebf9c009a, type: 3}
-    description: what falls on your head does 1 less damage
+    description: falling things hurt 1 less
     blueprintPrice: 0
   - id: softsoles
     displayName: Soft-Sole Boots
@@ -1395,7 +1388,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: 339581603c51d3a49bf6fb0f82ffdf25, type: 3}
-    description: a fall must be 12 tiles to hurt you, not 9
+    description: safe falls up to 12 tiles
     blueprintPrice: 0
   - id: spyglass
     displayName: Spyglass
@@ -1446,7 +1439,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: 986caf74bc82d6944880a184b88528d6, type: 3}
-    description: look up or down twice as far
+    description: look twice as far
     blueprintPrice: 2
   - id: lostletter
     displayName: Lost Letter
@@ -1497,8 +1490,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: a25524feb8c92ae458cc95848f89fdce, type: 3}
-    description: yours for good. A level that holds a caged villager tells you so,
-      and your map marks the cage
+    description: kept for good. Finds caged villagers
     blueprintPrice: 0
   - id: flares
     displayName: Flares
@@ -1549,8 +1541,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: e3add5e7a32717940b24f1e5708f7460, type: 3}
-    description: 'three flares to throw: each burns red for half a minute and lights
-      the dark'
+    description: 3 flares to light the dark
     blueprintPrice: 2
   - id: pebbles
     displayName: Pebble Sack
@@ -1601,7 +1592,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: 6e3c33e5d8099be468375a823c5e9881, type: 3}
-    description: +5 pebbles for the slingshot
+    description: +5 pebbles
     blueprintPrice: 0
   - id: wisp
     displayName: Hearth Wisp
@@ -1652,7 +1643,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: 71a5a20d2028f30428f9831d35e506b1, type: 3}
-    description: 'once, a death is turned away: you rise with 5 health'
+    description: survive one death with 5 health
     blueprintPrice: 4
   - id: mendingcharm
     displayName: Mending Charm
@@ -1703,7 +1694,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: d998f169ea47f9745bf7315940603db2, type: 3}
-    description: 1 health back at the start of every level
+    description: +1 health each level
     blueprintPrice: 3
   - id: antidote
     displayName: Antidote Vial
@@ -1754,7 +1745,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: 44ca8ed30b282624581f0ccefe4957cc, type: 3}
-    description: webs do not hold you, and venom does 1 less damage
+    description: webs don't hold; venom hurts 1 less
     blueprintPrice: 2
   - id: grapplinghook
     displayName: Grappling Hook
@@ -1805,7 +1796,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: b3b136e42f3f1574dbdb405bf744eb3a, type: 3}
-    description: ropes fly 3 tiles higher and hang 3 tiles longer
+    description: ropes fly 3 tiles higher
     blueprintPrice: 3
   - id: climbgloves
     displayName: Climbing Gloves
@@ -1856,7 +1847,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: 8363877b770a3f844bf4ee5e2dae1f2c, type: 3}
-    description: climb ladders and ropes half as fast again
+    description: climb faster
     blueprintPrice: 2
   - id: firecloak
     displayName: Fire Cloak
@@ -1907,7 +1898,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: 1f55f17e16a7fdf45a1327957993fa9f, type: 3}
-    description: flame vents, lava vents and burning ground do not hurt you
+    description: vents and fire don't hurt
     blueprintPrice: 3
   - id: flippers
     displayName: Flippers
@@ -1958,7 +1949,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: 731c29771105fc444a7540fd203387ec, type: 3}
-    description: 'webbed fins: you swim much faster'
+    description: swim faster
     blueprintPrice: 0
   - id: divinghelm
     displayName: Diving Helm
@@ -2009,7 +2000,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: 1c111ea9c0dd4164faae94a1215965b5, type: 3}
-    description: 'a brass helm: your breath lasts three times as long under water'
+    description: breath lasts 3x longer
     blueprintPrice: 2
   - id: briargloves
     displayName: Briar Gloves
@@ -2060,7 +2051,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: 557a69368e7a14740bf3c4097d3a2f07, type: 3}
-    description: 'thick hide: brambles do nothing, a snapjaw bites 1 less'
+    description: thorns don't hurt; bites hurt less
     blueprintPrice: 0
   - id: vinegrip
     displayName: Vine Grip
@@ -2111,7 +2102,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: b3e53b92d9d2ae343a93cd73104c1546, type: 3}
-    description: vines are caught from further off and swing higher
+    description: catch vines further, swing higher
     blueprintPrice: 2
   - id: beekeeperveil
     displayName: Beekeeper's Veil
@@ -2162,8 +2153,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: 942698a318969bd4484472058ad0ea02, type: 3}
-    description: honey and silk cannot slow you, and a glob of honey does you no
-      harm
+    description: honey and silk can't slow you
     blueprintPrice: 0
   - id: combhooks
     displayName: Comb Hooks
@@ -2214,7 +2204,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: a78b0ec22a3dd6842805d6405a6c307b, type: 3}
-    description: climb the honey walls faster and leap further off them
+    description: climb honey walls faster
     blueprintPrice: 2
   - id: icepick
     displayName: Ice Pick
@@ -2265,7 +2255,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: f44107eb645aa1f4b84bacba48792dcf, type: 3}
-    description: no gust moves you - on your feet, hanging from an edge or climbing
+    description: wind can't push you
     blueprintPrice: 2
   - id: sparkwrench
     displayName: Spark Wrench
@@ -2316,7 +2306,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: aa534aa389522c54cbdfc2c9880fec0e, type: 3}
-    description: Tinkers leave your switches alone
+    description: tinkers leave your switches alone
     blueprintPrice: 2
   - id: minerspick
     displayName: Miner's Pick
@@ -2367,8 +2357,7 @@ MonoBehaviour:
       sandBane: 0
     gear: minerspick
     icon: {fileID: 21300000, guid: 276200bfd35fc6043a5aa6056c36621b, type: 3}
-    description: 'used, not worn: one blow breaks a cell of any rock in front, above
-      or below; 1 damage'
+    description: 'use it: break any rock'
     blueprintPrice: 2
   - id: obsidianboots
     displayName: Obsidian Boots
@@ -2419,7 +2408,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: 407abae927f8cbd4eadcdd42304e695b, type: 3}
-    description: 'soles of volcanic glass: you walk on lava as on stone'
+    description: walk on lava
     blueprintPrice: 0
   - id: frostflask
     displayName: Frost Flasks
@@ -2470,8 +2459,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: 745197bf465b1384b9504d0252e51cc4, type: 3}
-    description: 'two flasks to throw: into lava, each freezes a bridge three cells
-      wide for 8 seconds'
+    description: '2 flasks: freeze lava into a bridge'
     blueprintPrice: 0
   - id: moonsilkveil
     displayName: Moonsilk Veil
@@ -2522,8 +2510,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: 4f514a70938f5244aa785908f862926f, type: 3}
-    description: 'light cannot hurt you: the waves of the moon lamps, a glint''s
-      beam, a lens''s beam'
+    description: light beams can't hurt you
     blueprintPrice: 0
   - id: quicksilverlens
     displayName: Quicksilver Lens
@@ -2574,8 +2561,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: f4bd96d0fee6b434580eef74bd6db858, type: 3}
-    description: the world on the other side of the Mirrormere's lake shows faintly
-      over this one
+    description: see the other side of the lake
     blueprintPrice: 0
   - id: willowflute
     displayName: Willow Flute
@@ -2626,8 +2612,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: bf586e35ef8f18f4f94c1db9787ea724, type: 3}
-    description: yours for good. Play it from the bag; the singing crystals answer
-      it
+    description: kept for good. Crystals answer it
     blueprintPrice: 0
   - id: pocketwatch
     displayName: Pocket Watch
@@ -2678,8 +2663,7 @@ MonoBehaviour:
       sandBane: 0
     gear: 
     icon: {fileID: 21300000, guid: ef1efd857e6f505448c72e8100b2ae85, type: 3}
-    description: 'what goes by the clock warns twice as long: tick blocks blink,
-      spear tips show, flame vents sputter'
+    description: timed traps warn twice as long
     blueprintPrice: 0
   - id: hourglasscharm
     displayName: Hourglass Charm
@@ -2730,8 +2714,7 @@ MonoBehaviour:
       sandBane: 1
     gear: 
     icon: {fileID: 21300000, guid: 7221015ad6f7a5e42bec4f83d9ae44fb, type: 3}
-    description: a sand wraith struck down stays down, and a scattered echo takes
-      twice as long to come back
+    description: wraiths and echoes stay down longer
     blueprintPrice: 0
   shopkeeperHealth: 6
   warningsBeforeAngry: 2
