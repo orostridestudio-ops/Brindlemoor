@@ -68,6 +68,9 @@ namespace Gloomdelve.EditorTools
             // hollow, 7.5 px up) and the glow beating in it (8 x 8, its pivot a pixel over its middle: a torch's flame sits a
             // pixel above the bracket's pivot)
             KeepFile("UI/challenge_wyrmgut", PCenter);
+            // its two pieces in the shop: the Wormskin Cloak, the Host Charm
+            KeepFile("Sprites/Items/wormskincloak", PItem);
+            KeepFile("Sprites/Items/hostcharm", PItem);
             KeepFile("Sprites/Props/veinlamp", new Vector2(0.5f, 7.5f / 14f));
             for (int i = 0; i < 3; i++) KeepFile("Sprites/Props/veinlamp_glow_" + i, new Vector2(0.5f, 4.5f / 8f));
         }

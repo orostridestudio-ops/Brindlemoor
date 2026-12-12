@@ -49,7 +49,7 @@ namespace Gloomdelve
 
         bool PlayerInReach(PlayerController p)
         {
-            if (p == null || p.IsDead) return false;
+            if (p == null || p.IsDead || Gut.WormWarded) return false;      // (in the Wormskin Cloak it stays under its mound)
             Vector2 d = p.Center - new Vector2(pos.x, pos.y + 1f);
             if (d.sqrMagnitude > sightRange * sightRange || Mathf.Abs(d.y) > 4f) return false;
             return World.LineClear(new Vector2(pos.x, pos.y + 1f), p.Center);

@@ -379,6 +379,71 @@ namespace Gloomdelve
 
         // ------------------------------------------------------------------ Wyrmgut's boss
 
+        static IEnumerator WyrmgutPiecesCase(Ctx c)
+        {
+            c.run.health = c.run.maxHealth = 20;
+            var shop = c.world.config.shop;
+            void Wear(string id) => c.run.AddUpgrade(shop.Find(id));
+            void Clear() { foreach (var e in c.world.Entities) if (!e.Dead && (e is Enemy || e is BossShot)) e.Despawn(); }
+            c.Bot(Seq((6000, F())));
+            c.Expect(shop.Find("wormskincloak") != null && shop.Find("hostcharm") != null, "the wormskin cloak and the host charm are in the shop");
+            if (shop.Find("wormskincloak") == null || shop.Find("hostcharm") == null) yield break;
+
+            // ---- the wormskin cloak: worms leave the player alone
+            Wear("wormskincloak");
+            var worm = c.Spawn<Tapeworm>(Gut.TapewormId, 12, 1);
+            c.Teleport(13.6f, 1f);
+            int hp = c.run.health;
+            bool came = false;
+            for (int i = 0; i < 180; i++) { yield return new WaitForFixedUpdate(); if (worm != null && !worm.InHole) came = true; }
+            c.Expect(worm != null && !came && c.run.health == hp, $"in the wormskin cloak a tapeworm by the player stays down its hole (came out {came}, health {hp} -> {c.run.health})");
+            c.run.RemoveUpgrade("wormskincloak");
+            for (int i = 0; i < 180 && !came; i++) { yield return new WaitForFixedUpdate(); if (worm != null && !worm.InHole) came = true; }
+            c.Expect(came, "out of the cloak, the same tapeworm comes out at the player");
+            Clear(); yield return c.Frames(60);
+            c.run.health = 20;
+
+            Wear("wormskincloak");
+            var sand = c.Spawn<SandWorm>("sandworm", 20, 1);
+            c.Teleport(15.5f, 1f);
+            hp = c.run.health;
+            bool rose = false;
+            for (int i = 0; i < 300; i++) { yield return new WaitForFixedUpdate(); if (sand != null && !sand.Buried) rose = true; }
+            c.Expect(sand != null && !rose && sand.Shots == 0 && c.run.health == hp, $"in the wormskin cloak a sand worm in sight stays under its mound (rose {rose}, shots {(sand != null ? sand.Shots : -1)})");
+            Clear(); yield return c.Frames(10);
+
+            var leech = c.Spawn<Leech>("leech", 8, 8);
+            c.Teleport(8.5f, 1f);
+            bool dropped = false;
+            for (int i = 0; i < 220; i++) { yield return new WaitForFixedUpdate(); if (leech != null && leech.Now != Leech.State.Hang) dropped = true; }
+            c.Expect(leech != null && !dropped && c.run.health == hp, $"in the wormskin cloak a leech hanging over the player does not drop ({(leech != null ? leech.Now.ToString() : "none")})");
+            c.run.RemoveUpgrade("wormskincloak");
+            Clear(); yield return c.Frames(10);
+            ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "wyrmgut_pieces.png"));
+
+            // ---- the host charm: blood cells ignore the player
+            Wear("hostcharm");
+            c.run.health = 20; hp = c.run.health;
+            var cell = c.Spawn<BloodCell>(Gut.CellId, 10, 3);
+            var mac = c.Spawn<Macrophage>(Gut.MacrophageId, 16, 1);
+            c.Teleport(13.5f, 1f);
+            Vector2 cell0 = cell != null ? cell.pos : Vector2.zero;
+            bool told = false;
+            for (int i = 0; i < 240; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                if (cell != null && cell.Now == BloodCell.S.Tell) told = true;
+                if (mac != null && mac.Now == Macrophage.S.Tell) told = true;
+            }
+            float moved = cell != null ? (cell.pos - cell0).magnitude : 0f;
+            c.Expect(cell != null && mac != null && !told && moved < 0.5f && c.run.health == hp, $"with the host charm a white blood cell and a macrophage leave the player alone (a tell {told}, the cell drifted {moved:0.0}, health {hp} -> {c.run.health})");
+            c.run.RemoveUpgrade("hostcharm");
+            bool lashed = false;
+            for (int i = 0; i < 300 && !lashed; i++) { yield return new WaitForFixedUpdate(); if (mac != null && mac.Now == Macrophage.S.Tell) lashed = true; }
+            c.Expect(lashed, "without the charm the macrophage comes at the player and draws up to lash");
+            Clear();
+        }
+
         static IEnumerator ScolexCase(Ctx c)
         {
             c.run.health = c.run.maxHealth = 10;

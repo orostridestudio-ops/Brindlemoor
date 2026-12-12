@@ -17,6 +17,10 @@ namespace Gloomdelve
         /// gear - wait for the breath out and go.</summary>
         public const string BreathGate = "breath";
         public const string WallId = "breathwall";
+        /// <summary>The player wears the Wormskin Cloak: worms leave them alone (StatModifiers.wormWard).</summary>
+        public static bool WormWarded => RunSession.Current != null && RunSession.Current.stats.wormWard > 0f;
+        /// <summary>The player wears the Host Charm: blood cells ignore them (StatModifiers.cellWard).</summary>
+        public static bool CellWarded => RunSession.Current != null && RunSession.Current.stats.cellWard > 0f;
         public const string VilliId = "villi";
         // its creatures: the tapeworm (in a snake's place), the egg fly (a spider's) with its egg and maggot, the white
         // blood cell (a bat's)

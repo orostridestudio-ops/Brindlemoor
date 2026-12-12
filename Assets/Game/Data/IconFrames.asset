@@ -81,6 +81,8 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 361ce23c0a203a744b2387318c5c9ec8, type: 3}
   - {fileID: 21300000, guid: 75fc04721f108d244ade3359f4c835d4, type: 3}
   - {fileID: 21300000, guid: c0fc5c52bcdcfa54aa86c99627089243, type: 3}
+  - {fileID: 21300000, guid: 2a05763ca77f63d469994fa4e49a6bce, type: 3}
+  - {fileID: 21300000, guid: a8a9b2dd69b88b1438b5009c45be8b36, type: 3}
   - {fileID: 21300000, guid: ed694f6b9415f3e4db1155c8ed9a4052, type: 3}
   - {fileID: 650464726, guid: e873f725cb0da3747aa4690342fd7c0b, type: 3}
   - {fileID: 1862228658, guid: e873f725cb0da3747aa4690342fd7c0b, type: 3}
@@ -628,6 +630,16 @@ MonoBehaviour:
     x: 0
     y: 0
     width: 1
+    height: 1
+  - serializedVersion: 2
+    x: 0.0625
+    y: 0
+    width: 0.875
+    height: 0.9375
+  - serializedVersion: 2
+    x: 0.125
+    y: 0
+    width: 0.75
     height: 1
   - serializedVersion: 2
     x: 0.083333336

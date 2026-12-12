@@ -580,4 +580,4 @@ MonoBehaviour:
   cameraOrthoSize: 6.75
   collapseInterval: 0.9
   heartstoneBonusGold: 2000
-  dataVersion: 35
+  dataVersion: 37

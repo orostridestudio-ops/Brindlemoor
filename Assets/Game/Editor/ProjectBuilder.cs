@@ -652,6 +652,7 @@ namespace Gloomdelve.EditorTools
             icons["pebblepouch"] = "Sprites/Items/pebblepouch";
             icons["moonsilkveil"] = "Sprites/Items/moonsilkveil"; icons["quicksilverlens"] = "Sprites/Items/quicksilverlens";
             icons["pocketwatch"] = "Sprites/Items/pocketwatch"; icons["hourglasscharm"] = "Sprites/Items/hourglasscharm";
+            icons["wormskincloak"] = "Sprites/Items/wormskincloak"; icons["hostcharm"] = "Sprites/Items/hostcharm";
             icons["obsidianboots"] = "Sprites/Items/obsidianboots"; icons[FrostFlaskGear.OfferId] = "Sprites/Items/frostflask";
             icons[Story.Paper] = "Sprites/Items/paper";
             icons[MapScreen.ItemId] = "Sprites/Items/map";
@@ -670,6 +671,7 @@ namespace Gloomdelve.EditorTools
                 ["lampoil"] = 1, [FlareGear.OfferId] = 2, ["vigor"] = 2, ["wisp"] = 4,
                 ["mendingcharm"] = 3, ["antidote"] = 2, ["grapplinghook"] = 3, ["climbgloves"] = 2, ["firecloak"] = 3,
                 ["divinghelm"] = 2, ["vinegrip"] = 2, ["combhooks"] = 2, ["icepick"] = 2, ["sparkwrench"] = 2, ["minerspick"] = 2,
+                ["moonsilkveil"] = 2, ["pocketwatch"] = 2, ["wormskincloak"] = 2,
             };
             void Offer(ShopOffer o)
             {
@@ -786,6 +788,7 @@ namespace Gloomdelve.EditorTools
             Offer(new ShopOffer { id = "moonsilkveil", displayName = "Moonsilk Veil", price = 600, isUpgrade = true, slot = "body",
                 description = "light cannot hurt you: the waves of the moon lamps, a glint's beam, a lens's beam", modifiers = new StatModifiers { beamWard = 1f } });
             foreach (var o in DataMigrations.HoursOffers()) Offer(o);
+            foreach (var o in DataMigrations.WyrmgutOffers()) Offer(o);
             Offer(new ShopOffer { id = "quicksilverlens", displayName = "Quicksilver Lens", price = 550, isUpgrade = true, slot = "charm",
                 description = "the world on the other side of the Mirrormere's lake shows faintly over this one", modifiers = new StatModifiers { mirrorSight = 1f } });
             Offer(new ShopOffer { id = Villagers.KeyLetter, displayName = "Lost Letter", price = 750, resource = Villagers.KeyLetter, amount = 1,
@@ -1305,6 +1308,7 @@ namespace Gloomdelve.EditorTools
                 gut.groundEnemies = new WeightedId[0]; gut.ceilingEnemies = new WeightedId[0];
                 gut.groundEnemyChance = 0f; gut.ceilingEnemyChance = 0f; gut.extraEnemiesPerRoom = 0f;
                 gut.inRuns = true;
+                gut.shopFeatured = new[] { "wormskincloak", "hostcharm" };
                 gut.torchChance = 0.04f; gut.torchFps = 3f;
                 gut.torchBracket = ArtGenerator.S("Sprites/Props/veinlamp");
                 gut.torchFlames = new[] { ArtGenerator.S("Sprites/Props/veinlamp_glow_0"), ArtGenerator.S("Sprites/Props/veinlamp_glow_1"), ArtGenerator.S("Sprites/Props/veinlamp_glow_2") };

@@ -43,6 +43,7 @@ MonoBehaviour:
     - sandstriders
     - vinegrip
     - combhooks
+    - wormskincloak
     priceFactor: 1
     blueprints: 1
   - id: healer
@@ -66,6 +67,7 @@ MonoBehaviour:
     homeLine: I know that mountain. Let my needle show you the way.
     wares:
     - spyglass
+    - pocketwatch
     - lostletter
     priceFactor: 1
     blueprints: 1
@@ -96,5 +98,6 @@ MonoBehaviour:
     - lantern
     - firecloak
     - divinghelm
+    - moonsilkveil
     priceFactor: 1
     blueprints: 1

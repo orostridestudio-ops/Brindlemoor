@@ -43,7 +43,7 @@ namespace Gloomdelve
             if (Dead) return;
             var p = Player;
             t -= dt;
-            bool sameFloor = p != null && !p.IsDead && Mathf.Abs(p.pos.y - pos.y) < 0.9f && Mathf.Abs(p.pos.x - pos.x) < noticeRange;
+            bool sameFloor = p != null && !p.IsDead && !Gut.CellWarded && Mathf.Abs(p.pos.y - pos.y) < 0.9f && Mathf.Abs(p.pos.x - pos.x) < noticeRange;
             switch (Now)
             {
                 case S.Crawl:
@@ -121,6 +121,7 @@ namespace Gloomdelve
             if (it == null || it.Dead) return;
             var p = Player;
             int dir = p != null ? (p.pos.x >= pos.x ? 1 : -1) : facing;
+            if (Gut.CellWarded) dir = -dir;                     // (the Host Charm: it takes the player for its own and spits away from them)
             facing = dir;
             it.pos = it.prevPos = new Vector2(pos.x + dir * 0.7f, pos.y + 0.4f);
             it.Throw(this, new Vector2(dir * spitSpeed.x, spitSpeed.y));

@@ -8,6 +8,7 @@ namespace Gloomdelve
     /// then lashes out flat along the floor two cells their way (1). It lies out a moment after the lash - the time to
     /// strike it, one blow - and slips back down; in its hole only a blast reaches it. Touching it does nothing.
     /// It only comes out the way it has room to lash: with rock in the way of its lash (the player by a wall), it stays down.
+    /// In the Wormskin Cloak the player is left alone: it stays down.
     /// </summary>
     public class Tapeworm : Enemy
     {
@@ -54,7 +55,7 @@ namespace Gloomdelve
                 case State.Hidden:
                     if (t > 0f || stunTimer > 0f || p == null || p.IsDead) break;
                     int toward = p.pos.x >= pos.x ? 1 : -1;
-                    if (Mathf.Abs(p.pos.x - pos.x) < noticeRange && Mathf.Abs(p.pos.y - pos.y) < 0.9f && World.LineClear(Center + Vector2.up * 0.3f, p.Center)
+                    if (!Gut.WormWarded && Mathf.Abs(p.pos.x - pos.x) < noticeRange && Mathf.Abs(p.pos.y - pos.y) < 0.9f && World.LineClear(Center + Vector2.up * 0.3f, p.Center)
                         && RoomToLash(toward))
                     {
                         Now = State.Peek; t = peekTime;

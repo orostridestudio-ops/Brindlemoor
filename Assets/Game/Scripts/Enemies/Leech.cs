@@ -8,7 +8,7 @@ namespace Gloomdelve
     /// lets go full and lies still for good. Shaken off before then by diving (1 s with the head under water), by
     /// jumping three times, or by any other blow to the player. Missed, it crawls its floor - and when the player is
     /// ahead of it on that floor it coils (the tell) and springs at them: the same bite. Touching it does nothing.
-    /// One blow kills it.
+    /// One blow kills it. In the Wormskin Cloak the player is left alone: it neither drops nor springs at them.
     /// </summary>
     public class Leech : Enemy
     {
@@ -46,7 +46,7 @@ namespace Gloomdelve
             switch (Now)
             {
                 case State.Hang:
-                    if (p != null && !p.IsDead && Mathf.Abs(p.pos.x - pos.x) < dropReach && p.pos.y < pos.y && pos.y - p.pos.y < 10f && World.LineClear(Center, p.Center))
+                    if (p != null && !p.IsDead && !Gut.WormWarded && Mathf.Abs(p.pos.x - pos.x) < dropReach && p.pos.y < pos.y && pos.y - p.pos.y < 10f && World.LineClear(Center, p.Center))
                     {
                         Now = State.Shake; t = shakeTime;
                         Fx.Text(new Vector2(pos.x, pos.y - 0.4f), "!", new Color(1f, 0.85f, 0.3f), 0.45f);
@@ -97,7 +97,7 @@ namespace Gloomdelve
                     return;
                 default:        // crawling its floor
                     {
-                        bool ahead = p != null && !p.IsDead && Mathf.Abs(p.pos.y - pos.y) < 0.6f && Mathf.Abs(p.pos.x - pos.x) < springReach && World.LineClear(Center, p.Center);
+                        bool ahead = p != null && !p.IsDead && !Gut.WormWarded && Mathf.Abs(p.pos.y - pos.y) < 0.6f && Mathf.Abs(p.pos.x - pos.x) < springReach && World.LineClear(Center, p.Center);
                         if (ahead && rest <= 0f && grounded)
                         {
                             facing = p.pos.x > pos.x ? 1 : -1;

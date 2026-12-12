@@ -6,7 +6,7 @@ namespace Gloomdelve
     /// Wyrmgut: the white blood cell, in place of a bat. It drifts slowly after the player it has seen (never through
     /// rock). Close by it stops, squashes stiff with a "!" over it (the tell), then swells to twice its width for a
     /// moment - the swollen body hurts (1). Then it slumps, tired, sinking a little, and drifts on again. Two blows.
-    /// Touching it at any other time does nothing.
+    /// Touching it at any other time does nothing. The Host Charm: it takes the player for part of the worm and ignores them.
     /// </summary>
     public class BloodCell : Enemy
     {
@@ -36,7 +36,7 @@ namespace Gloomdelve
             base.Tick(dt);
             var p = Player;
             t -= dt;
-            bool sees = p != null && !p.IsDead && (p.Center - Center).sqrMagnitude < noticeRange * noticeRange && World.LineClear(Center, p.Center);
+            bool sees = p != null && !p.IsDead && !Gut.CellWarded && (p.Center - Center).sqrMagnitude < noticeRange * noticeRange && World.LineClear(Center, p.Center);
             switch (Now)
             {
                 case S.Idle:

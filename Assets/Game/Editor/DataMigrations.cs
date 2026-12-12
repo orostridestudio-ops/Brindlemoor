@@ -54,6 +54,8 @@ namespace Gloomdelve.EditorTools
             (33, "Wyrmgut's walls lit by glowing veins in place of torches (now and then; its boss halls along their floors)", WyrmgutLamps33),
             (34, "Wyrmgut is drawn for runs: its creatures, both bosses, its music and its Challenge banner are there", WyrmgutInRuns34),
             (35, "Every shop piece described in a few words: what it does, nothing more", ShortDescriptions35),
+            (36, "Wyrmgut's two pieces in the shop, featured in its shops: the Wormskin Cloak and the Host Charm", WyrmgutOffers36),
+            (37, "The Mirrormere, the Stilled Hours and Wyrmgut keep the rule: the lesser piece open, the stronger one a blueprint (Moonsilk Veil at Bera's, Pocket Watch at Oswin's, Wormskin Cloak at Tam's, 2 embers each)", StrongerPlans37),
         };
 
         /// <summary>The number of the newest step.</summary>
@@ -554,6 +556,65 @@ namespace Gloomdelve.EditorTools
             if (list.Count == cfg.stages.Length) return;
             cfg.stages = list.ToArray();
             EditorUtility.SetDirty(cfg);
+        }
+
+        // The rule of each area's pair (version 37): the lesser piece open from the start, the stronger one a blueprint at a
+        // villager's. The Mirrormere, the Stilled Hours and Wyrmgut had both open. Each only if not there yet.
+        static void StrongerPlans37(GameConfig cfg)
+        {
+            var shop = AssetDatabase.LoadAssetAtPath<ShopConfig>(Data + "ShopConfig.asset");
+            if (shop != null)
+            {
+                foreach (var id in new[] { "moonsilkveil", "pocketwatch", "wormskincloak" })
+                {
+                    var o = shop.offers.Find(x => x != null && x.id == id);
+                    if (o != null && o.blueprintPrice <= 0) o.blueprintPrice = 2;
+                }
+                EditorUtility.SetDirty(shop);
+            }
+            var vc = AssetDatabase.LoadAssetAtPath<VillagerCatalog>("Assets/Game/Resources/" + VillagerCatalog.ResourceName + ".asset");
+            if (vc == null || vc.villagers == null) return;
+            foreach (var (who, ware) in new[] { ("roper", "wormskincloak"), ("lamplighter", "moonsilkveil"), ("mapper", "pocketwatch") })
+            {
+                var v = System.Array.Find(vc.villagers, x => x != null && x.id == who);
+                if (v == null || (v.wares != null && System.Array.IndexOf(v.wares, ware) >= 0)) continue;
+                var w = new System.Collections.Generic.List<string>(v.wares ?? new string[0]);
+                // (before the key wares - the Lost Letter stays last on Oswin's list)
+                int at = w.FindIndex(Villagers.IsKeyWare);
+                if (at < 0) w.Add(ware); else w.Insert(at, ware);
+                v.wares = w.ToArray();
+            }
+            EditorUtility.SetDirty(vc);
+        }
+
+        /// <summary>Wyrmgut's two pieces in the shop: the Wormskin Cloak (worms leave you alone), the Host Charm (blood cells
+        /// ignore you).</summary>
+        public static ShopOffer[] WyrmgutOffers() => new[]
+        {
+            new ShopOffer { id = "wormskincloak", displayName = "Wormskin Cloak", price = 600, isUpgrade = true, slot = "body",
+                description = "worms leave you alone", modifiers = new StatModifiers { wormWard = 1f } },
+            new ShopOffer { id = "hostcharm", displayName = "Host Charm", price = 550, isUpgrade = true, slot = "charm",
+                description = "blood cells ignore you", modifiers = new StatModifiers { cellWard = 1f } },
+        };
+
+        // Wyrmgut (version 36): its two pieces in the shop (each with its icon), featured in its shops. Each only if not there yet.
+        static void WyrmgutOffers36(GameConfig cfg)
+        {
+            var a = AssetDatabase.LoadAssetAtPath<AreaConfig>(Data + "Area16_Wyrmgut.asset");
+            if (a != null && (a.shopFeatured == null || a.shopFeatured.Length == 0))
+            {
+                a.shopFeatured = new[] { "wormskincloak", "hostcharm" };
+                EditorUtility.SetDirty(a);
+            }
+            var shop = AssetDatabase.LoadAssetAtPath<ShopConfig>(Data + "ShopConfig.asset");
+            if (shop == null) return;
+            foreach (var o in WyrmgutOffers())
+            {
+                if (shop.offers.Exists(x => x != null && x.id == o.id)) continue;
+                o.icon = AssetDatabase.LoadAllAssetsAtPath("Assets/Game/Art/Sprites/Items/" + o.id + ".png").OfType<Sprite>().FirstOrDefault();
+                shop.offers.Add(o);
+            }
+            EditorUtility.SetDirty(shop);
         }
 
         /// <summary>The Stilled Hours' two pieces in the shop: the Pocket Watch, the Hourglass Charm.</summary>

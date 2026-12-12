@@ -678,8 +678,8 @@ namespace Gloomdelve.EditorTools
                         var oswin = Villagers.All[Villagers.IndexOf("mapper")];
                         var maps = Villagers.WaresOf(oswin, cfg.shop, 777);
                         var letter = maps.Find(o => o.id == Villagers.KeyLetter);
-                        Check("map: the Mapmaker sells a spyglass and his lost letter (the compass is open from the start, and every save has the map); a description is shown with a capital letter",
-                            maps.Count == 2 && !maps.Exists(o => o.id == MapScreen.ItemId) && !maps.Exists(o => o.id == "compass") && maps.Exists(o => o.id == "spyglass" && o.isUpgrade && o.icon != null)
+                        Check("map: the Mapmaker sells a spyglass, the pocket watch and his lost letter (the compass is open from the start, and every save has the map); a description is shown with a capital letter",
+                            maps.Count == 3 && maps.Exists(o => o.id == "pocketwatch") && !maps.Exists(o => o.id == MapScreen.ItemId) && !maps.Exists(o => o.id == "compass") && maps.Exists(o => o.id == "spyglass" && o.isUpgrade && o.icon != null)
                             && letter != null && letter.icon != null && !letter.isUpgrade && Villagers.PaidInEmbers(letter) && Villagers.EmberPrice(letter, oswin) == 3
                             && UIUtil.Cap("points to the exit") == "Points to the exit" && UIUtil.Cap("+3 bombs") == "+3 bombs" && UIUtil.Cap("Bombs.") == "Bombs." && UIUtil.Cap("[jump] up") == "[jump] up" && UIUtil.Cap("") == "");
                         Check("money: a boss leaves one ember and five sparks; the blueprints are paid in embers, paper in sparks",
@@ -708,8 +708,8 @@ namespace Gloomdelve.EditorTools
 
                     {
                         // what is open from the start and what wants a blueprint: of each area's pair the lesser piece is open
-                        string[] open = { "compass", "ironcap", "softsoles", "pebblepouch", "warmcoat", "sporemask", "heavyboots", "wardscarab", "truthlens", "flippers", "briargloves", "beekeeperveil" };
-                        string[] plans = { "ironwhip", "blastpowder", "springboots", "hobnailboots", "spyglass", "iceboots", "lantern", "magnetcharm", "sandstriders", "dampener", "lampoil", FlareGear.OfferId, "vigor", "wisp", "mendingcharm", "antidote", "grapplinghook", "climbgloves", "firecloak", "divinghelm", "vinegrip", "combhooks", "icepick", "sparkwrench", "minerspick" };
+                        string[] open = { "compass", "ironcap", "softsoles", "pebblepouch", "warmcoat", "sporemask", "heavyboots", "wardscarab", "truthlens", "flippers", "briargloves", "beekeeperveil", "quicksilverlens", "hourglasscharm", "hostcharm" };
+                        string[] plans = { "ironwhip", "blastpowder", "springboots", "hobnailboots", "spyglass", "iceboots", "lantern", "magnetcharm", "sandstriders", "dampener", "lampoil", FlareGear.OfferId, "vigor", "wisp", "mendingcharm", "antidote", "grapplinghook", "climbgloves", "firecloak", "divinghelm", "vinegrip", "combhooks", "icepick", "sparkwrench", "minerspick" , "moonsilkveil", "pocketwatch", "wormskincloak" };
                         bool ok = true; string why = "";
                         foreach (var id in open) if (Blueprints.VillageWares.Contains(id)) { ok = false; why += id + " has a stall; "; }
                         foreach (var id in plans)

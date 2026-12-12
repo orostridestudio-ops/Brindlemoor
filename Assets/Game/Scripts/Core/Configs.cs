@@ -104,6 +104,8 @@ namespace Gloomdelve
         [Tooltip("Added to the honey wall climbing speed (fraction), and a little to the leap off one (the Comb Hooks).")] public float honeyClimb;
         [Tooltip("Above 0: what goes by the clock warns twice as long: a tick block blinks, a spear trap's tips show, a flame vent sputters (the Pocket Watch).")] public float watchSense;
         [Tooltip("Above 0: what is struck down stays down: a sand wraith's heap is gone at once, a scattered echo takes twice as long to come back (the Hourglass Charm).")] public float sandBane;
+        [Tooltip("Above 0: worms leave the wearer alone: a tapeworm stays down its hole, a sand worm under its mound, a leech neither drops nor springs (the Wormskin Cloak).")] public float wormWard;
+        [Tooltip("Above 0: blood cells ignore the wearer: a white blood cell does not follow or swell at them, a macrophage does not follow or lash, and spits what it swallowed away from them (the Host Charm).")] public float cellWard;
 
         public void Add(StatModifiers o)
         {
@@ -115,15 +117,15 @@ namespace Gloomdelve
             mend += o.mend; venomGuard += o.venomGuard; ropeBonus += o.ropeBonus; climbBonus += o.climbBonus; fireGuard += o.fireGuard; lavaGuard += o.lavaGuard;
             swimBonus += o.swimBonus; breathBonus += o.breathBonus;
             thornGuard += o.thornGuard; vineReach += o.vineReach; honeyGuard += o.honeyGuard; honeyClimb += o.honeyClimb; icePick += o.icePick; sparkWrench += o.sparkWrench;
-            watchSense += o.watchSense; sandBane += o.sandBane;
+            watchSense += o.watchSense; sandBane += o.sandBane; wormWard += o.wormWard; cellWard += o.cellWard;
         }
 
         public void Clear()
         {
-            jumpBonus = 0f; whipDamageBonus = 0; whipRangeBonus = 0f; blastRadiusBonus = 0f; iceGrip = 0f; coldResist = 0f; sporeResist = 0f; lightBonus = 0f; beltGrip = 0f; shieldPierce = 0f; goldPull = 0f; sandGrip = 0f; goldWard = 0f; shardWard = 0f; mimicSight = 0f; beamWard = 0f; mirrorSight = 0f; pebbleBonus = 0; stompBonus = 0; headGuard = 0f; fallBonus = 0f; lookBonus = 0f; revive = 0; mend = 0; venomGuard = 0f; ropeBonus = 0; climbBonus = 0f; fireGuard = 0f; lavaGuard = 0f; swimBonus = 0f; breathBonus = 0f; thornGuard = 0f; vineReach = 0f; honeyGuard = 0f; honeyClimb = 0f; icePick = 0f; sparkWrench = 0f; watchSense = 0f; sandBane = 0f;
+            jumpBonus = 0f; whipDamageBonus = 0; whipRangeBonus = 0f; blastRadiusBonus = 0f; iceGrip = 0f; coldResist = 0f; sporeResist = 0f; lightBonus = 0f; beltGrip = 0f; shieldPierce = 0f; goldPull = 0f; sandGrip = 0f; goldWard = 0f; shardWard = 0f; mimicSight = 0f; beamWard = 0f; mirrorSight = 0f; pebbleBonus = 0; stompBonus = 0; headGuard = 0f; fallBonus = 0f; lookBonus = 0f; revive = 0; mend = 0; venomGuard = 0f; ropeBonus = 0; climbBonus = 0f; fireGuard = 0f; lavaGuard = 0f; swimBonus = 0f; breathBonus = 0f; thornGuard = 0f; vineReach = 0f; honeyGuard = 0f; honeyClimb = 0f; icePick = 0f; sparkWrench = 0f; watchSense = 0f; sandBane = 0f; wormWard = 0f; cellWard = 0f;
         }
 
-        public bool IsZero => jumpBonus == 0f && whipDamageBonus == 0 && whipRangeBonus == 0f && blastRadiusBonus == 0f && iceGrip == 0f && coldResist == 0f && sporeResist == 0f && lightBonus == 0f && beltGrip == 0f && shieldPierce == 0f && goldPull == 0f && sandGrip == 0f && goldWard == 0f && shardWard == 0f && mimicSight == 0f && beamWard == 0f && mirrorSight == 0f && pebbleBonus == 0 && stompBonus == 0 && headGuard == 0f && fallBonus == 0f && lookBonus == 0f && revive == 0 && mend == 0 && venomGuard == 0f && ropeBonus == 0 && climbBonus == 0f && fireGuard == 0f && lavaGuard == 0f && swimBonus == 0f && breathBonus == 0f && thornGuard == 0f && vineReach == 0f && honeyGuard == 0f && honeyClimb == 0f && icePick == 0f && sparkWrench == 0f && watchSense == 0f && sandBane == 0f;
+        public bool IsZero => jumpBonus == 0f && whipDamageBonus == 0 && whipRangeBonus == 0f && blastRadiusBonus == 0f && iceGrip == 0f && coldResist == 0f && sporeResist == 0f && lightBonus == 0f && beltGrip == 0f && shieldPierce == 0f && goldPull == 0f && sandGrip == 0f && goldWard == 0f && shardWard == 0f && mimicSight == 0f && beamWard == 0f && mirrorSight == 0f && pebbleBonus == 0 && stompBonus == 0 && headGuard == 0f && fallBonus == 0f && lookBonus == 0f && revive == 0 && mend == 0 && venomGuard == 0f && ropeBonus == 0 && climbBonus == 0f && fireGuard == 0f && lavaGuard == 0f && swimBonus == 0f && breathBonus == 0f && thornGuard == 0f && vineReach == 0f && honeyGuard == 0f && honeyClimb == 0f && icePick == 0f && sparkWrench == 0f && watchSense == 0f && sandBane == 0f && wormWard == 0f && cellWard == 0f;
     }
 
     /// <summary>

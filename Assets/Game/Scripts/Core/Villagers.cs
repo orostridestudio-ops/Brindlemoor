@@ -112,19 +112,19 @@ namespace Gloomdelve
                 wares = new[] { "ironwhip", "blastpowder", "hobnailboots", "magnetcharm", "icepick", "sparkwrench", "minerspick" } },
             new VillagerDef { id = "roper", name = "Tam", role = "the Ropemaker", place = "The ropewalk is open again",
                 cagedLine = "I tied my own rope too short. Get me out!", homeLine = "Boots with a spring in them. Climb well.",
-                wares = new[] { "springboots", "grapplinghook", "climbgloves", "iceboots", "sandstriders", "vinegrip", "combhooks" } },       // (no ropes here: Pip sells every consumable)
+                wares = new[] { "springboots", "grapplinghook", "climbgloves", "iceboots", "sandstriders", "vinegrip", "combhooks", "wormskincloak" } },       // (no ropes here: Pip sells every consumable)
             new VillagerDef { id = "healer", name = "Maren", role = "the Healer", place = "The apothecary is open again",
                 cagedLine = "Careful - but please hurry.", homeLine = "One draught and your heart beats stronger till you sleep.",
                 wares = new[] { "wisp", "mendingcharm", "antidote", "dampener" } },
             new VillagerDef { id = "mapper", name = "Oswin", role = "the Mapmaker", place = "The map room is open again",
                 cagedLine = "I drew the way in. I never drew the way out.", homeLine = "I know that mountain. Let my needle show you the way.",
-                wares = new[] { "spyglass", KeyLetter } },        // (the map is had from the start: MapScreen)
+                wares = new[] { "spyglass", "pocketwatch", KeyLetter } },        // (the map is had from the start: MapScreen)
             new VillagerDef { id = "peddler", name = "Pip", role = "the Peddler", place = "The market stall is back",
                 cagedLine = "Everything I own for an open door!", homeLine = "Oil, flares, a draught for the heart, paper. All you need for one climb!",
                 wares = new[] { "bombs", "ropes", "pebbles", "lampoil", FlareGear.OfferId, "vigor", Story.Paper, KeyFlute }, blueprints = false },       // every consumable for a climb, in sparks (and paper for the old signs - Story; the flute, in embers)
             new VillagerDef { id = "lamplighter", name = "Bera", role = "the Lamplighter", place = "The lamp tower burns again",
                 cagedLine = "My lamp went out. Then it came for me.", homeLine = "Take oil. While your lamp burns, the dark is slow to find you.",
-                wares = new[] { "lantern", "firecloak", "divinghelm" } },       // (no bombs here: Pip sells every consumable)
+                wares = new[] { "lantern", "firecloak", "divinghelm", "moonsilkveil" } },       // (no bombs here: Pip sells every consumable)
         };
 
         // ------------------------------------------------------------------ tests keep their own state
