@@ -52,7 +52,7 @@ namespace Gloomdelve.EditorTools
             for (int i = 0; i < 3; i++) KeepFile(b + "scolextail_" + i, new Vector2(17f / 56f, 3f / 72f));
             KeepFile(b + "scolexhole", new Vector2(0.5f, 3f / 10f));
             for (int i = 0; i < 2; i++) KeepFile(b + "proglottid_" + i, new Vector2(0.5f, 1f / 9f));
-            Save(BadgeFit(LoadPx(b + "scolex_2"), C(40, 10, 20)), "UI/ach_boss_scolex", PCenter);
+            KeepFile("UI/ach_boss_scolex", PCenter);           // (her badge: her head from the front, a drawn emblem)
             // the Wyrmheart (112 x 146, hung by the top of its picture from the roof), its valves (shut 16 x 16, open 20 x 60 and
             // broken 16 x 22, each about the valve itself), its flesh wave (32 x 24, on the floor), its clot and the clot's
             // burst (on the floor); its badge
@@ -63,7 +63,7 @@ namespace Gloomdelve.EditorTools
             for (int i = 0; i < 2; i++) KeepFile(b + "fleshwave_" + i, new Vector2(0.5f, 1f / 24f));
             for (int i = 0; i < 2; i++) KeepFile(b + "clot_" + i, mid);
             for (int i = 0; i < 3; i++) KeepFile(b + "clotburst_" + i, new Vector2(0.5f, 2f / 14f));
-            Save(BadgeFit(LoadPx(b + "wyrmheart_0"), C(40, 10, 20)), "UI/ach_boss_wyrmheart", PCenter);
+            KeepFile("UI/ach_boss_wyrmheart", PCenter);        // (its badge: the heart and its vessels, a drawn emblem)
             // its Challenge banner; its vein lamp in place of a torch: the vessel on the wall (12 x 14, its pivot in the node's
             // hollow, 7.5 px up) and the glow beating in it (8 x 8, its pivot a pixel over its middle: a torch's flame sits a
             // pixel above the bracket's pivot)
