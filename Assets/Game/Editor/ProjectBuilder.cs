@@ -1287,7 +1287,7 @@ namespace Gloomdelve.EditorTools
             var gut = LoadOrCreate<AreaConfig>(G + "Data/Area16_Wyrmgut.asset", out bool newGut);
             if (newGut)
             {
-                gut.displayName = "Wyrmgut"; gut.areaNumber = 16; gut.musicId = "sporegloom";
+                gut.displayName = "Wyrmgut"; gut.areaNumber = 16; gut.musicId = "wyrmgut";
                 gut.cameraBackground = new Color(0.08f, 0.02f, 0.04f);
                 gut.items = new[] { new WeightedId("rock", 3f), new WeightedId("pot", 2f), new WeightedId("crate", 1f) };
                 gut.spikes = true; gut.arrowTraps = false; gut.stalactites = false; gut.crushers = false; gut.flameVents = false;
@@ -1303,7 +1303,10 @@ namespace Gloomdelve.EditorTools
                 // its own creatures come later: none yet
                 gut.groundEnemies = new WeightedId[0]; gut.ceilingEnemies = new WeightedId[0];
                 gut.groundEnemyChance = 0f; gut.ceilingEnemyChance = 0f; gut.extraEnemiesPerRoom = 0f;
-                gut.inRuns = false;
+                gut.inRuns = true;
+                gut.torchChance = 0.04f; gut.torchFps = 3f;
+                gut.torchBracket = ArtGenerator.S("Sprites/Props/veinlamp");
+                gut.torchFlames = new[] { ArtGenerator.S("Sprites/Props/veinlamp_glow_0"), ArtGenerator.S("Sprites/Props/veinlamp_glow_1"), ArtGenerator.S("Sprites/Props/veinlamp_glow_2") };
                 // no torches in a belly: a warm red dark, the player's own light
                 gut.ambientColor = new Color(1f, 0.62f, 0.62f); gut.ambientIntensity = 0.6f;
                 gut.torchColor = new Color(1f, 0.55f, 0.75f); gut.torchChance = 0f;

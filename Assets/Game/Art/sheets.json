@@ -8835,6 +8835,38 @@
                     "py": 0.0625
                 }
             ]
+        },
+        {
+            "sheet": "Sprites/Props/veinlamp_glow_sheet",
+            "frames": [
+                {
+                    "name": "veinlamp_glow_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 8,
+                    "h": 8,
+                    "px": 0.5,
+                    "py": 0.5625
+                },
+                {
+                    "name": "veinlamp_glow_1",
+                    "x": 10,
+                    "y": 0,
+                    "w": 8,
+                    "h": 8,
+                    "px": 0.5,
+                    "py": 0.5625
+                },
+                {
+                    "name": "veinlamp_glow_2",
+                    "x": 20,
+                    "y": 0,
+                    "w": 8,
+                    "h": 8,
+                    "px": 0.5,
+                    "py": 0.5625
+                }
+            ]
         }
     ]
 }

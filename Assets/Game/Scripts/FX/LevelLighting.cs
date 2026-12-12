@@ -48,6 +48,10 @@ namespace Gloomdelve
         Transform torchRoot;
 
         struct Torch { public Light2D light; public SpriteRenderer flame; public float seed; }
+        // this level's wall lights: the torch, or the area's own (AreaConfig.torchBracket / torchFlames)
+        Sprite[] lightFrames;
+        Sprite lightBracket;
+        float lightFps = 9f;
         readonly List<Torch> torches = new List<Torch>();
 
         struct FlashLight { public Light2D light; public float life, maxLife, intensity; }
@@ -134,7 +138,10 @@ namespace Gloomdelve
             torchRoot = new GameObject("Torches").transform;
             torchRoot.SetParent(transform, false);
             // (an area under the open sky has no wall to hang a torch on - its boss hall neither: its daylight does instead)
-            if (area == null || area.UnderSky || (!lit && area.torchChance <= 0f) || torchFrames == null || torchFrames.Length == 0) return;
+            lightFrames = area != null && area.torchFlames != null && area.torchFlames.Length > 0 ? area.torchFlames : torchFrames;
+            lightBracket = area != null && area.torchBracket != null ? area.torchBracket : torchBracket;
+            lightFps = area != null && area.torchFps > 0f ? area.torchFps : 9f;
+            if (area == null || area.UnderSky || (!lit && area.torchChance <= 0f) || lightFrames == null || lightFrames.Length == 0) return;
 
             var g = level.grid;
             var placed = new List<Vector2Int>();
@@ -160,10 +167,10 @@ namespace Gloomdelve
             var go = new GameObject("Torch");
             go.transform.SetParent(torchRoot, false);
             go.transform.position = pos;
-            if (torchBracket != null)
+            if (lightBracket != null)
             {
                 var b = go.AddComponent<SpriteRenderer>();
-                b.sprite = torchBracket; b.sortingOrder = -6;
+                b.sprite = lightBracket; b.sortingOrder = -6;
                 if (litMaterial != null) b.sharedMaterial = litMaterial;
             }
             var fgo = new GameObject("Flame");
@@ -172,7 +179,7 @@ namespace Gloomdelve
             // the flame (bottom pivot) starts 1 px inside the cup so it never floats.
             fgo.transform.localPosition = new Vector3(0f, 1f / 16f, 0f);
             var f = fgo.AddComponent<SpriteRenderer>();
-            f.sprite = torchFrames[0]; f.sortingOrder = -5;
+            f.sprite = lightFrames[0]; f.sortingOrder = -5;
             if (glowMaterial != null) f.sharedMaterial = glowMaterial;
             var l = MakeLight(go.transform, "Light", Light2D.LightType.Point, color, torchIntensity, 0.6f, torchRadius);
             l.transform.localPosition = new Vector3(0f, 0.3f, 0f);
@@ -216,7 +223,7 @@ namespace Gloomdelve
                 var tc = torches[i];
                 float n = Mathf.PerlinNoise(t * 5f + tc.seed, tc.seed * 0.7f);
                 tc.light.intensity = torchIntensity * (0.8f + 0.35f * n);
-                tc.flame.sprite = torchFrames[(int)(t * 9f + tc.seed * 3f) % torchFrames.Length];
+                tc.flame.sprite = lightFrames[(int)(t * lightFps + tc.seed * 3f) % lightFrames.Length];
             }
             float dt = Time.deltaTime;
             for (int i = 0; i < flashes.Length; i++)

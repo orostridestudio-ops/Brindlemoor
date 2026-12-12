@@ -14,7 +14,7 @@ namespace Gloomdelve.EditorTools
         const int SR = 22050;
 
         public static readonly List<string> SfxIds = new List<string>();
-        public static readonly List<string> MusicIds = new List<string> { "title", "village", "mossroot", "emberdeep", "sunfall", "frostdeep", "sporegloom", "gearworks", "sandsunk", "geode", "grotto", "briarwood", "waxhive", "caldera", "mirrormere", "hours", "vault", "boss", "final" };
+        public static readonly List<string> MusicIds = new List<string> { "title", "village", "mossroot", "emberdeep", "sunfall", "frostdeep", "sporegloom", "gearworks", "sandsunk", "geode", "grotto", "briarwood", "waxhive", "caldera", "mirrormere", "hours", "wyrmgut", "vault", "boss", "final" };
 
         // ------------------------------------------------------------------ helpers
 

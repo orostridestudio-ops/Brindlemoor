@@ -445,6 +445,27 @@ namespace Gloomdelve.EditorTools
                     Play(s, FluteI, Melody(s, 5, 0.35f, 4, 16, 97), 0.13f);
                 });
 
+            // Wyrmgut: inside a great worm asleep. Slow and close; its heart under everything - a low double beat (lub-dub)
+            // every two beats - a pad swelling like breath, low marimba notes gurgling now and then, a low flute wandering.
+            // B minor, with the flat sixth and the flat second for unease.
+            Song("wyrmgut", 66, 16, -10, Minor,
+                new[] { Ch(0, Min9), Ch(-4, Maj7), Ch(5, Min7), Ch(1, Maj), Ch(0, Min9), Ch(-4, Maj7), Ch(-2, Maj), Ch(7, Sus4) },
+                0f, 0.6f, 263, s =>
+                {
+                    for (int bar = 0; bar < s.bars; bar++)
+                    {
+                        int r = ChordRoot(s, bar) % 12; if (r > 6) r -= 12;
+                        for (int beat = 0; beat < 4; beat += 2)
+                        {
+                            Bass(s.T(bar * 4 + beat), 0.4f * s.beat, s.Hz(r - 24), 0.5f * BassLevel);
+                            Bass(s.T(bar * 4 + beat + 0.45f), 0.35f * s.beat, s.Hz(r - 24), 0.34f * BassLevel);
+                        }
+                    }
+                    Hold(s, PadI, -5, 0.07f);
+                    Arp(s, MarimbaI(0.18f), 0.5f, new[] { 0, -1, -1, 2, -1, 1, -1, -1, -1, -1, 0, -1, 2, -1, -1, -1 }, -10, 0.07f);
+                    Play(s, FluteI, Melody(s, 2, 0.3f, 4, 16, 113), 0.15f);
+                });
+
             // The Sunken Vault: an old, solemn place of stone. C minor, a choir, low bells on the bars, a slow horn.
             Song("vault", 76, 16, -9, HarmonicMinor,
                 new[] { Ch(0, Min), Ch(-4, Maj), Ch(-7, Min), Ch(-5, Maj), Ch(0, Min), Ch(-4, Maj), Ch(-2, Maj), Ch(-5, Dom7) },

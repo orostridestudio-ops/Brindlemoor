@@ -241,6 +241,9 @@ namespace Gloomdelve
         public float playerLightRadius = 7.5f;
         public Color torchColor = new Color(1f, 0.72f, 0.4f);
         [Tooltip("Chance of a wall torch on each suitable spot (0 = no torches).")] [Range(0, 0.3f)] public float torchChance = 0.06f;
+        [Tooltip("This area's own wall light in place of a torch (Wyrmgut: a glowing vein): what it hangs on. Empty = the torch's bracket.")] public Sprite torchBracket;
+        [Tooltip("... and its light's pictures (the flame's place). Empty = the torch's flame.")] public Sprite[] torchFlames;
+        [Tooltip("How fast its light's pictures go round (a torch's flame flickers at 9 a second).")] public float torchFps = 9f;
         public AmbientParticles ambientParticles = AmbientParticles.Dust;
         public int ambientParticleCount = 40;
         [Tooltip("Tint of the parallax rock layers behind the terrain (indoor areas).")]

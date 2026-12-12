@@ -64,6 +64,12 @@ namespace Gloomdelve.EditorTools
             for (int i = 0; i < 2; i++) KeepFile(b + "clot_" + i, mid);
             for (int i = 0; i < 3; i++) KeepFile(b + "clotburst_" + i, new Vector2(0.5f, 2f / 14f));
             Save(BadgeFit(LoadPx(b + "wyrmheart_0"), C(40, 10, 20)), "UI/ach_boss_wyrmheart", PCenter);
+            // its Challenge banner; its vein lamp in place of a torch: the vessel on the wall (12 x 14, its pivot in the node's
+            // hollow, 7.5 px up) and the glow beating in it (8 x 8, its pivot a pixel over its middle: a torch's flame sits a
+            // pixel above the bracket's pivot)
+            KeepFile("UI/challenge_wyrmgut", PCenter);
+            KeepFile("Sprites/Props/veinlamp", new Vector2(0.5f, 7.5f / 14f));
+            for (int i = 0; i < 3; i++) KeepFile("Sprites/Props/veinlamp_glow_" + i, new Vector2(0.5f, 4.5f / 8f));
         }
     }
 }

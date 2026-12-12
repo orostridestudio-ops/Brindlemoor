@@ -50,6 +50,9 @@ namespace Gloomdelve.EditorTools
             (29, "The Scolex: shed segments flung clear and drawn in front of her, up to 8 at once; she lies out 1.1 s after a lash (was 1.6)", ScolexTune29),
             (30, "The Scolex: shed segments flung higher (about 3.7 cells up, was 2); she lies out 0.8 s after a lash (was 1.1)", ScolexTune30),
             (31, "Wyrmgut's late boss: the Wyrmheart's chamber, at the end of the catalogue (still not drawn for runs)", WyrmgutLateBoss31),
+            (32, "Wyrmgut's own music (it borrowed Sporegloom's)", WyrmgutMusic32),
+            (33, "Wyrmgut's walls lit by glowing veins in place of torches (now and then; its boss halls along their floors)", WyrmgutLamps33),
+            (34, "Wyrmgut is drawn for runs: its creatures, both bosses, its music and its Challenge banner are there", WyrmgutInRuns34),
         };
 
         /// <summary>The number of the newest step.</summary>
@@ -354,6 +357,37 @@ namespace Gloomdelve.EditorTools
             if (a.minCreaturesPerPathRoom == 0) a.minCreaturesPerPathRoom = 1;
             if (a.maxCreaturesPerRoom == 0) a.maxCreaturesPerRoom = 2;
             if (Mathf.Approximately(a.groundEnemyChance, 0.28f)) a.groundEnemyChance = 0.2f;
+            EditorUtility.SetDirty(a);
+        }
+
+        // Wyrmgut (version 33): glowing veins on its walls where another area hangs a torch (it had none). Each only if not set.
+        static void WyrmgutLamps33(GameConfig cfg)
+        {
+            var a = AssetDatabase.LoadAssetAtPath<AreaConfig>(Data + "Area16_Wyrmgut.asset");
+            if (a == null) return;
+            if (a.torchBracket == null) a.torchBracket = ArtGenerator.S("Sprites/Props/veinlamp");
+            if (a.torchFlames == null || a.torchFlames.Length == 0)
+                a.torchFlames = new[] { ArtGenerator.S("Sprites/Props/veinlamp_glow_0"), ArtGenerator.S("Sprites/Props/veinlamp_glow_1"), ArtGenerator.S("Sprites/Props/veinlamp_glow_2") };
+            if (Mathf.Approximately(a.torchFps, 9f)) a.torchFps = 3f;
+            if (a.torchChance <= 0f) a.torchChance = 0.04f;
+            EditorUtility.SetDirty(a);
+        }
+
+        // Wyrmgut (version 34): finished - drawn for runs like the other areas.
+        static void WyrmgutInRuns34(GameConfig cfg)
+        {
+            var a = AssetDatabase.LoadAssetAtPath<AreaConfig>(Data + "Area16_Wyrmgut.asset");
+            if (a == null) return;
+            a.inRuns = true;
+            EditorUtility.SetDirty(a);
+        }
+
+        // Wyrmgut (version 32): its own tune, in place of Sporegloom's it borrowed. Only if it is still the borrowed one.
+        static void WyrmgutMusic32(GameConfig cfg)
+        {
+            var a = AssetDatabase.LoadAssetAtPath<AreaConfig>(Data + "Area16_Wyrmgut.asset");
+            if (a == null || a.musicId != "sporegloom") return;
+            a.musicId = "wyrmgut";
             EditorUtility.SetDirty(a);
         }
 

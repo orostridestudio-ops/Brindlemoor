@@ -1651,6 +1651,9 @@ MonoBehaviour:
   - id: hours
     clip: {fileID: 8300000, guid: a7ed4447019125b4c8b427af91b80380, type: 3}
     volume: 0.55
+  - id: wyrmgut
+    clip: {fileID: 8300000, guid: 0a29777f9ca346e44a4fd6dd6dc206bd, type: 3}
+    volume: 0.55
   - id: vault
     clip: {fileID: 8300000, guid: 0dd3f3fa89d4f81499debf42bd30adc5, type: 3}
     volume: 0.55
