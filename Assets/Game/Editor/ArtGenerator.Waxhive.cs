@@ -661,17 +661,7 @@ namespace Gloomdelve.EditorTools
 
         static void WaxhiveAchievementArt()
         {
-            {
-                var v = new Px(24, 24);
-                v.Rect(0, 0, 24, 24, C(60, 36, 14));
-                for (int i = 0; i < 4; i++) v.Disc(4 + i * 6, 3, 2.6f, C(110, 70, 26));
-                v.Disc(12f, 11f, 6.5f, C(52, 32, 22));                                                  // her head
-                v.Disc(14.5f, 12f, 3f, C(90, 70, 90)); v.Set(15, 13, C(220, 230, 250));
-                v.Line(9, 16, 6, 21, C(52, 32, 22)); v.Line(15, 16, 18, 21, C(52, 32, 22));
-                v.Rect(7, 17, 11, 3, C(255, 214, 80)); for (int i = 0; i < 4; i++) v.Set(7 + i * 3, 20, C(255, 214, 80));   // the crown
-                v.Set(12, 18, C(220, 60, 60));
-                Save(v, "UI/ach_boss_hivequeen", PCenter);
-            }
+            KeepFile("UI/ach_boss_hivequeen", PCenter);           // (a drawn emblem: her face, front on, crowned)
             {
                 var v = new Px(24, 24);
                 v.Rect(0, 0, 24, 24, C(28, 24, 30));

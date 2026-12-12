@@ -892,8 +892,8 @@ namespace Gloomdelve.EditorTools
             Save(ObsidianBootsPx(), "Sprites/Items/obsidianboots", PItem);
             Save(FrostFlaskPx(), "Sprites/Items/frostflask", PItem);
             // the achievements' badges: each boss whole, a pixel in every four
-            Save(BadgeFit(CinderTortoisePose(0), C(46, 22, 16)), "UI/ach_boss_cindertortoise", PCenter);
-            Save(BadgeFit(AshwingPose(0), C(34, 26, 26)), "UI/ach_boss_ashwing", PCenter);
+            KeepFile("UI/ach_boss_cindertortoise", PCenter);      // (drawn emblems: its shell from above; the bird of flame, wings spread)
+            KeepFile("UI/ach_boss_ashwing", PCenter);
             CalderaBanner();
             MirrormereBanner();
         }

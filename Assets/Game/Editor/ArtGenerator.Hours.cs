@@ -58,7 +58,7 @@ namespace Gloomdelve.EditorTools
             for (int i = 0; i < 4; i++) KeepFile(b + "aeoneclipse_" + i, mid);         // the eclipse in its hole, from half its health
             KeepFile(b + "aeonwave", null);
             KeepFile(b + "aeonrift", new Vector2(0.5f, 0f));
-            Save(BadgeFit(LoadPx(b + "hourless_0"), C(40, 30, 22)), "UI/ach_boss_hourless", PCenter);
+            KeepFile("UI/ach_boss_hourless", PCenter);            // (a drawn emblem: its hooded face before its halo of hours)
             Save(BadgeFit(LoadPx(b + "aeonring"), C(20, 20, 40)), "UI/ach_boss_aeon", PCenter);
             // its helper items, and its banner in the Challenge list
             Save(PocketWatchPx(), "Sprites/Items/pocketwatch", PItem);
